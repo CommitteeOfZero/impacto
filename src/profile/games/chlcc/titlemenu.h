@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include <optional>
 #include "../../../games/chlcc/titlemenu.h"
 
 namespace Impacto {
@@ -147,6 +148,43 @@ inline float IntroLogoPopOutAnimationDelay;
 
 inline float IntroCopyrightAnimationDuration;
 
+inline int NewButtonId;
+inline int PrimLoadButtonId;
+inline int ExtraButtonId;
+inline int SystemButtonId;
+inline int LoadButtonId;
+inline int QLoadButtonId;
+inline int EndingListButtonId;
+inline int CGButtonId;
+inline int SoundButtonId;
+inline int MovieButtonId;
+inline int TipsButtonId;
+inline int LockedTipsButtonId;
+inline std::optional<int> ConfigButtonId;
+inline std::optional<int> SystemSaveButtonId;
+inline std::optional<int> TrophyButtonId;
+inline std::optional<int> LockedTrophyButtonId;
+inline std::optional<int> CostumeButtonId;
+inline std::optional<int> HelpButtonId;
+inline std::optional<int> ExitButtonId;
+
+inline Sprite NormalCostumeSprite;
+inline Sprite AnotherCostumeSprite;
+
+inline int NewButtonSpriteId;
+inline int PrimLoadButtonSpriteId;
+inline int ExtraButtonSpriteId;
+inline int SystemButtonSpriteId;
+inline int LoadButtonSpriteId;
+inline int QLoadButtonSpriteId;
+inline int EndingListButtonSpriteId;
+inline int CGButtonSpriteId;
+inline int SoundButtonSpriteId;
+inline int MovieButtonSpriteId;
+inline int TipsButtonSpriteId;
+inline std::optional<int> TrophyButtonSpriteId;
+inline std::optional<int> CostumeButtonSpriteId;
+inline std::optional<int> HelpButtonSpriteId;
 }  // namespace TitleMenu
 }  // namespace CHLCC
 }  // namespace Profile
