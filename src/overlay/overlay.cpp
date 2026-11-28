@@ -563,10 +563,10 @@ void ShowOverlay() {
       }
 
       ImGui::PopStyleColor(accentColorCount);
+    } else {
+      ImGui::PopStyleVar();
     }
     ImGui::EndChild();
-  } else {
-    ImGui::PopStyleVar();
   }
   ImGui::PopStyleVar();
   ImGui::End();
