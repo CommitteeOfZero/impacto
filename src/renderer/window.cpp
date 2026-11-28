@@ -314,6 +314,8 @@ RectF BaseWindow::GetScaledViewport() {
 
 void BaseWindow::RequestFauxBorderless() {
   // Simulate borderless by making window take up full size of the display
+  SDL_RestoreWindow(SDLWindow);
+
   SDL_Rect bounds = GetDisplayBounds(SDL_WINDOW_FULLSCREEN);
 #ifdef __APPLE__
   SDL_SetWindowBordered(SDLWindow, false);
@@ -399,6 +401,7 @@ void BaseWindow::UpdateDisplayMode() {
       SDL_SetWindowFullscreen(SDLWindow, true);
     }
   } else {
+    SDL_RestoreWindow(SDLWindow);
     SDL_SetWindowBordered(SDLWindow, true);
     SDL_SetWindowFullscreen(SDLWindow, false);
     SDL_SetWindowSize(SDLWindow, LogicalWindowWidth, LogicalWindowHeight);
