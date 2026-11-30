@@ -12,24 +12,20 @@ struct SysMesBoxStar {
   float RotationSpeed;
 };
 
-class SysMesBox : public UI::SysMesBox {
+class SysMesBox final : public UI::SysMesBox {
  public:
   SysMesBox();
 
   virtual void Show() override;
-  virtual void Hide() override;
   virtual void Update(float dt) override;
   virtual void Render() override;
-
-  virtual void Init() override;
-  virtual void AddMessage(Vm::BufferOffsetContext ctx) override;
-  virtual void AddChoice(Vm::BufferOffsetContext ctx) override;
 
  private:
   std::array<SysMesBoxStar, 14> LoadingStars;
   Animation LoadingStarsFadeAnimation;
 
-  void ChoiceItemOnClick(UI::Widgets::Button* target);
+  void AddMessageItems() override;
+  void AddChoiceItems() override;
 };
 
 }  // namespace CHLCC

@@ -24,21 +24,7 @@ SysMesBox::SysMesBox() {
   LoadingStarsFadeAnimation.DurationIn = LoadingStarsFadeDuration;
 }
 
-void SysMesBox::ChoiceItemOnClick(Button* target) {
-  ScrWork[SW_SYSSEL] = target->Id;
-  ChoiceMade = true;
-}
-
-void SysMesBox::Show() {
-  MessageItems = std::make_unique<Widgets::Group>(this);
-  ChoiceItems = std::make_unique<Widgets::Group>(this);
-
-  Sprite nullSprite = Sprite();
-  nullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
-
-  auto onClick = [this](auto* btn) { return ChoiceItemOnClick(btn); };
-
-  float diff = 0.0f;
+void SysMesBox::AddMessageItems() {
   float maxWidth = MinHighlightWidth;
   for (int i = 0; i < MessageCount; i++) {
     maxWidth = std::max(maxWidth, MessageWidths[i]);
@@ -54,6 +40,16 @@ void SysMesBox::Show() {
 
     MessageItems->Add(message, FDIR_DOWN);
   }
+}
+
+void SysMesBox::AddChoiceItems() {
+  const Sprite nullSprite;
+  const auto onClick = [this](auto* btn) { return ChoiceItemOnClick(btn); };
+
+  float maxWidth = MinHighlightWidth;
+  for (int i = 0; i < MessageCount; i++) {
+    maxWidth = std::max(maxWidth, MessageWidths[i]);
+  }
 
   float totalChoiceWidth = 0.0f;
   for (int i = 0; i < ChoiceCount; i++) {
@@ -66,6 +62,7 @@ void SysMesBox::Show() {
 
   float tempChoiceX = ChoiceX;
 
+  float diff = 0.0f;
   for (int i = 0; i < ChoiceCount; i++) {
     diff = Choices[i][0].Position.x - tempChoiceX;
     for (ProcessedTextGlyph& choice : Choices[i]) {
@@ -87,19 +84,10 @@ void SysMesBox::Show() {
 
     tempChoiceX += ChoiceWidths[i] + ChoicePadding;
   }
+}
 
-  FadeAnimation.StartIn();
-  MessageItems->Show();
-  MessageItems->HasFocus = false;
-  if (ChoiceCount != 0) ChoiceItems->Show();
-  State = Showing;
-
-  if (UI::FocusedMenu != 0) {
-    LastFocusedMenu = UI::FocusedMenu;
-    LastFocusedMenu->IsFocused = false;
-  }
-  IsFocused = true;
-  UI::FocusedMenu = this;
+void SysMesBox::Show() {
+  UI::SysMesBox::Show();
 
   LoadingStarsFadeAnimation.StartIn(true);
   for (SysMesBoxStar& star : LoadingStars) {
@@ -108,41 +96,13 @@ void SysMesBox::Show() {
   }
 }
 
-void SysMesBox::Hide() {
-  FadeAnimation.StartOut();
-  State = Hiding;
-}
-
 void SysMesBox::Update(float dt) {
-  UpdateInput(dt);
+  UI::SysMesBox::Update(dt);
 
-  FadeAnimation.Update(dt);
-  if (State != Hidden) {
-    if (State == Hiding && FadeAnimation.IsOut()) {
-      if (LastFocusedMenu != 0) {
-        UI::FocusedMenu = LastFocusedMenu;
-        LastFocusedMenu->IsFocused = true;
-      } else {
-        UI::FocusedMenu = 0;
-      }
-      IsFocused = false;
-    }
-
-    if (FadeAnimation.IsIn()) State = Shown;
-    if (FadeAnimation.IsOut()) State = Hidden;
-
-    if (IsFocused) {
-      MessageItems->Update(dt);
-      MessageItems->UpdateInput(dt);
-      ChoiceItems->Update(dt);
-      ChoiceItems->UpdateInput(dt);
-    }
-
-    if (GetFlag(SF_SAVEICON)) {
-      LoadingStarsFadeAnimation.Update(dt);
-      for (SysMesBoxStar& star : LoadingStars) {
-        star.Angle += star.RotationSpeed;
-      }
+  if (State != Hidden && GetFlag(SF_SAVEICON)) {
+    LoadingStarsFadeAnimation.Update(dt);
+    for (SysMesBoxStar& star : LoadingStars) {
+      star.Angle += star.RotationSpeed;
     }
   }
 }
@@ -179,43 +139,6 @@ void SysMesBox::Render() {
       Renderer->DrawSprite(LoadingStar, dest, {1.0f, 1.0f, 1.0f, alpha});
     }
   }
-}
-
-void SysMesBox::Init() {
-  ChoiceMade = false;
-  MessageCount = 0;
-  ChoiceCount = 0;
-
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
-  FadeAnimation.Direction = AnimationDirection::In;
-  FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-}
-
-void SysMesBox::AddMessage(Vm::BufferOffsetContext ctx) {
-  Impacto::Vm::Sc3VmThread dummy;
-  dummy.IpOffset = ctx.IpOffset;
-  dummy.ScriptBufferId = ctx.BufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
-  Messages[MessageCount] =
-      TextLayoutPlainLine(&dummy, 255, *Profile::Dialogue::DialogueFont,
-                          TextFontSize, Profile::Dialogue::ColorTable[0], 1.0f,
-                          glm::vec2(TextX, 0.0f), TextAlignment::Left);
-  MessageWidths[MessageCount] = GetTextWidth(Messages[MessageCount]);
-  MessageCount++;
-}
-
-void SysMesBox::AddChoice(Vm::BufferOffsetContext ctx) {
-  Impacto::Vm::Sc3VmThread dummy;
-  dummy.IpOffset = ctx.IpOffset;
-  dummy.ScriptBufferId = ctx.BufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
-  Choices[ChoiceCount] =
-      TextLayoutPlainLine(&dummy, 255, *Profile::Dialogue::DialogueFont,
-                          TextFontSize, Profile::Dialogue::ColorTable[0], 1.0f,
-                          glm::vec2(TextX, 0.0f), TextAlignment::Left);
-  ChoiceWidths[ChoiceCount] = GetTextWidth(Choices[ChoiceCount]);
-  ChoiceCount++;
 }
 
 }  // namespace CHLCC

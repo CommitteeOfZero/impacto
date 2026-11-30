@@ -1,10 +1,10 @@
 #pragma once
 
 #include "menu.h"
-#include "../vm/vm.h"
-#include "../text/text.h"
 #include "../ui/widgets/group.h"
+#include "../ui/widgets/button.h"
 #include "../game.h"
+#include "../text/textpage.h"
 
 #include <map>
 #include <memory>
@@ -15,19 +15,20 @@ namespace UI {
 
 class SysMesBox : public Menu {
  public:
+  SysMesBox();
   virtual ~SysMesBox() = default;
 
   virtual void Show() override;
   virtual void Hide() override;
   virtual void Update(float dt) override;
+  virtual void UpdateInput(float dt) override;
   virtual void Render() override;
 
-  virtual void Init() override;
-  virtual void AddMessage(Vm::BufferOffsetContext str);
+  void AddMessage(Vm::BufferOffsetContext str);
   virtual void AddChoice(Vm::BufferOffsetContext str);
 
-  int MessageCount;
-  int ChoiceCount;
+  int MessageCount = 0;
+  int ChoiceCount = 0;
 
   using SysMesBoxCreator = auto (*)() -> SysMesBox*;
   static inline SysMesBoxCreator Factory = nullptr;
@@ -40,6 +41,11 @@ class SysMesBox : public Menu {
   static void Pop(uint32_t id);
 
  protected:
+  virtual void ChoiceItemOnClick(UI::Widgets::Button* target);
+
+  virtual void AddMessageItems() = 0;
+  virtual void AddChoiceItems() = 0;
+
   std::unique_ptr<Widgets::Group> MessageItems;
   std::unique_ptr<Widgets::Group> ChoiceItems;
 

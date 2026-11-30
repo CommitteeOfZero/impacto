@@ -22,20 +22,11 @@ using namespace Impacto::Profile::CC::SysMesBox;
 using namespace Impacto::Vm::Interface;
 
 void SysMesBox::ChoiceItemOnClick(Button* target) {
-  ScrWork[SW_SYSSEL] = target->Id;
+  UI::SysMesBox::ChoiceItemOnClick(target);
   Audio::PlayInGroup(Audio::ACG_SE, "sysse", 2, false, 0);
-  ChoiceMade = true;
 }
 
-void SysMesBox::Show() {
-  MessageItems = std::make_unique<Widgets::Group>(this);
-  ChoiceItems = std::make_unique<Widgets::Group>(this);
-
-  Sprite nullSprite = Sprite();
-  nullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
-
-  auto onClick = [this](auto* btn) { return ChoiceItemOnClick(btn); };
-
+void SysMesBox::AddMessageItems() {
   float textBeginY = (TextMiddleY - TextMarginY * MessageCount) / 2.0f;
   float maxWidth = FLT_MIN;
   for (int i = 0; i < MessageCount; i++) {
@@ -52,6 +43,11 @@ void SysMesBox::Show() {
 
     MessageItems->Add(message, FDIR_DOWN);
   }
+}
+
+void SysMesBox::AddChoiceItems() {
+  const Sprite nullSprite;
+  const auto onClick = [this](auto* btn) { return ChoiceItemOnClick(btn); };
 
   if (ChoiceCount == 1) {
     WidgetOK =
@@ -78,60 +74,30 @@ void SysMesBox::Show() {
     WidgetNo->OnClickHandler = onClick;
     ChoiceItems->Add(WidgetNo, FDIR_LEFT);
   }
-
-  FadeAnimation.StartIn();
-  MessageItems->Show();
-  MessageItems->HasFocus = false;
-  if (ChoiceCount != 0) ChoiceItems->Show();
-  State = Showing;
-
-  if (UI::FocusedMenu != 0) {
-    LastFocusedMenu = UI::FocusedMenu;
-    LastFocusedMenu->IsFocused = false;
-  }
-  IsFocused = true;
-  UI::FocusedMenu = this;
-}
-
-void SysMesBox::Hide() {
-  FadeAnimation.StartOut();
-  State = Hiding;
-  if (LastFocusedMenu != 0) {
-    UI::FocusedMenu = LastFocusedMenu;
-    LastFocusedMenu->IsFocused = true;
-  } else {
-    UI::FocusedMenu = 0;
-  }
-  IsFocused = false;
 }
 
 void SysMesBox::UpdateInput(float dt) {
   if (!IsFocused) return;
 
   const auto* const prevSelected = CurrentlyFocusedElement;
-  Menu::UpdateInput(dt);
-  ChoiceItems->UpdateInput(dt);
+  UI::SysMesBox::UpdateInput(dt);
   if (CurrentlyFocusedElement && prevSelected != CurrentlyFocusedElement) {
     Audio::PlayInGroup(Audio::ACG_SE, "sysse", 1, false, 0.0f);
   }
 }
 
 void SysMesBox::Update(float dt) {
-  UpdateInput(dt);
-
-  FadeAnimation.Update(dt);
+  UI::SysMesBox::Update(dt);
 
   if (State == Hiding) {
     BoxAnimCount = FadeAnimation.Progress * ScrWork[SW_SYSMESANIMCTF];
     if (BoxAnimCount <= 0.0f) {
       BoxAnimCount = 0.0f;
-      State = Hidden;
     }
   } else if (State == Showing) {
     BoxAnimCount = FadeAnimation.Progress * ScrWork[SW_SYSMESANIMCTF];
     if (BoxAnimCount >= ScrWork[SW_SYSMESANIMCTF]) {
       BoxAnimCount = (float)ScrWork[SW_SYSMESANIMCTF];
-      State = Shown;
     }
   }
 
@@ -185,13 +151,6 @@ void SysMesBox::Update(float dt) {
           glm::vec4(1.0f, 1.0f, 1.0f, WidgetsAlphaMultiplier * offsetProgress);
     }
   }
-
-  if (State != Hidden) {
-    if (IsFocused) {
-      MessageItems->Update(dt);
-      ChoiceItems->Update(dt);
-    }
-  }
 }
 
 void SysMesBox::Render() {
@@ -221,50 +180,6 @@ void SysMesBox::Render() {
     MessageItems->Render();
 
     ChoiceItems->Render();
-  }
-}
-
-void SysMesBox::Init() {
-  ChoiceMade = false;
-  MessageCount = 0;
-  ChoiceCount = 0;
-
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
-  FadeAnimation.Direction = AnimationDirection::In;
-  FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-}
-
-void SysMesBox::AddMessage(Vm::BufferOffsetContext ctx) {
-  Impacto::Vm::Sc3VmThread dummy;
-  dummy.IpOffset = ctx.IpOffset;
-  dummy.ScriptBufferId = ctx.BufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
-
-  Messages[MessageCount] =
-      TextLayoutPlainLine(&dummy, 255, *Profile::Dialogue::DialogueFont,
-                          TextFontSize, Profile::Dialogue::ColorTable[0], 1.0f,
-                          glm::vec2(TextX, 0.0f), TextAlignment::Left);
-  MessageWidths[MessageCount] = GetTextWidth(Messages[MessageCount]);
-  MessageCount++;
-}
-
-void SysMesBox::AddChoice(Vm::BufferOffsetContext ctx) {
-  Impacto::Vm::Sc3VmThread dummy;
-  dummy.IpOffset = ctx.IpOffset;
-  dummy.ScriptBufferId = ctx.BufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
-  Choices[ChoiceCount] =
-      TextLayoutPlainLine(&dummy, 255, *Profile::Dialogue::DialogueFont,
-                          TextFontSize, Profile::Dialogue::ColorTable[0], 1.0f,
-                          glm::vec2(TextX, 0.0f), TextAlignment::Left);
-  if (!Choices[ChoiceCount].empty()) {
-    float mesLen = 0.0f;
-    for (size_t i = 0; i < Choices[ChoiceCount].size(); i++) {
-      mesLen += Choices[ChoiceCount][i].DestRect.Width;
-    }
-    ChoiceWidths[ChoiceCount] = mesLen;
-    ChoiceCount++;
   }
 }
 

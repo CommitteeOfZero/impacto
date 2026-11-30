@@ -16,20 +16,7 @@ using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile::SysMesBox;
 using namespace Impacto::Profile::Darling::SysMesBox;
 
-void SysMesBox::ChoiceItemOnClick(Button* target) {
-  ScrWork[SW_SYSSEL] = target->Id;
-  ChoiceMade = true;
-}
-
-void SysMesBox::Show() {
-  MessageItems = std::make_unique<Widgets::Group>(this);
-  ChoiceItems = std::make_unique<Widgets::Group>(this);
-
-  Sprite nullSprite = Sprite();
-  nullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
-
-  auto onClick = [this](auto* btn) { return ChoiceItemOnClick(btn); };
-
+void SysMesBox::AddMessageItems() {
   float diff = 0.0f;
   float maxWidth = FLT_MIN;
   for (int i = 0; i < MessageCount; i++) {
@@ -53,6 +40,17 @@ void SysMesBox::Show() {
 
     MessageItems->Add(message, FDIR_DOWN);
   }
+}
+
+void SysMesBox::AddChoiceItems() {
+  const Sprite nullSprite;
+  const auto onClick = [this](auto* btn) { return ChoiceItemOnClick(btn); };
+
+  float maxWidth = FLT_MIN;
+  for (int i = 0; i < MessageCount; i++) {
+    if (maxWidth < MessageWidths[i]) maxWidth = MessageWidths[i];
+  }
+  if (maxWidth < BoxMinimumWidth) maxWidth = BoxMinimumWidth;
 
   float totalChoiceWidth = 0.0f;
   for (int i = 0; i < ChoiceCount; i++) {
@@ -66,7 +64,7 @@ void SysMesBox::Show() {
   float tempChoiceX = ChoiceX;
 
   for (int i = 0; i < ChoiceCount; i++) {
-    diff = Choices[i][0].Position.x - tempChoiceX;
+    float diff = Choices[i][0].Position.x - tempChoiceX;
     for (ProcessedTextGlyph& glyph : Choices[i]) {
       glyph.MoveTo({glyph.Position.x - diff, ChoiceY});
     }
@@ -83,47 +81,6 @@ void SysMesBox::Show() {
     ChoiceItems->Add(choice, FDIR_LEFT);
 
     tempChoiceX += ChoiceWidths[i] + ChoicePadding;
-  }
-
-  FadeAnimation.StartIn();
-  MessageItems->Show();
-  MessageItems->HasFocus = false;
-  if (ChoiceCount != 0) ChoiceItems->Show();
-  State = Showing;
-
-  if (UI::FocusedMenu != 0) {
-    LastFocusedMenu = UI::FocusedMenu;
-    LastFocusedMenu->IsFocused = false;
-  }
-  IsFocused = true;
-  UI::FocusedMenu = this;
-}
-
-void SysMesBox::Hide() {
-  FadeAnimation.StartOut();
-  State = Hiding;
-  if (LastFocusedMenu != 0) {
-    UI::FocusedMenu = LastFocusedMenu;
-    LastFocusedMenu->IsFocused = true;
-  } else {
-    UI::FocusedMenu = 0;
-  }
-  IsFocused = false;
-}
-
-void SysMesBox::Update(float dt) {
-  UpdateInput(dt);
-
-  FadeAnimation.Update(dt);
-  if (State != Hidden) {
-    if (FadeAnimation.IsIn()) State = Shown;
-    if (FadeAnimation.IsOut()) State = Hidden;
-
-    if (IsFocused) {
-      MessageItems->Update(dt);
-      ChoiceItems->Update(dt);
-      ChoiceItems->UpdateInput(dt);
-    }
   }
 }
 
@@ -154,41 +111,6 @@ void SysMesBox::Render() {
   MessageItems->Render();
   ChoiceItems->Tint.a = FadeAnimation.Progress;
   ChoiceItems->Render();
-}
-
-void SysMesBox::Init() {
-  ChoiceMade = false;
-  MessageCount = 0;
-  ChoiceCount = 0;
-
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
-  FadeAnimation.Direction = AnimationDirection::In;
-  FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-}
-
-void SysMesBox::AddMessage(Vm::BufferOffsetContext ctx) {
-  Impacto::Vm::Sc3VmThread dummy;
-  dummy.IpOffset = ctx.IpOffset;
-  dummy.ScriptBufferId = ctx.BufferId;
-  Messages[MessageCount] =
-      TextLayoutPlainLine(&dummy, 255, *Profile::Dialogue::DialogueFont,
-                          TextFontSize, Profile::Dialogue::ColorTable[0], 1.0f,
-                          glm::vec2(TextX, 0.0f), TextAlignment::Left);
-  MessageWidths[MessageCount] = GetTextWidth(Messages[MessageCount]);
-  MessageCount++;
-}
-
-void SysMesBox::AddChoice(Vm::BufferOffsetContext ctx) {
-  Impacto::Vm::Sc3VmThread dummy;
-  dummy.IpOffset = ctx.IpOffset;
-  dummy.ScriptBufferId = ctx.BufferId;
-  Choices[ChoiceCount] =
-      TextLayoutPlainLine(&dummy, 255, *Profile::Dialogue::DialogueFont,
-                          TextFontSize, Profile::Dialogue::ColorTable[0], 1.0f,
-                          glm::vec2(TextX, 0.0f), TextAlignment::Left);
-  ChoiceWidths[ChoiceCount] = GetTextWidth(Choices[ChoiceCount]);
-  ChoiceCount++;
 }
 
 }  // namespace Darling
