@@ -145,20 +145,24 @@ void HelpMenu::Render() {
 
   if (OpenedAsDirect) CommonMenu::DrawBgSprite<false>(State, FadeAnimation);
 
-  if (PreviousPage != -1) {
-    Renderer->DrawSprite(ManualPages[PreviousPage], glm::vec2(0.0f, 0.0f),
-                         glm::vec4{1.0f});
+  if (!ManualPages.empty()) {
+    // If the help menu is managed by the overlay, there are 0 manual pages
 
-    transition = NextPageAnimation.Progress;
-    topLeftX = IsGoingNext ? NextPageAnimation.Progress * 1920.0f - 1920.0f
-                           : (1.0f - NextPageAnimation.Progress) * 1920.0f;
-    Renderer->DrawSprite(ManualPages[CurrentPage], glm::vec2(topLeftX, 0.0f),
-                         glm::vec4{glm::vec3{1.0f}, transition});
-  } else {
-    topLeftX =
-        (OpenedAsDirect ? 1.0f : transition) * 32 * 200 * 0.0625f - 400.0f;
-    Renderer->DrawSprite(ManualPages[CurrentPage], glm::vec2(topLeftX, 0.0f),
-                         glm::vec4{glm::vec3{1.0f}, transition});
+    if (PreviousPage != -1) {
+      Renderer->DrawSprite(ManualPages[PreviousPage], glm::vec2(0.0f, 0.0f),
+                           glm::vec4{1.0f});
+
+      transition = NextPageAnimation.Progress;
+      topLeftX = IsGoingNext ? NextPageAnimation.Progress * 1920.0f - 1920.0f
+                             : (1.0f - NextPageAnimation.Progress) * 1920.0f;
+      Renderer->DrawSprite(ManualPages[CurrentPage], glm::vec2(topLeftX, 0.0f),
+                           glm::vec4{glm::vec3{1.0f}, transition});
+    } else {
+      topLeftX =
+          (OpenedAsDirect ? 1.0f : transition) * 32 * 200 * 0.0625f - 400.0f;
+      Renderer->DrawSprite(ManualPages[CurrentPage], glm::vec2(topLeftX, 0.0f),
+                           glm::vec4{glm::vec3{1.0f}, transition});
+    }
   }
 
   if (ScrWork[SW_SYSSUBMENUNO] == 11) {
