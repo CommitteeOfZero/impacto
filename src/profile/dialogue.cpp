@@ -220,6 +220,8 @@ void Configure() {
   TipsMessageModeIdx = EnsureGetMember<size_t>("TipsMessageModeIdx");
   TryGetMember<int>("TipsColorIndex", TipsColorIndex);
 
+  SystemMesMessageModeIdx = EnsureGetMember<size_t>("SystemMesMessageModeIdx");
+
   AutoIconCurrentType =
       TryGetMember<AutoIconDisplay::AutoIconType>("AutoIconCurrentType")
           .value_or(AutoIconDisplay::AutoIconType::None);

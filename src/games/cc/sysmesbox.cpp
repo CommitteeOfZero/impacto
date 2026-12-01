@@ -31,13 +31,15 @@ void SysMesBox::AddMessageItems() {
   const float maxWidth =
       Messages.empty()
           ? 0.0f
-          : std::ranges::max(Messages, std::less<float>(), &Item::Width).Width;
+          : std::ranges::max(Messages, std::less<float>(), [](const auto& el) {
+              return el.Bounds.Width;
+            }).Bounds.Width;
 
   for (size_t i = 0; i < Messages.size(); i++) {
-    if (Messages[i].Text.empty()) continue;
+    if (Messages[i].Glyphs.empty()) continue;
 
     Label* const message = new Label(
-        Messages[i].Text,
+        Messages[i].Glyphs,
         {(TextX - maxWidth) / 2.0f, textBeginY + (TextLineHeight * i)},
         RendererOutlineMode::Full);
 

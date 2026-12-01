@@ -50,15 +50,9 @@ class SysMesBox : public Menu {
   std::unique_ptr<Widgets::Group> ChoiceItems;
 
   float BoxOpacity;
-  struct Item {
-    Item(std::vector<ProcessedTextGlyph>&& text)
-        : Text(std::move(text)), Width(GetTextWidth(Text)) {}
 
-    std::vector<ProcessedTextGlyph> Text;
-    float Width = 0.0f;
-  };
-  std::vector<Item> Messages;
-  std::vector<Item> Choices;
+  std::vector<TextPage> Messages;
+  std::vector<TextPage> Choices;
   float ChoiceX = 0.0f;
 
   Animation FadeAnimation;

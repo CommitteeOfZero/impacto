@@ -24,7 +24,7 @@ void SysMesBox::AddMessageItems() {
   const float textBeginY = TextMiddleY - (TextMarginY * (4 + Messages.size()));
   for (size_t i = 0; i < Messages.size(); i++) {
     Label* const message =
-        new Label(Messages[i].Text, {0.0f, textBeginY + i * TextLineHeight},
+        new Label(Messages[i].Glyphs, {0.0f, textBeginY + i * TextLineHeight},
                   RendererOutlineMode::None);
 
     MessageItems->Add(message, FDIR_DOWN);
@@ -231,7 +231,7 @@ void SysMesBox::Render() {
 
 void SysMesBox::AddChoice(Vm::BufferOffsetContext ctx) {
   // No text based choices in R;NE
-  Choices.emplace_back(std::vector<ProcessedTextGlyph>());
+  Choices.emplace_back(TextPage());
 }
 
 }  // namespace RNE

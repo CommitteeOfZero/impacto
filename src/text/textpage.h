@@ -20,6 +20,7 @@ struct RubyChunk {
 
 class TextPage {
  public:
+  TextPage() = default;
   virtual ~TextPage() = default;
 
   virtual void Clear();
@@ -30,6 +31,8 @@ class TextPage {
   virtual void Render(float alpha, Fonts::RendererOutlineMode outlineMode =
                                        Fonts::RendererOutlineMode::Full);
 
+  virtual RectF SetBounds();
+
   std::vector<RubyChunk> RubyChunks;
   std::vector<ProcessedTextGlyph> Glyphs;
 
@@ -39,10 +42,6 @@ class TextPage {
   float CurrentLineTopMargin = 0.0f;
 
  protected:
-  TextPage() = default;
-
-  virtual RectF SetBounds();
-
   size_t LastLineStart = 0;
 };
 

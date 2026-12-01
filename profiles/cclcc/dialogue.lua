@@ -11,6 +11,7 @@ root.Sprites["ADVBoxMask"] = {
 local waitIconPos = { X = 1583, Y = 907 };
 
 root.Dialogue = {
+    SystemMesMessageModeIdx = 8,
     TipsMessageModeIdx = 7,
     TipsColorIndex = 10,
     REVMessageModeIdx = 9,

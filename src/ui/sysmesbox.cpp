@@ -1,6 +1,7 @@
 #include "sysmesbox.h"
 
 #include "widgets/label.h"
+#include "../text/textparser.h"
 #include "../profile/ui/sysmesbox.h"
 #include "../profile/scriptvars.h"
 
@@ -12,8 +13,8 @@ using namespace Impacto::UI::Widgets;
 using namespace Impacto::Profile::ScriptVars;
 
 SysMesBox::SysMesBox() {
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  FadeAnimation.DurationIn = Profile::SysMesBox::FadeInDuration;
+  FadeAnimation.DurationOut = Profile::SysMesBox::FadeOutDuration;
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
 }
@@ -74,10 +75,7 @@ void SysMesBox::AddMessage(Vm::BufferOffsetContext ctx) {
   dummy.ScriptBufferId = ctx.BufferId;
   dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
 
-  Messages.emplace_back(
-      TextLayoutPlainLine(&dummy, 255, *Profile::Dialogue::DialogueFont,
-                          TextFontSize, Profile::Dialogue::ColorTable[0], 1.0f,
-                          glm::vec2(TextX, 0.0f), TextAlignment::Left));
+  SystemMessageTextParserInst.ParseString(Messages.emplace_back(), &dummy);
 }
 
 void SysMesBox::AddChoice(Vm::BufferOffsetContext ctx) {
@@ -86,11 +84,8 @@ void SysMesBox::AddChoice(Vm::BufferOffsetContext ctx) {
   dummy.ScriptBufferId = ctx.BufferId;
   dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
 
-  Choices.emplace_back(
-      TextLayoutPlainLine(&dummy, 255, *Profile::Dialogue::DialogueFont,
-                          TextFontSize, Profile::Dialogue::ColorTable[0], 1.0f,
-                          glm::vec2(TextX, 0.0f), TextAlignment::Left));
-  if (Choices.back().Text.empty()) {
+  SystemMessageTextParserInst.ParseString(Choices.emplace_back(), &dummy);
+  if (Choices.back().Glyphs.empty()) {
     Choices.pop_back();
   }
 }

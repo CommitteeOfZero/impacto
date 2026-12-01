@@ -723,4 +723,67 @@ void TipsTextParser::ParseString(TipsPage& page, Vm::Sc3VmThread* string) {
   RubyChunks.swap(page.RubyChunks);
 }
 
+void SystemMessageTextParser::ParseString(Vm::Sc3VmThread* string) {
+  using TokenParserProc = auto (TextParser::*)(const StringToken&)->void;
+  constexpr static auto tokenParserLUT = []() {
+    magic_enum::containers::array<StringTokenType, TokenParserProc> lut;
+    lut.fill(nullptr);
+
+    lut[STT_LineBreak] =
+        &SystemMessageTextParser::ParseStringToken<STT_LineBreak>;
+    lut[STT_SetColor] =
+        &SystemMessageTextParser::ParseStringToken<STT_SetColor>;
+    lut[STT_RubyBaseStart] =
+        &SystemMessageTextParser::ParseStringToken<STT_RubyBaseStart>;
+    lut[STT_RubyTextStart] =
+        &SystemMessageTextParser::ParseStringToken<STT_RubyTextStart>;
+    lut[STT_RubyTextEnd] =
+        &SystemMessageTextParser::ParseStringToken<STT_RubyTextEnd>;
+    lut[STT_SetFontSize] =
+        &SystemMessageTextParser::ParseStringToken<STT_SetFontSize>;
+    lut[STT_CenterText] =
+        &SystemMessageTextParser::ParseStringToken<STT_CenterText>;
+    lut[STT_SetTopMargin] =
+        &SystemMessageTextParser::ParseStringToken<STT_SetTopMargin>;
+    lut[STT_SetLeftMargin] =
+        &SystemMessageTextParser::ParseStringToken<STT_SetLeftMargin>;
+    lut[STT_RubyCenterPerCharacter] =
+        &SystemMessageTextParser::ParseStringToken<STT_RubyCenterPerCharacter>;
+    lut[STT_AltLineBreak] =
+        &SystemMessageTextParser::ParseStringToken<STT_LineBreak>;
+    lut[STT_Character] =
+        &SystemMessageTextParser::ParseStringToken<STT_Character>;
+
+    return lut;
+  }();
+
+  CurrentColors = ColorTable[0];
+
+  StringToken token;
+  do {
+    token.Read(string);
+    const TokenParserProc parser = tokenParserLUT[token.Type];
+    if (parser != nullptr) std::invoke(parser, this, token);
+  } while (token.Type != STT_EndOfString);
+
+  FinishLine(Glyphs.size());
+}
+
+void SystemMessageTextParser::ParseString(TextPage& page,
+                                          Vm::Sc3VmThread* string) {
+  Reset();
+  Glyphs.swap(page.Glyphs);
+  RubyChunks.swap(page.RubyChunks);
+
+  ModeInfo = TextModesInfo[SystemMesMessageModeIdx];
+  FontSize = ModeInfo.TextGlyphSize.y;
+
+  ParseString(string);
+
+  Glyphs.swap(page.Glyphs);
+  RubyChunks.swap(page.RubyChunks);
+
+  page.SetBounds();
+}
+
 }  // namespace Impacto

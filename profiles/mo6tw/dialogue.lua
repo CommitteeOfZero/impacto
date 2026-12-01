@@ -24,6 +24,7 @@ root.Sprites["ADVBoxDecoration"] = {
 };
 
 root.Dialogue = {
+    SystemMesMessageModeIdx = 8,
     TipsMessageModeIdx = 7,
     TipsColorIndex = 0,
     REVMessageModeIdx = 9,
