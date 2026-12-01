@@ -27,9 +27,6 @@ class SysMesBox : public Menu {
   void AddMessage(Vm::BufferOffsetContext str);
   virtual void AddChoice(Vm::BufferOffsetContext str);
 
-  int MessageCount = 0;
-  int ChoiceCount = 0;
-
   using SysMesBoxCreator = auto (*)() -> SysMesBox*;
   static inline SysMesBoxCreator Factory = nullptr;
   static inline Game::DrawComponentType DrawType =
@@ -39,6 +36,9 @@ class SysMesBox : public Menu {
   static SysMesBox* Current(uint32_t id);
   static SysMesBox* Push(uint32_t id);
   static void Pop(uint32_t id);
+
+  size_t GetMessageCount() const { return Messages.size(); }
+  size_t GetChoiceCount() const { return Choices.size(); }
 
  protected:
   virtual void ChoiceItemOnClick(UI::Widgets::Button* target);
@@ -50,10 +50,15 @@ class SysMesBox : public Menu {
   std::unique_ptr<Widgets::Group> ChoiceItems;
 
   float BoxOpacity;
-  std::array<std::vector<ProcessedTextGlyph>, 8> Messages;
-  std::array<float, 8> MessageWidths;
-  std::array<std::vector<ProcessedTextGlyph>, 8> Choices;
-  std::array<float, 8> ChoiceWidths;
+  struct Item {
+    Item(std::vector<ProcessedTextGlyph>&& text)
+        : Text(std::move(text)), Width(GetTextWidth(Text)) {}
+
+    std::vector<ProcessedTextGlyph> Text;
+    float Width = 0.0f;
+  };
+  std::vector<Item> Messages;
+  std::vector<Item> Choices;
   float ChoiceX = 0.0f;
 
   Animation FadeAnimation;

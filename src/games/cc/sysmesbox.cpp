@@ -27,17 +27,17 @@ void SysMesBox::ChoiceItemOnClick(Button* target) {
 }
 
 void SysMesBox::AddMessageItems() {
-  float textBeginY = (TextMiddleY - TextMarginY * MessageCount) / 2.0f;
-  float maxWidth = FLT_MIN;
-  for (int i = 0; i < MessageCount; i++) {
-    if (maxWidth < MessageWidths[i]) maxWidth = MessageWidths[i];
-  }
+  const float textBeginY = (TextMiddleY - TextMarginY * Messages.size()) / 2.0f;
+  const float maxWidth =
+      Messages.empty()
+          ? 0.0f
+          : std::ranges::max(Messages, std::less<float>(), &Item::Width).Width;
 
-  for (int i = 0; i < MessageCount; i++) {
-    if (Messages[i].empty()) continue;
+  for (size_t i = 0; i < Messages.size(); i++) {
+    if (Messages[i].Text.empty()) continue;
 
-    Label* message = new Label(
-        Messages[i],
+    Label* const message = new Label(
+        Messages[i].Text,
         {(TextX - maxWidth) / 2.0f, textBeginY + (TextLineHeight * i)},
         RendererOutlineMode::Full);
 
@@ -49,7 +49,7 @@ void SysMesBox::AddChoiceItems() {
   const Sprite nullSprite;
   const auto onClick = [this](auto* btn) { return ChoiceItemOnClick(btn); };
 
-  if (ChoiceCount == 1) {
+  if (Choices.size() == 1) {
     WidgetOK =
         new Button(0, ButtonOK, ButtonOKHighlighted, nullSprite,
                    glm::vec2(ButtonOKCenterPosX - (ButtonOK.Bounds.Width / 2),
@@ -58,7 +58,7 @@ void SysMesBox::AddChoiceItems() {
     WidgetOK->OnClickHandler = onClick;
     ChoiceItems->Add(WidgetOK, FDIR_RIGHT);
 
-  } else if (ChoiceCount == 2) {
+  } else if (Choices.size() == 2) {
     WidgetYes = new Button(
         0, ButtonYes, ButtonYesHighlighted, nullSprite,
         glm::vec2(ButtonYesCenterPosX - (ButtonYes.Bounds.Width / 2),
@@ -97,16 +97,16 @@ void SysMesBox::Update(float dt) {
   } else if (State == Showing) {
     BoxAnimCount = FadeAnimation.Progress * ScrWork[SW_SYSMESANIMCTF];
     if (BoxAnimCount >= ScrWork[SW_SYSMESANIMCTF]) {
-      BoxAnimCount = (float)ScrWork[SW_SYSMESANIMCTF];
+      BoxAnimCount = static_cast<float>(ScrWork[SW_SYSMESANIMCTF]);
     }
   }
 
-  ScrWork[SW_SYSMESANIMCTCUR] = (int)std::floor(BoxAnimCount);
+  ScrWork[SW_SYSMESANIMCTCUR] = static_cast<int>(BoxAnimCount);
 
-  float animationProgress = FadeAnimation.Progress * AnimationSpeed;
+  const float animationProgress = FadeAnimation.Progress * AnimationSpeed;
 
   if (animationProgress > SealSpriteCount) {
-    if (ChoiceCount == 2) {
+    if (Choices.size() == 2) {
       float offsetProgress =
           std::min(animationProgress - AnimationProgressWidgetsStartOffset,
                    ButtonYesAnimationProgressEnd);
@@ -137,7 +137,7 @@ void SysMesBox::Update(float dt) {
       } else {
         WidgetNo->Tint = glm::vec4(1.0f, 1.0f, 1.0f, 0.0f);
       }
-    } else if (ChoiceCount == 1) {
+    } else if (Choices.size() == 1) {
       float offsetProgress =
           (animationProgress - AnimationProgressWidgetsStartOffset);
       float scaleOk =
@@ -156,16 +156,18 @@ void SysMesBox::Update(float dt) {
 void SysMesBox::Render() {
   if (State == Hidden) return;
 
-  int animationFrame = (int)std::ceil(FadeAnimation.Progress * AnimationSpeed);
-  int totalSeals =
-      animationFrame > SealSpriteCount ? SealSpriteCount : animationFrame;
-  for (int i = 0; i < totalSeals; i++) {
-    float alpha = glm::clamp(
-        0.125f * ((FadeAnimation.Progress * AnimationSpeed) - i), 0.0f, 1.0f);
-    glm::vec4 col(1.0f, 1.0f, 1.0f, alpha);
-    float scale = (1.0f - alpha) + 1.0f;
-    float width = SumoSealSprites[i].Bounds.Width * scale;
-    float height = SumoSealSprites[i].Bounds.Height * scale;
+  const size_t animationFrame =
+      static_cast<size_t>(std::ceil(FadeAnimation.Progress * AnimationSpeed));
+  const size_t totalSeals = animationFrame > SealSpriteCount
+                                ? static_cast<size_t>(SealSpriteCount)
+                                : animationFrame;
+  for (size_t i = 0; i < totalSeals; i++) {
+    const float alpha = glm::clamp(
+        0.125f * (FadeAnimation.Progress * AnimationSpeed - i), 0.0f, 1.0f);
+    const glm::vec4 col(1.0f, 1.0f, 1.0f, alpha);
+    const float scale = (1.0f - alpha) + 1.0f;
+    const float width = SumoSealSprites[i].Bounds.Width * scale;
+    const float height = SumoSealSprites[i].Bounds.Height * scale;
     Renderer->DrawSprite(
         SumoSealSprites[i],
         RectF(SumoSealCenterPosX[i] - (width * 0.5f),

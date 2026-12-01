@@ -17,24 +17,25 @@ using namespace Impacto::Profile::SysMesBox;
 using namespace Impacto::Profile::Darling::SysMesBox;
 
 void SysMesBox::AddMessageItems() {
-  float diff = 0.0f;
-  float maxWidth = FLT_MIN;
-  for (int i = 0; i < MessageCount; i++) {
-    if (maxWidth < MessageWidths[i]) maxWidth = MessageWidths[i];
-  }
-  if (maxWidth < BoxMinimumWidth) maxWidth = BoxMinimumWidth;
+  const float maxWidth =
+      Messages.empty() ? BoxMinimumWidth
+                       : std::max(BoxMinimumWidth,
+                                  std::ranges::max(Messages, std::less<float>(),
+                                                   &Item::Width)
+                                      .Width);
 
-  for (int i = 0; i < MessageCount; i++) {
-    if (Messages[i].empty()) continue;
+  for (size_t i = 0; i < Messages.size(); i++) {
+    if (Messages[i].Text.empty()) continue;
 
-    diff = Messages[i][0].Position.x - (TextX - (maxWidth / 2.0f));
-    for (ProcessedTextGlyph& glyph : Messages[i]) {
+    const float diff =
+        Messages[i].Text.front().Position.x - (TextX - (maxWidth / 2.0f));
+    for (ProcessedTextGlyph& glyph : Messages[i].Text) {
       glyph.MoveTo(
           {glyph.Position.x - diff, TextMiddleY + (i * TextLineHeight)});
     }
 
-    Label* message =
-        new Label(Messages[i],
+    Label* const message =
+        new Label(Messages[i].Text,
                   {TextX - maxWidth / 2.0f, TextMiddleY + i * TextLineHeight},
                   RendererOutlineMode::Full);
 
@@ -46,56 +47,57 @@ void SysMesBox::AddChoiceItems() {
   const Sprite nullSprite;
   const auto onClick = [this](auto* btn) { return ChoiceItemOnClick(btn); };
 
-  float maxWidth = FLT_MIN;
-  for (int i = 0; i < MessageCount; i++) {
-    if (maxWidth < MessageWidths[i]) maxWidth = MessageWidths[i];
-  }
-  if (maxWidth < BoxMinimumWidth) maxWidth = BoxMinimumWidth;
+  float maxWidth = Messages.empty()
+                       ? BoxMinimumWidth
+                       : std::max(BoxMinimumWidth,
+                                  std::ranges::max(Messages, std::less<float>(),
+                                                   &Item::Width)
+                                      .Width);
 
-  float totalChoiceWidth = 0.0f;
-  for (int i = 0; i < ChoiceCount; i++) {
-    totalChoiceWidth += ChoiceWidths[i] + ChoicePadding;
-  }
-  if (maxWidth < totalChoiceWidth) maxWidth = totalChoiceWidth;
-  if (maxWidth < MinMaxMesWidth) maxWidth = MinMaxMesWidth;
+  const float totalChoiceWidth = std::accumulate(
+      Choices.begin(), Choices.end(), ChoicePadding * Choices.size(),
+      [](const float lhs, const Item& rhs) { return lhs + rhs.Width; });
+  maxWidth = std::max(maxWidth, std::max(totalChoiceWidth, MinMaxMesWidth));
 
   ChoiceX = (maxWidth / 2.0f) - totalChoiceWidth + ChoiceXBase;
 
   float tempChoiceX = ChoiceX;
 
-  for (int i = 0; i < ChoiceCount; i++) {
-    float diff = Choices[i][0].Position.x - tempChoiceX;
-    for (ProcessedTextGlyph& glyph : Choices[i]) {
+  for (size_t i = 0; i < Choices.size(); i++) {
+    const float diff = Choices[i].Text.front().Position.x - tempChoiceX;
+    for (ProcessedTextGlyph& glyph : Choices[i].Text) {
       glyph.MoveTo({glyph.Position.x - diff, ChoiceY});
     }
 
-    Button* choice = new Button(
-        i, nullSprite, nullSprite, SelectionHighlight,
-        glm::vec2(Choices[i][0].DestRect.X, Choices[i][0].DestRect.Y));
+    Button* const choice = new Button(
+        static_cast<int>(i), nullSprite, nullSprite, SelectionHighlight,
+        glm::vec2(Choices[i].Text.front().DestRect.X,
+                  Choices[i].Text.front().DestRect.Y));
 
-    choice->SetText(Choices[i], ChoiceWidths[i],
+    choice->SetText(Choices[i].Text, Choices[i].Width,
                     Profile::Dialogue::DefaultFontSize,
                     RendererOutlineMode::Full);
     choice->OnClickHandler = onClick;
 
     ChoiceItems->Add(choice, FDIR_LEFT);
 
-    tempChoiceX += ChoiceWidths[i] + ChoicePadding;
+    tempChoiceX += Choices[i].Width + ChoicePadding;
   }
 }
 
 void SysMesBox::Render() {
   if (State == Hidden) return;
 
-  glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
+  const glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
 
-  float maxWidth = FLT_MIN;
-  for (int i = 0; i < MessageCount; i++) {
-    if (maxWidth < MessageWidths[i]) maxWidth = MessageWidths[i];
-  }
-  if (maxWidth < BoxMinimumWidth) maxWidth = BoxMinimumWidth;
+  const float maxWidth =
+      Messages.empty() ? BoxMinimumWidth
+                       : std::max(BoxMinimumWidth,
+                                  std::ranges::max(Messages, std::less<float>(),
+                                                   &Item::Width)
+                                      .Width);
 
-  float leftStartX = BoxMiddleBaseX - (maxWidth / 2.0f);
+  const float leftStartX = BoxMiddleBaseX - (maxWidth / 2.0f);
   Renderer->DrawSprite(BoxPartLeft, glm::vec2(leftStartX, BoxY), col);
 
   BoxPartMiddle.BaseScale =

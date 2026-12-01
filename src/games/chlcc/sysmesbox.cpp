@@ -25,16 +25,17 @@ SysMesBox::SysMesBox() {
 }
 
 void SysMesBox::AddMessageItems() {
-  float maxWidth = MinHighlightWidth;
-  for (int i = 0; i < MessageCount; i++) {
-    maxWidth = std::max(maxWidth, MessageWidths[i]);
-  }
+  if (Messages.empty()) return;
 
-  for (int i = 0; i < MessageCount; i++) {
-    if (Messages[i].empty()) continue;
+  const float maxWidth = std::max(
+      MinHighlightWidth,
+      std::ranges::max(Messages, std::less<float>(), &Item::Width).Width);
 
-    Label* message =
-        new Label(Messages[i],
+  for (size_t i = 0; i < Messages.size(); i++) {
+    if (Messages[i].Text.empty()) continue;
+
+    Label* const message =
+        new Label(Messages[i].Text,
                   {TextX - maxWidth / 2.0f, TextMiddleY + i * TextLineHeight},
                   RendererOutlineMode::Full);
 
@@ -46,43 +47,44 @@ void SysMesBox::AddChoiceItems() {
   const Sprite nullSprite;
   const auto onClick = [this](auto* btn) { return ChoiceItemOnClick(btn); };
 
-  float maxWidth = MinHighlightWidth;
-  for (int i = 0; i < MessageCount; i++) {
-    maxWidth = std::max(maxWidth, MessageWidths[i]);
-  }
+  float maxWidth = Messages.empty()
+                       ? MinHighlightWidth
+                       : std::max(MinHighlightWidth,
+                                  std::ranges::max(Messages, std::less<float>(),
+                                                   &Item::Width)
+                                      .Width);
 
-  float totalChoiceWidth = 0.0f;
-  for (int i = 0; i < ChoiceCount; i++) {
-    totalChoiceWidth += ChoiceWidths[i] + ChoicePadding;
-  }
-  maxWidth = std::max(maxWidth, totalChoiceWidth);
-  maxWidth = std::max(maxWidth, MinMaxMesWidth);
+  const float totalChoiceWidth = std::accumulate(
+      Choices.begin(), Choices.end(), ChoicePadding * Choices.size(),
+      [](const float lhs, const Item& rhs) { return lhs + rhs.Width; });
+
+  maxWidth = std::max(maxWidth, std::max(totalChoiceWidth, MinMaxMesWidth));
 
   ChoiceX = (maxWidth / 2.0f) - totalChoiceWidth + ChoiceXBase;
 
   float tempChoiceX = ChoiceX;
 
-  float diff = 0.0f;
-  for (int i = 0; i < ChoiceCount; i++) {
-    diff = Choices[i][0].Position.x - tempChoiceX;
-    for (ProcessedTextGlyph& choice : Choices[i]) {
-      choice.MoveTo({choice.Position.x - diff, ChoiceY});
+  for (size_t i = 0; i < Choices.size(); i++) {
+    const float diff = Choices[i].Text.front().Position.x - tempChoiceX;
+    for (ProcessedTextGlyph& glyph : Choices[i].Text) {
+      glyph.MoveTo({glyph.Position.x - diff, ChoiceY});
     }
 
     Button* choice = new SystemMessageButton(
-        i, nullSprite, nullSprite, SelectionLeftPart, SelectionMiddlePart,
-        SelectionRightPart,
-        glm::vec2(Choices[i][0].DestRect.X, Choices[i][0].DestRect.Y));
+        static_cast<int>(i), nullSprite, nullSprite, SelectionLeftPart,
+        SelectionMiddlePart, SelectionRightPart,
+        glm::vec2(Choices[i].Text.front().DestRect.X,
+                  Choices[i].Text.front().DestRect.Y));
     choice->HighlightOffset = glm::vec2(HighlightXOffset, HighlightYOffset);
 
-    choice->SetText(Choices[i], ChoiceWidths[i],
+    choice->SetText(Choices[i].Text, Choices[i].Width,
                     Profile::Dialogue::DefaultFontSize,
                     RendererOutlineMode::Full);
     choice->OnClickHandler = onClick;
 
     ChoiceItems->Add(choice, FDIR_LEFT);
 
-    tempChoiceX += ChoiceWidths[i] + ChoicePadding;
+    tempChoiceX += Choices[i].Width + ChoicePadding;
   }
 }
 
@@ -110,13 +112,7 @@ void SysMesBox::Update(float dt) {
 void SysMesBox::Render() {
   if (State == Hidden) return;
 
-  glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
-
-  float maxWidth = FLT_MIN;
-  for (int i = 0; i < MessageCount; i++) {
-    if (maxWidth < MessageWidths[i]) maxWidth = MessageWidths[i];
-  }
-  if (maxWidth < MinMaxMesWidth) maxWidth = MinMaxMesWidth;
+  const glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
 
   Renderer->DrawSprite(Box, glm::vec2(BoxX, BoxY), col);
 
@@ -128,14 +124,14 @@ void SysMesBox::Render() {
   if (GetFlag(SF_SAVEICON)) {
     for (size_t i = 0; i < LoadingStars.size(); i++) {
       const SysMesBoxStar& star = LoadingStars[i];
-      glm::vec2 position =
+      const glm::vec2 position =
           LoadingStarsPosition + glm::vec2(LoadingStar.ScaledWidth() * i, 0.0f);
 
-      CornersQuad dest = LoadingStar.ScaledBounds()
-                             .RotateAroundCenter(star.Angle)
-                             .Translate(position);
+      const CornersQuad dest = LoadingStar.ScaledBounds()
+                                   .RotateAroundCenter(star.Angle)
+                                   .Translate(position);
 
-      float alpha = LoadingStarsFadeAnimation.Progress;
+      const float alpha = LoadingStarsFadeAnimation.Progress;
       Renderer->DrawSprite(LoadingStar, dest, {1.0f, 1.0f, 1.0f, alpha});
     }
   }

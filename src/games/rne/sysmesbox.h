@@ -33,7 +33,7 @@ class SysMesBox final : public UI::SysMesBox {
   float BoxProgressCount = 0.0f;
   float ButtonYesX = 0.0f;
   float ButtonRightX = 0.0f;
-  int TextStartCount = 0;
+  size_t TextStartCount = 0;
 };
 
 }  // namespace RNE

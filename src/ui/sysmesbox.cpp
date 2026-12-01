@@ -28,7 +28,7 @@ void SysMesBox::Show() {
   FadeAnimation.StartIn();
   MessageItems->Show();
   MessageItems->HasFocus = false;
-  if (ChoiceCount != 0) ChoiceItems->Show();
+  if (!Choices.empty()) ChoiceItems->Show();
   State = Showing;
 
   if (UI::FocusedMenu != nullptr) {
@@ -74,12 +74,10 @@ void SysMesBox::AddMessage(Vm::BufferOffsetContext ctx) {
   dummy.ScriptBufferId = ctx.BufferId;
   dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
 
-  Messages[MessageCount] =
+  Messages.emplace_back(
       TextLayoutPlainLine(&dummy, 255, *Profile::Dialogue::DialogueFont,
                           TextFontSize, Profile::Dialogue::ColorTable[0], 1.0f,
-                          glm::vec2(TextX, 0.0f), TextAlignment::Left);
-  MessageWidths[MessageCount] = GetTextWidth(Messages[MessageCount]);
-  MessageCount++;
+                          glm::vec2(TextX, 0.0f), TextAlignment::Left));
 }
 
 void SysMesBox::AddChoice(Vm::BufferOffsetContext ctx) {
@@ -87,14 +85,13 @@ void SysMesBox::AddChoice(Vm::BufferOffsetContext ctx) {
   dummy.IpOffset = ctx.IpOffset;
   dummy.ScriptBufferId = ctx.BufferId;
   dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
-  Choices[ChoiceCount] =
+
+  Choices.emplace_back(
       TextLayoutPlainLine(&dummy, 255, *Profile::Dialogue::DialogueFont,
                           TextFontSize, Profile::Dialogue::ColorTable[0], 1.0f,
-                          glm::vec2(TextX, 0.0f), TextAlignment::Left);
-
-  if (!Choices[ChoiceCount].empty()) {
-    ChoiceWidths[ChoiceCount] = GetTextWidth(Choices[ChoiceCount]);
-    ChoiceCount++;
+                          glm::vec2(TextX, 0.0f), TextAlignment::Left));
+  if (Choices.back().Text.empty()) {
+    Choices.pop_back();
   }
 }
 
