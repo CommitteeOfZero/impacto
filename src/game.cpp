@@ -121,6 +121,13 @@ void InitGameProfile() {
   Profile::Game::Configure();
   Profile::Patch::Configure();
 
+#ifdef SDL_PLATFORM_MACOS
+  // MacOS maximize button acts as a fullscreen button
+  SDL_SetWindowResizable(Window->SDLWindow, true);
+#else
+  SDL_SetWindowResizable(Window->SDLWindow, false);
+#endif
+
   Window->ApplyWindowSettings(true);
   Renderer->Init();
   Io::VfsInit();

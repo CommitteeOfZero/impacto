@@ -243,6 +243,14 @@ void ApplyCursorForFrame() {
   }
 }
 
+static float GetPixelDensity(SDL_Window* window = nullptr) {
+  SDL_DisplayID display =
+      window ? SDL_GetDisplayForWindow(window) : SDL_GetPrimaryDisplay();
+  const SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode(display);
+  float density = mode ? mode->pixel_density : 1.0f;
+  return density;
+}
+
 void BaseWindow::ToggleFullscreen() {
   if (UserConfig::GetActiveGame().empty()) return;
   auto& gameSettings = UserConfig::ActiveGameSettings();
@@ -314,6 +322,8 @@ RectF BaseWindow::GetScaledViewport() {
 
 void BaseWindow::RequestFauxBorderless() {
   // Simulate borderless by making window take up full size of the display
+  SDL_RestoreWindow(SDLWindow);
+
   SDL_Rect bounds = GetDisplayBounds(SDL_WINDOW_FULLSCREEN);
 #ifdef __APPLE__
   SDL_SetWindowBordered(SDLWindow, false);
@@ -341,8 +351,9 @@ bool BaseWindow::CreateSDLWindow(SDL_WindowFlags flags) {
   flags |= SDL_WINDOW_RESIZABLE;
 #endif
 
-  SDLWindow = SDL_CreateWindow("Impacto", config.ResolutionWidth,
-                               config.ResolutionHeight, flags);
+  SDLWindow = SDL_CreateWindow(
+      "Impacto", static_cast<int>(config.ResolutionWidth / GetPixelDensity()),
+      static_cast<int>(config.ResolutionHeight / GetPixelDensity()), flags);
 
   if (SDLWindow == NULL) {
     ImpLog(LogLevel::Error, LogChannel::General,
@@ -399,6 +410,7 @@ void BaseWindow::UpdateDisplayMode() {
       SDL_SetWindowFullscreen(SDLWindow, true);
     }
   } else {
+    SDL_RestoreWindow(SDLWindow);
     SDL_SetWindowBordered(SDLWindow, true);
     SDL_SetWindowFullscreen(SDLWindow, false);
     SDL_SetWindowSize(SDLWindow, LogicalWindowWidth, LogicalWindowHeight);
@@ -437,6 +449,10 @@ void BaseWindow::LoadSettings() {
       LogicalWindowWidth = static_cast<int>(Profile::Game::DesignWidth);
       LogicalWindowHeight = static_cast<int>(Profile::Game::DesignHeight);
     }
+    LogicalWindowWidth =
+        static_cast<int>(LogicalWindowWidth / GetPixelDensity(SDLWindow));
+    LogicalWindowHeight =
+        static_cast<int>(LogicalWindowHeight / GetPixelDensity(SDLWindow));
     WindowWidth = static_cast<int>(std::round(DpiScale * LogicalWindowWidth));
     WindowHeight = static_cast<int>(std::round(DpiScale * LogicalWindowHeight));
     CurrentMode = gameConfig.Display;
