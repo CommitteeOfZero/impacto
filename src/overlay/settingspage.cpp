@@ -105,7 +105,7 @@ static glm::ivec2 GetMaxRes(DisplayMode dispMode) {
       maxRes = *desktopMode;
     }
   }
-  return {maxRes.w, maxRes.h};
+  return {maxRes.w * maxRes.pixel_density, maxRes.h * maxRes.pixel_density};
 }
 
 static void ShowResolutionSettings(
