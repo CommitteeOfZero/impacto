@@ -31,11 +31,8 @@ void Configure() {
       CC::SysMesBox::Configure();
     }
 
-    TextFontSize = EnsureGetMember<float>("TextFontSize");
     TextMiddleY = EnsureGetMember<float>("TextMiddleY");
     TextX = EnsureGetMember<float>("TextX");
-    TextLineHeight = EnsureGetMember<float>("TextLineHeight");
-    TextMarginY = EnsureGetMember<float>("TextMarginY");
     AnimationSpeed = EnsureGetMember<float>("AnimationSpeed");
     FadeInDuration = EnsureGetMember<float>("FadeInDuration");
     FadeOutDuration = EnsureGetMember<float>("FadeOutDuration");

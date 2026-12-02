@@ -1,6 +1,7 @@
 #pragma once
 
 #include "menu.h"
+#include "../profile/dialogue.h"
 #include "../ui/widgets/group.h"
 #include "../ui/widgets/button.h"
 #include "../game.h"
@@ -45,6 +46,10 @@ class SysMesBox : public Menu {
 
   virtual void AddMessageItems() = 0;
   virtual void AddChoiceItems() = 0;
+
+  static const TextModeInfo& GetTextModeInfo() {
+    return TextModesInfo[Profile::Dialogue::SystemMesMessageModeIdx];
+  }
 
   std::unique_ptr<Widgets::Group> MessageItems;
   std::unique_ptr<Widgets::Group> ChoiceItems;

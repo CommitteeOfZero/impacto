@@ -33,12 +33,16 @@ void SysMesBox::AddMessageItems() {
         return el.Bounds.Width;
       }).Bounds.Width);
 
+  const TextModeInfo& textModeInfo = GetTextModeInfo();
+  const float lineHeight =
+      textModeInfo.LineSpacing + textModeInfo.TextGlyphSize.y;
+
   for (size_t i = 0; i < Messages.size(); i++) {
     if (Messages[i].Glyphs.empty()) continue;
 
     Label* const message =
         new Label(Messages[i].Glyphs,
-                  {TextX - maxWidth / 2.0f, TextMiddleY + i * TextLineHeight},
+                  {TextX - maxWidth / 2.0f, TextMiddleY + i * lineHeight},
                   RendererOutlineMode::Full);
 
     MessageItems->Add(message, FDIR_DOWN);

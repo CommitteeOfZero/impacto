@@ -27,7 +27,11 @@ void SysMesBox::ChoiceItemOnClick(Button* target) {
 }
 
 void SysMesBox::AddMessageItems() {
-  const float textBeginY = (TextMiddleY - TextMarginY * Messages.size()) / 2.0f;
+  const TextModeInfo& textModeInfo = GetTextModeInfo();
+  const float lineHeight =
+      textModeInfo.LineSpacing + textModeInfo.TextGlyphSize.y;
+
+  const float textBeginY = (TextMiddleY - lineHeight * Messages.size()) / 2.0f;
   const float maxWidth =
       Messages.empty()
           ? 0.0f
@@ -38,10 +42,10 @@ void SysMesBox::AddMessageItems() {
   for (size_t i = 0; i < Messages.size(); i++) {
     if (Messages[i].Glyphs.empty()) continue;
 
-    Label* const message = new Label(
-        Messages[i].Glyphs,
-        {(TextX - maxWidth) / 2.0f, textBeginY + (TextLineHeight * i)},
-        RendererOutlineMode::Full);
+    Label* const message =
+        new Label(Messages[i].Glyphs,
+                  {(TextX - maxWidth) / 2.0f, textBeginY + lineHeight * i},
+                  RendererOutlineMode::Full);
 
     MessageItems->Add(message, FDIR_DOWN);
   }

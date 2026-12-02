@@ -17,6 +17,10 @@ using namespace Impacto::Profile::SysMesBox;
 using namespace Impacto::Profile::Darling::SysMesBox;
 
 void SysMesBox::AddMessageItems() {
+  const TextModeInfo& textModeInfo = GetTextModeInfo();
+  const float lineHeight =
+      textModeInfo.LineSpacing + textModeInfo.TextGlyphSize.y;
+
   const float maxWidth =
       Messages.empty()
           ? BoxMinimumWidth
@@ -29,12 +33,11 @@ void SysMesBox::AddMessageItems() {
   for (size_t i = 0; i < Messages.size(); i++) {
     if (Messages[i].Glyphs.empty()) continue;
 
-    Messages[i].MoveTo(
-        {TextX - maxWidth / 2.0f, TextMiddleY + i * TextLineHeight});
+    Messages[i].MoveTo({TextX - maxWidth / 2.0f, TextMiddleY + i * lineHeight});
 
     Label* const message =
         new Label(Messages[i].Glyphs,
-                  {TextX - maxWidth / 2.0f, TextMiddleY + i * TextLineHeight},
+                  {TextX - maxWidth / 2.0f, TextMiddleY + i * lineHeight},
                   RendererOutlineMode::Full);
 
     MessageItems->Add(message, FDIR_DOWN);

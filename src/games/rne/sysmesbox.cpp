@@ -21,10 +21,14 @@ using namespace Impacto::Profile::SysMesBox;
 using namespace Impacto::Profile::RNE::SysMesBox;
 
 void SysMesBox::AddMessageItems() {
-  const float textBeginY = TextMiddleY - (TextMarginY * (4 + Messages.size()));
+  const TextModeInfo& textModeInfo = GetTextModeInfo();
+  const float lineHeight =
+      textModeInfo.LineSpacing + textModeInfo.TextGlyphSize.y;
+
+  const float textBeginY = TextMiddleY - (lineHeight * (4 + Messages.size()));
   for (size_t i = 0; i < Messages.size(); i++) {
     Label* const message =
-        new Label(Messages[i].Glyphs, {0.0f, textBeginY + i * TextLineHeight},
+        new Label(Messages[i].Glyphs, {0.0f, textBeginY + i * lineHeight},
                   RendererOutlineMode::None);
 
     MessageItems->Add(message, FDIR_DOWN);

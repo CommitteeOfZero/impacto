@@ -9,11 +9,8 @@ namespace SysMesBox {
 
 inline Impacto::UI::SysMesBoxType Type = Impacto::UI::SysMesBoxType::None;
 
-inline float TextFontSize;
 inline float TextMiddleY;
 inline float TextX;
-inline float TextLineHeight;
-inline float TextMarginY;
 inline float AnimationSpeed;
 inline float FadeInDuration;
 inline float FadeOutDuration;
