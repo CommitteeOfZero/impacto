@@ -4,6 +4,7 @@ root.Sprites["ADVBox"] = {
 };
 
 root.Dialogue = {
+    SystemMesMessageModeIdx = 8,
     TipsMessageModeIdx = 7,
 
     REVMessageModeIdx = 9,

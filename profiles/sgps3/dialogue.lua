@@ -9,6 +9,7 @@ root.Sprites["DialogueWaitIcon"] = {
 };
 
 root.Dialogue = {
+    SystemMesMessageModeIdx = 8,
     TipsMessageModeIdx = 7,
 
     REVMessageModeIdx = 9,

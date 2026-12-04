@@ -1,10 +1,11 @@
 #pragma once
 
 #include "menu.h"
-#include "../vm/vm.h"
-#include "../text/text.h"
+#include "../profile/dialogue.h"
 #include "../ui/widgets/group.h"
+#include "../ui/widgets/button.h"
 #include "../game.h"
+#include "../text/textpage.h"
 
 #include <map>
 #include <memory>
@@ -15,19 +16,17 @@ namespace UI {
 
 class SysMesBox : public Menu {
  public:
+  SysMesBox();
   virtual ~SysMesBox() = default;
 
   virtual void Show() override;
   virtual void Hide() override;
   virtual void Update(float dt) override;
+  virtual void UpdateInput(float dt) override;
   virtual void Render() override;
 
-  virtual void Init() override;
-  virtual void AddMessage(Vm::BufferOffsetContext str);
+  void AddMessage(Vm::BufferOffsetContext str);
   virtual void AddChoice(Vm::BufferOffsetContext str);
-
-  int MessageCount;
-  int ChoiceCount;
 
   using SysMesBoxCreator = auto (*)() -> SysMesBox*;
   static inline SysMesBoxCreator Factory = nullptr;
@@ -39,15 +38,26 @@ class SysMesBox : public Menu {
   static SysMesBox* Push(uint32_t id);
   static void Pop(uint32_t id);
 
+  size_t GetMessageCount() const { return Messages.size(); }
+  size_t GetChoiceCount() const { return Choices.size(); }
+
  protected:
+  virtual void ChoiceItemOnClick(UI::Widgets::Button* target);
+
+  virtual void AddMessageItems() = 0;
+  virtual void AddChoiceItems() = 0;
+
+  static const TextModeInfo& GetTextModeInfo() {
+    return TextModesInfo[Profile::Dialogue::SystemMesMessageModeIdx];
+  }
+
   std::unique_ptr<Widgets::Group> MessageItems;
   std::unique_ptr<Widgets::Group> ChoiceItems;
 
   float BoxOpacity;
-  std::array<std::vector<ProcessedTextGlyph>, 8> Messages;
-  std::array<float, 8> MessageWidths;
-  std::array<std::vector<ProcessedTextGlyph>, 8> Choices;
-  std::array<float, 8> ChoiceWidths;
+
+  std::vector<TextPage> Messages;
+  std::vector<TextPage> Choices;
   float ChoiceX = 0.0f;
 
   Animation FadeAnimation;

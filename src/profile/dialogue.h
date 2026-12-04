@@ -66,6 +66,8 @@ inline RendererOutlineMode REVNameOutlineMode = RendererOutlineMode::Full;
 inline size_t TipsMessageModeIdx;
 inline int TipsColorIndex = 0;
 
+inline size_t SystemMesMessageModeIdx;
+
 inline glm::vec2 KeyWaitIconPos;
 inline glm::vec2 WaitIconOffset;
 inline Sprite WaitIconSprite;

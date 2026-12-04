@@ -10,7 +10,7 @@ namespace Impacto {
 
 using namespace Profile::Dialogue;
 
-enum class TextParserType { Dialogue, Backlog, Tips };
+enum class TextParserType { Dialogue, Backlog, Tips, SystemMessage };
 
 class TextParser {
  public:
@@ -89,8 +89,20 @@ class TipsTextParser : public TextParser {
   void ParseString(TipsPage& page, Vm::Sc3VmThread* string);
 };
 
+class SystemMessageTextParser : public TextParser {
+ public:
+  SystemMessageTextParser() = default;
+  constexpr TextParserType GetType() override {
+    return TextParserType::SystemMessage;
+  }
+
+  void ParseString(Vm::Sc3VmThread* string) override;
+  void ParseString(TextPage& page, Vm::Sc3VmThread* string);
+};
+
 inline DialogueTextParser DialogueTextParserInst;
 inline BacklogTextParser BacklogTextParserInst;
 inline TipsTextParser TipsTextParserInst;
+inline SystemMessageTextParser SystemMessageTextParserInst;
 
 }  // namespace Impacto

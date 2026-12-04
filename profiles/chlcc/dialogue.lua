@@ -24,6 +24,7 @@ root.Sprites["SkipIconSprite"] = {
 };
 
 root.Dialogue = {
+    SystemMesMessageModeIdx = 8,
     TipsMessageModeIdx = 7,
     TipsColorIndex = 0,
     ErinBoxSprite = "ErinBox",

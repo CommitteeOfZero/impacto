@@ -742,7 +742,8 @@ VmInstruction(InstSystemMes) {
       PopExpression(sysMesInit2Arg);
       UI::SysMesBox* box = activeBox();
       if (!box) break;
-      ScrWork[SW_SYSMESANIMCTF] = 2 * box->MessageCount + 33;
+      ScrWork[SW_SYSMESANIMCTF] =
+          static_cast<int>(2 * box->GetMessageCount() + 33);
     } break;
     case 3:    // SystemMesSetMes
     case 4: {  // SystemMesSetSel
@@ -784,10 +785,10 @@ VmInstruction(InstSystemMes) {
     case 5: {  // SystemMesMain
       UI::SysMesBox* box = activeBox();
       if (!box) break;
-      if (!box->ChoiceMade && (box->ChoiceCount > 0)) {
+      if (!box->ChoiceMade && (box->GetChoiceCount() > 0)) {
         ResetInstruction;
         BlockThread;
-      } else if (box->ChoiceCount == 0 &&
+      } else if (box->GetChoiceCount() == 0 &&
                  !(Interface::PADinputButtonWentDown & Interface::PAD1A ||
                    Interface::PADinputMouseWentDown & Interface::PAD1A)) {
         ResetInstruction;
