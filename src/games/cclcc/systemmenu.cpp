@@ -40,7 +40,7 @@ void SystemMenu::MenuButtonOnClick(Widgets::Button* target) {
 
 void SystemMenu::UpdateInput(float dt) {
   // prevents broken state for quick exiting from/entering to direct menus
-  if (State == Hiding || State == Showing) {
+  if ((State == Hiding || State == Showing) && IsFocused) {
     PADinputButtonWentDown = 0;
     PADinputMouseWentDown = 0;
   }
