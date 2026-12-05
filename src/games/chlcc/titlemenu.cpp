@@ -217,7 +217,8 @@ void TitleMenu::CreateLockedExtraItems(const ButtonClickHandler& onClick) {
 
   // Trophy secondary Extra menu button
 
-  if (LockedTrophyButtonId.has_value() && AchievementSystem::GetAchievementCount() != 0) {
+  if (LockedTrophyButtonId.has_value() &&
+      AchievementSystem::GetAchievementCount() != 0) {
     Trophy = new TitleButton(
         *LockedTrophyButtonId, MenuEntriesSprites[11], MenuEntriesHSprites[11],
         SecondaryItemHighlightSprite, glm::vec2(SecondaryItemX, ItemTipsY));
@@ -284,15 +285,16 @@ void TitleMenu::CreateUnlockedExtraItems(const ButtonClickHandler& onClick) {
   UnlockedExtraItems->Add(Tips, FDIR_DOWN);
 
   // Trophy secondary Extra menu button
-  if (TrophyButtonId.has_value() && AchievementSystem::GetAchievementCount() != 0) {
-  Trophy = new TitleButton(*TrophyButtonId, MenuEntriesSprites[11], MenuEntriesHSprites[11],
-                           SecondaryItemHighlightSprite,
-                           glm::vec2(SecondaryItemX, ItemTrophyY));
-  Trophy->OnClickHandler = onClick;
-  Trophy->IsSubButton = true;
-  Trophy->LineDecoration = LineSprites[5];
-  Trophy->LineY = SecondaryMenuExtraTrophyY;
-  UnlockedExtraItems->Add(Trophy, FDIR_DOWN);
+  if (TrophyButtonId.has_value() &&
+      AchievementSystem::GetAchievementCount() != 0) {
+    Trophy = new TitleButton(
+        *TrophyButtonId, MenuEntriesSprites[11], MenuEntriesHSprites[11],
+        SecondaryItemHighlightSprite, glm::vec2(SecondaryItemX, ItemTrophyY));
+    Trophy->OnClickHandler = onClick;
+    Trophy->IsSubButton = true;
+    Trophy->LineDecoration = LineSprites[5];
+    Trophy->LineY = SecondaryMenuExtraTrophyY;
+    UnlockedExtraItems->Add(Trophy, FDIR_DOWN);
   }
 }
 
