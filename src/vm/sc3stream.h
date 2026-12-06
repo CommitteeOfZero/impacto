@@ -11,7 +11,7 @@ namespace Vm {
 class Sc3Stream {
  public:
   Sc3Stream(uint32_t* ptr) : Ptr(reinterpret_cast<uint8_t*>(ptr)) {
-    assert(Profile::Vm::StringEncodingType ==
+    assert(Profile::Vm::StringEncodingType !=
                Profile::Vm::StringUnitEncoding::Uint16 &&
            "Unexpected 32bit array on a 16 bit string encoded game.");
   }
