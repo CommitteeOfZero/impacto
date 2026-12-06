@@ -221,6 +221,9 @@ void Show() {
     DebugMenuShown = true;
 
   if (DebugMenuShown) {
+    // Cursor will be captured and reset of the timer in the Input::HandleEvent
+    // will be unreachable
+    Input::CursorStationaryTime = 0.0f;
     if (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_DockingEnable) {
       ShowDockableArea();
     } else {
