@@ -198,8 +198,7 @@ void RequestCursor(CursorType type) {
 }
 
 void ApplyCursorForFrame() {
-  constexpr float cursorHideDuration = 5.0f;
-  if (Input::CursorStationaryTime >= cursorHideDuration) {
+  if (Input::CursorStationaryTime >= Input::CursorHideDuration) {
     SDL_HideCursor();
     return;
   }
