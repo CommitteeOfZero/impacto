@@ -302,11 +302,18 @@ void LibraryMenu::Render() {
                          col * glm::vec4{glm::vec3(1.0f), submenuFadeProgress});
   }
 
-  // This is technically a double render but menus always render after videos
-  // so what can you do.
+  constexpr int noMoviePlaying = 255;
   if (CurrentLibraryMenu == LibraryMenuPageType::Movie &&
-      Video::Players[0]->IsPlaying) {
-    Video::VideoRender(1);
+      ScrWork[SW_MOVIEMODE_CUR] != noMoviePlaying) {
+    Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::DesignWidth,
+                             Profile::Game::DesignHeight),
+                       glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
+
+    // This is technically a double render but menus always render after videos
+    // so what can you do.
+    if (Video::Players[0]->IsPlaying) {
+      Video::VideoRender(1);
+    }
   }
 }
 
