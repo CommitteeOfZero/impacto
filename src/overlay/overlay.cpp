@@ -260,7 +260,8 @@ void SetupIcons() {
   };
 
   for (auto&& [gameKey, gameDef] : Profile::GameDefinitions) {
-    auto iconPath = (path("resources") / gameKey / "icondata" / "icon.png");
+    auto iconKey = gameDef.IconGameKey.value_or(gameKey);
+    auto iconPath = (path("resources") / iconKey / "icondata" / "icon.png");
     if (auto txt = storeIcon(iconPath)) {
       iconTextureMap.try_emplace(gameKey, *txt);
     }

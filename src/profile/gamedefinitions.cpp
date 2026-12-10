@@ -54,6 +54,7 @@ struct TryGetImpl<GameDefinition> {
     auto launcherOrderId = TryGetMember<int>("LauncherOrderId").value_or(99);
     auto launcherTheme =
         TryGetMember<uint32_t>("LauncherTheme").value_or(0xFFFFFF);
+    auto iconGameKey = TryGetMember<std::string>("IconGameKey");
 
     if (!gameProfileOpt || gameProfileOpt->empty()) {
       ImpLog(LogLevel::Fatal, LogChannel::Profile,
@@ -61,6 +62,7 @@ struct TryGetImpl<GameDefinition> {
       return std::nullopt;
     }
     return GameDefinition{
+        .IconGameKey = iconGameKey,
         .GameProfile = std::move(*gameProfileOpt),
         .Name = std::move(name),
         .Patch = std::move(patch),
