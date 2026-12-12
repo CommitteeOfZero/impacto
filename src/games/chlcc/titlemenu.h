@@ -6,6 +6,7 @@
 #include "../../ui/widgets/button.h"
 #include "../../ui/widgets/chlcc/titlebutton.h"
 #include "introsequence.h"
+#include <functional>
 
 namespace Impacto {
 namespace UI {
@@ -29,22 +30,23 @@ enum Mode : uint8_t {
 };
 }  // namespace PS3
 
+// also has 1, 4, 5, 12, 16
 namespace Switch {
 enum Mode : uint8_t {
   IntroAnimation = 0,
   PressStart = 2,
+  MainEntriesFading = 3,
+  PreMainState = 9,  // some intermediary state
+  MainEntriesControl = 10,
+  SubMenu = 11,
 };
 }  // namespace Switch
 }  // namespace TitleMenuMode
 
 class TitleMenu : public Menu {
  public:
-  TitleMenu();
-
-  void Show() override;
-  void Hide() override;
-  void Update(float dt) override;
-  void Render() override;
+  // void Update(float dt) override;
+  // void Render() override;
 
   Animation PressToStartAnimation;
   Animation PrimaryFadeAnimation;
@@ -52,14 +54,21 @@ class TitleMenu : public Menu {
   Animation SpinningCircleAnimation;
   Animation SpinningCircleFlashingAnimation;
 
-  void MenuButtonOnClick(Widgets::Button* target);
-  void SecondaryButtonOnClick(Widgets::Button* target);
   void ExitButtonOnClick(Widgets::Button* target);
 
   void DrawTitleMenuBackGraphics() const;
   void DrawSpinningCircle(float alpha) const;
 
- private:
+ protected:
+  using ButtonClickHandler = std::function<void(Widgets::Button*)>;
+
+  TitleMenu();
+  void TryAddExitButton();
+  virtual void MenuButtonOnClick(Widgets::Button* target) = 0;
+  void CreateLoadItems(const ButtonClickHandler& onClick);
+  void CreateLockedExtraItems(const ButtonClickHandler& onClick);
+  void CreateUnlockedExtraItems(const ButtonClickHandler& onClick);
+
   Widgets::Group* MainItems;
   Widgets::CHLCC::TitleButton* Start;
   Widgets::CHLCC::TitleButton* Load;
@@ -80,10 +89,6 @@ class TitleMenu : public Menu {
   Widgets::CHLCC::TitleButton* MovieLibrary;
   Widgets::CHLCC::TitleButton* Tips;
   Widgets::CHLCC::TitleButton* Trophy;
-
-  Widgets::Group* SystemItems;
-  Widgets::CHLCC::TitleButton* Config;
-  Widgets::CHLCC::TitleButton* SystemSave;
 
   Impacto::CHLCC::IntroSequence IntroSequence;
 

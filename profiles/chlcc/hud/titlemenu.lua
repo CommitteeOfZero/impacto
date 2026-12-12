@@ -150,7 +150,40 @@ root.TitleMenu = {
     ExitSprite = "ExitSprite",
     ExitHighlightSprite = "ExitHighlightSprite",
     LineNum = 6,
-    LineEntriesSprites = {}
+    LineEntriesSprites = {},
+    -- Primary
+    NewButtonId = 0,
+    PrimLoadButtonId = 1,
+    ExtraButtonId = 2,
+    SystemButtonId = 3,
+    ExitButtonId = 4,
+    -- Secondary
+    LoadButtonId = 0,
+    QLoadButtonId = 1,
+    EndingListButtonId = 0,
+    CGButtonId = 1,
+    SoundButtonId = 2,
+    MovieButtonId = 3,
+    TipsButtonId = 4,
+    LockedTipsButtonId = 1,
+    TrophyButtonId = 5,
+    LockedTrophyButtonId = 2,
+    ConfigButtonId = 0,
+    SystemSaveButtonId = 1,
+    -- Primary
+    NewButtonSpriteId = 0,
+    PrimLoadButtonSpriteId = 1,
+    ExtraButtonSpriteId = 2,
+    SystemButtonSpriteId = 3,
+    -- Secondary
+    QLoadButtonSpriteId = 4,
+    LoadButtonSpriteId = 5,
+    EndingListButtonSpriteId = 6,
+    CGButtonSpriteId = 7,
+    SoundButtonSpriteId = 8,
+    MovieButtonSpriteId = 9,
+    TipsButtonSpriteId = 10,
+    TrophyButtonSpriteId = 11
 };
 
 root.TitleMenu.IntroDelusionADVSpriteCount = #root.TitleMenu.IntroDelusionADVPositions;
