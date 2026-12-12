@@ -3,6 +3,7 @@
 #include <string>
 #include <string_view>
 #include <vector>
+#include <optional>
 
 #include <ankerl/unordered_dense.h>
 #include "../util.h"
@@ -23,6 +24,7 @@ struct PatchDefinitions {
   std::vector<PatchEntry> Entries;
 };
 struct GameDefinition {
+  std::optional<std::string> IconGameKey = std::nullopt;
   std::string GameProfile;
   std::string Name;
   PatchDefinitions Patch;
