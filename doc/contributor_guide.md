@@ -180,3 +180,5 @@ https://github.com/CommitteeOfZero/impacto-patch/blob/e4e55a393eaecf2c50a60048e8
 https://github.com/CommitteeOfZero/impacto-patch/blob/main/patches/english/profiles/cclcc/subtitle.lua#L16-L21
 
 
+https://github.com/CommitteeOfZero/impacto/blob/4e2f8b4d948c1fd86a59d4bca591601a2a1f3cac/src/debugmenu.cpp#L161-L170
+
