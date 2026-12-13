@@ -171,3 +171,12 @@ root.SystemMenu.MenuButtonGuide = {
 ```
 
 `Button` is a game button from `root.PADinput`. Depending on the input device that was used last, the icon is chosen from the controller button or the keyboard key that the game button is bound to in `root.Input`, and it is drawn centred at `X` and `Y` relative to the top left corner of the prompt sprite. When the confirm and cancel buttons are swapped, the south and east icons are swapped as well. If no icon is defined for the bound button or key, no icon is drawn. A single sprite name can also be used instead of a table, in which case only the sprite is drawn. Without `UniversalButtonIcons`, icons are not drawn for any button prompt.
+
+
+https://github.com/CommitteeOfZero/impacto-patch/blob/e4e55a393eaecf2c50a60048e8c99531df02ac55/patches/english/profiles/cclcc/subtitle.lua#L16-L21
+
+
+
+https://github.com/CommitteeOfZero/impacto-patch/blob/main/patches/english/profiles/cclcc/subtitle.lua#L16-L21
+
+
