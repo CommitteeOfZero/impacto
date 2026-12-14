@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 env:
-  BRANCH_NAME: ${{ github.head_ref || github.ref_name }} 
+  BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
 
 jobs:
   get-version:
@@ -67,7 +67,7 @@ jobs:
     name: ${{ matrix.os_name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
-    needs: 
+    needs:
       - lint
       - get-version
     permissions:
@@ -85,14 +85,14 @@ jobs:
             os_name: linux
             triplet: x64-linux-ci
             host_triplet: x64-linux-ci
-          - os: macos-15
+          - os: macos-26
             os_name: macos_arm64
             triplet: arm64-osx-ci
             host_triplet: arm64-osx-ci
-          - os: macos-15-intel
+          - os: macos-26
             os_name: macos_x64
             triplet: x64-osx-ci
-            host_triplet: x64-osx-ci
+            host_triplet: arm64-osx-ci
           - os: ubuntu-24.04
             os_name: android
             triplet: arm64-android-ci
@@ -184,6 +184,7 @@ jobs:
           [
             '-DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }}',
             '-DVCPKG_HOST_TRIPLET=${{ matrix.host_triplet }}',
+            '-DCMAKE_OSX_ARCHITECTURES=${{ matrix.os_name == 'macos_x64' && 'x86_64' || '' }}',
           ]
         buildPreset: ${{ env.PresetName }}
     - name: Copy docs
