@@ -5,6 +5,9 @@
 #include <ctime>
 
 #include "../mem.h"
+#ifndef IMPACTO_DISABLE_IMGUI
+#include "../overlay/notification/achievementnotification.h"
+#endif
 #include "../profile/data/achievementsystem.h"
 #include "../profile/scriptvars.h"
 #include "../io/physicalfilestream.h"
@@ -76,6 +79,21 @@ const Achievement* GetAchievement(int id) {
 size_t GetAchievementCount() {
   if (!Implementation) return 0;
   return Implementation->GetAchievementCount();
+}
+
+void UpdateCGAchievements() {
+  if (!Implementation) return;
+  Implementation->UpdateCGAchievements();
+}
+
+void UpdateTipsAchievements() {
+  if (!Implementation) return;
+  Implementation->UpdateTipsAchievements();
+}
+
+void UpdateGameSpecificAchievements() {
+  if (!Implementation) return;
+  Implementation->UpdateGameSpecificAchievements();
 }
 
 // File layout:
@@ -260,6 +278,14 @@ bool UnlockAchievement(int id) {
   UnlockState[id].UnlockDate = CurrentDateTime();
   SaveUnlockState();
   return true;
+}
+
+void UnlockAndShowAchievement(int id) {
+  if (UnlockAchievement(id)) {
+#ifndef IMPACTO_DISABLE_IMGUI
+    Overlay::AchievementNotification::Show(static_cast<size_t>(id));
+#endif
+  }
 }
 
 }  // namespace AchievementSystem

@@ -11,6 +11,7 @@ namespace AchievementSystem {
 enum class AchievementDataType : int {
   None,
   Common,
+  CHLCC
 };
 enum class AchievementError {
   OK = 0,
@@ -49,6 +50,10 @@ class AchievementSystemBase {
       std::function<void()>& mainThreadCallback) = 0;
   virtual const Achievement* GetAchievement(int id) = 0;
   virtual size_t GetAchievementCount() const = 0;
+
+  virtual void UpdateCGAchievements() = 0;
+  virtual void UpdateTipsAchievements() = 0;
+  virtual void UpdateGameSpecificAchievements() = 0;
 };
 
 inline AchievementSystemBase* Implementation = nullptr;
@@ -60,8 +65,13 @@ void MountAchievementFile();
 const Achievement* GetAchievement(int id);
 size_t GetAchievementCount();
 
+void UpdateCGAchievements();
+void UpdateTipsAchievements();
+void UpdateGameSpecificAchievements();
+
 bool IsAchievementUnlocked(int id);
 bool UnlockAchievement(int id);
+void UnlockAndShowAchievement(int id);
 tm GetAchievementUnlockDate(int id);
 
 }  // namespace AchievementSystem

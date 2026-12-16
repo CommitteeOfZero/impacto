@@ -46,6 +46,9 @@ class AchievementSystemCommon : public AchievementSystemBase {
       std::function<void()>& mainThreadCallback) override;
   const CommonAchievement* GetAchievement(int id) override;
   size_t GetAchievementCount() const override;
+  void UpdateCGAchievements() override {};
+  void UpdateTipsAchievements() override {};
+  void UpdateGameSpecificAchievements() override {};
 
  private:
   std::vector<std::unique_ptr<CommonAchievement>> Achievements;

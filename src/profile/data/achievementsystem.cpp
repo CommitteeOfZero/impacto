@@ -1,4 +1,5 @@
 #include "achievementsystem.h"
+#include "../../games/chlcc/achievementsystem.h"
 #include "../profile_internal.h"
 
 namespace Impacto {
@@ -39,6 +40,7 @@ void Configure() {
   if (TryPushMember("AchievementData")) {
     AssertIs(LUA_TTABLE);
     Type = EnsureGetMember<AchievementDataType>("Type");
+    PlatinumId = TryGetMember<int>("PlatinumId");
 
     switch (Type) {
       case AchievementDataType::Common:
@@ -49,6 +51,21 @@ void Configure() {
             TryGetMember<std::string>("LockedIconPath").value_or(std::string());
         Implementation = new AchievementSystemCommon();
         break;
+      case AchievementDataType::CHLCC: {
+        Achievements =
+            EnsureGetMember<std::vector<AchievementDef>>("Achievements");
+        AchievementDataPath = EnsureGetMember<std::string>("AchievementSystem");
+        LockedIconPath =
+            TryGetMember<std::string>("LockedIconPath").value_or(std::string());
+        Implementation = new AchievementSystem::CHLCC::AchievementSystem();
+        SpeedKingId = EnsureGetMember<int>("SpeedKingId");
+        CG25PcntId = EnsureGetMember<int>("CG25PcntId");
+        CG50PcntId = EnsureGetMember<int>("CG50PcntId");
+        CG75PcntId = EnsureGetMember<int>("CG75PcntId");
+        CG100PcntId = EnsureGetMember<int>("CG100PcntId");
+        AllTipsId = EnsureGetMember<int>("AllTipsId");
+        break;
+      }
 
       case AchievementDataType::None:
         break;

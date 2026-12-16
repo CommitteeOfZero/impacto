@@ -189,6 +189,7 @@ set(Impacto_Src
 
     src/games/dash/titlemenu.cpp
 
+    src/games/chlcc/achievementsystem.cpp
     src/games/chlcc/commonmenu.cpp
     src/games/chlcc/titlemenu.cpp
     src/games/chlcc/savemenu.cpp
@@ -565,6 +566,7 @@ set(Impacto_Header
 
     src/games/dash/titlemenu.h
 
+    src/games/chlcc/achievementsystem.h
     src/games/chlcc/commonmenu.h
     src/games/chlcc/titlemenu.h
     src/games/chlcc/savemenu.h
