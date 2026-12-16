@@ -34,7 +34,7 @@ class DelusionTextSystem {
 
 class DelusionTrigger {
  public:
-  enum DelusionState { DS_Neutral, DS_Positive, DS_Negative };
+  enum DelusionStateType { DS_Neutral, DS_Positive, DS_Negative };
   DelusionTrigger();
 
   void Show();
