@@ -11,6 +11,7 @@ namespace AchievementSystem {
 namespace CHLCC {
 
 using namespace Impacto::Profile::ScriptVars;
+using namespace Impacto::Profile::AchievementSystem;
 
 void AchievementSystem::UpdateCGAchievements() {
   int totalCount = 0, unlockedCount = 0;
@@ -18,32 +19,16 @@ void AchievementSystem::UpdateCGAchievements() {
   totalCount -= 9;
   int intPercentage = (unlockedCount * 10000) / totalCount;
   if (2499 < intPercentage) {
-    UnlockAndShowAchievement(Profile::AchievementSystem::CG25PcntId);
+    UnlockAndShowAchievement(CG25PcntId);
   }
   if (4999 < intPercentage) {
-    UnlockAndShowAchievement(Profile::AchievementSystem::CG50PcntId);
+    UnlockAndShowAchievement(CG50PcntId);
   }
   if (7499 < intPercentage) {
-    UnlockAndShowAchievement(Profile::AchievementSystem::CG75PcntId);
+    UnlockAndShowAchievement(CG75PcntId);
   }
-  if (9999 < intPercentage) {
-    UnlockAndShowAchievement(Profile::AchievementSystem::CG100PcntId);
-  }
-};
-
-void AchievementSystem::UpdateTipsAchievements() {
-  size_t readTipsCount = 0;
-  size_t totalTips = TipsSystem::GetTipCount();
-
-  const auto* records = TipsSystem::GetTipRecords();
-  if (!records) return;
-
-  for (auto tip : *records) {
-    readTipsCount += tip.IsUnread ? 0 : 1;
-  }
-
-  if (totalTips == readTipsCount) {
-    UnlockAndShowAchievement(Profile::AchievementSystem::AllTipsId);
+  if (9999 < intPercentage && AllCGsId.has_value()) {
+    UnlockAndShowAchievement(*AllCGsId);
   }
 };
 
@@ -59,6 +44,7 @@ void AchievementSystem::UpdateGameSpecificAchievements() {
   }
   ScrWork[SW_SKIPTIME] = skipFrames;
 };
+
 }  // namespace CHLCC
 }  // namespace AchievementSystem
 }  // namespace Impacto

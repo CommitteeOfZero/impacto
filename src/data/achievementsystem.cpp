@@ -14,6 +14,9 @@
 #include "../log.h"
 #include "../util.h"
 
+#include "tipssystem.h"
+#include "savesystem.h"
+
 namespace Impacto {
 namespace AchievementSystem {
 
@@ -58,24 +61,34 @@ static AchievementFileLoader Loader;
 
 LoadStatus GetLoadStatus() { return Loader.Status; }
 
-AchievementError AchievementSystemBase::MountAchievementFile(
-    std::function<void()>&) {
-  return AchievementError::Failed;
+void AchievementSystemBase::UpdateCGAchievements() {
+  if (!AllCGsId.has_value()) return;
+
+  int totalCount = 0, unlockedCount = 0;
+  SaveSystem::GetViewedEVsCount(&totalCount, &unlockedCount);
+
+  if (totalCount == unlockedCount) {
+    UnlockAndShowAchievement(*AllCGsId);
+  }
 }
 
-const Achievement* AchievementSystemBase::GetAchievement(int id) {
-  return nullptr;
+void AchievementSystemBase::UpdateTipsAchievements() {
+  if (!AllTipsId.has_value()) return;
+
+  size_t readTipsCount = 0;
+  size_t totalTips = TipsSystem::GetTipCount();
+
+  const auto* const records = TipsSystem::GetTipRecords();
+  if (records == nullptr) return;
+
+  for (const TipsSystem::TipsDataRecord& record : *records) {
+    readTipsCount += !record.IsUnread;
+  }
+
+  if (totalTips == readTipsCount) {
+    UnlockAndShowAchievement(*AllTipsId);
+  }
 }
-
-size_t AchievementSystemBase::GetAchievementCount() const { return 0; }
-
-void AchievementSystemBase::UpdateCGAchievements() {}
-
-void AchievementSystemBase::UpdateTipsAchievements() {}
-
-void AchievementSystemBase::UpdateBGMAchievements() {}
-
-void AchievementSystemBase::UpdateGameSpecificAchievements() {}
 
 void MountAchievementFile() {
   AchievementError result = Loader.LoadAsync() ? AchievementError::InProgress
@@ -238,24 +251,18 @@ static void SaveUnlockState() {
 }
 
 bool AchievementSystemBase::IsAchievementUnlocked(int id) const {
-  if (Type == AchievementDataType::None) return false;
-
   assert(UnlockStateLoaded);
   if (id < 0 || (size_t)id >= UnlockState.size()) return false;
   return UnlockState[id].Unlocked;
 }
 
 tm AchievementSystemBase::GetAchievementUnlockDate(int id) const {
-  if (Type == AchievementDataType::None) return tm{};
-
   assert(UnlockStateLoaded);
   if (id < 0 || (size_t)id >= UnlockState.size()) return tm{};
   return UnlockState[id].UnlockDate;
 }
 
 bool AchievementSystemBase::UnlockAchievement(int id) {
-  if (Type == AchievementDataType::None) return false;
-
   assert(UnlockStateLoaded);
   if (id < 0) return false;
 
@@ -268,8 +275,6 @@ bool AchievementSystemBase::UnlockAchievement(int id) {
   return true;
 }
 
-void AchievementSystemBase::PostAchievementUnlock() {}
-
 void AchievementSystemBase::UnlockAndShowAchievement(int id) {
   if (!UnlockAchievement(id)) return;
 
@@ -278,5 +283,6 @@ void AchievementSystemBase::UnlockAndShowAchievement(int id) {
 #endif
   PostAchievementUnlock();
 }
+
 }  // namespace AchievementSystem
 }  // namespace Impacto

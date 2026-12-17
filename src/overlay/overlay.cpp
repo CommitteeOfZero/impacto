@@ -28,6 +28,7 @@
 #include "../profile/game.h"
 #include "../profile/gamedefinitions.h"
 #include "../profile/basepaths.h"
+#include "../profile/data/achievementsystem.h"
 #include "../userconfig.h"
 #include "../io/physicalfilestream.h"
 #include "../io/filemeta.h"
@@ -392,7 +393,8 @@ static void ShowCloseButtons() {
 
 static bool AchievementsTabSelectable() {
   return !UserConfig::GetActiveGame().empty() &&
-         AchievementSystem::Implementation != nullptr;
+         Profile::AchievementSystem::Type !=
+             AchievementSystem::AchievementDataType::None;
 }
 
 static bool HasGameInit() { return Profile::Game::HasInit; }

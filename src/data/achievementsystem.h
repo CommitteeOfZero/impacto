@@ -15,6 +15,7 @@ enum class AchievementDataType : int {
   CHLCC,
   CCLCC,
 };
+
 enum class AchievementError {
   OK = 0,
   InProgress = 1,
@@ -51,26 +52,43 @@ class AchievementSystemBase {
   virtual ~AchievementSystemBase() = default;
 
   virtual AchievementError MountAchievementFile(
-      std::function<void()>& mainThreadCallback);
-  virtual const Achievement* GetAchievement(int id);
-  virtual size_t GetAchievementCount() const;
+      std::function<void()>& mainThreadCallback) = 0;
+  virtual const Achievement* GetAchievement(int id) = 0;
+  virtual size_t GetAchievementCount() const = 0;
 
   virtual void UpdateCGAchievements();
   virtual void UpdateTipsAchievements();
-  virtual void UpdateBGMAchievements();
-  virtual void UpdateGameSpecificAchievements();
+  virtual void UpdateBGMAchievements() {}
+  virtual void UpdateGameSpecificAchievements() {}
 
   virtual bool IsAchievementUnlocked(int id) const;
   void UnlockAndShowAchievement(int id);
   virtual tm GetAchievementUnlockDate(int id) const;
-  virtual void PostAchievementUnlock();
+  virtual void PostAchievementUnlock() = 0;
 
  protected:
   virtual bool UnlockAchievement(int id);
 };
 
-inline std::unique_ptr<AchievementSystemBase> Implementation =
-    std::make_unique<AchievementSystemBase>();
+class NullAchievementSystem final : public AchievementSystemBase {
+  AchievementError MountAchievementFile(std::function<void()>&) override {
+    return AchievementError::Failed;
+  }
+  const Achievement* GetAchievement(int) override { return nullptr; }
+  size_t GetAchievementCount() const override { return 0; }
+
+  void UpdateCGAchievements() override {}
+  void UpdateTipsAchievements() override {}
+  void UpdateBGMAchievements() override {}
+
+  bool IsAchievementUnlocked(int) const override { return false; }
+  tm GetAchievementUnlockDate(int) const override { return tm{}; }
+  void PostAchievementUnlock() override {}
+
+  bool UnlockAchievement(int) override { return false; }
+};
+
+inline std::unique_ptr<AchievementSystemBase> Implementation = nullptr;
 
 void MountAchievementFile();
 LoadStatus GetLoadStatus();

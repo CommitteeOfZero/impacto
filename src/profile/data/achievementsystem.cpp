@@ -41,45 +41,46 @@ void Configure() {
   if (TryPushMember("AchievementData")) {
     AssertIs(LUA_TTABLE);
     Type = EnsureGetMember<AchievementDataType>("Type");
+    if (Type == AchievementDataType::None) {
+      Implementation = std::make_unique<NullAchievementSystem>();
+      Pop();
+      return;
+    }
+
     PlatinumId = TryGetMember<int>("PlatinumId");
+    AllTipsId = TryGetMember<int>("AllTipsId");
+    AllCGsId = TryGetMember<int>("AllCGsId");
+    AllBGMsId = TryGetMember<int>("AllBGMsId");
+
+    Achievements = EnsureGetMember<std::vector<AchievementDef>>("Achievements");
+    AchievementDataPath = EnsureGetMember<std::string>("AchievementSystem");
+    LockedIconPath =
+        TryGetMember<std::string>("LockedIconPath").value_or(std::string());
 
     switch (Type) {
-      case AchievementDataType::Common:
-        Achievements =
-            EnsureGetMember<std::vector<AchievementDef>>("Achievements");
-        AchievementDataPath = EnsureGetMember<std::string>("AchievementSystem");
-        LockedIconPath =
-            TryGetMember<std::string>("LockedIconPath").value_or(std::string());
+      using enum AchievementDataType;
+      case Common: {
         Implementation = std::make_unique<AchievementSystemCommon>();
-        break;
-      case AchievementDataType::CHLCC: {
-        Achievements =
-            EnsureGetMember<std::vector<AchievementDef>>("Achievements");
-        AchievementDataPath = EnsureGetMember<std::string>("AchievementSystem");
-        LockedIconPath =
-            TryGetMember<std::string>("LockedIconPath").value_or(std::string());
+      } break;
+
+      case CHLCC: {
         SpeedKingId = EnsureGetMember<int>("SpeedKingId");
         CG25PcntId = EnsureGetMember<int>("CG25PcntId");
         CG50PcntId = EnsureGetMember<int>("CG50PcntId");
         CG75PcntId = EnsureGetMember<int>("CG75PcntId");
-        CG100PcntId = EnsureGetMember<int>("CG100PcntId");
-        AllTipsId = EnsureGetMember<int>("AllTipsId");
+
         Implementation =
             std::make_unique<AchievementSystem::CHLCC::AchievementSystem>();
-        break;
-      }
-      case AchievementDataType::CCLCC: {
-        Achievements =
-            EnsureGetMember<std::vector<AchievementDef>>("Achievements");
-        AchievementDataPath = EnsureGetMember<std::string>("AchievementSystem");
-        LockedIconPath =
-            TryGetMember<std::string>("LockedIconPath").value_or(std::string());
+      } break;
+
+      case CCLCC: {
         Implementation =
             std::make_unique<AchievementSystem::CCLCC::AchievementSystem>();
       } break;
 
-      case AchievementDataType::None:
-        break;
+      case None: {
+        assert(false);
+      } break;
     }
 
     Pop();

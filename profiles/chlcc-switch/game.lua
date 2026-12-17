@@ -61,6 +61,7 @@ include(root.BasePaths.RootProfilesDir .. '/chlcc/scriptinput.lua');
 include(root.BasePaths.RootProfilesDir .. '/chlcc-switch/scriptvars.lua');
 
 root.Sprites = {};
+include(root.BasePaths.RootProfilesDir .. '/chlcc/achievementsystem.lua');
 include(root.BasePaths.RootProfilesDir .. '/chlcc-switch/sprites.lua');
 include(root.BasePaths.RootProfilesDir .. '/chlcc/savedata.lua');
 include(root.BasePaths.RootProfilesDir .. '/chlcc/tipssystem.lua');
