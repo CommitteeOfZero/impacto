@@ -235,11 +235,46 @@ void SaveMenu::UpdateInput(float dt) {
       }
     }
 
+    const bool isLoadMenu = *ActiveMenuType == SaveMenuPageType::QuickLoad ||
+                            *ActiveMenuType == SaveMenuPageType::Load;
+    const Impacto::SaveSystem::SaveType saveType =
+        *ActiveMenuType == SaveMenuPageType::QuickLoad
+            ? SaveSystem::SaveType::Quick
+            : SaveSystem::SaveType::Full;
+
+    if ((Input::CurrentInputDevice == Input::Device::Mouse ||
+         Input::CurrentInputDevice == Input::Device::Touch) &&
+        (PADinputMouseWentDown & PAD1A)) {
+      const auto& entries = MainItems[CurrentPage]->Children;
+      const auto hoveredEntry =
+          std::find_if(entries.begin(), entries.end(),
+                       [](const Widget* entry) { return entry->Hovered; });
+
+      const bool noEntriesHovered = hoveredEntry == entries.end();
+      bool clickedEmptyLoadSlot = false;
+
+      if (!noEntriesHovered && isLoadMenu) {
+        const auto hoveredButton = static_cast<SaveEntryButton*>(*hoveredEntry);
+        clickedEmptyLoadSlot =
+            SaveSystem::GetSaveStatus(saveType, hoveredButton->Id) == 0;
+      }
+
+      if (noEntriesHovered || clickedEmptyLoadSlot) {
+        PADinputMouseWentDown &= ~PAD1A;
+        PADinputButtonWentDown &= ~PAD1A;
+      }
+    }
+
+    if (isLoadMenu && CurrentlyFocusedElement &&
+        (PADinputButtonWentDown & PAD1A)) {
+      auto saveButton = static_cast<SaveEntryButton*>(CurrentlyFocusedElement);
+      if (SaveSystem::GetSaveStatus(saveType, saveButton->Id) == 0) {
+        PADinputMouseWentDown &= ~PAD1A;
+        PADinputButtonWentDown &= ~PAD1A;
+      }
+    }
+
     if (CurrentlyFocusedElement && (PADinputButtonWentDown & PAD1Y)) {
-      Impacto::SaveSystem::SaveType saveType =
-          *ActiveMenuType == SaveMenuPageType::QuickLoad
-              ? SaveSystem::SaveType::Quick
-              : SaveSystem::SaveType::Full;
       auto saveButton = static_cast<SaveEntryButton*>(CurrentlyFocusedElement);
       if (SaveSystem::GetSaveStatus(saveType, saveButton->Id) == 1) {
         saveButton->ToggleLock();
