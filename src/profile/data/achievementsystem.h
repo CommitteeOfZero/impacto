@@ -22,7 +22,6 @@ inline std::string LockedIconPath;
 inline std::optional<int> PlatinumId = std::nullopt;
 inline int AllTipsId;
 
-
 // CHLCC
 inline int SpeedKingId;
 inline int CG25PcntId;

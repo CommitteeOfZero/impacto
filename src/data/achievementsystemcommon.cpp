@@ -1,5 +1,8 @@
 #include "achievementsystemcommon.h"
 
+#ifndef IMPACTO_DISABLE_IMGUI
+#include "../overlay/notification/achievementnotification.h"
+#endif
 #include "../io/physicalfilestream.h"
 #include "../profile/data/achievementsystem.h"
 #include "../log.h"
@@ -100,6 +103,29 @@ AchievementError AchievementSystemCommon::MountAchievementFile(
 const CommonAchievement* AchievementSystemCommon::GetAchievement(int id) {
   if (id < 0 || id >= std::ssize(Achievements)) return nullptr;
   return Achievements[id].get();
+}
+
+void AchievementSystemCommon::PostAchievementUnlock() {
+  // Try platinum unlock
+  if (!PlatinumId.has_value()) return;
+
+  const int totalAchievements = static_cast<int>(GetAchievementCount());
+  int unlockedAchievements = 0;
+
+  for (int i = 0; i < totalAchievements; i++) {
+    // early return if has locked non-platinum trophy
+    if (i != PlatinumId && !IsAchievementUnlocked(i)) return;
+    unlockedAchievements++;
+  }
+
+  // platinum also counted, so no -1
+  if (unlockedAchievements != totalAchievements ||
+      !UnlockAchievement(*PlatinumId))
+    return;
+
+#ifndef IMPACTO_DISABLE_IMGUI
+  Overlay::AchievementNotification::Show(static_cast<size_t>(*PlatinumId));
+#endif
 }
 
 }  // namespace AchievementSystem

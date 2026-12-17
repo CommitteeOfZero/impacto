@@ -59,9 +59,12 @@ class AchievementSystemBase {
   virtual void UpdateGameSpecificAchievements();
 
   virtual bool IsAchievementUnlocked(int id) const;
-  virtual bool UnlockAchievement(int id);
   void UnlockAndShowAchievement(int id);
   virtual tm GetAchievementUnlockDate(int id) const;
+  virtual void PostAchievementUnlock();
+
+ protected:
+  virtual bool UnlockAchievement(int id);
 };
 
 inline std::unique_ptr<AchievementSystemBase> Implementation =

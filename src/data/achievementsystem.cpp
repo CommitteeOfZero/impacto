@@ -266,13 +266,15 @@ bool AchievementSystemBase::UnlockAchievement(int id) {
   return true;
 }
 
-void AchievementSystemBase::UnlockAndShowAchievement(int id) {
-  if (UnlockAchievement(id)) {
-#ifndef IMPACTO_DISABLE_IMGUI
-    Overlay::AchievementNotification::Show(static_cast<size_t>(id));
-#endif
-  }
-}
+void AchievementSystemBase::PostAchievementUnlock() {}
 
+void AchievementSystemBase::UnlockAndShowAchievement(int id) {
+  if (!UnlockAchievement(id)) return;
+
+#ifndef IMPACTO_DISABLE_IMGUI
+  Overlay::AchievementNotification::Show(static_cast<size_t>(id));
+#endif
+  PostAchievementUnlock();
+}
 }  // namespace AchievementSystem
 }  // namespace Impacto
