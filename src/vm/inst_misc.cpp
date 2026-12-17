@@ -64,7 +64,7 @@ VmInstruction(InstSetAchievement) {
     PopExpression(achievementId);
     if (+Profile::Game::GameFeatures & +GameFeature::Achievements) {
       AchievementSystem::Implementation->UnlockAndShowAchievement(
-          achievementId);
+          static_cast<size_t>(achievementId));
     }
   } else {
 #ifndef IMPACTO_DISABLE_IMGUI

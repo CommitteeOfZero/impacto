@@ -100,8 +100,8 @@ AchievementError AchievementSystemCommon::MountAchievementFile(
   return AchievementError::OK;
 }
 
-const CommonAchievement* AchievementSystemCommon::GetAchievement(int id) {
-  if (id < 0 || id >= std::ssize(Achievements)) return nullptr;
+const CommonAchievement* AchievementSystemCommon::GetAchievement(size_t id) {
+  if (id >= Achievements.size()) return nullptr;
   return Achievements[id].get();
 }
 
@@ -109,10 +109,10 @@ void AchievementSystemCommon::PostAchievementUnlock() {
   // Try platinum unlock
   if (!PlatinumId.has_value()) return;
 
-  const int totalAchievements = static_cast<int>(GetAchievementCount());
-  int unlockedAchievements = 0;
+  const size_t totalAchievements = GetAchievementCount();
+  size_t unlockedAchievements = 0;
 
-  for (int i = 0; i < totalAchievements; i++) {
+  for (size_t i = 0; i < totalAchievements; i++) {
     // early return if has locked non-platinum trophy
     if (i != PlatinumId && !IsAchievementUnlocked(i)) return;
     unlockedAchievements++;
@@ -124,7 +124,7 @@ void AchievementSystemCommon::PostAchievementUnlock() {
     return;
 
 #ifndef IMPACTO_DISABLE_IMGUI
-  Overlay::AchievementNotification::Show(static_cast<size_t>(*PlatinumId));
+  Overlay::AchievementNotification::Show(*PlatinumId);
 #endif
 }
 

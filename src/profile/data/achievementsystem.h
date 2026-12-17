@@ -19,18 +19,18 @@ inline std::string LockedIconPath;
 
 // Common
 // technically it's possible for a game to not have a platinum/100% on console
-inline std::optional<int> PlatinumId = std::nullopt;
-inline std::optional<int> AllTipsId;
-inline std::optional<int> AllBGMsId;
+inline std::optional<size_t> PlatinumId;
+inline std::optional<size_t> AllTipsId;
+inline std::optional<size_t> AllBGMsId;
 
 struct CGAchievement {
-  int AchievementId;
+  size_t AchievementId;
   size_t CGsRequired;
 };
 inline std::vector<CGAchievement> CGAchievements;
 
 // CHLCC
-inline int SpeedKingId;
+inline size_t SpeedKingId;
 
 struct AchievementDef {
   std::string Name;

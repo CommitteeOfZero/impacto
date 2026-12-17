@@ -59,11 +59,9 @@ void TrophyMenu::UpdateRarityCounts() {
     case AchievementDataType::CCLCC: {
       for (size_t id = 0; id < totalCount; id++) {
         const Achievement* ach =
-            AchievementSystem::Implementation->GetAchievement(
-                static_cast<int>(id));
+            AchievementSystem::Implementation->GetAchievement(id);
         if (ach == nullptr) continue;
-        if (!AchievementSystem::Implementation->IsAchievementUnlocked(
-                static_cast<int>(id)))
+        if (!AchievementSystem::Implementation->IsAchievementUnlocked(id))
           continue;
         totalUnlocked++;
         const CommonAchievement* commonAch =
@@ -115,7 +113,7 @@ void TrophyMenu::Show() {
         const size_t index = i * EntriesPerPage + j;
         if (index >= AchievementSystem::Implementation->GetAchievementCount())
           break;
-        TrophyMenuEntry* entry = new TrophyMenuEntry(static_cast<int>(index));
+        TrophyMenuEntry* entry = new TrophyMenuEntry(index);
         MainItems[i].Add(entry);
       }
     }

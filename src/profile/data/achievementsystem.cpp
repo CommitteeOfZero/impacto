@@ -66,9 +66,9 @@ void Configure() {
       return;
     }
 
-    PlatinumId = TryGetMember<int>("PlatinumId");
-    AllTipsId = TryGetMember<int>("AllTipsId");
-    AllBGMsId = TryGetMember<int>("AllBGMsId");
+    PlatinumId = TryGetMember<size_t>("PlatinumId");
+    AllTipsId = TryGetMember<size_t>("AllTipsId");
+    AllBGMsId = TryGetMember<size_t>("AllBGMsId");
     TryGetMember<std::vector<CGAchievement>>("CGAchievements", CGAchievements);
 
     Achievements = EnsureGetMember<std::vector<AchievementDef>>("Achievements");
@@ -83,7 +83,7 @@ void Configure() {
       } break;
 
       case CHLCC: {
-        SpeedKingId = EnsureGetMember<int>("SpeedKingId");
+        SpeedKingId = EnsureGetMember<size_t>("SpeedKingId");
 
         Implementation =
             std::make_unique<AchievementSystem::CHLCC::AchievementSystem>();

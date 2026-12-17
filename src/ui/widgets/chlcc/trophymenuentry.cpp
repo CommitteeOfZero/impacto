@@ -15,7 +15,7 @@ namespace CHLCC {
 using namespace Impacto::Profile::CHLCC::TrophyMenu;
 using namespace Impacto::AchievementSystem;
 
-TrophyMenuEntry::TrophyMenuEntry(int achievementId)
+TrophyMenuEntry::TrophyMenuEntry(size_t achievementId)
     : AchievementId(achievementId) {
   Bounds.SetPos(
       FirstEntryPos +

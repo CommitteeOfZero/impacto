@@ -252,23 +252,22 @@ static void SaveUnlockState() {
   delete stream;
 }
 
-bool AchievementSystemBase::IsAchievementUnlocked(int id) const {
+bool AchievementSystemBase::IsAchievementUnlocked(size_t id) const {
   assert(UnlockStateLoaded);
-  if (id < 0 || (size_t)id >= UnlockState.size()) return false;
+  if (id >= UnlockState.size()) return false;
   return UnlockState[id].Unlocked;
 }
 
-tm AchievementSystemBase::GetAchievementUnlockDate(int id) const {
+tm AchievementSystemBase::GetAchievementUnlockDate(size_t id) const {
   assert(UnlockStateLoaded);
-  if (id < 0 || (size_t)id >= UnlockState.size()) return tm{};
+  if (id >= UnlockState.size()) return tm{};
   return UnlockState[id].UnlockDate;
 }
 
-bool AchievementSystemBase::UnlockAchievement(int id) {
+bool AchievementSystemBase::UnlockAchievement(size_t id) {
   assert(UnlockStateLoaded);
-  if (id < 0) return false;
 
-  if (id >= std::ssize(UnlockState)) UnlockState.resize(id + 1);
+  if (id >= UnlockState.size()) UnlockState.resize(id + 1);
   if (UnlockState[id].Unlocked) return false;
 
   UnlockState[id].Unlocked = true;
@@ -277,11 +276,11 @@ bool AchievementSystemBase::UnlockAchievement(int id) {
   return true;
 }
 
-void AchievementSystemBase::UnlockAndShowAchievement(int id) {
+void AchievementSystemBase::UnlockAndShowAchievement(size_t id) {
   if (!UnlockAchievement(id)) return;
 
 #ifndef IMPACTO_DISABLE_IMGUI
-  Overlay::AchievementNotification::Show(static_cast<size_t>(id));
+  Overlay::AchievementNotification::Show(id);
 #endif
   PostAchievementUnlock();
 }

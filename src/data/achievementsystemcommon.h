@@ -44,7 +44,7 @@ class AchievementSystemCommon : public AchievementSystemBase {
  public:
   AchievementError MountAchievementFile(
       std::function<void()>& mainThreadCallback) override;
-  const CommonAchievement* GetAchievement(int id) override;
+  const CommonAchievement* GetAchievement(size_t id) override;
   size_t GetAchievementCount() const override;
   void PostAchievementUnlock() override;
 

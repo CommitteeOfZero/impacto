@@ -53,7 +53,7 @@ class AchievementSystemBase {
 
   virtual AchievementError MountAchievementFile(
       std::function<void()>& mainThreadCallback) = 0;
-  virtual const Achievement* GetAchievement(int id) = 0;
+  virtual const Achievement* GetAchievement(size_t id) = 0;
   virtual size_t GetAchievementCount() const = 0;
 
   virtual void UpdateCGAchievements();
@@ -61,31 +61,31 @@ class AchievementSystemBase {
   virtual void UpdateBGMAchievements() {}
   virtual void UpdateGameSpecificAchievements() {}
 
-  virtual bool IsAchievementUnlocked(int id) const;
-  void UnlockAndShowAchievement(int id);
-  virtual tm GetAchievementUnlockDate(int id) const;
+  virtual bool IsAchievementUnlocked(size_t id) const;
+  void UnlockAndShowAchievement(size_t id);
+  virtual tm GetAchievementUnlockDate(size_t id) const;
   virtual void PostAchievementUnlock() = 0;
 
  protected:
-  virtual bool UnlockAchievement(int id);
+  virtual bool UnlockAchievement(size_t id);
 };
 
 class NullAchievementSystem final : public AchievementSystemBase {
   AchievementError MountAchievementFile(std::function<void()>&) override {
     return AchievementError::Failed;
   }
-  const Achievement* GetAchievement(int) override { return nullptr; }
+  const Achievement* GetAchievement(size_t) override { return nullptr; }
   size_t GetAchievementCount() const override { return 0; }
 
   void UpdateCGAchievements() override {}
   void UpdateTipsAchievements() override {}
   void UpdateBGMAchievements() override {}
 
-  bool IsAchievementUnlocked(int) const override { return false; }
-  tm GetAchievementUnlockDate(int) const override { return tm{}; }
+  bool IsAchievementUnlocked(size_t) const override { return false; }
+  tm GetAchievementUnlockDate(size_t) const override { return tm{}; }
   void PostAchievementUnlock() override {}
 
-  bool UnlockAchievement(int) override { return false; }
+  bool UnlockAchievement(size_t) override { return false; }
 };
 
 inline std::unique_ptr<AchievementSystemBase> Implementation = nullptr;
