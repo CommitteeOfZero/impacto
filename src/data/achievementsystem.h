@@ -62,12 +62,12 @@ class AchievementSystemBase {
   virtual void UpdateGameSpecificAchievements() {}
 
   virtual bool IsAchievementUnlocked(size_t id) const;
-  void UnlockAndShowAchievement(size_t id);
   virtual tm GetAchievementUnlockDate(size_t id) const;
-  virtual void PostAchievementUnlock() = 0;
+
+  virtual bool UnlockAchievement(size_t id);
 
  protected:
-  virtual bool UnlockAchievement(size_t id);
+  void UpdatePlatinumAchievement();
 };
 
 class NullAchievementSystem final : public AchievementSystemBase {
@@ -83,7 +83,6 @@ class NullAchievementSystem final : public AchievementSystemBase {
 
   bool IsAchievementUnlocked(size_t) const override { return false; }
   tm GetAchievementUnlockDate(size_t) const override { return tm{}; }
-  void PostAchievementUnlock() override {}
 
   bool UnlockAchievement(size_t) override { return false; }
 };

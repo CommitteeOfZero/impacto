@@ -69,7 +69,7 @@ void AchievementSystemBase::UpdateCGAchievements() {
 
   for (CGAchievement cgAchievement : CGAchievements) {
     if (static_cast<size_t>(unlockedCount) >= cgAchievement.CGsRequired) {
-      UnlockAndShowAchievement(cgAchievement.AchievementId);
+      UnlockAchievement(cgAchievement.AchievementId);
     }
   }
 }
@@ -88,7 +88,7 @@ void AchievementSystemBase::UpdateTipsAchievements() {
   }
 
   if (totalTips == readTipsCount) {
-    UnlockAndShowAchievement(*AllTipsId);
+    UnlockAchievement(*AllTipsId);
   }
 }
 
@@ -273,16 +273,31 @@ bool AchievementSystemBase::UnlockAchievement(size_t id) {
   UnlockState[id].Unlocked = true;
   UnlockState[id].UnlockDate = CurrentDateTime();
   SaveUnlockState();
-  return true;
-}
-
-void AchievementSystemBase::UnlockAndShowAchievement(size_t id) {
-  if (!UnlockAchievement(id)) return;
 
 #ifndef IMPACTO_DISABLE_IMGUI
   Overlay::AchievementNotification::Show(id);
 #endif
-  PostAchievementUnlock();
+  UpdatePlatinumAchievement();
+
+  return true;
+}
+
+void AchievementSystemBase::UpdatePlatinumAchievement() {
+  if (!PlatinumId.has_value() || IsAchievementUnlocked(*PlatinumId)) return;
+
+  const size_t totalAchievements = GetAchievementCount();
+  size_t unlockedAchievements = 0;
+
+  for (size_t i = 0; i < totalAchievements; i++) {
+    // early return if has locked non-platinum trophy
+    if (i != PlatinumId && !IsAchievementUnlocked(i)) return;
+    unlockedAchievements++;
+  }
+
+  // platinum also counted, so no -1
+  if (unlockedAchievements == totalAchievements) {
+    UnlockAchievement(*PlatinumId);
+  }
 }
 
 }  // namespace AchievementSystem

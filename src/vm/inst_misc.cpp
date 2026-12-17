@@ -63,7 +63,7 @@ VmInstruction(InstSetAchievement) {
   if (type == 1) {
     PopExpression(achievementId);
     if (+Profile::Game::GameFeatures & +GameFeature::Achievements) {
-      AchievementSystem::Implementation->UnlockAndShowAchievement(
+      AchievementSystem::Implementation->UnlockAchievement(
           static_cast<size_t>(achievementId));
     }
   } else {

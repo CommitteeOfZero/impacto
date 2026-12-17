@@ -105,28 +105,5 @@ const CommonAchievement* AchievementSystemCommon::GetAchievement(size_t id) {
   return Achievements[id].get();
 }
 
-void AchievementSystemCommon::PostAchievementUnlock() {
-  // Try platinum unlock
-  if (!PlatinumId.has_value()) return;
-
-  const size_t totalAchievements = GetAchievementCount();
-  size_t unlockedAchievements = 0;
-
-  for (size_t i = 0; i < totalAchievements; i++) {
-    // early return if has locked non-platinum trophy
-    if (i != PlatinumId && !IsAchievementUnlocked(i)) return;
-    unlockedAchievements++;
-  }
-
-  // platinum also counted, so no -1
-  if (unlockedAchievements != totalAchievements ||
-      !UnlockAchievement(*PlatinumId))
-    return;
-
-#ifndef IMPACTO_DISABLE_IMGUI
-  Overlay::AchievementNotification::Show(*PlatinumId);
-#endif
-}
-
 }  // namespace AchievementSystem
 }  // namespace Impacto

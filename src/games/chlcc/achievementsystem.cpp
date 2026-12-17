@@ -18,7 +18,7 @@ void AchievementSystem::UpdateGameSpecificAchievements() {
   int skipFrames = ScrWork[SW_SKIPTIME] + 1;
 
   if (skipFrames >= SKIP_TIME_GOAL) {
-    UnlockAndShowAchievement(Profile::AchievementSystem::SpeedKingId);
+    UnlockAchievement(Profile::AchievementSystem::SpeedKingId);
     skipFrames = SKIP_TIME_GOAL;
   }
   ScrWork[SW_SKIPTIME] = skipFrames;

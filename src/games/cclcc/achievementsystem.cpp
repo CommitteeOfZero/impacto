@@ -13,7 +13,7 @@ void AchievementSystem::UpdateBGMAchievements() {
 
   if (std::ranges::all_of(Profile::CCLCC::LibraryMenu::MusicBGMFlagIds,
                           SaveSystem::GetBgmFlag)) {
-    UnlockAndShowAchievement(*AllBGMsId);
+    UnlockAchievement(*AllBGMsId);
   }
 }
 

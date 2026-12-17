@@ -99,22 +99,22 @@ void DelusionTrigger::HandleAchievements(const size_t newTriggerId) {
       PositiveTriggersAcquired + NegativeTriggersAcquired;
 
   if (totalAcquiredTriggers > 0) {
-    AchievementSystem::Implementation->UnlockAndShowAchievement(
+    AchievementSystem::Implementation->UnlockAchievement(
         FirstDelusionTriggerAchievementId);
   }
 
   if (delusionState == DS_Positive &&
       PositiveTriggersAcquired >= PositiveTriggerCount) {
-    AchievementSystem::Implementation->UnlockAndShowAchievement(
+    AchievementSystem::Implementation->UnlockAchievement(
         AllPositiveDelusionTriggersAchievementId);
   } else if (delusionState == DS_Negative &&
              NegativeTriggersAcquired >= NegativeTriggerCount) {
-    AchievementSystem::Implementation->UnlockAndShowAchievement(
+    AchievementSystem::Implementation->UnlockAchievement(
         AllNegativeDelusionTriggersAchievementId);
   }
 
   if (totalAcquiredTriggers >= PositiveTriggerCount + NegativeTriggerCount) {
-    AchievementSystem::Implementation->UnlockAndShowAchievement(
+    AchievementSystem::Implementation->UnlockAchievement(
         AllDelusionTriggersAchievementId);
   }
 }
