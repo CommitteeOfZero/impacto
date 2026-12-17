@@ -62,13 +62,15 @@ static AchievementFileLoader Loader;
 LoadStatus GetLoadStatus() { return Loader.Status; }
 
 void AchievementSystemBase::UpdateCGAchievements() {
-  if (!AllCGsId.has_value()) return;
+  if (CGAchievements.empty()) return;
 
   int totalCount = 0, unlockedCount = 0;
   SaveSystem::GetViewedEVsCount(&totalCount, &unlockedCount);
 
-  if (totalCount == unlockedCount) {
-    UnlockAndShowAchievement(*AllCGsId);
+  for (CGAchievement cgAchievement : CGAchievements) {
+    if (static_cast<size_t>(unlockedCount) >= cgAchievement.CGsRequired) {
+      UnlockAndShowAchievement(cgAchievement.AchievementId);
+    }
   }
 }
 

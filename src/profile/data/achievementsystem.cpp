@@ -30,6 +30,25 @@ struct TryGetImpl<AchievementSystem::AchievementDef> {
   }
 };
 
+template <>
+struct TryGetImpl<AchievementSystem::CGAchievement> {
+  static std::optional<AchievementSystem::CGAchievement> Call() {
+    if (!lua_istable(LuaState, -1)) return std::nullopt;
+    const std::optional<size_t> achievementId =
+        TryGetMember<size_t>("AchievementId");
+    const std::optional<size_t> cgsRequired =
+        TryGetMember<size_t>("CGsRequired");
+
+    if (!achievementId.has_value() || !cgsRequired.has_value())
+      return std::nullopt;
+
+    return AchievementSystem::CGAchievement{
+        .AchievementId = *achievementId,
+        .CGsRequired = *cgsRequired,
+    };
+  }
+};
+
 }  // namespace Profile
 
 namespace Profile {
@@ -49,8 +68,8 @@ void Configure() {
 
     PlatinumId = TryGetMember<int>("PlatinumId");
     AllTipsId = TryGetMember<int>("AllTipsId");
-    AllCGsId = TryGetMember<int>("AllCGsId");
     AllBGMsId = TryGetMember<int>("AllBGMsId");
+    TryGetMember<std::vector<CGAchievement>>("CGAchievements", CGAchievements);
 
     Achievements = EnsureGetMember<std::vector<AchievementDef>>("Achievements");
     AchievementDataPath = EnsureGetMember<std::string>("AchievementSystem");
@@ -65,9 +84,6 @@ void Configure() {
 
       case CHLCC: {
         SpeedKingId = EnsureGetMember<int>("SpeedKingId");
-        CG25PcntId = EnsureGetMember<int>("CG25PcntId");
-        CG50PcntId = EnsureGetMember<int>("CG50PcntId");
-        CG75PcntId = EnsureGetMember<int>("CG75PcntId");
 
         Implementation =
             std::make_unique<AchievementSystem::CHLCC::AchievementSystem>();

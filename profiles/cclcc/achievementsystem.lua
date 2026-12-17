@@ -1,7 +1,7 @@
 root.AchievementData = {
     Type = AchievementDataType.None,
 
-    AllCGsId = 20,
+    CGAchievements = {{ AchievementId = 20, CGsRequired = 106 }},
     AllTipsId = 21,
     AllBGMsId = 22,
     PlatinumId = 23,

@@ -7,7 +7,6 @@ namespace AchievementSystem {
 namespace CHLCC {
 
 class AchievementSystem final : public AchievementSystemCommon {
-  void UpdateCGAchievements() override;
   void UpdateGameSpecificAchievements() override;
 };
 
