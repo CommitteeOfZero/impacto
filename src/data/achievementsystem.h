@@ -57,6 +57,7 @@ class AchievementSystemBase {
 
   virtual void UpdateCGAchievements();
   virtual void UpdateTipsAchievements();
+  virtual void UpdateBGMAchievements();
   virtual void UpdateGameSpecificAchievements();
 
   virtual bool IsAchievementUnlocked(int id) const;

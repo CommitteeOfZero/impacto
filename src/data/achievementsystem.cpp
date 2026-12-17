@@ -73,6 +73,8 @@ void AchievementSystemBase::UpdateCGAchievements() {}
 
 void AchievementSystemBase::UpdateTipsAchievements() {}
 
+void AchievementSystemBase::UpdateBGMAchievements() {}
+
 void AchievementSystemBase::UpdateGameSpecificAchievements() {}
 
 void MountAchievementFile() {

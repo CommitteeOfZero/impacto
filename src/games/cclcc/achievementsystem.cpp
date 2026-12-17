@@ -2,6 +2,7 @@
 
 #include "../../data/tipssystem.h"
 #include "../../data/savesystem.h"
+#include "../../profile/games/cclcc/librarymenu.h"
 
 namespace Impacto::AchievementSystem::CCLCC {
 
@@ -24,6 +25,13 @@ void AchievementSystem::UpdateTipsAchievements() {
 
   if (totalTips == unlockedTipsCount) {
     UnlockAndShowAchievement(21);
+  }
+}
+
+void AchievementSystem::UpdateBGMAchievements() {
+  if (std::ranges::all_of(Profile::CCLCC::LibraryMenu::MusicBGMFlagIds,
+                          SaveSystem::GetBgmFlag)) {
+    UnlockAndShowAchievement(22);
   }
 }
 
