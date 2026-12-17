@@ -1,5 +1,6 @@
 #include "achievementsystem.h"
 #include "../../games/chlcc/achievementsystem.h"
+#include "../../games/cclcc/achievementsystem.h"
 #include "../profile_internal.h"
 
 namespace Impacto {
@@ -67,6 +68,15 @@ void Configure() {
             std::make_unique<AchievementSystem::CHLCC::AchievementSystem>();
         break;
       }
+      case AchievementDataType::CCLCC: {
+        Achievements =
+            EnsureGetMember<std::vector<AchievementDef>>("Achievements");
+        AchievementDataPath = EnsureGetMember<std::string>("AchievementSystem");
+        LockedIconPath =
+            TryGetMember<std::string>("LockedIconPath").value_or(std::string());
+        Implementation =
+            std::make_unique<AchievementSystem::CCLCC::AchievementSystem>();
+      } break;
 
       case AchievementDataType::None:
         break;

@@ -13,6 +13,7 @@ enum class AchievementDataType : int {
   None,
   Common,
   CHLCC,
+  CCLCC,
 };
 enum class AchievementError {
   OK = 0,
