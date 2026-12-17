@@ -744,7 +744,7 @@ VmInstruction(InstSetMesModeFormat) {
   dummy.IpOffset = modeDataAdr;
   dummy.ScriptBufferId = thread->ScriptBufferId;
   const RawMesModeInfo info = std::bit_cast<RawMesModeInfo>(
-      *reinterpret_cast<const uint8_t(*)[sizeof(RawMesModeInfo)]>(
+      *reinterpret_cast<const uint8_t (*)[sizeof(RawMesModeInfo)]>(
           dummy.GetIp()));
 
   const auto profileFields = ProfileTextModesInfoFields[id];
@@ -1190,7 +1190,7 @@ VmInstruction(InstTips) {
       }
       break;
     case 2:  // TipsMain
-      AchievementSystem::UpdateTipsAchievements();
+      AchievementSystem::Implementation->UpdateTipsAchievements();
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction Tips(type: TipsMain)\n");
       break;
@@ -1210,7 +1210,7 @@ VmInstruction(InstTips) {
       }
       break;
     case 10:  // Tips_ProfSetXboxEvent
-      AchievementSystem::UpdateTipsAchievements();
+      AchievementSystem::Implementation->UpdateTipsAchievements();
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction Tips(type: Tips_ProfSetXboxEvent)\n");
       break;

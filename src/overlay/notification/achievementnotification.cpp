@@ -110,7 +110,8 @@ void AchievementNotification::Show(const size_t achievementId) {
   }
 
   const AchievementSystem::Achievement* const achievement =
-      AchievementSystem::GetAchievement(static_cast<int>(achievementId));
+      AchievementSystem::Implementation->GetAchievement(
+          static_cast<int>(achievementId));
 
   assert(achievement != nullptr);
   if (achievement != nullptr) {

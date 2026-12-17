@@ -208,7 +208,7 @@ TitleMenu::TitleMenu() {
   Tips->LineY = SecondaryMenuExtraMovieY;
   LockedExtraItems->Add(Tips, FDIR_DOWN);
 
-  if (AchievementSystem::GetAchievementCount() != 0) {
+  if (AchievementSystem::Implementation->GetAchievementCount() != 0) {
     // Trophy secondary Extra menu button
     Trophy = new TitleButton(2, MenuEntriesSprites[11], MenuEntriesHSprites[11],
                              SecondaryItemHighlightSprite,
@@ -274,7 +274,7 @@ TitleMenu::TitleMenu() {
   Tips->LineY = SecondaryMenuExtraTipsY;
   UnlockedExtraItems->Add(Tips, FDIR_DOWN);
 
-  if (AchievementSystem::GetAchievementCount() != 0) {
+  if (AchievementSystem::Implementation->GetAchievementCount() != 0) {
     // Trophy secondary Extra menu button
     Trophy = new TitleButton(5, MenuEntriesSprites[11], MenuEntriesHSprites[11],
                              SecondaryItemHighlightSprite,

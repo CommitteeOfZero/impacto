@@ -73,7 +73,8 @@ void ShowAchievementsPage() {
     ImGui::EndChild();
 
     if (unlocked) {
-      tm const unlockDate = GetAchievementUnlockDate(id);
+      tm const unlockDate =
+          AchievementSystem::Implementation->GetAchievementUnlockDate(id);
       std::string dateText = fmt::format(
           "{} {:%H:%M:%S}",
           fmt::format(
@@ -103,18 +104,25 @@ void ShowAchievementsPage() {
   };
 
   if (ImGui::BeginChild("##AchievementsContent")) {
-    const size_t count = GetAchievementCount();
+    const size_t count =
+        AchievementSystem::Implementation->GetAchievementCount();
 
     for (size_t id = 0; id < count; id++) {
-      const Achievement* ach = GetAchievement((int)id);
-      if (ach == nullptr || !IsAchievementUnlocked((int)id)) continue;
+      const Achievement* ach =
+          AchievementSystem::Implementation->GetAchievement((int)id);
+      if (ach == nullptr ||
+          !AchievementSystem::Implementation->IsAchievementUnlocked((int)id))
+        continue;
       showCard((int)id, ach, true);
     }
 
     bool printedLockedHeader = false;
     for (size_t id = 0; id < count; id++) {
-      const Achievement* ach = GetAchievement((int)id);
-      if (ach == nullptr || IsAchievementUnlocked((int)id)) continue;
+      const Achievement* ach =
+          AchievementSystem::Implementation->GetAchievement((int)id);
+      if (ach == nullptr ||
+          AchievementSystem::Implementation->IsAchievementUnlocked((int)id))
+        continue;
       if (!printedLockedHeader) {
         ImGui::SeparatorText("Locked Achievements");
         printedLockedHeader = true;

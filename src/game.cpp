@@ -308,7 +308,7 @@ void UpdateGameState(float dt) {
     UI::CCLCC::DelusionTrigger::GetInstance().UpdateDragging(dt);
   }
   Vm::ChkMesSkip(dt);
-  AchievementSystem::UpdateGameSpecificAchievements();
+  AchievementSystem::Implementation->UpdateGameSpecificAchievements();
   if (UsesCCRenderingRules()) {
     UI::GameSpecific::UpdateCCButtonGuide(dt);
   }

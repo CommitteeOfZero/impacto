@@ -1,6 +1,7 @@
 #pragma once
 
 #include <ctime>
+#include <memory>
 #include <magic_enum/magic_enum.hpp>
 #include "../spritesheet.h"
 #include "../loadable.h"
@@ -11,7 +12,7 @@ namespace AchievementSystem {
 enum class AchievementDataType : int {
   None,
   Common,
-  CHLCC
+  CHLCC,
 };
 enum class AchievementError {
   OK = 0,
@@ -46,33 +47,29 @@ class Achievement {
 
 class AchievementSystemBase {
  public:
-  virtual AchievementError MountAchievementFile(
-      std::function<void()>& mainThreadCallback) = 0;
-  virtual const Achievement* GetAchievement(int id) = 0;
-  virtual size_t GetAchievementCount() const = 0;
+  virtual ~AchievementSystemBase() = default;
 
-  virtual void UpdateCGAchievements() = 0;
-  virtual void UpdateTipsAchievements() = 0;
-  virtual void UpdateGameSpecificAchievements() = 0;
+  virtual AchievementError MountAchievementFile(
+      std::function<void()>& mainThreadCallback);
+  virtual const Achievement* GetAchievement(int id);
+  virtual size_t GetAchievementCount() const;
+
+  virtual void UpdateCGAchievements();
+  virtual void UpdateTipsAchievements();
+  virtual void UpdateGameSpecificAchievements();
+
+  virtual bool IsAchievementUnlocked(int id) const;
+  virtual bool UnlockAchievement(int id);
+  void UnlockAndShowAchievement(int id);
+  virtual tm GetAchievementUnlockDate(int id) const;
 };
 
-inline AchievementSystemBase* Implementation = nullptr;
+inline std::unique_ptr<AchievementSystemBase> Implementation =
+    std::make_unique<AchievementSystemBase>();
 
-void Init();
-
-LoadStatus GetLoadStatus();
 void MountAchievementFile();
-const Achievement* GetAchievement(int id);
-size_t GetAchievementCount();
-
-void UpdateCGAchievements();
-void UpdateTipsAchievements();
-void UpdateGameSpecificAchievements();
-
-bool IsAchievementUnlocked(int id);
-bool UnlockAchievement(int id);
-void UnlockAndShowAchievement(int id);
-tm GetAchievementUnlockDate(int id);
+LoadStatus GetLoadStatus();
+void Init();
 
 }  // namespace AchievementSystem
 }  // namespace Impacto

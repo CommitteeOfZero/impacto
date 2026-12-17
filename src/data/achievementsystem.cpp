@@ -25,9 +25,7 @@ static void LoadUnlockState();
 void Init() {
   Profile::AchievementSystem::Configure();
   LoadUnlockState();
-  if (Implementation) {
-    MountAchievementFile();
-  }
+  MountAchievementFile();
 }
 
 class AchievementFileLoader
@@ -37,11 +35,7 @@ class AchievementFileLoader
  protected:
   void UnloadSync() {}
   AchievementError LoadSync() {
-    if (Implementation) {
-      return Implementation->MountAchievementFile(MainThreadCallback);
-    }
-
-    return AchievementError::Failed;
+    return Implementation->MountAchievementFile(MainThreadCallback);
   }
 
   void MainThreadOnLoad(AchievementError result) {
@@ -64,36 +58,28 @@ static AchievementFileLoader Loader;
 
 LoadStatus GetLoadStatus() { return Loader.Status; }
 
+AchievementError AchievementSystemBase::MountAchievementFile(
+    std::function<void()>&) {
+  return AchievementError::Failed;
+}
+
+const Achievement* AchievementSystemBase::GetAchievement(int id) {
+  return nullptr;
+}
+
+size_t AchievementSystemBase::GetAchievementCount() const { return 0; }
+
+void AchievementSystemBase::UpdateCGAchievements() {}
+
+void AchievementSystemBase::UpdateTipsAchievements() {}
+
+void AchievementSystemBase::UpdateGameSpecificAchievements() {}
+
 void MountAchievementFile() {
   AchievementError result = Loader.LoadAsync() ? AchievementError::InProgress
                                                : AchievementError::Failed;
 
   ScrWork[SW_SAVEERRORCODE] = (int)result;
-}
-
-const Achievement* GetAchievement(int id) {
-  if (!Implementation) return nullptr;
-  return Implementation->GetAchievement(id);
-}
-
-size_t GetAchievementCount() {
-  if (!Implementation) return 0;
-  return Implementation->GetAchievementCount();
-}
-
-void UpdateCGAchievements() {
-  if (!Implementation) return;
-  Implementation->UpdateCGAchievements();
-}
-
-void UpdateTipsAchievements() {
-  if (!Implementation) return;
-  Implementation->UpdateTipsAchievements();
-}
-
-void UpdateGameSpecificAchievements() {
-  if (!Implementation) return;
-  Implementation->UpdateGameSpecificAchievements();
 }
 
 // File layout:
@@ -249,24 +235,24 @@ static void SaveUnlockState() {
   delete stream;
 }
 
-bool IsAchievementUnlocked(int id) {
-  if (Implementation == nullptr) return false;
+bool AchievementSystemBase::IsAchievementUnlocked(int id) const {
+  if (Type == AchievementDataType::None) return false;
 
   assert(UnlockStateLoaded);
   if (id < 0 || (size_t)id >= UnlockState.size()) return false;
   return UnlockState[id].Unlocked;
 }
 
-tm GetAchievementUnlockDate(int id) {
-  if (Implementation == nullptr) return tm{};
+tm AchievementSystemBase::GetAchievementUnlockDate(int id) const {
+  if (Type == AchievementDataType::None) return tm{};
 
   assert(UnlockStateLoaded);
   if (id < 0 || (size_t)id >= UnlockState.size()) return tm{};
   return UnlockState[id].UnlockDate;
 }
 
-bool UnlockAchievement(int id) {
-  if (Implementation == nullptr) return false;
+bool AchievementSystemBase::UnlockAchievement(int id) {
+  if (Type == AchievementDataType::None) return false;
 
   assert(UnlockStateLoaded);
   if (id < 0) return false;
@@ -280,7 +266,7 @@ bool UnlockAchievement(int id) {
   return true;
 }
 
-void UnlockAndShowAchievement(int id) {
+void AchievementSystemBase::UnlockAndShowAchievement(int id) {
   if (UnlockAchievement(id)) {
 #ifndef IMPACTO_DISABLE_IMGUI
     Overlay::AchievementNotification::Show(static_cast<size_t>(id));

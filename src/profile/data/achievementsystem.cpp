@@ -49,7 +49,7 @@ void Configure() {
         AchievementDataPath = EnsureGetMember<std::string>("AchievementSystem");
         LockedIconPath =
             TryGetMember<std::string>("LockedIconPath").value_or(std::string());
-        Implementation = new AchievementSystemCommon();
+        Implementation = std::make_unique<AchievementSystemCommon>();
         break;
       case AchievementDataType::CHLCC: {
         Achievements =
@@ -57,13 +57,14 @@ void Configure() {
         AchievementDataPath = EnsureGetMember<std::string>("AchievementSystem");
         LockedIconPath =
             TryGetMember<std::string>("LockedIconPath").value_or(std::string());
-        Implementation = new AchievementSystem::CHLCC::AchievementSystem();
         SpeedKingId = EnsureGetMember<int>("SpeedKingId");
         CG25PcntId = EnsureGetMember<int>("CG25PcntId");
         CG50PcntId = EnsureGetMember<int>("CG50PcntId");
         CG75PcntId = EnsureGetMember<int>("CG75PcntId");
         CG100PcntId = EnsureGetMember<int>("CG100PcntId");
         AllTipsId = EnsureGetMember<int>("AllTipsId");
+        Implementation =
+            std::make_unique<AchievementSystem::CHLCC::AchievementSystem>();
         break;
       }
 
