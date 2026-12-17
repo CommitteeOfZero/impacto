@@ -69,7 +69,11 @@ void TextParser::ParseStringToken<STT_Present>(const StringToken& token) {
 
 template <>
 void TextParser::ParseStringToken<STT_SetColor>(const StringToken& token) {
-  CurrentColors = ColorTable[token.Val_Expr];
+  const size_t colorIdx = (253 <= token.Val_Expr && token.Val_Expr <= 255)
+                              ? ScrWork[SW_SYSMESCOL1 + (255 - token.Val_Expr)]
+                              : token.Val_Expr;
+
+  CurrentColors = ColorTable[colorIdx];
 }
 
 template <>
