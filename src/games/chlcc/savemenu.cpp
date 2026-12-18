@@ -1,5 +1,7 @@
 #include "savemenu.h"
 
+#include <algorithm>
+
 #include "../../profile/ui/savemenu.h"
 #include "../../profile/games/chlcc/savemenu.h"
 #include "../../profile/games/chlcc/commonmenu.h"
@@ -269,6 +271,9 @@ void SaveMenu::UpdateInput(float dt) {
         SavePages->at(*CurrentPage)->Children[focusedEntry];
     CurrentlyFocusedElement->HasFocus = true;
   };
+
+  const bool isLoadMenu = *ActiveMenuType == SaveMenuPageType::Load ||
+                          *ActiveMenuType == SaveMenuPageType::QuickLoad;
   if (IsFocused) {
     SavePages->at(*CurrentPage)->UpdateInput(dt);
 
@@ -276,11 +281,20 @@ void SaveMenu::UpdateInput(float dt) {
          Input::CurrentInputDevice == Input::Device::Touch) &&
         (PADinputMouseWentDown & PAD1A)) {
       const auto& entries = SavePages->at(*CurrentPage)->Children;
-      const bool noEntriesHovered =
-          std::none_of(entries.begin(), entries.end(),
+      const auto hoveredEntry =
+          std::find_if(entries.begin(), entries.end(),
                        [](const Widget* entry) { return entry->Hovered; });
 
-      if (noEntriesHovered) {
+      const bool noEntriesHovered = hoveredEntry == entries.end();
+      bool clickedEmptyLoadSlot = false;
+
+      if (!noEntriesHovered && isLoadMenu) {
+        const auto hoveredButton = static_cast<SaveEntryButton*>(*hoveredEntry);
+        clickedEmptyLoadSlot =
+            SaveSystem::GetSaveStatus(EntryType, hoveredButton->Id) == 0;
+      }
+
+      if (noEntriesHovered || clickedEmptyLoadSlot) {
         PADinputMouseWentDown &= ~PAD1A;
         PADinputButtonWentDown &= ~PAD1A;
       }
@@ -304,6 +318,15 @@ void SaveMenu::UpdateInput(float dt) {
         saveButton->ToggleLock(EntryType);
         saveButton->RefreshInfo(EntryType);
         SetFlag(SF_SAVEPROTECTCHANGED, 1);
+      }
+    }
+
+    if (isLoadMenu && CurrentlyFocusedElement &&
+        (PADinputButtonWentDown & PAD1A)) {
+      auto saveButton = static_cast<SaveEntryButton*>(CurrentlyFocusedElement);
+      if (SaveSystem::GetSaveStatus(EntryType, saveButton->Id) == 0) {
+        PADinputMouseWentDown &= ~PAD1A;
+        PADinputButtonWentDown &= ~PAD1A;
       }
     }
   }
