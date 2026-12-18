@@ -46,6 +46,7 @@ include(root.BasePaths.RootProfilesDir .. '/chlcc/sprites.lua');
 include(root.BasePaths.RootProfilesDir .. '/common/buttonprompt.lua');
 include(root.BasePaths.RootProfilesDir .. '/common/scriptinput.lua');
 include(root.BasePaths.RootProfilesDir .. '/common/scriptvars.lua');
+include(root.BasePaths.RootProfilesDir .. '/chlcc/achievementsystem.lua');
 include(root.BasePaths.RootProfilesDir .. '/chlcc/scriptinput.lua');
 include(root.BasePaths.RootProfilesDir .. '/chlcc/scriptvars.lua');
 include(root.BasePaths.RootProfilesDir .. '/chlcc/savedata.lua');

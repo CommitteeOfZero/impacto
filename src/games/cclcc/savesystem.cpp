@@ -29,6 +29,7 @@ using namespace Impacto::Profile::SaveSystem;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile::Vm;
 using namespace Impacto::Profile::ConfigSystem;
+using namespace Impacto::UI::CCLCC;
 
 uint32_t SaveSystem::CalculateChecksum(std::span<const uint8_t> bufferData,
                                        uint16_t initSum, uint16_t initXor,
@@ -394,6 +395,9 @@ SaveError SaveSystem::LoadSystemData() {
   auto gameExtraData = GetGameExtraData();
   Io::ReadArrayLE<uint8_t>(gameExtraData.data(), &stream, gameExtraData.size());
 
+  // Update system components
+  DelusionTrigger::GetInstance().LoadSaveState();
+
   return SaveError::OK;
 }
 
@@ -751,6 +755,29 @@ bool SaveSystem::GetBgmFlag(int id) const {
 void SaveSystem::SetBgmFlag(int id, bool flag) {
   auto BGMFlags = GetBGMFlags();
   BGMFlags[id] = flag;
+}
+
+bool SaveSystem::GetMtrgFlag(
+    const size_t triggerId,
+    const DelusionTrigger::DelusionStateType delusionState) const {
+  if (delusionState == DelusionTrigger::DelusionStateType::DS_Neutral)
+    return false;
+
+  const size_t flagIdx = 100 + triggerId * 2 + (delusionState - 1);
+
+  const auto gameExtraData = GetGameExtraData();
+  return gameExtraData[flagIdx];
+}
+
+void SaveSystem::SetMtrgFlag(
+    const size_t triggerId,
+    const DelusionTrigger::DelusionStateType delusionState, const bool flag) {
+  if (delusionState == DelusionTrigger::DelusionStateType::DS_Neutral) return;
+
+  const size_t flagIdx = 100 + triggerId * 2 + (delusionState - 1);
+
+  const auto gameExtraData = GetGameExtraData();
+  gameExtraData[flagIdx] = flag;
 }
 
 void SaveSystem::SetCheckpointId(int id) {

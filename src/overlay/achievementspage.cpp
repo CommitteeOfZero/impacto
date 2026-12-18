@@ -15,14 +15,14 @@ void ShowAchievementsPage() {
   const float iconSize = lineHeight * 2.0f;
   const float cardHeight = iconSize + ImGui::GetStyle().WindowPadding.y * 2.0f;
 
-  static ankerl::unordered_dense::set<int> peekedAchievements;
+  static ankerl::unordered_dense::set<size_t> peekedAchievements;
 
-  auto showCard = [&](int id, const Achievement* ach, bool unlocked) {
+  auto showCard = [&](size_t id, const Achievement* ach, bool unlocked) {
     const bool hidden = ach->Hidden() && !unlocked;
     const bool peeked = peekedAchievements.contains(id);
     const bool revealed = !hidden || peeked;
 
-    ImGui::PushID(id);
+    ImGui::PushID(static_cast<int>(id));
     ImGui::PushStyleColor(ImGuiCol_Border, ImVec4{1.0f, 1.0f, 1.0f, 1.0f});
 
     const ImVec2 cardMin = ImGui::GetCursorScreenPos();
@@ -73,7 +73,8 @@ void ShowAchievementsPage() {
     ImGui::EndChild();
 
     if (unlocked) {
-      tm const unlockDate = GetAchievementUnlockDate(id);
+      tm const unlockDate =
+          AchievementSystem::Implementation->GetAchievementUnlockDate(id);
       std::string dateText = fmt::format(
           "{} {:%H:%M:%S}",
           fmt::format(
@@ -103,23 +104,30 @@ void ShowAchievementsPage() {
   };
 
   if (ImGui::BeginChild("##AchievementsContent")) {
-    const size_t count = GetAchievementCount();
+    const size_t count =
+        AchievementSystem::Implementation->GetAchievementCount();
 
     for (size_t id = 0; id < count; id++) {
-      const Achievement* ach = GetAchievement((int)id);
-      if (ach == nullptr || !IsAchievementUnlocked((int)id)) continue;
-      showCard((int)id, ach, true);
+      const Achievement* ach =
+          AchievementSystem::Implementation->GetAchievement(id);
+      if (ach == nullptr ||
+          !AchievementSystem::Implementation->IsAchievementUnlocked(id))
+        continue;
+      showCard(id, ach, true);
     }
 
     bool printedLockedHeader = false;
     for (size_t id = 0; id < count; id++) {
-      const Achievement* ach = GetAchievement((int)id);
-      if (ach == nullptr || IsAchievementUnlocked((int)id)) continue;
+      const Achievement* ach =
+          AchievementSystem::Implementation->GetAchievement(id);
+      if (ach == nullptr ||
+          AchievementSystem::Implementation->IsAchievementUnlocked(id))
+        continue;
       if (!printedLockedHeader) {
         ImGui::SeparatorText("Locked Achievements");
         printedLockedHeader = true;
       }
-      showCard((int)id, ach, false);
+      showCard(id, ach, false);
     }
   }
   ImGui::EndChild();

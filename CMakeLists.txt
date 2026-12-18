@@ -189,6 +189,7 @@ set(Impacto_Src
 
     src/games/dash/titlemenu.cpp
 
+    src/games/chlcc/achievementsystem.cpp
     src/games/chlcc/commonmenu.cpp
     src/games/chlcc/titlemenu.cpp
     src/games/chlcc/savemenu.cpp
@@ -214,6 +215,7 @@ set(Impacto_Src
     src/games/cc/titlemenu.cpp
     src/games/cc/sysmesbox.cpp
 
+    src/games/cclcc/achievementsystem.cpp
     src/games/cclcc/commonmenu.cpp
     src/games/cclcc/titlemenu.cpp
     src/games/cclcc/savemenu.cpp
@@ -565,6 +567,7 @@ set(Impacto_Header
 
     src/games/dash/titlemenu.h
 
+    src/games/chlcc/achievementsystem.h
     src/games/chlcc/commonmenu.h
     src/games/chlcc/titlemenu.h
     src/games/chlcc/savemenu.h
@@ -589,6 +592,7 @@ set(Impacto_Header
     src/games/cc/titlemenu.h
     src/games/cc/sysmesbox.h
 
+    src/games/cclcc/achievementsystem.h
     src/games/cclcc/commonmenu.h
     src/games/cclcc/titlemenu.h
     src/games/cclcc/savemenu.h

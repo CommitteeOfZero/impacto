@@ -85,7 +85,7 @@ void Configure() {
   auto drawType = EnsureGetMember<Game::DrawComponentType>("DrawType");
 
   assert(MaxTrophyPages * EntriesPerPage >=
-         AchievementSystem::GetAchievementCount());
+         AchievementSystem::Implementation->GetAchievementCount());
 
   UI::TrophyMenuPtr = new UI::CHLCC::TrophyMenu();
   UI::Menus[drawType].push_back(UI::TrophyMenuPtr);

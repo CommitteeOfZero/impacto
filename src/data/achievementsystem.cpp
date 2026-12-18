@@ -5,11 +5,17 @@
 #include <ctime>
 
 #include "../mem.h"
+#ifndef IMPACTO_DISABLE_IMGUI
+#include "../overlay/notification/achievementnotification.h"
+#endif
 #include "../profile/data/achievementsystem.h"
 #include "../profile/scriptvars.h"
 #include "../io/physicalfilestream.h"
 #include "../log.h"
 #include "../util.h"
+
+#include "tipssystem.h"
+#include "savesystem.h"
 
 namespace Impacto {
 namespace AchievementSystem {
@@ -22,9 +28,7 @@ static void LoadUnlockState();
 void Init() {
   Profile::AchievementSystem::Configure();
   LoadUnlockState();
-  if (Implementation) {
-    MountAchievementFile();
-  }
+  MountAchievementFile();
 }
 
 class AchievementFileLoader
@@ -34,11 +38,7 @@ class AchievementFileLoader
  protected:
   void UnloadSync() {}
   AchievementError LoadSync() {
-    if (Implementation) {
-      return Implementation->MountAchievementFile(MainThreadCallback);
-    }
-
-    return AchievementError::Failed;
+    return Implementation->MountAchievementFile(MainThreadCallback);
   }
 
   void MainThreadOnLoad(AchievementError result) {
@@ -61,21 +61,42 @@ static AchievementFileLoader Loader;
 
 LoadStatus GetLoadStatus() { return Loader.Status; }
 
+void AchievementSystemBase::UpdateCGAchievements() {
+  if (CGAchievements.empty()) return;
+
+  int totalCount = 0, unlockedCount = 0;
+  SaveSystem::GetViewedEVsCount(&totalCount, &unlockedCount);
+
+  for (CGAchievement cgAchievement : CGAchievements) {
+    if (static_cast<size_t>(unlockedCount) >= cgAchievement.CGsRequired) {
+      UnlockAchievement(cgAchievement.AchievementId);
+    }
+  }
+}
+
+void AchievementSystemBase::UpdateTipsAchievements() {
+  if (!AllTipsId.has_value()) return;
+
+  size_t readTipsCount = 0;
+  size_t totalTips = TipsSystem::GetTipCount();
+
+  const auto* const records = TipsSystem::GetTipRecords();
+  if (records == nullptr) return;
+
+  for (const TipsSystem::TipsDataRecord& record : *records) {
+    readTipsCount += !record.IsUnread;
+  }
+
+  if (totalTips == readTipsCount) {
+    UnlockAchievement(*AllTipsId);
+  }
+}
+
 void MountAchievementFile() {
   AchievementError result = Loader.LoadAsync() ? AchievementError::InProgress
                                                : AchievementError::Failed;
 
   ScrWork[SW_SAVEERRORCODE] = (int)result;
-}
-
-const Achievement* GetAchievement(int id) {
-  if (!Implementation) return nullptr;
-  return Implementation->GetAchievement(id);
-}
-
-size_t GetAchievementCount() {
-  if (!Implementation) return 0;
-  return Implementation->GetAchievementCount();
 }
 
 // File layout:
@@ -231,35 +252,52 @@ static void SaveUnlockState() {
   delete stream;
 }
 
-bool IsAchievementUnlocked(int id) {
-  if (Implementation == nullptr) return false;
-
+bool AchievementSystemBase::IsAchievementUnlocked(size_t id) const {
   assert(UnlockStateLoaded);
-  if (id < 0 || (size_t)id >= UnlockState.size()) return false;
+  if (id >= UnlockState.size()) return false;
   return UnlockState[id].Unlocked;
 }
 
-tm GetAchievementUnlockDate(int id) {
-  if (Implementation == nullptr) return tm{};
-
+tm AchievementSystemBase::GetAchievementUnlockDate(size_t id) const {
   assert(UnlockStateLoaded);
-  if (id < 0 || (size_t)id >= UnlockState.size()) return tm{};
+  if (id >= UnlockState.size()) return tm{};
   return UnlockState[id].UnlockDate;
 }
 
-bool UnlockAchievement(int id) {
-  if (Implementation == nullptr) return false;
-
+bool AchievementSystemBase::UnlockAchievement(size_t id) {
   assert(UnlockStateLoaded);
-  if (id < 0) return false;
 
-  if (id >= std::ssize(UnlockState)) UnlockState.resize(id + 1);
+  if (id >= UnlockState.size()) UnlockState.resize(id + 1);
   if (UnlockState[id].Unlocked) return false;
 
   UnlockState[id].Unlocked = true;
   UnlockState[id].UnlockDate = CurrentDateTime();
   SaveUnlockState();
+
+#ifndef IMPACTO_DISABLE_IMGUI
+  Overlay::AchievementNotification::Show(id);
+#endif
+  UpdatePlatinumAchievement();
+
   return true;
+}
+
+void AchievementSystemBase::UpdatePlatinumAchievement() {
+  if (!PlatinumId.has_value() || IsAchievementUnlocked(*PlatinumId)) return;
+
+  const size_t totalAchievements = GetAchievementCount();
+  size_t unlockedAchievements = 0;
+
+  for (size_t i = 0; i < totalAchievements; i++) {
+    // early return if has locked non-platinum trophy
+    if (i != PlatinumId && !IsAchievementUnlocked(i)) return;
+    unlockedAchievements++;
+  }
+
+  // platinum also counted, so no -1
+  if (unlockedAchievements == totalAchievements) {
+    UnlockAchievement(*PlatinumId);
+  }
 }
 
 }  // namespace AchievementSystem

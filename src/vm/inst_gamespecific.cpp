@@ -1456,9 +1456,8 @@ VmInstruction(InstMtrg) {
       }
     } break;
     case 5: {
-      PopExpression(arg1);
-      ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
-                 "STUB instruction MtrgSetEvent(type: {:d})\n", type);
+      PopExpression(triggerId);
+      inst.HandleAchievements(static_cast<size_t>(triggerId));
       return;
     };
     default:

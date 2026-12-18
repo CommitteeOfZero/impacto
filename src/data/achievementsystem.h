@@ -1,6 +1,7 @@
 #pragma once
 
 #include <ctime>
+#include <memory>
 #include <magic_enum/magic_enum.hpp>
 #include "../spritesheet.h"
 #include "../loadable.h"
@@ -11,7 +12,10 @@ namespace AchievementSystem {
 enum class AchievementDataType : int {
   None,
   Common,
+  CHLCC,
+  CCLCC,
 };
+
 enum class AchievementError {
   OK = 0,
   InProgress = 1,
@@ -45,24 +49,49 @@ class Achievement {
 
 class AchievementSystemBase {
  public:
+  virtual ~AchievementSystemBase() = default;
+
   virtual AchievementError MountAchievementFile(
       std::function<void()>& mainThreadCallback) = 0;
-  virtual const Achievement* GetAchievement(int id) = 0;
+  virtual const Achievement* GetAchievement(size_t id) = 0;
   virtual size_t GetAchievementCount() const = 0;
+
+  virtual void UpdateCGAchievements();
+  virtual void UpdateTipsAchievements();
+  virtual void UpdateBGMAchievements() {}
+  virtual void UpdateGameSpecificAchievements() {}
+
+  virtual bool IsAchievementUnlocked(size_t id) const;
+  virtual tm GetAchievementUnlockDate(size_t id) const;
+
+  virtual bool UnlockAchievement(size_t id);
+
+ protected:
+  void UpdatePlatinumAchievement();
 };
 
-inline AchievementSystemBase* Implementation = nullptr;
+class NullAchievementSystem final : public AchievementSystemBase {
+  AchievementError MountAchievementFile(std::function<void()>&) override {
+    return AchievementError::Failed;
+  }
+  const Achievement* GetAchievement(size_t) override { return nullptr; }
+  size_t GetAchievementCount() const override { return 0; }
 
-void Init();
+  void UpdateCGAchievements() override {}
+  void UpdateTipsAchievements() override {}
+  void UpdateBGMAchievements() override {}
 
-LoadStatus GetLoadStatus();
+  bool IsAchievementUnlocked(size_t) const override { return false; }
+  tm GetAchievementUnlockDate(size_t) const override { return tm{}; }
+
+  bool UnlockAchievement(size_t) override { return false; }
+};
+
+inline std::unique_ptr<AchievementSystemBase> Implementation = nullptr;
+
 void MountAchievementFile();
-const Achievement* GetAchievement(int id);
-size_t GetAchievementCount();
-
-bool IsAchievementUnlocked(int id);
-bool UnlockAchievement(int id);
-tm GetAchievementUnlockDate(int id);
+LoadStatus GetLoadStatus();
+void Init();
 
 }  // namespace AchievementSystem
 }  // namespace Impacto

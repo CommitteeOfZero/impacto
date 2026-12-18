@@ -1,5 +1,8 @@
 #include "achievementsystemcommon.h"
 
+#ifndef IMPACTO_DISABLE_IMGUI
+#include "../overlay/notification/achievementnotification.h"
+#endif
 #include "../io/physicalfilestream.h"
 #include "../profile/data/achievementsystem.h"
 #include "../log.h"
@@ -97,8 +100,8 @@ AchievementError AchievementSystemCommon::MountAchievementFile(
   return AchievementError::OK;
 }
 
-const CommonAchievement* AchievementSystemCommon::GetAchievement(int id) {
-  if (id < 0 || id >= std::ssize(Achievements)) return nullptr;
+const CommonAchievement* AchievementSystemCommon::GetAchievement(size_t id) {
+  if (id >= Achievements.size()) return nullptr;
   return Achievements[id].get();
 }
 

@@ -14,6 +14,7 @@
 #include "../profile/scriptvars.h"
 #include "../profile/vm.h"
 #include "../data/savesystem.h"
+#include "../data/achievementsystem.h"
 
 namespace Impacto {
 
@@ -106,8 +107,7 @@ VmInstruction(InstBGMflag) {
   StartInstruction;
   PopExpression(arg1);
   SaveSystem::SetBgmFlag(arg1, true);
-  ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
-             "STUB instruction BGMflag(arg1: {:d})\n", arg1);
+  AchievementSystem::Implementation->UpdateBGMAchievements();
 }
 VmInstruction(InstVoicePlay) {
   StartInstruction;
@@ -148,6 +148,12 @@ VmInstruction(InstBGMduelPlay) {
     case 0: {
       PopExpression(arg1);
       PopExpression(arg2);
+
+      SaveSystem::Implementation->SetBgmFlag(arg1, true);
+      SaveSystem::Implementation->SetBgmFlag(arg2, true);
+
+      AchievementSystem::Implementation->UpdateBGMAchievements();
+
       ImpLogSlow(
           LogLevel::Warning, LogChannel::VMStub,
           "STUB instruction BGMduelPlay(type: {:d}, arg1: {:d}, arg2: {:d})\n",

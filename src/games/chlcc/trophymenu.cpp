@@ -50,14 +50,19 @@ void TrophyMenu::UpdateRarityCounts() {
 
   magic_enum::containers::array<AchievementRarity, size_t> unlockedCounts{};
   size_t totalUnlocked = 0;
-  const size_t totalCount = GetAchievementCount();
+  const size_t totalCount =
+      AchievementSystem::Implementation->GetAchievementCount();
 
   switch (Profile::AchievementSystem::Type) {
-    case AchievementDataType::Common: {
+    case AchievementDataType::Common:
+    case AchievementDataType::CHLCC:
+    case AchievementDataType::CCLCC: {
       for (size_t id = 0; id < totalCount; id++) {
-        const Achievement* ach = GetAchievement(static_cast<int>(id));
+        const Achievement* ach =
+            AchievementSystem::Implementation->GetAchievement(id);
         if (ach == nullptr) continue;
-        if (!IsAchievementUnlocked(static_cast<int>(id))) continue;
+        if (!AchievementSystem::Implementation->IsAchievementUnlocked(id))
+          continue;
         totalUnlocked++;
         const CommonAchievement* commonAch =
             static_cast<const CommonAchievement*>(ach);
@@ -106,8 +111,9 @@ void TrophyMenu::Show() {
     for (size_t i = 0; i < MaxTrophyPages; i++) {
       for (size_t j = 0; j < EntriesPerPage; j++) {
         const size_t index = i * EntriesPerPage + j;
-        if (index >= AchievementSystem::GetAchievementCount()) break;
-        TrophyMenuEntry* entry = new TrophyMenuEntry(static_cast<int>(index));
+        if (index >= AchievementSystem::Implementation->GetAchievementCount())
+          break;
+        TrophyMenuEntry* entry = new TrophyMenuEntry(index);
         MainItems[i].Add(entry);
       }
     }

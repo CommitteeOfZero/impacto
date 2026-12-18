@@ -5,7 +5,6 @@
 #include "../../../data/achievementsystem.h"
 #include "../../../data/achievementsystemcommon.h"
 #include "../../../games/chlcc/trophymenu.h"
-#include "../../../profile/data/achievementsystem.h"
 #include "../../../profile/games/chlcc/trophymenu.h"
 
 namespace Impacto {
@@ -16,15 +15,17 @@ namespace CHLCC {
 using namespace Impacto::Profile::CHLCC::TrophyMenu;
 using namespace Impacto::AchievementSystem;
 
-TrophyMenuEntry::TrophyMenuEntry(int achievementId)
+TrophyMenuEntry::TrophyMenuEntry(size_t achievementId)
     : AchievementId(achievementId) {
   Bounds.SetPos(
       FirstEntryPos +
       glm::vec2(0.0f, EntryHeight * (AchievementId % EntriesPerPage)));
 
-  const auto* ach = GetAchievement(AchievementId);
+  const Achievement* ach =
+      AchievementSystem::Implementation->GetAchievement(AchievementId);
   assert(ach != nullptr);
-  const bool unlocked = IsAchievementUnlocked(AchievementId);
+  const bool unlocked =
+      AchievementSystem::Implementation->IsAchievementUnlocked(AchievementId);
   const bool revealed = unlocked || !ach->Hidden();
   const size_t textColorIndex = unlocked ? 0 : EntryLockedTextColorIndex;
   if (!revealed) {
@@ -52,13 +53,8 @@ TrophyMenuEntry::TrophyMenuEntry(int achievementId)
              EntryIconOffset;
 
   AchievementRarity rarity = AchievementRarity::Bronze;
-  if (Profile::AchievementSystem::Type == AchievementDataType::Common) {
-    if (const CommonAchievement* commonAch =
-            static_cast<AchievementSystemCommon*>(Implementation)
-                ->GetAchievement(AchievementId)) {
-      rarity = commonAch->GetRarity();
-    }
-  }
+  const auto* commonAch = static_cast<const CommonAchievement*>(ach);
+  rarity = commonAch->GetRarity();
   switch (rarity) {
     case AchievementRarity::Platinum:
       RarityIcon = PlatinumTrophySprite;

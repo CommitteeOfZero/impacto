@@ -1,4 +1,5 @@
 root.ScriptVars = {
+    SW_SKIPTIME=993,
     SW_TITLECT=1016,
     LR_DATE=1029,
     SW_ACTORVOICE_ALPHA=1102,

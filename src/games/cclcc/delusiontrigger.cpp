@@ -11,6 +11,8 @@
 #include "../../renderer/window.h"
 #include "../../text/dialoguepage.h"
 #include "../../audio/audiosystem.h"
+#include "../../data/achievementsystem.h"
+#include "savesystem.h"
 
 namespace Impacto {
 namespace UI {
@@ -70,6 +72,51 @@ bool DelusionTrigger::CheckTransitionAnimationComplete() {
 
 bool DelusionTrigger::CheckStartTransitionComplete() {
   return LastDelusionState != 0xff;
+}
+
+void DelusionTrigger::LoadSaveState() {
+  PositiveTriggersAcquired = 0;
+  NegativeTriggersAcquired = 0;
+
+  const Impacto::CCLCC::SaveSystem& saveSystem =
+      static_cast<Impacto::CCLCC::SaveSystem&>(*SaveSystem::Implementation);
+
+  for (size_t triggerId = 0; triggerId < DelusionTriggerCount; triggerId++) {
+    PositiveTriggersAcquired += saveSystem.GetMtrgFlag(triggerId, DS_Positive);
+    NegativeTriggersAcquired += saveSystem.GetMtrgFlag(triggerId, DS_Negative);
+  }
+}
+
+void DelusionTrigger::HandleAchievements(const size_t newTriggerId) {
+  const DelusionStateType delusionState =
+      static_cast<DelusionStateType>(ScrWork[SW_DELUSION_STATE]);
+  if (delusionState == DS_Neutral) return;
+
+  static_cast<Impacto::CCLCC::SaveSystem&>(*SaveSystem::Implementation)
+      .SetMtrgFlag(newTriggerId, delusionState, true);
+
+  const size_t totalAcquiredTriggers =
+      PositiveTriggersAcquired + NegativeTriggersAcquired;
+
+  if (totalAcquiredTriggers > 0) {
+    AchievementSystem::Implementation->UnlockAchievement(
+        FirstDelusionTriggerAchievementId);
+  }
+
+  if (delusionState == DS_Positive &&
+      PositiveTriggersAcquired >= PositiveTriggerCount) {
+    AchievementSystem::Implementation->UnlockAchievement(
+        AllPositiveDelusionTriggersAchievementId);
+  } else if (delusionState == DS_Negative &&
+             NegativeTriggersAcquired >= NegativeTriggerCount) {
+    AchievementSystem::Implementation->UnlockAchievement(
+        AllNegativeDelusionTriggersAchievementId);
+  }
+
+  if (totalAcquiredTriggers >= PositiveTriggerCount + NegativeTriggerCount) {
+    AchievementSystem::Implementation->UnlockAchievement(
+        AllDelusionTriggersAchievementId);
+  }
 }
 
 void DelusionTrigger::TriggerRight() {

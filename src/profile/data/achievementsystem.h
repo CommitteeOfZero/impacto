@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <optional>
 
 #include "../../data/achievementsystem.h"
 #include "../../data/achievementsystemcommon.h"
@@ -15,6 +16,21 @@ inline Impacto::AchievementSystem::AchievementDataType Type =
 
 inline std::string AchievementDataPath;
 inline std::string LockedIconPath;
+
+// Common
+// technically it's possible for a game to not have a platinum/100% on console
+inline std::optional<size_t> PlatinumId;
+inline std::optional<size_t> AllTipsId;
+inline std::optional<size_t> AllBGMsId;
+
+struct CGAchievement {
+  size_t AchievementId;
+  size_t CGsRequired;
+};
+inline std::vector<CGAchievement> CGAchievements;
+
+// CHLCC
+inline size_t SpeedKingId;
 
 struct AchievementDef {
   std::string Name;

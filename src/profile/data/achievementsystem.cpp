@@ -1,4 +1,6 @@
 #include "achievementsystem.h"
+#include "../../games/chlcc/achievementsystem.h"
+#include "../../games/cclcc/achievementsystem.h"
 #include "../profile_internal.h"
 
 namespace Impacto {
@@ -28,6 +30,25 @@ struct TryGetImpl<AchievementSystem::AchievementDef> {
   }
 };
 
+template <>
+struct TryGetImpl<AchievementSystem::CGAchievement> {
+  static std::optional<AchievementSystem::CGAchievement> Call() {
+    if (!lua_istable(LuaState, -1)) return std::nullopt;
+    const std::optional<size_t> achievementId =
+        TryGetMember<size_t>("AchievementId");
+    const std::optional<size_t> cgsRequired =
+        TryGetMember<size_t>("CGsRequired");
+
+    if (!achievementId.has_value() || !cgsRequired.has_value())
+      return std::nullopt;
+
+    return AchievementSystem::CGAchievement{
+        .AchievementId = *achievementId,
+        .CGsRequired = *cgsRequired,
+    };
+  }
+};
+
 }  // namespace Profile
 
 namespace Profile {
@@ -39,19 +60,43 @@ void Configure() {
   if (TryPushMember("AchievementData")) {
     AssertIs(LUA_TTABLE);
     Type = EnsureGetMember<AchievementDataType>("Type");
+    if (Type == AchievementDataType::None) {
+      Implementation = std::make_unique<NullAchievementSystem>();
+      Pop();
+      return;
+    }
+
+    PlatinumId = TryGetMember<size_t>("PlatinumId");
+    AllTipsId = TryGetMember<size_t>("AllTipsId");
+    AllBGMsId = TryGetMember<size_t>("AllBGMsId");
+    TryGetMember<std::vector<CGAchievement>>("CGAchievements", CGAchievements);
+
+    Achievements = EnsureGetMember<std::vector<AchievementDef>>("Achievements");
+    AchievementDataPath = EnsureGetMember<std::string>("AchievementSystem");
+    LockedIconPath =
+        TryGetMember<std::string>("LockedIconPath").value_or(std::string());
 
     switch (Type) {
-      case AchievementDataType::Common:
-        Achievements =
-            EnsureGetMember<std::vector<AchievementDef>>("Achievements");
-        AchievementDataPath = EnsureGetMember<std::string>("AchievementSystem");
-        LockedIconPath =
-            TryGetMember<std::string>("LockedIconPath").value_or(std::string());
-        Implementation = new AchievementSystemCommon();
-        break;
+      using enum AchievementDataType;
+      case Common: {
+        Implementation = std::make_unique<AchievementSystemCommon>();
+      } break;
 
-      case AchievementDataType::None:
-        break;
+      case CHLCC: {
+        SpeedKingId = EnsureGetMember<size_t>("SpeedKingId");
+
+        Implementation =
+            std::make_unique<AchievementSystem::CHLCC::AchievementSystem>();
+      } break;
+
+      case CCLCC: {
+        Implementation =
+            std::make_unique<AchievementSystem::CCLCC::AchievementSystem>();
+      } break;
+
+      case None: {
+        assert(false);
+      } break;
     }
 
     Pop();

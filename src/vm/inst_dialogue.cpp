@@ -12,6 +12,7 @@
 #include "../profile/vm.h"
 #include "../hud/saveicondisplay.h"
 #include "../hud/tipsnotification.h"
+#include "../data/achievementsystem.h"
 #include "../data/savesystem.h"
 #include "../data/tipssystem.h"
 #include "../profile/data/tipssystem.h"
@@ -1189,6 +1190,7 @@ VmInstruction(InstTips) {
       }
       break;
     case 2:  // TipsMain
+      AchievementSystem::Implementation->UpdateTipsAchievements();
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction Tips(type: TipsMain)\n");
       break;
@@ -1208,6 +1210,7 @@ VmInstruction(InstTips) {
       }
       break;
     case 10:  // Tips_ProfSetXboxEvent
+      AchievementSystem::Implementation->UpdateTipsAchievements();
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction Tips(type: Tips_ProfSetXboxEvent)\n");
       break;

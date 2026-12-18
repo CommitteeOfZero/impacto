@@ -9,7 +9,7 @@ namespace CCLCC {
 
 class DelusionTrigger {
  public:
-  enum DelusionState { DS_Neutral, DS_Positive, DS_Negative };
+  enum DelusionStateType { DS_Neutral, DS_Positive, DS_Negative };
   enum DelusionsShown {
     Delusion_Both = 0,
     Delusion_PosOnly = 1,
@@ -27,10 +27,14 @@ class DelusionTrigger {
   bool CheckTransitionAnimationComplete();
   bool CheckStartTransitionComplete();
 
+  void HandleAchievements(size_t triggerId);
+
   static DelusionTrigger& GetInstance() {
     static DelusionTrigger impl;
     return impl;
   };
+
+  void LoadSaveState();
 
  private:
   enum class DragHitbox { None, Positive, Negative };
@@ -46,6 +50,9 @@ class DelusionTrigger {
   Sprite PositiveDelusionSprite;
   Sprite NegativeDelusionSprite;
   Sprite BgOverlaySprite;
+
+  size_t PositiveTriggersAcquired = 0;
+  size_t NegativeTriggersAcquired = 0;
 
   void TriggerLeft();
   void TriggerRight();

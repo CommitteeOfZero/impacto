@@ -4,6 +4,7 @@
 #include "../../texture/texture.h"
 #include "../../io/memorystream.h"
 #include "../../spritesheet.h"
+#include "delusiontrigger.h"
 #include <optional>
 
 namespace Impacto {
@@ -152,6 +153,13 @@ class SaveSystem : public SaveSystemBase {
 
   bool GetBgmFlag(int id) const override;
   void SetBgmFlag(int id, bool flag) override;
+
+  bool GetMtrgFlag(
+      size_t triggerId,
+      UI::CCLCC::DelusionTrigger::DelusionStateType delusionState) const;
+  void SetMtrgFlag(size_t triggerId,
+                   UI::CCLCC::DelusionTrigger::DelusionStateType delusionState,
+                   bool flag);
 
   void SetCheckpointId(int id) override;
 

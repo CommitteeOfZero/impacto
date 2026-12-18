@@ -10,7 +10,7 @@ namespace CHLCC {
 
 class TrophyMenuEntry : public Widget {
  public:
-  TrophyMenuEntry(int achievementId);
+  TrophyMenuEntry(size_t achievementId);
 
   void Render() override;
 
@@ -20,7 +20,7 @@ class TrophyMenuEntry : public Widget {
   void Move(glm::vec2 relativePosition) override;
 
  private:
-  int AchievementId;
+  size_t AchievementId;
 
   Label NameLabel;
   Label DescriptionLabel;

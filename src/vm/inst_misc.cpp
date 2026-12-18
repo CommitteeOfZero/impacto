@@ -63,17 +63,12 @@ VmInstruction(InstSetAchievement) {
   if (type == 1) {
     PopExpression(achievementId);
     if (+Profile::Game::GameFeatures & +GameFeature::Achievements) {
-      if (AchievementSystem::UnlockAchievement(achievementId)) {
-#ifndef IMPACTO_DISABLE_IMGUI
-        Overlay::AchievementNotification::Show(
-            static_cast<size_t>(achievementId));
-#endif
-      }
+      AchievementSystem::Implementation->UnlockAchievement(
+          static_cast<size_t>(achievementId));
     }
   } else {
 #ifndef IMPACTO_DISABLE_IMGUI
-    if ((+Profile::Game::GameFeatures & +GameFeature::Achievements) &&
-        AchievementSystem::Implementation != nullptr) {
+    if ((+Profile::Game::GameFeatures & +GameFeature::Achievements)) {
       Overlay::AchievementNotification::Show(type);
     }
 #endif
@@ -659,6 +654,7 @@ VmInstruction(InstSetEVflag) {
   }
   PopExpression(arg1);
   SaveSystem::SetEVStatus(arg1);
+  AchievementSystem::Implementation->UpdateCGAchievements();
   ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
              "STUB instruction SetEVflag(arg1: {:d})\n", arg1);
 }
