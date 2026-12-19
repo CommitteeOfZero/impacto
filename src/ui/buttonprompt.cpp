@@ -14,27 +14,41 @@ namespace UI {
 static const Sprite* GetControllerIcon(ButtonPromptIcon::KeyType key) {
   struct {
     const Sprite* operator()(std::string const& key) const {
-      static const auto& icons = Profile::ButtonPromptIcons::ControllerIcons;
+      static const auto& icons =
+          Profile::ButtonPromptIcons::ControllerSpecialIcons;
       auto icon = icons.find(key);
       return icon != icons.end() ? &icon->second : nullptr;
     }
 
     const Sprite* operator()(Vm::Interface::PADinput button) const {
-      static const auto& icons = Profile::ButtonPromptIcons::ControllerIcons;
-
       using Profile::ScriptInput::PADToController;
-      auto mapping = PADToController.find(button);
-      if (mapping == PADToController.end()) return nullptr;
+      using Profile::ScriptInput::PADToControllerAxis;
 
-      Input::ControllerButton controllerButton = mapping->second;
-      if (Input::FaceButtonsFlipped()) {
-        if (controllerButton == SDL_GAMEPAD_BUTTON_SOUTH)
-          controllerButton = SDL_GAMEPAD_BUTTON_EAST;
-        else if (controllerButton == SDL_GAMEPAD_BUTTON_EAST)
-          controllerButton = SDL_GAMEPAD_BUTTON_SOUTH;
+      if (auto const controllerBtnMapping = PADToController.find(button);
+          controllerBtnMapping != PADToController.end()) {
+        static const auto& icons =
+            Profile::ButtonPromptIcons::ControllerButtonIcons;
+        Input::ControllerButton controllerButton = controllerBtnMapping->second;
+        if (Input::FaceButtonsFlipped()) {
+          if (controllerButton == SDL_GAMEPAD_BUTTON_SOUTH)
+            controllerButton = SDL_GAMEPAD_BUTTON_EAST;
+          else if (controllerButton == SDL_GAMEPAD_BUTTON_EAST)
+            controllerButton = SDL_GAMEPAD_BUTTON_SOUTH;
+        }
+        auto icon = icons.find(controllerButton);
+        return icon != icons.end() ? &icon->second : nullptr;
+      } else if (auto const controllerAxisMapping =
+                     PADToControllerAxis.find(button);
+                 controllerAxisMapping != PADToControllerAxis.end()) {
+        static const auto& icons =
+            Profile::ButtonPromptIcons::ControllerAxisIcons;
+        Input::ControllerAxis controllerAxis =
+            controllerAxisMapping->second.first;
+        auto icon = icons.find(controllerAxis);
+        return icon != icons.end() ? &icon->second : nullptr;
       }
-      auto icon = icons.find(controllerButton);
-      return icon != icons.end() ? &icon->second : nullptr;
+
+      return nullptr;
     }
   } visitor;
 
@@ -44,7 +58,8 @@ static const Sprite* GetControllerIcon(ButtonPromptIcon::KeyType key) {
 static const Sprite* GetKeyboardIcon(ButtonPromptIcon::KeyType key) {
   struct {
     const Sprite* operator()(std::string const& key) const {
-      static const auto& icons = Profile::ButtonPromptIcons::KeyboardIcons;
+      static const auto& icons =
+          Profile::ButtonPromptIcons::KeyboardSpecialIcons;
       auto icon = icons.find(key);
       return icon != icons.end() ? &icon->second : nullptr;
     }
@@ -54,7 +69,7 @@ static const Sprite* GetKeyboardIcon(ButtonPromptIcon::KeyType key) {
       auto mapping = PADToKBcustom.find(button);
       if (mapping == PADToKBcustom.end()) return nullptr;
 
-      const auto& icons = Profile::ButtonPromptIcons::KeyboardIcons;
+      static const auto& icons = Profile::ButtonPromptIcons::KeyboardKeyIcons;
       for (const auto& kbMapping : mapping->second) {
         auto keys = Vm::Interface::KBcustom.find(kbMapping.Id);
         if (keys == Vm::Interface::KBcustom.end()) continue;

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <ankerl/unordered_dense.h>
-#include <variant>
+#include <string>
 
 #include "../../inputsystem.h"
 #include "../../spritesheet.h"
@@ -10,12 +10,15 @@ namespace Impacto {
 namespace Profile {
 namespace ButtonPromptIcons {
 
-inline ankerl::unordered_dense::map<
-    std::variant<Input::ControllerButton, std::string>, Sprite>
-    ControllerIcons;
-inline ankerl::unordered_dense::map<
-    std::variant<Input::KeyboardScanCode, std::string>, Sprite>
-    KeyboardIcons;
+inline ankerl::unordered_dense::map<Input::ControllerButton, Sprite>
+    ControllerButtonIcons;
+inline ankerl::unordered_dense::map<Input::ControllerAxis, Sprite>
+    ControllerAxisIcons;
+inline ankerl::unordered_dense::map<std::string, Sprite> ControllerSpecialIcons;
+
+inline ankerl::unordered_dense::map<Input::KeyboardScanCode, Sprite>
+    KeyboardKeyIcons;
+inline ankerl::unordered_dense::map<std::string, Sprite> KeyboardSpecialIcons;
 
 void Configure();
 
