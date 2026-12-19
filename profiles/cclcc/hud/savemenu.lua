@@ -62,11 +62,11 @@ for i = 1,3 do
     };
     
 
-    for i = 0, 9 do
-        root.SaveMenu[menuType .. "NumberDigitSprite" .. i] = menuType .. "NumberDigit" .. i;
-        root.Sprites[menuType .. "NumberDigit" .. i] = {
+    for j = 0, 9 do
+        root.SaveMenu[menuType .. "NumberDigitSprite" .. j] = menuType .. "NumberDigit" .. j;
+        root.Sprites[menuType .. "NumberDigit" .. j] = {
             Sheet = menuType .. "Menu",
-            Bounds = {X = i * 40 + 1430 + 1, Y = 1383, Width = 38, Height = 56}
+            Bounds = {X = j * 40 + 1430 + 1, Y = 1383, Width = 38, Height = 56}
         };
     end
 
@@ -89,11 +89,11 @@ for i = 1,3 do
     };
 
 
-    for i = 0, 5 do
-        local col = i//3;
-        local row = i % 3;
-        root.SaveMenu[menuType .. "PageNumSprite" .. i] = menuType .. "PageNum" .. i;
-        root.Sprites[menuType .. "PageNum" .. i] = {
+    for j = 0, 5 do
+        local col = j//3;
+        local row = j % 3;
+        root.SaveMenu[menuType .. "PageNumSprite" .. j] = menuType .. "PageNum" .. j;
+        root.Sprites[menuType .. "PageNum" .. j] = {
             Sheet = menuType .. "Menu",
             Bounds = {
                 X = col * 240, 

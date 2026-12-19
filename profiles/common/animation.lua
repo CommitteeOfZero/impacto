@@ -86,7 +86,7 @@ function MakeAnimation(desc)
 end
 
 function MakeFixedSpriteAnimation(desc)
-    animation = MakeAnimationBase(desc);
+    local animation = MakeAnimationBase(desc);
     animation.FixedFrameIdx = desc.FixedFrameIdx;
 
     root.FixedSpriteAnimations[desc.Name] = animation;

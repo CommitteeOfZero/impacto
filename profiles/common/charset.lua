@@ -6,9 +6,9 @@ root.Charset = {
 function AddCharsetFlag(characterString, charsetStr, flag)
     if characterString == nil then return; end
 
-    for sourceBytePos, sourceCodePoint in utf8.codes(characterString) do
+    for _, sourceCodePoint in utf8.codes(characterString) do
         local charsetIndex = 0;
-        for targetBytePos, targetCodePoint in utf8.codes(charsetStr) do
+        for _, targetCodePoint in utf8.codes(charsetStr) do
             if sourceCodePoint == targetCodePoint then
                 root.Charset.Flags[charsetIndex] = root.Charset.Flags[charsetIndex] | flag;
             end
@@ -21,15 +21,17 @@ end
 function UpdateCharset(charsetInternal)
     root.Charset.Flags = {};
     root.Charset.CharacterToSc3 = {};
-    local i = 0
-    for p, c in utf8.codes(charsetInternal.CharsetStr) do
-        local high_byte = 0x80 + math.floor(i / 256);
-        local low_byte = i % 256;
-        local code = high_byte << 8 | low_byte;
-        if root.Charset.CharacterToSc3[utf8.char(c)] == nil then
-            root.Charset.CharacterToSc3[utf8.char(c)] = code;
+    do
+        local i = 0
+        for _, c in utf8.codes(charsetInternal.CharsetStr) do
+            local high_byte = 0x80 + math.floor(i / 256);
+            local low_byte = i % 256;
+            local code = high_byte << 8 | low_byte;
+            if root.Charset.CharacterToSc3[utf8.char(c)] == nil then
+                root.Charset.CharacterToSc3[utf8.char(c)] = code;
+            end
+            i = i + 1
         end
-        i = i + 1
     end
 
     for i = 0, #charsetInternal.CharsetStr do root.Charset.Flags[i] = 0; end

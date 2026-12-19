@@ -245,14 +245,14 @@ root.Sprites["EndingBox"] = {
     Bounds = { X = 1, Y = 761, Width = 198, Height = 96 }
 }
 
-local thumbnailXOffset = 30;
-local thumbnailYOffset = 3;
-local bp = root.ExtraMenus.ClearListMenu.BoxPositions;
+local clearListThumbnailXOffset = 30;
+local clearListThumbnailYOffset = 3;
+local clearListBp = root.ExtraMenus.ClearListMenu.BoxPositions;
 
-for i = 1, #bp do
+for i = 1, #clearListBp do
     root.ExtraMenus.ClearListMenu.ThumbnailPositions[#root.ExtraMenus.ClearListMenu.ThumbnailPositions + 1] = {
-        X = bp[i].X + thumbnailXOffset,
-        Y = bp[i].Y + thumbnailYOffset
+        X = clearListBp[i].X + clearListThumbnailXOffset,
+        Y = clearListBp[i].Y + clearListThumbnailYOffset
     };
 end
 
@@ -261,22 +261,22 @@ root.Sprites["LockedThumbnail"] = {
     Bounds = { X = 729, Y = 1, Width = 160, Height = 90 }
 }
 
-local firstX = 729;
-local firstY = 93;
-local yDelta = 92;
+local clearlistFirstX = 729;
+local clearlistFirstY = 93;
+local clearlistYDelta = 92;
 
 for i = 1, 8 do
     root.Sprites["EndingThumbnail" .. i] = {
         Sheet = "ClearList",
         Bounds = {
-            X = firstX,
-            Y = firstY,
+            X = clearlistFirstX,
+            Y = clearlistFirstY,
             Width = 160,
             Height = 90
         }
     };
     root.ExtraMenus.ClearListMenu.EndingThumbnails[#root.ExtraMenus.ClearListMenu.EndingThumbnails + 1] = "EndingThumbnail" .. i;
-    firstY = firstY + yDelta;
+    clearlistFirstY = clearlistFirstY + clearlistYDelta;
 end
 
 --Reorganize to be in the flag order (801 -> 808)
@@ -308,14 +308,14 @@ root.Sprites["MovieBox"] = {
     Bounds = { X = 728, Y = 1, Width = 198, Height = 122 }
 }
 
-local thumbnailXOffset = 20;
-local thumbnailYOffset = 16;
-local bp = root.ExtraMenus.MovieMenu.BoxPositions;
+local movieThumbnailXOffset = 20;
+local movieThumbnailYOffset = 16;
+local movieBp = root.ExtraMenus.MovieMenu.BoxPositions;
 
-for i = 1, #bp do
+for i = 1, #movieBp do
     root.ExtraMenus.MovieMenu.ThumbnailPositions[#root.ExtraMenus.MovieMenu.ThumbnailPositions + 1] = {
-        X = bp[i].X + thumbnailXOffset,
-        Y = bp[i].Y + thumbnailYOffset
+        X = movieBp[i].X + movieThumbnailXOffset,
+        Y = movieBp[i].Y + movieThumbnailYOffset
     };
 end
 
@@ -334,22 +334,22 @@ root.Sprites["MovieMenuTitleText"] = {
     Bounds = { X = 609, Y = 3, Width = 116, Height = 1005 }
 }
 
-local firstX = 928;
-local firstY = 93;
-local yDelta = 92;
+local movieFirstX = 928;
+local movieFirstY = 93;
+local movieYDelta = 92;
 
 for i = 1, 10 do
     root.Sprites["MovieThumbnail" .. i] = {
         Sheet = "Movie",
         Bounds = {
-            X = firstX,
-            Y = firstY,
+            X = movieFirstX,
+            Y = movieFirstY,
             Width = 160,
             Height = 90
         }
     };
     root.ExtraMenus.MovieMenu.MoviesThumbnails[#root.ExtraMenus.MovieMenu.MoviesThumbnails + 1] = "MovieThumbnail" .. i;
-    firstY = firstY + yDelta;
+    movieFirstY = movieFirstY + movieYDelta;
 end
 
 root.Sprites["MovieLockedThumbnail"] = {

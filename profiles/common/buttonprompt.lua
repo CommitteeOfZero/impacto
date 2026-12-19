@@ -161,10 +161,10 @@ root.ButtonPromptIcons = {
 }
 
 function UpdateButtonSpriteScale(scale) 
-  for inputKey, spriteKey in pairs(root.ButtonPromptIcons.Keyboard) do
+  for _, spriteKey in pairs(root.ButtonPromptIcons.Keyboard) do
     root.Sprites[spriteKey].BaseScale = scale;
   end
-  for inputKey, spriteKey in pairs(root.ButtonPromptIcons.Controller) do
+  for _, spriteKey in pairs(root.ButtonPromptIcons.Controller) do
     root.Sprites[spriteKey].BaseScale = scale;
   end
 end
