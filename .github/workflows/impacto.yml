@@ -58,6 +58,12 @@ jobs:
           clang_format: true
           clang_format_auto_fix: ${{(github.event.pull_request.head.repo.full_name != 'CommitteeOfZero/impacto') && 'false' || 'true'}}
           continue_on_error: false
+      
+      - name: Luacheck linter
+        uses: lunarmodules/luacheck@v1.2.0
+        with:
+          args: profiles --config profiles/.luacheckrc
+
       - name: Get latest commit
         id: commit
         run: |
