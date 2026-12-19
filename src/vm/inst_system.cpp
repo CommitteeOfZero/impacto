@@ -1135,6 +1135,12 @@ VmInstruction(InstMSinit) {
   ScrWork[SW_SEVOL + 2] = 100;
   ScrWork[SW_MOVIEALPHA] = 256;
 
+  // Virtually all games that use SW_BGMREQNO2
+  if (Profile::Vm::GameInstructionSet == InstructionSet::CC ||
+      Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) {
+    ScrWork[SW_BGMREQNO2] = 0xFFFF;
+  }
+
   if (Profile::Vm::GameInstructionSet == InstructionSet::RNE ||
       Profile::Vm::GameInstructionSet == InstructionSet::Dash) {
     ScrWork[SW_IRUOCAMERAHFOVCUR] = 40000;
