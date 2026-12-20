@@ -230,8 +230,8 @@ void UpdatePADInput() {
     UpdateFromPADCode(PADcode, PADInputType::IsDown);
   }
 
-  // Sync scroll down & touch flick down with backlog keyboard key.
-  if (Input::MouseWheelDeltaY < 0 || Input::TouchFlickDown) {
+  // Sync scroll & touch flick down with backlog keyboard key.
+  if (Input::MouseWheelDeltaY != 0 || Input::TouchFlickDown) {
     ForEachKbCustom(52, [](Input::KeyboardScanCode scancode) {
       Input::KeyboardButtonWentDown[scancode] = true;
     });
