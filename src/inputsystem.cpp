@@ -12,10 +12,10 @@ namespace Impacto {
 namespace Input {
 static constexpr std::chrono::milliseconds LongPressTime(500);
 // nonscaled pixels
-static constexpr float MaxTapSlop = 8.0f;
+static constexpr float MaxTapSlop = 16.0f;
+static constexpr float FlingMinDistance = 40.0f;
 // nonscaled pixels per second
-static constexpr float FlingMinVelocity = 50.0f;
-static constexpr float FlingMaxVelocity = 5000.0f;
+static constexpr float FlingMinVelocity = 400.0f;
 static constexpr float PinchInMaxScale = 0.7f;
 static constexpr std::chrono::milliseconds PinchInMaxTime(500);
 static constexpr std::chrono::milliseconds TapGroupWindow(80);
@@ -24,6 +24,7 @@ struct TouchState {
   SDL_FingerID FingerId;
   glm::vec2 StartPos;
   glm::vec2 LastPos;
+  glm::vec2 StartWindowPos;
   std::chrono::nanoseconds StartTime;
   bool Tappable;
   bool Flickable;
@@ -124,6 +125,15 @@ static glm::vec2 SDLMouseCoordsToDesign(int x, int y) {
   return result;
 }
 
+static glm::vec2 TouchCoordsToDesign(float x, float y) {
+  return SDLMouseCoordsToDesign((int)(x * (float)Window->LogicalWindowWidth),
+                                (int)(y * (float)Window->LogicalWindowHeight));
+}
+
+static glm::vec2 TouchCoordsToWindow(float x, float y) {
+  return {x * (float)Window->WindowWidth, y * (float)Window->WindowHeight};
+}
+
 static void HandleTaps(SDL_TouchFingerEvent const& fingerUpEvent, bool tappable,
                        TouchState const& liftedFinger) {
   using namespace std::chrono;
@@ -152,27 +162,29 @@ static void HandleFlicks(SDL_TouchFingerEvent const& fingerUpEvent,
 
   const nanoseconds elapsedTime =
       nanoseconds(fingerUpEvent.timestamp) - liftedFinger.StartTime;
+  const float elapsedSeconds = duration_cast<SecondsFlt>(elapsedTime).count();
+  if (elapsedSeconds <= 0.0f) return;
 
-  const glm::vec2 liftedPos = SDLMouseCoordsToDesign(
-      (int)(fingerUpEvent.x * (float)Window->WindowWidth),
-      (int)(fingerUpEvent.y * (float)Window->WindowHeight));
+  const glm::vec2 liftedWindowPos =
+      TouchCoordsToWindow(fingerUpEvent.x, fingerUpEvent.y);
 
-  const glm::vec2 deltaPos = liftedPos - liftedFinger.StartPos;
-  const glm::vec2 deltaPosPerSecond =
-      deltaPos / duration_cast<SecondsFlt>(elapsedTime).count();
+  const glm::vec2 deltaPos = liftedWindowPos - liftedFinger.StartWindowPos;
+  const glm::vec2 deltaPosAbs = glm::abs(deltaPos);
+  const glm::vec2 deltaPosPerSecond = deltaPos / elapsedSeconds;
   const glm::vec2 deltaPosPerSecondAbs = glm::abs(deltaPosPerSecond);
 
+  const float minDistance = FlingMinDistance * Window->DpiScale;
+  const float minVelocity = FlingMinVelocity * Window->DpiScale;
+
   if (deltaPosPerSecondAbs.x > deltaPosPerSecondAbs.y &&
-      deltaPosPerSecondAbs.x >= FlingMinVelocity * Window->DpiScale &&
-      deltaPosPerSecondAbs.x <= FlingMaxVelocity * Window->DpiScale) {
+      deltaPosAbs.x >= minDistance && deltaPosPerSecondAbs.x >= minVelocity) {
     if (deltaPosPerSecond.x < 0)
       TouchFlickLeft = true;
     else if (deltaPosPerSecond.x > 0)
       TouchFlickRight = true;
   }
   if (deltaPosPerSecondAbs.y > deltaPosPerSecondAbs.x &&
-      deltaPosPerSecondAbs.y >= FlingMinVelocity * Window->DpiScale &&
-      deltaPosPerSecondAbs.y <= FlingMaxVelocity * Window->DpiScale) {
+      deltaPosAbs.y >= minDistance && deltaPosPerSecondAbs.y >= minVelocity) {
     if (deltaPosPerSecond.y < 0)
       TouchFlickUp = true;
     else if (deltaPosPerSecond.y > 0)
@@ -288,11 +300,10 @@ bool HandleEvent(SDL_Event const* ev) {
         fingerCount++;
         if (finger->FingerId == evt->fingerID) {
           touchState = std::addressof(*finger);
-          touchState->LastPos = SDLMouseCoordsToDesign(
-              (int)(evt->x * (float)Window->WindowWidth),
-              (int)(evt->y * (float)Window->WindowHeight));
+          touchState->LastPos = TouchCoordsToDesign(evt->x, evt->y);
+          const glm::vec2 motionWindowPos = TouchCoordsToWindow(evt->x, evt->y);
           touchState->Tappable &=
-              glm::distance(touchState->StartPos, touchState->LastPos) <=
+              glm::distance(touchState->StartWindowPos, motionWindowPos) <=
               MaxTapSlop * Window->DpiScale;
         }
       }
@@ -336,14 +347,12 @@ bool HandleEvent(SDL_Event const* ev) {
       if (freeFingerSlot == CurrentFingers.end()) {
         return true;
       }
+      const glm::vec2 startDesignPos = TouchCoordsToDesign(evt->x, evt->y);
       freeFingerSlot->emplace(TouchState{
           .FingerId = evt->fingerID,
-          .StartPos = SDLMouseCoordsToDesign(
-              (int)(evt->x * (float)Window->WindowWidth),
-              (int)(evt->y * (float)Window->WindowHeight)),
-          .LastPos = SDLMouseCoordsToDesign(
-              (int)(evt->x * (float)Window->WindowWidth),
-              (int)(evt->y * (float)Window->WindowHeight)),
+          .StartPos = startDesignPos,
+          .LastPos = startDesignPos,
+          .StartWindowPos = TouchCoordsToWindow(evt->x, evt->y),
           .StartTime = std::chrono::nanoseconds(evt->timestamp),
           .Tappable = true,
           .Flickable = true,
