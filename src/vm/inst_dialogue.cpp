@@ -1284,11 +1284,11 @@ void ChkMesSkip(float dt) {
 
     if (Interface::GetControlState(Interface::ControlType::SkipMode,
                                    Interface::InputDownType::WentDown) ||
-        Input::TouchFlickRight) {
+        Input::TouchFlickLeft) {
       SkipModeEnabled = !SkipModeEnabled;
     }
     if (!SkipModeEnabled) swipeSkipAll = false;
-    if (Input::TouchFlickLeft) {
+    if (Input::TouchFlickRight) {
       swipeSkipAll = !swipeSkipAll;
       SkipModeEnabled = swipeSkipAll;
     }
