@@ -42,7 +42,7 @@ void SysMesBox::Show() {
 
 void SysMesBox::Hide() {
   FadeAnimation.StartOut();
-  Menu::Hide();
+  if (State != Hidden) State = Hiding;
 }
 
 void SysMesBox::Update(float dt) {
@@ -51,7 +51,17 @@ void SysMesBox::Update(float dt) {
   FadeAnimation.Update(dt);
   if (State != Hidden) {
     if (FadeAnimation.IsIn()) State = Shown;
-    if (FadeAnimation.IsOut()) State = Hidden;
+    if (FadeAnimation.IsOut()) {
+      State = Hidden;
+
+      if (LastFocusedMenu) {
+        UI::FocusedMenu = LastFocusedMenu;
+        LastFocusedMenu->IsFocused = true;
+      } else {
+        UI::FocusedMenu = nullptr;
+      }
+      IsFocused = false;
+    }
 
     if (IsFocused) {
       MessageItems->Update(dt);
