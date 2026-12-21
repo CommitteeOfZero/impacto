@@ -318,7 +318,7 @@ void UpdateSystem(float dt) {
   constexpr float updateInterval = 1.0f / 60.0f;
 
   static float UpdateSecondCounter = 0.0f;
-  UpdateSecondCounter += dt;
+  UpdateSecondCounter = std::min(UpdateSecondCounter + dt, updateInterval);
   if (UpdateSecondCounter < updateInterval) {
     return;
   }
