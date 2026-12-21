@@ -8,6 +8,9 @@
 		<key>CFBundleExecutable</key>
 		<string>${MACOSX_BUNDLE_EXECUTABLE_NAME}</string>
 
+		<key>CFBundleIconFile</key>
+		<string>${MACOSX_BUNDLE_ICON_FILE}</string>
+
 		<key>CFBundleGetInfoString</key>
 		<string>${MACOSX_BUNDLE_INFO_STRING}</string>
 
