@@ -1,6 +1,9 @@
 local sv = root.ScriptVars;
 
-sv.SW_MESNAMEID0 = 0; -- Disable
+-- Disable
+sv.SW_MESNAMEID0 = 0;
+sv.SW_CHARACTERIDMAPPING = 0;
+
 sv.SW_TOTALPLAYTIME = 990;
 sv.SW_MESWINDOW0ALPHA = 1006;
 sv.SW_GAMESTATE = 1012;

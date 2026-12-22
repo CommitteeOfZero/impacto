@@ -254,7 +254,9 @@ void AudioUpdate(float dt) {
   // Set voice modifier for each voice channel
   for (int i = AC_VOICE0; i <= AC_VOICE2; i++) {
     const int charId = DialoguePages[i - AC_VOICE0].CurrentVoiceCharacterId;
-    const int mappedCharId = ScrWork[SW_CHARACTERIDMAPPING + charId];
+    const int mappedCharId = SW_CHARACTERIDMAPPING == 0
+                                 ? charId
+                                 : ScrWork[SW_CHARACTERIDMAPPING + charId];
     const float voiceVolumeModifier =
         Profile::ConfigSystem::VoiceMuted[mappedCharId]
             ? 0.0f
