@@ -246,11 +246,16 @@ static void ShowPatchSettings(std::string const& selectedGame) {
   }
 }
 
-static void ShowAdvancedSettings() {
+static bool ShowAdvancedSettings() {
+  bool wasUpdated = false;
   if (ImGui::CollapsingHeader("Advanced Settings")) {
     auto& advancedSettings = UserConfig::AdvancedSettings;
-    ImGui::Checkbox("Force Borderless", &advancedSettings.ForceBorderless);
+    if (ImGui::Checkbox("Force Borderless",
+                        &advancedSettings.ForceBorderless)) {
+      wasUpdated = true;
+    }
   }
+  return wasUpdated;
 }
 
 void ShowSettingsPage(std::string const& selectedGame) {
@@ -271,7 +276,7 @@ void ShowSettingsPage(std::string const& selectedGame) {
 
       ShowPatchSettings(selectedGame);
     }
-    ShowAdvancedSettings();
+    displayChanged |= ShowAdvancedSettings();
     ImGui::ScrollWhenDraggingOnVoid(ImVec2{0.0f, -ImGui::GetIO().MouseDelta.y},
                                     ImGuiMouseButton_Left);
   }
