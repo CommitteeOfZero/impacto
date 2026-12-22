@@ -76,6 +76,7 @@ struct Config {
   bool LoggingToConsole = GetDefaultLogToConsole();
   bool LoggingToFile = GetDefaultLogToFile();
   bool SwapConfirmCancelButtons = false;
+  bool DiscordRichPresence = true;
   bool PreferBorderless = false;
 };
 struct AdvancedConfig {

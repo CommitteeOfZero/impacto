@@ -835,6 +835,23 @@ if (UNIX AND NOT CYGWIN)
     set(IMPACTO_DISABLE_DX9 ON)
 endif ()
 
+if (ANDROID OR NX OR EMSCRIPTEN)
+    set(IMPACTO_DISABLE_DISCORD ON)
+endif ()
+
+if (NOT DEFINED IMPACTO_DISABLE_DISCORD)
+    list(APPEND Impacto_Src
+        src/discord/ipc.cpp
+        src/discord/richpresence.cpp
+        src/profile/discord.cpp
+    )
+    list(APPEND Impacto_Header
+        src/discord/ipc.h
+        src/discord/richpresence.h
+        src/profile/discord.h
+    )
+endif ()
+
 if (IMPACTO_ASAN)
     if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
         message(STATUS "Enabling ASAN/UBSAN for clang")

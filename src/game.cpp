@@ -74,6 +74,10 @@
 #include "profile/ui/buttonprompticons.h"
 #include "profile/subtitle.h"
 
+#ifndef IMPACTO_DISABLE_DISCORD
+#include "profile/discord.h"
+#endif
+
 namespace Impacto {
 
 using namespace Profile::ScriptVars;
@@ -143,6 +147,10 @@ void InitGameProfile() {
 #endif
 
   Profile::ConfigSystem::Configure();
+
+#ifndef IMPACTO_DISABLE_DISCORD
+  Profile::Discord::Configure();
+#endif
 
   if (+Profile::Game::GameFeatures & +GameFeature::Audio) {
     Audio::AudioInit();
