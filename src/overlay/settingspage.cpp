@@ -178,6 +178,37 @@ static void ShowResolutionSettings(
   }
 }
 
+static void ShowMaxFPSSetting(UserConfig::GameConfig& gameSettings) {
+  const float comboWidth = 200.0f * Window->DpiScale;
+  constexpr std::array<uint16_t, 6> MaxFPSOptions = {30,  60,  120,
+                                                     144, 165, 240};
+  const std::string currentMaxFPS =
+      gameSettings.MaxFPS ? fmt::format("{} FPS", *gameSettings.MaxFPS)
+                          : "Unlimited";
+
+  ImGui::AlignTextToFramePadding();
+  ImGui::Text("Maximum FPS");
+  ImGui::SameLine();
+  ImGui::SetNextItemWidth(comboWidth);
+  if (ImGui::BeginCombo("##ChooseMaxFPS", currentMaxFPS.c_str())) {
+    const bool isUnlimited = !gameSettings.MaxFPS;
+    if (ImGui::Selectable("Unlimited", isUnlimited)) {
+      gameSettings.MaxFPS.reset();
+    }
+    if (isUnlimited) ImGui::SetItemDefaultFocus();
+
+    for (const auto maxFPS : MaxFPSOptions) {
+      const bool isSelected = gameSettings.MaxFPS == maxFPS;
+      const std::string label = fmt::format("{} FPS", maxFPS);
+      if (ImGui::Selectable(label.c_str(), isSelected)) {
+        gameSettings.MaxFPS = maxFPS;
+      }
+      if (isSelected) ImGui::SetItemDefaultFocus();
+    }
+    ImGui::EndCombo();
+  }
+}
+
 static void ShowDisplayModes(Impacto::UserConfig::GameConfig& gameSettings,
                              bool& wasUpdated) {
   auto dispModeRadio = [&](char const* const label, DisplayMode mode) {
@@ -213,6 +244,8 @@ static void ShowDisplayModes(Impacto::UserConfig::GameConfig& gameSettings,
     if (gameSettings.Display != DisplayMode::Borderless)
       ShowResolutionSettings(gameSettings, wasUpdated);
 #endif
+
+    ShowMaxFPSSetting(gameSettings);
 
     if (ImGui::Checkbox("Vertical Synchronization", &gameSettings.UseVSync)) {
       wasUpdated = true;
