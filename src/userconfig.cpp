@@ -250,7 +250,7 @@ void Configure() {
     }
 
     using CF = Io::PhysicalFileStream::CreateFlagsMode;
-    auto userConfigFile = openTomlFile(CF::READ | CF::CREATE);
+    auto userConfigFile = openTomlFile(CF::READ | CF::CREATE | CF::CREATE_DIRS);
     fileContents.resize(userConfigFile->Meta.Size, '\0');
     userConfigFile->Read(fileContents.data(), userConfigFile->Meta.Size);
   }
