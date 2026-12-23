@@ -10,7 +10,7 @@ uniform bool IsHorizontal;
 const int WEIGHTS_COUNT = 4;
 
 // Taken from Vita
-float WEIGHTS[WEIGHTS_COUNT] = float[](
+const float WEIGHTS[WEIGHTS_COUNT] = float[](
     0.3992 / 2.0,
     0.2421,
     0.05402,
