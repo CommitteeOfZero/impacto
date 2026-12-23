@@ -6,6 +6,7 @@
 #include <version.h>
 #include "utils.h"
 #include "updater.h"
+#include "../game.h"
 #include "../mem.h"
 #include "../userconfig.h"
 #include "../profile/basepaths.h"
@@ -152,6 +153,7 @@ void ShowAboutPage(
   ImGui::Text("OS: %s", SDL_GetPlatform());
   ImGui::Text("%.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate,
               ImGui::GetIO().Framerate);
+  ImGui::Text("VM Frequency: %.1f Hz ", Game::VmFrequency);
 
   ImGui::NewLine();
 

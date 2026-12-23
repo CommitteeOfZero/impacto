@@ -314,12 +314,17 @@ void UpdateGameState(float dt) {
   }
 }
 
+// UpdateSystem should be strictly executed 60 times a second
 void UpdateSystem(float dt) {
   constexpr float updateInterval = 1.0f / 60.0f;
 
-  static float UpdateSecondCounter = 0.0f;
-  UpdateSecondCounter += dt;
-  if (UpdateSecondCounter < updateInterval) {
+  static float fpsSampleElapsed = 0.0f;
+  static uint32_t fpsSampleTicks = 0;
+  fpsSampleElapsed += dt;
+
+  static float UpdateSystemCounter = 0.0f;
+  UpdateSystemCounter += dt;
+  if (UpdateSystemCounter < updateInterval) {
     return;
   }
 
@@ -340,6 +345,11 @@ void UpdateSystem(float dt) {
 
     if (Window->HandleWindowEvents(&e)) continue;
 #ifndef IMPACTO_DISABLE_IMGUI
+    // should be handled here, otherwise might get skipped on low fps
+    if ((+Profile::Game::GameFeatures & +GameFeature::Overlay) &&
+        Overlay::HandleToggleEvent(e)) {
+      continue;
+    }
     ImGuiIO& io = ImGui::GetIO();
     const bool isImguiEvent = [&e] {
       switch (e.type) {
@@ -369,47 +379,63 @@ void UpdateSystem(float dt) {
 
     WorkQueue::HandleEvent(&e);
   }
-  if (+Profile::Game::GameFeatures & +GameFeature::Sc3VirtualMachine) {
-    Vm::Interface::UpdatePADInput();
-    Vm::Interface::UpdatePADHoldInput(updateInterval);
-    Vm::Interface::UpdateKBHoldInput(updateInterval);
-    UpdateGameState(updateInterval);
-
-    for (DrawComponentType value :
-         magic_enum::enum_values<DrawComponentType>()) {
-      for (auto const& menu : UI::Menus[value]) {
-        menu->Update(updateInterval);
-      }
-    }
-    for (auto const& [id, box] : UI::SysMesBox::MsgBoxes) {
-      box->Update(updateInterval);
-    }
-
-    UI::GameSpecific::NonGameplayUpdate(updateInterval);
-    SaveIconDisplay::Update(updateInterval);
-    LoadingDisplay::Update(updateInterval);
-    DateDisplay::Update(updateInterval);
-    if (ScrWork[SW_GAMESTATE] & 5 && !GetFlag(SF_GAMEPAUSE)) {
-      UI::GameSpecific::Update(updateInterval);
-
-      if (Profile::Game::UseWaveEffects) {
-        if (IsBgWaveEffectActive()) {
-          Effects::WaveBG.Update(updateInterval);
-        }
-        if (GetFlag(SF_BGEFF1DISP) &&
-            (!UsesCCRenderingRules() || ScrWork[SW_EFF_WAVE_ALPHA])) {
-          Effects::WaveEFF.Update(updateInterval);
-        }
-      }
-
-      if (!GetFlag(SF_MOVIEPLAY)) {
-        TipsNotification::Update(updateInterval);
-      }
-    }
-
-    Vm::Update(updateInterval);
+#ifndef IMPACTO_DISABLE_IMGUI
+  if (+Profile::Game::GameFeatures & +GameFeature::Overlay) {
+    Overlay::CheckShowInputs();
   }
-  UpdateSecondCounter -= updateInterval;
+#endif
+
+  while (UpdateSystemCounter >= updateInterval) {
+    ++fpsSampleTicks;
+    if (+Profile::Game::GameFeatures & +GameFeature::Sc3VirtualMachine) {
+      Vm::Interface::UpdatePADInput();
+      Vm::Interface::UpdatePADHoldInput(updateInterval);
+      Vm::Interface::UpdateKBHoldInput(updateInterval);
+      UpdateGameState(updateInterval);
+
+      for (DrawComponentType value :
+           magic_enum::enum_values<DrawComponentType>()) {
+        for (auto const& menu : UI::Menus[value]) {
+          menu->Update(updateInterval);
+        }
+      }
+      for (auto const& [id, box] : UI::SysMesBox::MsgBoxes) {
+        box->Update(updateInterval);
+      }
+
+      UI::GameSpecific::NonGameplayUpdate(updateInterval);
+      SaveIconDisplay::Update(updateInterval);
+      LoadingDisplay::Update(updateInterval);
+      DateDisplay::Update(updateInterval);
+      if (ScrWork[SW_GAMESTATE] & 5 && !GetFlag(SF_GAMEPAUSE)) {
+        UI::GameSpecific::Update(updateInterval);
+
+        if (Profile::Game::UseWaveEffects) {
+          if (IsBgWaveEffectActive()) {
+            Effects::WaveBG.Update(updateInterval);
+          }
+          if (GetFlag(SF_BGEFF1DISP) &&
+              (!UsesCCRenderingRules() || ScrWork[SW_EFF_WAVE_ALPHA])) {
+            Effects::WaveEFF.Update(updateInterval);
+          }
+        }
+
+        if (!GetFlag(SF_MOVIEPLAY)) {
+          TipsNotification::Update(updateInterval);
+        }
+      }
+
+      Vm::Update(updateInterval);
+    }
+    UpdateSystemCounter -= updateInterval;
+  }
+
+  // update estimation once a second
+  if (fpsSampleElapsed >= 1.0f) {
+    VmFrequency = static_cast<float>(fpsSampleTicks) / fpsSampleElapsed;
+    fpsSampleElapsed = 0.0f;
+    fpsSampleTicks = 0;
+  }
 }
 
 void Update(float dt) {
@@ -419,8 +445,6 @@ void Update(float dt) {
     AudioDeviceChanged = Audio::Backend->DidDeviceChanged();
     AudioReopenSupported = Audio::Backend->ReopenSupported();
   }
-  UpdateSystem(dt);
-
 #ifndef IMPACTO_DISABLE_IMGUI
   Renderer->ImGuiBeginFrame();
 #endif

@@ -59,6 +59,7 @@ void Init();
 void InitGameProfile();
 void Shutdown();
 
+void UpdateSystem(float dt);
 void Update(float dt);
 void Render();
 
@@ -69,6 +70,7 @@ inline DrawComponentType DrawComponents[Vm::MaxThreads];
 
 inline bool ShouldQuit = false;
 inline uint32_t SessionPlayTimeSeconds = 0;
+inline float VmFrequency = 0.0f;
 
 }  // namespace Game
 
