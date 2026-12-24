@@ -92,8 +92,20 @@ void DelusionTrigger::HandleAchievements(const size_t newTriggerId) {
       static_cast<DelusionStateType>(ScrWork[SW_DELUSION_STATE]);
   if (delusionState == DS_Neutral) return;
 
-  static_cast<Impacto::CCLCC::SaveSystem&>(*SaveSystem::Implementation)
-      .SetMtrgFlag(newTriggerId, delusionState, true);
+  auto& saveSystem =
+      static_cast<Impacto::CCLCC::SaveSystem&>(*SaveSystem::Implementation);
+
+  // Still keep processing even if the trigger flag is already set
+  // so completed saves will still pop the achievements
+  if (!saveSystem.GetMtrgFlag(newTriggerId, delusionState)) {
+    if (delusionState == DS_Positive) {
+      PositiveTriggersAcquired++;
+    } else {
+      assert(delusionState == DS_Negative);
+      NegativeTriggersAcquired++;
+    }
+  }
+  saveSystem.SetMtrgFlag(newTriggerId, delusionState, true);
 
   const size_t totalAcquiredTriggers =
       PositiveTriggersAcquired + NegativeTriggersAcquired;
