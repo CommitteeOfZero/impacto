@@ -485,6 +485,8 @@ void FFmpegPlayer::HandleSeekRequest() {
 }
 
 void FFmpegPlayer::Read() {
+  using namespace std::chrono_literals;
+
   while (!AbortRequest) {
     if (SeekRequest) {
       HandleSeekRequest();
@@ -492,6 +494,9 @@ void FFmpegPlayer::Read() {
 
     AVPacketItem item;
     if (ReaderEOF) {
+      std::unique_lock lock(ReadMutex);
+      ReadCond.wait_for(lock, 50ms,
+                        [this] { return AbortRequest || SeekRequest; });
       continue;
     }
     std::error_code ec;
