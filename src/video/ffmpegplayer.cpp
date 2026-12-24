@@ -487,6 +487,14 @@ void FFmpegPlayer::HandleSeekRequest() {
 void FFmpegPlayer::Read() {
   using namespace std::chrono_literals;
 
+  const auto enqueuePacket = [&](auto& packetQueue, av::Packet&& packet,
+                                 int serial) {
+    AVPacketItem item{.Packet = std::move(packet), .Serial = serial};
+    while (!packetQueue.wait_enqueue_timed(std::move(item), 50ms)) {
+      if (AbortRequest) break;
+    };
+  };
+
   while (!AbortRequest) {
     if (SeekRequest) {
       HandleSeekRequest();
@@ -504,51 +512,35 @@ void FFmpegPlayer::Read() {
     if (ec) {
       ImpLog(LogLevel::Error, LogChannel::Video, "Uh oh {:s}\n", ec.message());
     }
+
     if (item.Packet) {
       if (AudioStream &&
           item.Packet.streamIndex() == AudioStream->AvStream.index()) {
-        item.Serial = AudioStream->PacketQueueSerial;
-        while (!AudioStream->PacketQueue.wait_enqueue_timed(std::move(item),
-                                                            300)) {
-          if (AbortRequest) break;
-        };
+        enqueuePacket(AudioStream->PacketQueue, std::move(item.Packet),
+                      AudioStream->PacketQueueSerial);
+
       } else if (item.Packet.streamIndex() == VideoStream->AvStream.index()) {
-        item.Serial = VideoStream->PacketQueueSerial;
-        while (!VideoStream->PacketQueue.wait_enqueue_timed(std::move(item),
-                                                            300)) {
-          if (AbortRequest) break;
-        };
+        enqueuePacket(VideoStream->PacketQueue, std::move(item.Packet),
+                      VideoStream->PacketQueueSerial);
       } else {
         for (auto& subtitleStream : EmbeddedSubtitleStreams) {
-          if (item.Packet.streamIndex() != subtitleStream.AvStream.index())
-            continue;
-          item.Serial = subtitleStream.PacketQueueSerial;
-          while (!subtitleStream.PacketQueue.wait_enqueue_timed(std::move(item),
-                                                                300)) {
-            if (AbortRequest) break;
-          };
+          if (item.Packet.streamIndex() == subtitleStream.AvStream.index()) {
+            enqueuePacket(subtitleStream.PacketQueue, std::move(item.Packet),
+                          subtitleStream.PacketQueueSerial);
+            break;
+          }
         }
       }
     } else {
       ImpLog(LogLevel::Debug, LogChannel::Video, "EOF!\n");
       ReaderEOF = true;
-      item.Serial = INT32_MIN;
       if (AudioStream) {
-        while (!AudioStream->PacketQueue.wait_enqueue_timed(std::move(item),
-                                                            300)) {
-          if (AbortRequest) break;
-        };
+        enqueuePacket(AudioStream->PacketQueue, {}, INT32_MIN);
       }
       for (auto& subtitleStream : EmbeddedSubtitleStreams) {
-        while (!subtitleStream.PacketQueue.wait_enqueue_timed(std::move(item),
-                                                              300)) {
-          if (AbortRequest) break;
-        };
+        enqueuePacket(subtitleStream.PacketQueue, {}, INT32_MIN);
       }
-      while (
-          !VideoStream->PacketQueue.wait_enqueue_timed(std::move(item), 300)) {
-        if (AbortRequest) break;
-      };
+      enqueuePacket(VideoStream->PacketQueue, {}, INT32_MIN);
     }
   }
 }
