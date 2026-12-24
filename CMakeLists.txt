@@ -21,6 +21,9 @@ SET(APP_VERSION_SHORT)
 include(FetchContent)
 find_package(PkgConfig)
 
+set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ".")
+include(InstallRequiredSystemLibraries)
+
 if (EMSCRIPTEN)
     list(APPEND CMAKE_MODULE_PATH ${EMSCRIPTEN_ROOT_PATH}/cmake/Modules)
 endif ()
