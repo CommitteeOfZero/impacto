@@ -160,14 +160,13 @@ void ShowAboutPage(
                      "InstallDir");
     ShowCopyablePath(Io::GetPlatformConfigDir(), "Config Directory",
                      "ConfigDir");
-    if (UserConfig::CommonSettings.LoggingToFile) {
-      ShowCopyablePath(UserConfig::CommonSettings.LogFile, "Log File",
-                       "LogFile");
+    if (UserConfig::GetEffectiveLoggingToFile()) {
+      const std::string& logFile = UserConfig::GetEffectiveLogFile();
+      ShowCopyablePath(logFile, "Log File", "LogFile");
       ImGui::SameLine();
       if (ImGui::SmallButton(("Open Folder"))) {
         using std::filesystem::path;
-        const auto parentDir =
-            path(UserConfig::CommonSettings.LogFile).parent_path();
+        const auto parentDir = path(logFile).parent_path();
         SDL_OpenURL((std::string("file:///") + parentDir.string()).c_str());
       }
     }

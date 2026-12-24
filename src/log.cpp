@@ -20,9 +20,10 @@ static std::unique_ptr<Io::PhysicalFileStream> FileLogStream = nullptr;
 bool CheckLogConfig(LogLevel level, LogChannel channel) {
   const auto& commonSettings = UserConfig::CommonSettings;
   bool any = false;
-  if ((commonSettings.LoggingToConsole || commonSettings.LoggingToFile) &&
-      (level <= commonSettings.LogLvl) &&
-      (commonSettings.LogChannels & channel) != LogChannel::None) {
+  if ((commonSettings.LoggingToConsole ||
+       UserConfig::GetEffectiveLoggingToFile()) &&
+      (level <= UserConfig::GetEffectiveLogLevel()) &&
+      (UserConfig::GetEffectiveLogChannels() & channel) != LogChannel::None) {
     any = true;
   }
   return any;
@@ -91,7 +92,7 @@ void LogToFile(void* userdata, [[maybe_unused]] int category,
 
 void SDLLogger(void* userdata, [[maybe_unused]] int category,
                SDL_LogPriority priority, const char* message) {
-  if (UserConfig::CommonSettings.LoggingToFile) {
+  if (UserConfig::GetEffectiveLoggingToFile()) {
     LogToFile(userdata, category, priority, message);
   }
   if (UserConfig::CommonSettings.LoggingToConsole) {
@@ -149,7 +150,7 @@ void HandleExistingLogFile() {
   namespace fs = std::filesystem;
 
   std::error_code ec;
-  const fs::path logFilePath(UserConfig::CommonSettings.LogFile);
+  const fs::path logFilePath(UserConfig::GetEffectiveLogFile());
   const auto status = fs::status(logFilePath, ec);
   if (ec) return;
   if (status.type() != fs::file_type::regular) {
@@ -201,23 +202,21 @@ void HandleExistingLogFile() {
 }
 
 void LogInitFile() {
-  if (UserConfig::CommonSettings.LogFile.empty() ||
-      !UserConfig::CommonSettings.LoggingToFile) {
+  const std::string& logFile = UserConfig::GetEffectiveLogFile();
+  if (logFile.empty() || !UserConfig::GetEffectiveLoggingToFile()) {
     FileLogStream.reset();
     return;
   }
 
   using CF = Io::PhysicalFileStream::CreateFlagsMode;
   Io::Stream* stream;
-  if (!FileLogStream ||
-      FileLogStream->Meta.FileName != UserConfig::CommonSettings.LogFile) {
-    if (Io::PathExists(UserConfig::CommonSettings.LogFile) == IoError_OK &&
-        Io::GetFileSize(UserConfig::CommonSettings.LogFile) > 0) {
+  if (!FileLogStream || FileLogStream->Meta.FileName != logFile) {
+    if (Io::PathExists(logFile) == IoError_OK && Io::GetFileSize(logFile) > 0) {
       HandleExistingLogFile();
     }
 
     IoError err = Io::PhysicalFileStream::Create(
-        UserConfig::CommonSettings.LogFile, &stream,
+        logFile, &stream,
         CF::CREATE | CF::CREATE_DIRS | CF::WRITE | CF::UNBUFFERED |
             CF::TRUNCATE);
     if (err != IoError_OK) {
