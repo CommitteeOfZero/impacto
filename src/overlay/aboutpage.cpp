@@ -163,6 +163,13 @@ void ShowAboutPage(
     if (UserConfig::CommonSettings.LoggingToFile) {
       ShowCopyablePath(UserConfig::CommonSettings.LogFile, "Log File",
                        "LogFile");
+      ImGui::SameLine();
+      if (ImGui::SmallButton(("Open Folder"))) {
+        using std::filesystem::path;
+        const auto parentDir =
+            path(UserConfig::CommonSettings.LogFile).parent_path();
+        SDL_OpenURL((std::string("file:///") + parentDir.string()).c_str());
+      }
     }
     ImGui::TreePop();
   }
