@@ -74,7 +74,7 @@ struct Config {
   LogLevel LogLvl = LogLevel::Warning;
   LogChannel LogChannels = LogChannel::All;
   bool LoggingToConsole = GetDefaultLogToConsole();
-  bool LoggingToFile = GetDefaultLogToFile();
+  bool LoggingToFile = true;
   bool SwapConfirmCancelButtons = false;
   bool PreferBorderless = false;
 };
