@@ -20,11 +20,11 @@ void AssMsgHandler(int level, const char* fmt, va_list va, void* data) {
       case 0:
         return LogLevel::Fatal;
       case 1:
+        return LogLevel::Error;
       case 2:
       case 3:
-        return LogLevel::Error;
-      case 4:
         return LogLevel::Warning;
+      case 4:
       case 5:
         return LogLevel::Info;
       case 6:
@@ -37,7 +37,7 @@ void AssMsgHandler(int level, const char* fmt, va_list va, void* data) {
   std::array<char, 512> buffer{};
   int result = vsnprintf(buffer.data(), buffer.size(), fmt, va);
   size_t actualSize = std::min(static_cast<size_t>(result), buffer.size() - 1);
-  if (level > 4)
+  if (level > 3)
     ImpLogSlow(impLevel, LogChannel::Subtitle, "LibAss: {}\n",
                std::string_view{buffer.data(), actualSize});
   else
