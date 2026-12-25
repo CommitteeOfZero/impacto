@@ -496,9 +496,11 @@ SaveError SaveSystem::LoadSystemData() {
   stream.Seek(0x3582, SEEK_SET);
   uint16_t newTipsCount = Io::ReadLE<uint16_t>(&stream);
   TipsSystem::GetNewTipsIndices() = std::vector<uint16_t>(newTipsCount);
-  stream.Seek(0x332c, SEEK_SET);
-  Io::ReadArrayBE<uint16_t>(TipsSystem::GetNewTipsIndices().data(), &stream,
-                            newTipsCount);
+  if (newTipsCount != 0) {
+    stream.Seek(0x332c, SEEK_SET);
+    Io::ReadArrayBE<uint16_t>(TipsSystem::GetNewTipsIndices().data(), &stream,
+                              newTipsCount);
+  }
 
   stream.Seek(0x3584, SEEK_SET);
   Io::ReadArrayLE<uint8_t>(GameExtraData.data(), &stream, GameExtraData.size());
