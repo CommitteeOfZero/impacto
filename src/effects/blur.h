@@ -7,9 +7,9 @@ class BlurEffect {
  public:
   void Render(int iterations);
   void Init();
+  void Shutdown();
 
   BlurEffect();
-  ~BlurEffect();
 
  private:
   Sprite BlurSprite;

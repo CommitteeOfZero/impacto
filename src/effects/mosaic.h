@@ -8,9 +8,9 @@ namespace Effects {
 class MosaicEffect {
  public:
   MosaicEffect();
-  ~MosaicEffect();
 
   void Init();
+  void Shutdown();
 
   void Render(float tileSize);
 

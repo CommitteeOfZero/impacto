@@ -2,6 +2,8 @@
 
 #include <array>
 
+#include "../../effects/mosaic.h"
+#include "../../effects/blur.h"
 #include "../../profile/game.h"
 #include "../../game.h"
 #include "../../log.h"
@@ -129,6 +131,9 @@ void Renderer::Init() {
 void Renderer::Shutdown() {
   if (!IsInit) return;
   IsInit = false;
+
+  Effects::Mosaic.Shutdown();
+  Effects::Blur.Shutdown();
 
   if (+Profile::Game::GameFeatures & +GameFeature::Scene3D) {
     Scene->Shutdown();
