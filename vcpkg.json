@@ -12,6 +12,13 @@
     },
     "vulkan",
     "openal-soft",
+    {
+      "name": "openal-soft",
+      "features": [
+        "pipewire"
+      ],
+      "platform": "linux"
+    },
     "libogg",
     "libvorbis",
     "opus",

@@ -1,0 +1,6 @@
+{
+  "name": "pipewire",
+  "version": "0.0.0",
+  "description": "Empty overlay port to use the system PipeWire library.",
+  "supports": "linux"
+}
