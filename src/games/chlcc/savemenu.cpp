@@ -336,11 +336,9 @@ void SaveMenu::Update(float dt) {
   const int sysMenuCt = ScrWork[SW_SYSMENUCT];
   const int systemMenuCHG = ScrWork[SW_SYSTEMMENUCHG];
 
-  if ((!GetFlag(SF_SAVEMENU) || sysMenuCt < 10000 ||
-       (sysMenuCt == 10000 && systemMenuCHG != 0 && systemMenuCHG != 64)) &&
-      State == Shown) {
+  if (ShouldHide(SF_SAVEMENU, State, true)) {
     Hide();
-  } else if (GetFlag(SF_SAVEMENU) && sysMenuCt > 0 && State == Hidden) {
+  } else if (ShouldShow(SF_SAVEMENU, State)) {
     Show();
   }
 

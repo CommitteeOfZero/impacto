@@ -259,23 +259,21 @@ void MusicMenu::Render() {
 }
 
 void MusicMenu::Update(float dt) {
-  if ((!GetFlag(SF_SOUNDMENU) || ScrWork[SW_SYSMENUCT] < 10000) &&
-      State == Shown) {
+  const int sysMenuCt = ScrWork[SW_SYSMENUCT];
+
+  if (ShouldHide(SF_SOUNDMENU, State)) {
     Hide();
-  } else if (GetFlag(SF_SOUNDMENU) && ScrWork[SW_SYSMENUCT] > 0 &&
-             State == Hidden) {
+  } else if (ShouldShow(SF_SOUNDMENU, State)) {
     Show();
   }
 
-  if (MenuTransition.IsOut() &&
-      (ScrWork[SW_SYSMENUCT] == 0 || GetFlag(SF_SYSTEMMENU)) &&
+  if (MenuTransition.IsOut() && (sysMenuCt == 0 || GetFlag(SF_SYSTEMMENU)) &&
       State == Hiding) {
     MainItems->Hide();
     CurrentlyPlayingTrackName.Hide();
     CurrentlyPlayingTrackArtist.Hide();
     State = Hidden;
-  } else if (MenuTransition.IsIn() && ScrWork[SW_SYSMENUCT] == 10000 &&
-             State == Showing) {
+  } else if (MenuTransition.IsIn() && sysMenuCt == 10000 && State == Showing) {
     State = Shown;
     InputEnabled = true;
   }
