@@ -81,7 +81,7 @@ inline T SwapHelper(T value) {
 
 template <typename T>
 inline T ReadSwap(Stream* stream) {
-  T result;
+  T result{};
   stream->Read(&result, sizeof(T));
   return SwapHelper(result);
 }
