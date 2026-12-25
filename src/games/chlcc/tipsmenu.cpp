@@ -342,21 +342,20 @@ void TipsMenu::Init() {
   Group* allTipsGroup = new Group(this);
   allTipsGroup->Bounds = TipsListBounds;
   allTipsGroup->RenderingBounds = TipsListRenderBounds;
-  // Add a bit of margins
-
   ItemsList.Add(allTipsGroup);
   TipsEntryScrollPos = 0;
+
   // Sorting tip records
   auto& records = *TipsSystem::GetTipRecords();
   const auto recordCount = TipsSystem::GetTipCount();
-  auto indexes = [recordCount] {
+  const auto indexes = [recordCount] {
     std::vector<int> result(recordCount);
     std::iota(result.begin(), result.end(), 0);
     std::ranges::sort(result, TipsSystem::TipsComparator(TipsStringTable,
                                                          SortStringIndex, 2));
     return result;
   }();
-  auto sortedView = std::ranges::views::transform(
+  const auto sortedView = std::ranges::views::transform(
       indexes, [&records](size_t i) -> TipsSystem::TipsDataRecord& {
         return records[i];
       });
@@ -365,7 +364,7 @@ void TipsMenu::Init() {
     sortedIndicesMap[sortedView[i].Id] = i;
   }
 
-  auto createCategory = [&](auto labelText, float yPos) {
+  const auto createCategory = [&](auto labelText, float yPos) {
     Label* categoryLabel = new Label();
     categoryLabel->SetText(labelText, {TipListEntryBounds.X + 5.0f, yPos},
                            TipListEntryFontSize,
@@ -374,6 +373,20 @@ void TipsMenu::Init() {
     categoryLabel->Bounds.Width += 5.0f;
     return categoryLabel;
   };
+
+  const auto addTipEntryBtn = [&sortedIndicesMap, &onClick](
+                                  Widgets::Group* const tipsGroup,
+                                  const float currentY,
+                                  TipsSystem::TipsDataRecord& record) {
+    RectF bounds = TipListEntryBounds;
+    bounds.Y = currentY;
+    TipsEntryButton* button = new TipsEntryButton(
+        sortedIndicesMap[record.Id], &record, bounds, TipsEntryHighlightBar);
+    button->OnClickHandler = onClick;
+
+    tipsGroup->Add(button, FDIR_DOWN);
+  };
+
   {
     float currentY = TipListEntryBounds.Y;
     for (auto& record : sortedView) {
@@ -385,11 +398,11 @@ void TipsMenu::Init() {
       // category name inside a predefined template
       if (record.CategoryLetterIndex != currentCategoryId) {
         currentCategoryId = record.CategoryLetterIndex;
-        
+
         if (currentCategoryId != std::numeric_limits<uint16_t>::max()) {
           CategoryStringBuffer[1] = UnalignedRead<uint16_t>(
               &categoryString[currentCategoryId * sizeof(uint16_t)]);
-} else {
+        } else {
           CategoryStringBuffer[1] = CategoryString[1];
         }
         Vm::Sc3Stream categoryStrStream(
@@ -399,82 +412,52 @@ void TipsMenu::Init() {
       }
 
       // Actual tip entry button
-      RectF bounds = TipListEntryBounds;
-      bounds.Y = currentY;
-      TipsEntryButton* button = new TipsEntryButton(
-          sortedIndicesMap[record.Id], &record, bounds, TipsEntryHighlightBar);
-      button->OnClickHandler = onClick;
-
-      allTipsGroup->Add(button, FDIR_DOWN);
+      addTipEntryBtn(allTipsGroup, currentY, record);
       currentY += TipListYPadding;
     }
   }
-  {
+
+  const auto createFilteredTipsGroup = [this, &createCategory, &addTipEntryBtn](
+                                           auto&& tipsView,
+                                           uint32_t labelStrIdx) {
     float currentY = TipListEntryBounds.Y;
-    auto* newTipsGroup = new Group(this);
-    newTipsGroup->Add(createCategory(
-        Vm::ScriptGetTextTableStrAddress(TipsStringTable, NewLabelStrIndex),
+    auto* tipsGroup = new Group(this);
+    tipsGroup->Add(createCategory(
+        Vm::ScriptGetTextTableStrAddress(TipsStringTable, labelStrIdx),
         currentY));
     currentY += TipListYPadding;
 
-    auto newRecordsView =
-        std::ranges::views::transform(
-            TipsSystem::GetNewTipsIndices(),
-            [&records](size_t i) -> TipsSystem::TipsDataRecord& {
-              return records[i];
-            }) |
-        std::views::reverse;
-    for (auto& record : newRecordsView) {
-      // assert(!record.IsLocked && record.IsNew);
-      RectF bounds = TipListEntryBounds;
-      bounds.Y = currentY;
-      TipsEntryButton* button = new TipsEntryButton(
-          sortedIndicesMap[record.Id], &record, bounds, TipsEntryHighlightBar);
-      button->OnClickHandler = onClick;
-
-      newTipsGroup->Add(button, FDIR_DOWN);
+    size_t tipsCount = 0;
+    for (auto& record : tipsView) {
+      addTipEntryBtn(tipsGroup, currentY, record);
       currentY += TipListYPadding;
+      tipsCount++;
     }
-    if (newTipsGroup->Children.size() > 1) {
-      hasNewTips = true;
-      ItemsList.Add(newTipsGroup);
-      newTipsGroup->Bounds = TipsListBounds;
-      newTipsGroup->RenderingBounds = TipsListRenderBounds;
+    if (tipsCount > 0) {
+      ItemsList.Add(tipsGroup);
+      tipsGroup->Bounds = TipsListBounds;
+      tipsGroup->RenderingBounds = TipsListRenderBounds;
     } else {
-      delete newTipsGroup;
-      newTipsGroup = nullptr;
+      delete tipsGroup;
+      tipsGroup = nullptr;
     }
-  }
+    return tipsCount;
+  };
 
-  {
-    float currentY = TipListEntryBounds.Y;
+  const auto newRecordsView =
+      std::ranges::views::transform(
+          TipsSystem::GetNewTipsIndices(),
+          [&records](size_t i) -> TipsSystem::TipsDataRecord& {
+            return records[i];
+          }) |
+      std::views::reverse;
+  hasNewTips = createFilteredTipsGroup(newRecordsView, NewLabelStrIndex) != 0;
 
-    Group* unreadTipsGroup = new Group(this);
-    unreadTipsGroup->Add(createCategory(
-        Vm::ScriptGetTextTableStrAddress(TipsStringTable, UnreadLabelStrIndex),
-        currentY));
-    currentY += TipListYPadding;
-    for (auto& record : sortedView) {
-      if (!record.IsUnread || record.IsLocked) {
-        continue;
-      }
-      RectF bounds = TipListEntryBounds;
-      bounds.Y = currentY;
-      TipsEntryButton* button = new TipsEntryButton(
-          sortedIndicesMap[record.Id], &record, bounds, TipsEntryHighlightBar);
-      button->OnClickHandler = onClick;
-
-      unreadTipsGroup->Add(button, FDIR_DOWN);
-      currentY += TipListYPadding;
-    }
-    if (unreadTipsGroup->Children.size() > 1) {
-      ItemsList.Add(unreadTipsGroup);
-      unreadTipsGroup->Bounds = TipsListBounds;
-      unreadTipsGroup->RenderingBounds = TipsListRenderBounds;
-    } else {
-      delete unreadTipsGroup;
-    }
-  }
+  auto unreadRecordsView =
+      sortedView | std::views::filter([](auto const& record) {
+        return record.IsUnread && !record.IsLocked;
+      });
+  createFilteredTipsGroup(unreadRecordsView, UnreadLabelStrIndex);
   if (!GetFlag(SF_TITLEMODE) && hasNewTips) {
     ItemsList.Next();
   }
@@ -492,7 +475,7 @@ void TipsMenu::Init() {
       Vm::ScriptGetTextTableStrAddress(TipsStringTable, NumberLabelStrIndex),
       NumberLabelPosition, NumberLabelFontSize,
       RendererOutlineMode::BottomRight, DefaultColorIndex);
-  }
+}
 
 void TipsMenu::UpdatePageInput(float dt) {
   using namespace Vm::Interface;
