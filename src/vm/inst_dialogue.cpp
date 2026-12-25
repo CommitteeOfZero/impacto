@@ -1286,11 +1286,16 @@ void ChkMesSkip(float dt) {
                                    Interface::InputDownType::WentDown) ||
         Input::TouchFlickLeft) {
       SkipModeEnabled = !SkipModeEnabled;
+      // InstMes may call this again in the same tick, so use up the input here
+      Interface::PADinputButtonWentDown &= ~Interface::PADcustom[8];
+      Interface::PADinputMouseWentDown &= ~Interface::PADcustom[8];
+      Input::TouchFlickLeft = false;
     }
     if (!SkipModeEnabled) swipeSkipAll = false;
     if (Input::TouchFlickRight) {
       swipeSkipAll = !swipeSkipAll;
       SkipModeEnabled = swipeSkipAll;
+      Input::TouchFlickRight = false;
     }
 
     constexpr static float maxHoldDistancePx = 8;
@@ -1299,6 +1304,8 @@ void ChkMesSkip(float dt) {
     if (Interface::GetControlState(Interface::ControlType::AutoMode,
                                    Interface::InputDownType::WentDown)) {
       AutoModeEnabled = !AutoModeEnabled;
+      Interface::PADinputButtonWentDown &= ~Interface::PADcustom[9];
+      Interface::PADinputMouseWentDown &= ~Interface::PADcustom[9];
     }
 
     if (Input::TouchHeldDown &&
