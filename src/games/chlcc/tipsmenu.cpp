@@ -72,6 +72,45 @@ TipsMenu::TipsMenu()
 
   TextPage.Glyphs.reserve(Profile::Dialogue::MaxPageSize);
   TextPage.Clear();
+
+  Name = new Label();
+  TipViewItems.Add(Name);
+
+  Pronunciation = new Label();
+  TipViewItems.Add(Pronunciation);
+
+  // Tip number
+  Number = new Label();
+  TipViewItems.Add(Number);
+  NumberText = new Label();
+  TipViewItems.Add(NumberText);
+  // Tip page separator
+  auto* const pageSeparator =
+      new Label(PageSeparatorSprite, PageSeparatorPosition);
+  TipViewItems.Add(pageSeparator);
+  // Current tip page
+  CurrentPage = new Label();
+  CurrentPage->Bounds.SetPos(CurrentPagePosition);
+  TipViewItems.Add(CurrentPage);
+  // Total tip pages
+  TotalPages = new Label();
+  TotalPages->Bounds.SetPos(TotalPagesPosition);
+  TipViewItems.Add(TotalPages);
+
+  // use size from CurrentPageSprite and use Y coord from CurrentPagePos
+  const glm::vec2 pageNumberSize = CurrentPageSprites[0].Bounds.GetSize();
+  RectF pagerBounds = RectF(CurrentPagePosition.x, CurrentPagePosition.y,
+                            pageNumberSize.x, pageNumberSize.y);
+  const std::function<void(ClickArea*)> onClickPrev = [this](auto* btn) {
+    return AdvanceTipPage(TipAdvanceMode::PrevClamped);
+  };
+  PrevPageTipClickArea = ClickArea(0, pagerBounds, onClickPrev);
+
+  pagerBounds.X = TotalPagesPosition.x;
+  const std::function<void(ClickArea*)> onClickNext = [this](auto* btn) {
+    return AdvanceTipPage(TipAdvanceMode::NextClamped);
+  };
+  NextPageTipClickArea = ClickArea(1, pagerBounds, onClickNext);
 }
 
 void TipsMenu::Show() {
@@ -296,7 +335,6 @@ void TipsMenu::Init() {
       Vm::ScriptGetTextTableStrAddress(TipsStringTable, CategoryStringIndex);
   uint8_t* categoryString = &buffers[bufferId][catStrAddr];
   ItemsList.Clear();
-  TipViewItems.Clear();
   CurrentlyFocusedElement = nullptr;
   std::ranges::fill(FocusStart, nullptr);
   Group* allTipsGroup = new Group(this);
@@ -445,49 +483,13 @@ void TipsMenu::Init() {
       {0.0f, 0.0f}, TipsScrollThumb.ScaledHeight(), TipsListBounds);
   TipsEntriesScrollbar->SetScrollAreaBounds(TipsListBounds);
   TipsEntriesScrollbar->Step = TipListYPadding;
-  Name = new Label();
-  TipViewItems.Add(Name);
-
-  Pronunciation = new Label();
-  TipViewItems.Add(Pronunciation);
 
   // Number label
-  NumberText = new Label(
+  NumberText->SetText(
       Vm::ScriptGetTextTableStrAddress(TipsStringTable, NumberLabelStrIndex),
       NumberLabelPosition, NumberLabelFontSize,
       RendererOutlineMode::BottomRight, DefaultColorIndex);
-  TipViewItems.Add(NumberText);
-  // Tip number
-  Number = new Label();
-  TipViewItems.Add(Number);
-  // Tip page separator
-  auto* const pageSeparator =
-      new Label(PageSeparatorSprite, PageSeparatorPosition);
-  TipViewItems.Add(pageSeparator);
-  // Current tip page
-  CurrentPage = new Label();
-  CurrentPage->Bounds.SetPos(CurrentPagePosition);
-  TipViewItems.Add(CurrentPage);
-  // Total tip pages
-  TotalPages = new Label();
-  TotalPages->Bounds.SetPos(TotalPagesPosition);
-  TipViewItems.Add(TotalPages);
-
-  // use size from CurrentPageSprite and use Y coord from CurrentPagePos
-  const glm::vec2 pageNumberSize = CurrentPageSprites[0].Bounds.GetSize();
-  RectF pagerBounds = RectF(CurrentPagePosition.x, CurrentPagePosition.y,
-                            pageNumberSize.x, pageNumberSize.y);
-  const std::function<void(ClickArea*)> onClickPrev = [this](auto* btn) {
-    return AdvanceTipPage(TipAdvanceMode::PrevClamped);
-  };
-  PrevPageTipClickArea = ClickArea(0, pagerBounds, onClickPrev);
-
-  pagerBounds.X = TotalPagesPosition.x;
-  const std::function<void(ClickArea*)> onClickNext = [this](auto* btn) {
-    return AdvanceTipPage(TipAdvanceMode::NextClamped);
-  };
-  NextPageTipClickArea = ClickArea(1, pagerBounds, onClickNext);
-}
+  }
 
 void TipsMenu::UpdatePageInput(float dt) {
   using namespace Vm::Interface;
