@@ -297,6 +297,8 @@ void TipsMenu::Init() {
   uint8_t* categoryString = &buffers[bufferId][catStrAddr];
   ItemsList.Clear();
   TipViewItems.Clear();
+  CurrentlyFocusedElement = nullptr;
+  std::ranges::fill(FocusStart, nullptr);
   Group* allTipsGroup = new Group(this);
   allTipsGroup->Bounds = TipsListBounds;
   allTipsGroup->RenderingBounds = TipsListRenderBounds;
