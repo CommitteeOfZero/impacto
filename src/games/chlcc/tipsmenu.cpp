@@ -111,6 +111,8 @@ TipsMenu::TipsMenu()
     return AdvanceTipPage(TipAdvanceMode::NextClamped);
   };
   NextPageTipClickArea = ClickArea(1, pagerBounds, onClickNext);
+
+  std::ranges::copy(CategoryString, std::back_inserter(CategoryStringBuffer));
 }
 
 void TipsMenu::Show() {
@@ -383,11 +385,12 @@ void TipsMenu::Init() {
       // category name inside a predefined template
       if (record.CategoryLetterIndex != currentCategoryId) {
         currentCategoryId = record.CategoryLetterIndex;
-        std::ranges::copy(CategoryString,
-                          std::back_inserter(CategoryStringBuffer));
+        
         if (currentCategoryId != std::numeric_limits<uint16_t>::max()) {
           CategoryStringBuffer[1] = UnalignedRead<uint16_t>(
               &categoryString[currentCategoryId * sizeof(uint16_t)]);
+} else {
+          CategoryStringBuffer[1] = CategoryString[1];
         }
         Vm::Sc3Stream categoryStrStream(
             reinterpret_cast<uint8_t*>(CategoryStringBuffer.data()));
