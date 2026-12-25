@@ -51,7 +51,8 @@ sudo apt -y install \
   libusb-1.0-0-dev \
   libxi-dev \
   libxss-dev \
-  libxtst-dev
+  libxtst-dev \
+  libpipewire-0.3-dev
 
 # Note: The CMake version available from your system package manager may be out of date, check the version with "cmake --version", 
 # and if it's lower than the version in CMakeLists, update it to match.
