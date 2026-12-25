@@ -95,8 +95,8 @@ static void HandleArguments(std::vector<std::string_view> args) {
     const auto argHandlers = std::tuple{
         make_handler(
             [&](std::string_view input) {
-              Impacto::UserConfig::CommonSettings.LogFile = std::string(input);
-              Impacto::UserConfig::CommonSettings.LoggingToFile = true;
+              Impacto::UserConfig::LogConfigOverrides.LogFile =
+                  std::string(input);
               LogInitFile();
             },
             "-lf", "--logfile"),
@@ -112,16 +112,13 @@ static void HandleArguments(std::vector<std::string_view> args) {
                                  ", "));
                 exit(1);
               };
-              auto& logChannels =
-                  Impacto::UserConfig::CommonSettings.LogChannels;
-              if (!Impacto::UserConfig::OverrideLogChannels) {
-                logChannels = {};
-                Impacto::UserConfig::OverrideLogChannels = true;
-              }
-              if (*logChannelOpt == LogChannel::None) {
-                logChannels = *logChannelOpt;
+              auto& logChannelsOverride =
+                  Impacto::UserConfig::LogConfigOverrides.LogChannels;
+              if (!logChannelsOverride.has_value() ||
+                  *logChannelOpt == LogChannel::None) {
+                logChannelsOverride = *logChannelOpt;
               } else {
-                logChannels |= *logChannelOpt;
+                *logChannelsOverride |= *logChannelOpt;
               }
             },
             "-lc", "--logchannel"),
@@ -135,7 +132,7 @@ static void HandleArguments(std::vector<std::string_view> args) {
                        magic_enum::enum_names<Impacto::LogLevel>());
                 exit(1);
               }
-              Impacto::UserConfig::CommonSettings.LogLvl = *logLevelOpt;
+              Impacto::UserConfig::LogConfigOverrides.LogLvl = *logLevelOpt;
             },
             "-ll", "--loglevel"),
 

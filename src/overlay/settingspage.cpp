@@ -59,14 +59,24 @@ static void ShowCommonSettings() {
     if (ImGui::Checkbox("Log to File", &commonSettings.LoggingToFile)) {
       LogInitFile();
     }
-    if (ImGui::TreeNode("Log Channels")) {
+
+    bool enableLogChannels = commonSettings.LogChannels != LogChannel::None;
+    if (ImGui::Checkbox("##enableLogChannels", &enableLogChannels)) {
+      commonSettings.LogChannels =
+          enableLogChannels ? LogChannel::All : LogChannel::None;
+    }
+
+    ImGui::SameLine();
+    if (ImGui::TreeNodeEx("Log Channels")) {
       for (auto&& [channelValue, channelName] :
            magic_enum::enum_entries<LogChannel>()) {
         bool isSelected = magic_enum::enum_flags_test(
             commonSettings.LogChannels, channelValue);
-        ImGui::Checkbox(channelName.data(), &isSelected);
-        if (isSelected) commonSettings.LogChannels |= channelValue;
-        if (!isSelected) commonSettings.LogChannels &= ~channelValue;
+
+        if (ImGui::Checkbox(channelName.data(), &isSelected)) {
+          if (isSelected) commonSettings.LogChannels |= channelValue;
+          if (!isSelected) commonSettings.LogChannels &= ~channelValue;
+        }
       }
       ImGui::TreePop();
     }

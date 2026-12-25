@@ -321,6 +321,25 @@ bool GetEffectiveVSync() {
   return true;
 }
 
+std::string const& GetEffectiveLogFile() {
+  if (LogConfigOverrides.LogFile.has_value()) {
+    return *LogConfigOverrides.LogFile;
+  }
+  return CommonSettings.LogFile;
+}
+
+LogLevel GetEffectiveLogLevel() {
+  return LogConfigOverrides.LogLvl.value_or(CommonSettings.LogLvl);
+}
+
+LogChannel GetEffectiveLogChannels() {
+  return LogConfigOverrides.LogChannels.value_or(CommonSettings.LogChannels);
+}
+
+bool GetEffectiveLoggingToFile() {
+  return LogConfigOverrides.LogFile.has_value() || CommonSettings.LoggingToFile;
+}
+
 std::string const& GetActiveGame() { return ActiveGame; }
 
 void SetActiveGame(std::string activeGame) {
