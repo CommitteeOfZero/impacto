@@ -36,11 +36,16 @@ class CommonMenu {
       std::optional<Animation> animation = std::nullopt);
   virtual void UpdateTitles(glm::vec2 rightTitlepos, glm::vec2 leftTitlePos,
                             bool vertical = true);
+  bool ShouldHide(int menuFlag, MenuState state,
+                  bool checkSystemMenuCHG = false);
+  bool ShouldShow(int menuFlag, MenuState state);
+  bool MenuStartedClosing();
 
   Animation TitleFade;
   std::optional<Animation> FromSystemMenuTransition = std::nullopt;
   SelectPromptAnimation SelectAnimation;
   MenuTransitionAnimation MenuTransition;
+  int LastSystemMenuCounter = -1;
 
   glm::vec2 RedTitleLabelPos;
   glm::vec2 RightTitlePos;

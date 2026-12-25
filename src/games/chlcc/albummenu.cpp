@@ -215,11 +215,11 @@ void AlbumMenu::UpdateInput(float dt) {
 }
 
 void AlbumMenu::Update(float dt) {
-  if ((!GetFlag(SF_ALBUMMENU) || ScrWork[SW_SYSMENUCT] < 10000) &&
-      State == Shown) {
+  const int sysMenuCt = ScrWork[SW_SYSMENUCT];
+
+  if (ShouldHide(SF_ALBUMMENU, State)) {
     Hide();
-  } else if (GetFlag(SF_ALBUMMENU) && ScrWork[SW_SYSMENUCT] > 0 &&
-             State == Hidden) {
+  } else if (ShouldShow(SF_ALBUMMENU, State)) {
     Show();
   }
 
@@ -228,13 +228,11 @@ void AlbumMenu::Update(float dt) {
     ShowCgViewer = false;
   }
 
-  if (MenuTransition.IsOut() &&
-      (ScrWork[SW_SYSMENUCT] == 0 || GetFlag(SF_SYSTEMMENU)) &&
+  if (MenuTransition.IsOut() && (sysMenuCt == 0 || GetFlag(SF_SYSTEMMENU)) &&
       State == Hiding) {
     State = Hidden;
     Pages[CurrentPage]->Hide();
-  } else if (MenuTransition.IsIn() && ScrWork[SW_SYSMENUCT] == 10000 &&
-             State == Showing) {
+  } else if (MenuTransition.IsIn() && sysMenuCt == 10000 && State == Showing) {
     State = Shown;
     Pages[CurrentPage]->HasFocus = true;
     AlbumThumbnailButton::FocusedAlphaFadeStart();
