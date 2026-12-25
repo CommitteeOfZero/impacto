@@ -191,12 +191,6 @@ static void ShowMaxFPSSetting(UserConfig::GameConfig& gameSettings) {
   ImGui::SameLine();
   ImGui::SetNextItemWidth(comboWidth);
   if (ImGui::BeginCombo("##ChooseMaxFPS", currentMaxFPS.c_str())) {
-    const bool isUnlimited = !gameSettings.MaxFPS;
-    if (ImGui::Selectable("Unlimited", isUnlimited)) {
-      gameSettings.MaxFPS.reset();
-    }
-    if (isUnlimited) ImGui::SetItemDefaultFocus();
-
     for (const auto maxFPS : MaxFPSOptions) {
       const bool isSelected = gameSettings.MaxFPS == maxFPS;
       const std::string label = fmt::format("{} FPS", maxFPS);
@@ -204,6 +198,11 @@ static void ShowMaxFPSSetting(UserConfig::GameConfig& gameSettings) {
         gameSettings.MaxFPS = maxFPS;
       }
       if (isSelected) ImGui::SetItemDefaultFocus();
+    }
+    const bool isUnlimited = !gameSettings.MaxFPS;
+    if (isUnlimited) ImGui::SetItemDefaultFocus();
+    if (ImGui::Selectable("Unlimited", isUnlimited)) {
+      gameSettings.MaxFPS.reset();
     }
     ImGui::EndCombo();
   }
