@@ -20,6 +20,7 @@
 #include "../inputsystem.h"
 #include "../audio/audiosystem.h"
 #include "../vm/interface/input.h"
+#include "../profile/vm.h"
 
 using namespace Impacto::Profile::GameSpecific;
 using namespace Impacto::Profile::ScriptVars;
@@ -59,6 +60,8 @@ void Init() {
 void NonGameplayUpdate(float dt) {
   switch (Profile::GameSpecific::GameSpecificType) {
     case GameSpecificType::CHLCC: {
+      if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::LCCSwitch)
+        return;
       if (UI ::TitleMenuPtr) UI::TitleMenuPtr->Update(dt);
     } break;
     case GameSpecificType::Dash:
@@ -170,6 +173,9 @@ void RenderLayer(uint32_t layer) {
       }
 
       if (GetFlag(SF_TITLEMODE) && ScrWork[SW_TITLE_PRI] == layerInt) {
+        if (Profile::Vm::GameInstructionSet ==
+            Impacto::Vm::InstructionSet::LCCSwitch)
+          return;
         if (UI ::TitleMenuPtr) UI::TitleMenuPtr->Render();
       }
 
