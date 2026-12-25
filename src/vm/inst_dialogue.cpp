@@ -28,10 +28,6 @@ namespace Vm {
 
 using namespace Impacto::Profile::ScriptVars;
 
-static bool SwipeSkipAll = false;
-
-static void UpdateMesSkipFlags();
-
 VmInstruction(InstMesViewFlag) {
   StartInstruction;
   PopUint8(type);
@@ -562,7 +558,7 @@ VmInstruction(InstMes) {
                 SW_MESWIN0TYPE] &
         +MesWinTypeBit::DontSkipIfRead)) {
     SetFlag(SF_MESREAD, SaveSystem::IsLineRead(scriptId, lineId));
-    UpdateMesSkipFlags();
+    ChkMesSkip(dt);
   }
 
   ScrWork[2 * dialoguePage.Id + SW_LINEID] = lineId;
@@ -1264,30 +1260,12 @@ VmInstruction(InstSetRevMes) {
       audioId, animationId);
 }
 
-static void UpdateMesSkipFlags() {
+void ChkMesSkip(float dt) {
+  static bool swipeSkipAll = false;
+  static float touchHoldTimeS = 0.0f;
+
   bool mesSkip = false;
   bool mesAllSkip = false;
-
-  if ((ScrWork[SW_GAMESTATE] & 0b101) == 0b001 && !GetFlag(SF_UIHIDDEN)) {
-    mesSkip |= Interface::GetControlState(Interface::ControlType::NextMessage);
-
-    const bool forceSkip = Interface::GetControlState(
-        Interface::ControlType::ForceSkip, Interface::InputDownType::IsDown);
-    const bool skipMode =
-        SkipModeEnabled && (!Profile::ConfigSystem::SkipRead ||
-                            GetFlag(SF_MESREAD) || SwipeSkipAll);
-    if (forceSkip || skipMode) {
-      mesSkip = true;
-      mesAllSkip = true;
-    }
-  }
-
-  SetFlag(SF_MESSKIP, mesSkip);
-  SetFlag(SF_MESALLSKIP, mesAllSkip);
-}
-
-void ChkMesSkip(float dt) {
-  static float touchHoldTimeS = 0.0f;
 
   if (Profile::Vm::GameInstructionSet != InstructionSet::CHLCC &&
       ScrWork[SW_SYSMESALPHA] != 255) {
@@ -1296,15 +1274,28 @@ void ChkMesSkip(float dt) {
   }
 
   if ((ScrWork[SW_GAMESTATE] & 0b101) == 0b001 && !GetFlag(SF_UIHIDDEN)) {
+    mesSkip |= Interface::GetControlState(Interface::ControlType::NextMessage);
+
+    if (Interface::GetControlState(Interface::ControlType::ForceSkip,
+                                   Interface::InputDownType::IsDown)) {
+      mesSkip = true;
+      mesAllSkip = true;
+    };
+
     if (Interface::GetControlState(Interface::ControlType::SkipMode,
                                    Interface::InputDownType::WentDown) ||
         Input::TouchFlickLeft) {
       SkipModeEnabled = !SkipModeEnabled;
+      // InstMes may call this again in the same tick, so use up the input here
+      Interface::PADinputButtonWentDown &= ~Interface::PADcustom[8];
+      Interface::PADinputMouseWentDown &= ~Interface::PADcustom[8];
+      Input::TouchFlickLeft = false;
     }
-    if (!SkipModeEnabled) SwipeSkipAll = false;
+    if (!SkipModeEnabled) swipeSkipAll = false;
     if (Input::TouchFlickRight) {
-      SwipeSkipAll = !SwipeSkipAll;
-      SkipModeEnabled = SwipeSkipAll;
+      swipeSkipAll = !swipeSkipAll;
+      SkipModeEnabled = swipeSkipAll;
+      Input::TouchFlickRight = false;
     }
 
     constexpr static float maxHoldDistancePx = 8;
@@ -1313,6 +1304,8 @@ void ChkMesSkip(float dt) {
     if (Interface::GetControlState(Interface::ControlType::AutoMode,
                                    Interface::InputDownType::WentDown)) {
       AutoModeEnabled = !AutoModeEnabled;
+      Interface::PADinputButtonWentDown &= ~Interface::PADcustom[9];
+      Interface::PADinputMouseWentDown &= ~Interface::PADcustom[9];
     }
 
     if (Input::TouchHeldDown &&
@@ -1327,9 +1320,16 @@ void ChkMesSkip(float dt) {
     } else {
       touchHoldTimeS = 0.0f;
     }
+
+    if (SkipModeEnabled && (!Profile::ConfigSystem::SkipRead ||
+                            GetFlag(SF_MESREAD) || swipeSkipAll)) {
+      mesSkip = true;
+      mesAllSkip = true;
+    }
   }
 
-  UpdateMesSkipFlags();
+  SetFlag(SF_MESSKIP, mesSkip);
+  SetFlag(SF_MESALLSKIP, mesAllSkip);
 }
 
 }  // namespace Vm
