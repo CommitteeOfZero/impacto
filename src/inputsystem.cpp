@@ -202,8 +202,12 @@ static bool HandleKeyEvent(SDL_KeyboardEvent const* evt) {
     return true;
   }
 #endif
+  // On Windows, SDL sends Alt-F4 both as a quit request and as an F4 key press.
+  // Only the quit request should be acted on, not whatever F4 is bound to.
+  const bool isAltF4 =
+      evt->scancode == SDL_SCANCODE_F4 && (evt->mod & SDL_KMOD_ALT);
   KeyboardButtonWentDown[evt->scancode] =
-      (evt->down && !KeyboardButtonIsDown[evt->scancode]);
+      (evt->down && !isAltF4 && !KeyboardButtonIsDown[evt->scancode]);
   KeyboardButtonIsDown[evt->scancode] = evt->down;
   return true;
 }
