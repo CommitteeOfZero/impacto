@@ -13,8 +13,8 @@ MosaicEffect::MosaicEffect()
   CaptureSprite.Sheet.IsScreenCap = true;
 }
 
-MosaicEffect::~MosaicEffect() {
-  if (Renderer) Renderer->FreeTexture(CaptureSprite.Sheet.Texture);
+void MosaicEffect::Shutdown() {
+  Renderer->FreeTexture(CaptureSprite.Sheet.Texture);
 }
 
 void MosaicEffect::Init() {

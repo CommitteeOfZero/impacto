@@ -3,12 +3,15 @@
 #include <array>
 #include <numeric>
 #include "shader.h"
+#include "../../effects/mosaic.h"
+#include "../../effects/blur.h"
 #include "../../profile/game.h"
 #include "../../game.h"
 #include "../../log.h"
 #include "3d/scene.h"
 #include "yuvframe.h"
 #include "nv12frame.h"
+
 #include <ankerl/unordered_dense.h>
 
 #ifndef IMPACTO_DISABLE_IMGUI
@@ -161,6 +164,9 @@ void Renderer::Init() {
 void Renderer::Shutdown() {
   if (!IsInit) return;
   if (RectSprite.Sheet.Texture) glDeleteTextures(1, &RectSprite.Sheet.Texture);
+
+  Effects::Mosaic.Shutdown();
+  Effects::Blur.Shutdown();
 
   if (+Profile::Game::GameFeatures & +GameFeature::Scene3D) {
     Scene->Shutdown();
