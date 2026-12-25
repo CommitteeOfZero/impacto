@@ -42,6 +42,11 @@ static bool HasInit = false;
 static std::optional<OverlayTab> ActiveTab;
 static ImGuiStyle BaseStyle;
 
+static void SetOverlayShown(bool shown) {
+  if (OverlayShown && !shown) UserConfig::WriteUserConfig();
+  OverlayShown = shown;
+}
+
 static ankerl::unordered_dense::map<std::string, uint32_t> iconTextureMap;
 
 #ifdef __ANDROID__
@@ -385,7 +390,7 @@ static void ShowCloseButtons() {
         ImVec2(ImGui::GetContentRegionAvail().x - closeButtonSize.x, 0.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.0f, 0.0f));
     if (ImGui::Button("×", closeButtonSize)) {
-      OverlayShown = false;
+      SetOverlayShown(false);
     }
     ImGui::PopStyleVar();
   }
@@ -538,7 +543,7 @@ void ShowOverlay() {
           if (ImGui::Button("Start Game", ImVec2(buttonWidth, 0)) ||
               ImGui::IsKeyPressed(ImGuiKey_GamepadStart)) {
             UserConfig::SetActiveGame(selectedGame);
-            OverlayShown = false;
+            SetOverlayShown(false);
           }
 
           ImGui::EndTable();
@@ -627,42 +632,49 @@ static void UpdateInput() {
   }
 }
 
+bool HandleToggleEvent(SDL_Event const& event) {
+  if (!Profile::Game::HasInit) return false;
+
+  const bool togglePressed =
+      (event.type == SDL_EVENT_KEY_DOWN &&
+       event.key.scancode == SDL_SCANCODE_0 &&
+       (event.key.mod & SDL_KMOD_SHIFT)) ||
+      (event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN &&
+       event.gbutton.button == SDL_GAMEPAD_BUTTON_LEFT_STICK);
+  if (!togglePressed) return false;
+
+  if (OverlayShown) {
+    SetOverlayShown(false);
+  } else {
+    SetOverlayShown(true);
+  }
+  return true;
+}
+
+void CheckShowInputs() {
+  if (!Profile::Game::HasInit || OverlayShown) return;
+
+  if (Input::TouchTapCount == 3) {
+    OverlayShown = true;
+  } else if (Profile::Overlay::HelpMenu::OverlayHelpKbCustomId.has_value() &&
+             Vm::Interface::GetKbCustom(
+                 *Profile::Overlay::HelpMenu::OverlayHelpKbCustomId,
+                 [](Input::KeyboardScanCode sc) {
+                   return Input::KeyboardButtonWentDown[sc];
+                 })) {
+    OverlayShown = true;
+    RequestedTab = OverlayTab::Help;
+  }
+}
+
 void Show() {
   ImGui::GetIO().ConfigNavSwapGamepadButtons = Input::FaceButtonsFlipped();
 
-  bool overlayWasShown = OverlayShown;
-  if (Profile::Game::HasInit) {
-    if (!OverlayShown &&
-        ((Input::KeyboardButtonWentDown[SDL_SCANCODE_0] &&
-          (SDL_GetModState() & SDL_KMOD_SHIFT)) ||
-         Input::ControllerButtonWentDown[SDL_GAMEPAD_BUTTON_LEFT_STICK] ||
-         Input::TouchTapCount == 3)) {
-      OverlayShown = true;
-    } else if (!OverlayShown &&
-               Profile::Overlay::HelpMenu::OverlayHelpKbCustomId.has_value() &&
-               Vm::Interface::GetKbCustom(
-                   *Profile::Overlay::HelpMenu::OverlayHelpKbCustomId,
-                   [](Input::KeyboardScanCode sc) {
-                     return Input::KeyboardButtonWentDown[sc];
-                   })) {
-      OverlayShown = true;
-      RequestedTab = OverlayTab::Help;
-    } else if (OverlayShown &&
-               (ImGui::IsKeyChordPressed(ImGuiMod_Shift | ImGuiKey_0) ||
-                ImGui::IsKeyPressed(ImGuiKey_GamepadL3, false))) {
-      OverlayShown = false;
-    }
-  } else {
-    OverlayShown = true;
-  }
+  if (!Profile::Game::HasInit) SetOverlayShown(true);
 
   if (OverlayShown) {
     UpdateInput();
     ShowOverlay();
-  }
-
-  if (overlayWasShown && !OverlayShown) {
-    UserConfig::WriteUserConfig();
   }
 }
 

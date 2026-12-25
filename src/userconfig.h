@@ -56,6 +56,7 @@ namespace UserConfig {
 struct GameConfig {
   std::optional<int> ResolutionWidth;
   std::optional<int> ResolutionHeight;
+  std::optional<uint16_t> MaxFPS = 60;
   std::string PatchProfile;
   bool UsePatch;
   bool UseVSync = true;
@@ -114,6 +115,7 @@ struct LogOverrides {
 
 GameConfig& ActiveGameSettings();
 bool GetEffectiveVSync();
+std::optional<uint16_t> GetEffectiveMaxFPS();
 std::string const& GetEffectiveLogFile();
 LogLevel GetEffectiveLogLevel();
 LogChannel GetEffectiveLogChannels();
