@@ -69,6 +69,7 @@ struct TryGetImpl<GameDefinition> {
         .Hidden = hidden,
         .LauncherOrderId = launcherOrderId,
         .LauncherTheme = launcherTheme,
+        .DiscordImage = TryGetMember<std::string>("DiscordImage").value_or(""),
     };
   }
 };
@@ -76,6 +77,8 @@ struct TryGetImpl<GameDefinition> {
 void GameDefinition::Configure() {
   GameDefinitions =
       EnsureGetMember<decltype(GameDefinitions)>("GameDefinitions");
+  DiscordApplicationId =
+      TryGetMember<std::string>("DiscordApplicationId").value_or("");
 }
 
 }  // namespace Impacto::Profile

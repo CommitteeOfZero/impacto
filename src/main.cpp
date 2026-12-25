@@ -23,6 +23,10 @@
 #include "overlay/notification/toastnotification.h"
 #endif
 
+#ifndef IMPACTO_DISABLE_DISCORD
+#include "discord/richpresence.h"
+#endif
+
 using namespace Impacto;
 
 static uint64_t t;
@@ -38,6 +42,9 @@ void GameLoop() {
   float dt = TickDeltaTime();
   Game::Update(dt);
   Game::Render();
+#ifndef IMPACTO_DISABLE_DISCORD
+  Discord::Update();
+#endif
 }
 
 void LauncherLoop() {
@@ -283,6 +290,10 @@ int main(int argc, char* argv[]) {
     if (!Game::ShouldQuit) {
       Game::InitGameProfile();
 
+#ifndef IMPACTO_DISABLE_DISCORD
+      Discord::Init();
+#endif
+
 #ifndef IMPACTO_DISABLE_IMGUI
       ShowOverlayHint();
       CheckForUpdates();
@@ -294,6 +305,10 @@ int main(int argc, char* argv[]) {
     }
 
     ImpLog(LogLevel::Info, LogChannel::General, "Bye!\n");
+
+#ifndef IMPACTO_DISABLE_DISCORD
+    Discord::Shutdown();
+#endif
 
     Game::Shutdown();
 #endif

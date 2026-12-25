@@ -838,6 +838,49 @@ if (UNIX AND NOT CYGWIN)
     set(IMPACTO_DISABLE_DX9 ON)
 endif ()
 
+if (ANDROID OR NX OR EMSCRIPTEN)
+    set(IMPACTO_DISABLE_DISCORD ON)
+endif ()
+
+if (NOT DEFINED IMPACTO_DISABLE_DISCORD)
+    find_path(DISCORD_SOCIAL_SDK_INCLUDE_DIR discordpp.h
+        HINTS "${DISCORD_SOCIAL_SDK_DIR}" ENV DISCORD_SOCIAL_SDK_DIR
+        PATH_SUFFIXES include
+    )
+    if (NOT DISCORD_SOCIAL_SDK_INCLUDE_DIR)
+        message(STATUS "Discord Social SDK not found, disabling Discord Rich Presence (set DISCORD_SOCIAL_SDK_DIR to enable)")
+        set(IMPACTO_DISABLE_DISCORD ON)
+    endif ()
+endif ()
+
+if (NOT DEFINED IMPACTO_DISABLE_DISCORD)
+    cmake_path(GET DISCORD_SOCIAL_SDK_INCLUDE_DIR PARENT_PATH DiscordSocialSdk_Root)
+    add_library(DiscordSocialSdk SHARED IMPORTED)
+    set_target_properties(DiscordSocialSdk PROPERTIES
+        INTERFACE_INCLUDE_DIRECTORIES "${DISCORD_SOCIAL_SDK_INCLUDE_DIR}"
+    )
+    if (WIN32)
+        set_target_properties(DiscordSocialSdk PROPERTIES
+            IMPORTED_LOCATION "${DiscordSocialSdk_Root}/bin/release/discord_partner_sdk.dll"
+            IMPORTED_IMPLIB "${DiscordSocialSdk_Root}/lib/release/discord_partner_sdk.lib"
+        )
+    else ()
+        set_target_properties(DiscordSocialSdk PROPERTIES
+            IMPORTED_LOCATION "${DiscordSocialSdk_Root}/lib/release/libdiscord_partner_sdk${CMAKE_SHARED_LIBRARY_SUFFIX}"
+        )
+    endif ()
+
+    list(APPEND Impacto_Libs DiscordSocialSdk)
+    list(APPEND Impacto_Src
+        src/discord/richpresence.cpp
+        src/profile/discord.cpp
+    )
+    list(APPEND Impacto_Header
+        src/discord/richpresence.h
+        src/profile/discord.h
+    )
+endif ()
+
 if (IMPACTO_ASAN)
     if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
         message(STATUS "Enabling ASAN/UBSAN for clang")
@@ -1512,6 +1555,9 @@ elseif(APPLE)
     install(TARGETS atrac9
             LIBRARY DESTINATION Impacto.app/Contents/Frameworks
     )
+    if (NOT DEFINED IMPACTO_DISABLE_DISCORD)
+        install(FILES $<TARGET_FILE:DiscordSocialSdk> DESTINATION Impacto.app/Contents/Frameworks)
+    endif ()
 else()
     if (LINUX)
         set_property(
