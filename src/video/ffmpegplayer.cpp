@@ -485,6 +485,16 @@ void FFmpegPlayer::HandleSeekRequest() {
 }
 
 void FFmpegPlayer::Read() {
+  using namespace std::chrono_literals;
+
+  const auto enqueuePacket = [&](auto& packetQueue, av::Packet&& packet,
+                                 int serial) {
+    AVPacketItem item{.Packet = std::move(packet), .Serial = serial};
+    while (!packetQueue.wait_enqueue_timed(std::move(item), 50ms)) {
+      if (AbortRequest) break;
+    };
+  };
+
   while (!AbortRequest) {
     if (SeekRequest) {
       HandleSeekRequest();
@@ -492,6 +502,9 @@ void FFmpegPlayer::Read() {
 
     AVPacketItem item;
     if (ReaderEOF) {
+      std::unique_lock lock(ReadMutex);
+      ReadCond.wait_for(lock, 50ms,
+                        [this] { return AbortRequest || SeekRequest; });
       continue;
     }
     std::error_code ec;
@@ -499,51 +512,35 @@ void FFmpegPlayer::Read() {
     if (ec) {
       ImpLog(LogLevel::Error, LogChannel::Video, "Uh oh {:s}\n", ec.message());
     }
+
     if (item.Packet) {
       if (AudioStream &&
           item.Packet.streamIndex() == AudioStream->AvStream.index()) {
-        item.Serial = AudioStream->PacketQueueSerial;
-        while (!AudioStream->PacketQueue.wait_enqueue_timed(std::move(item),
-                                                            300)) {
-          if (AbortRequest) break;
-        };
+        enqueuePacket(AudioStream->PacketQueue, std::move(item.Packet),
+                      AudioStream->PacketQueueSerial);
+
       } else if (item.Packet.streamIndex() == VideoStream->AvStream.index()) {
-        item.Serial = VideoStream->PacketQueueSerial;
-        while (!VideoStream->PacketQueue.wait_enqueue_timed(std::move(item),
-                                                            300)) {
-          if (AbortRequest) break;
-        };
+        enqueuePacket(VideoStream->PacketQueue, std::move(item.Packet),
+                      VideoStream->PacketQueueSerial);
       } else {
         for (auto& subtitleStream : EmbeddedSubtitleStreams) {
-          if (item.Packet.streamIndex() != subtitleStream.AvStream.index())
-            continue;
-          item.Serial = subtitleStream.PacketQueueSerial;
-          while (!subtitleStream.PacketQueue.wait_enqueue_timed(std::move(item),
-                                                                300)) {
-            if (AbortRequest) break;
-          };
+          if (item.Packet.streamIndex() == subtitleStream.AvStream.index()) {
+            enqueuePacket(subtitleStream.PacketQueue, std::move(item.Packet),
+                          subtitleStream.PacketQueueSerial);
+            break;
+          }
         }
       }
     } else {
       ImpLog(LogLevel::Debug, LogChannel::Video, "EOF!\n");
       ReaderEOF = true;
-      item.Serial = INT32_MIN;
       if (AudioStream) {
-        while (!AudioStream->PacketQueue.wait_enqueue_timed(std::move(item),
-                                                            300)) {
-          if (AbortRequest) break;
-        };
+        enqueuePacket(AudioStream->PacketQueue, {}, INT32_MIN);
       }
       for (auto& subtitleStream : EmbeddedSubtitleStreams) {
-        while (!subtitleStream.PacketQueue.wait_enqueue_timed(std::move(item),
-                                                              300)) {
-          if (AbortRequest) break;
-        };
+        enqueuePacket(subtitleStream.PacketQueue, {}, INT32_MIN);
       }
-      while (
-          !VideoStream->PacketQueue.wait_enqueue_timed(std::move(item), 300)) {
-        if (AbortRequest) break;
-      };
+      enqueuePacket(VideoStream->PacketQueue, {}, INT32_MIN);
     }
   }
 }
@@ -568,32 +565,24 @@ void FFmpegPlayer::ProcessVideoFrame(Frame_t<AVMEDIA_TYPE_VIDEO>& avFrame) {
 
 template <AVMediaType MediaType>
 void FFmpegPlayer::Decode(FFmpegStream<MediaType>& stream) {
-  auto verifyPacket =
-      [this, &stream](Impacto::Video::AVPacketItem const* peekedPacket) {
-        while (true) {
-          int prevSerial = stream.CurrentPacketSerial;
-          stream.CurrentPacketSerial = peekedPacket->Serial;
-          if (stream.CurrentPacketSerial == INT32_MIN) {
-            break;
-          }
-          if (prevSerial != stream.CurrentPacketSerial) {
-            avcodec_flush_buffers(VideoStream->CodecContext.raw());
-            if constexpr (MediaType == AVMEDIA_TYPE_AUDIO) {
-              AudioPlayer->Stop();
-            }
-          }
-          if (stream.PacketQueueSerial == stream.CurrentPacketSerial) {
-            break;
-          }
-          if (AbortRequest) return AVPacketItem{};
-        }
-        AVPacketItem packet;
-        auto& packetQueue = stream.PacketQueue;
-        while (!packetQueue.wait_dequeue_timed(packet, 300)) {
-          if (AbortRequest) return AVPacketItem{};
-        }
-        return packet;
-      };
+  auto verifyPacket = [&](const AVPacketItem& packet) {
+    int prevSerial = stream.CurrentPacketSerial;
+    stream.CurrentPacketSerial = packet.Serial;
+
+    // End of Stream
+    if (stream.CurrentPacketSerial == INT32_MIN) return true;
+
+    // Seek operation, flush decoder buffers
+    if (prevSerial != stream.CurrentPacketSerial) {
+      avcodec_flush_buffers(stream.CodecContext.raw());
+      if constexpr (MediaType == AVMEDIA_TYPE_AUDIO) {
+        AudioPlayer->Stop();
+      }
+    }
+
+    // Check that packet isn't from a stale seek
+    return stream.PacketQueueSerial == stream.CurrentPacketSerial;
+  };
 
   auto pushFrame = [&stream, this](Frame_t<MediaType>&& frame) {
     AVDecodedItem<MediaType> item;
@@ -606,7 +595,8 @@ void FFmpegPlayer::Decode(FFmpegStream<MediaType>& stream) {
     }
     auto& frameQueue = stream.FrameQueue;
 
-    while (!frameQueue.wait_enqueue_timed(std::move(item), 300)) {
+    using namespace std::chrono_literals;
+    while (!frameQueue.wait_enqueue_timed(std::move(item), 50ms)) {
       if (AbortRequest) return;
     }
   };
@@ -637,11 +627,12 @@ void FFmpegPlayer::Decode(FFmpegStream<MediaType>& stream) {
   };
 
   while (!AbortRequest) {
-    AVPacketItem const* peek = stream.PacketQueue.peek();
-    if (peek == nullptr) continue;
-
     std::error_code ec;
-    AVPacketItem packet = verifyPacket(peek);
+    AVPacketItem packet;
+
+    using namespace std::chrono_literals;
+    if (!stream.PacketQueue.wait_dequeue_timed(packet, 50ms)) continue;
+    if (!verifyPacket(packet)) continue;
 
     if (packet.Serial != INT32_MIN) {
       Frame_t<MediaType> frame = stream.CodecContext.decode(packet.Packet, ec);

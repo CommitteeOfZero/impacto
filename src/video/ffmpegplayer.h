@@ -79,6 +79,7 @@ class FFmpegPlayer : public VideoPlayer {
 
   static int constexpr FILESTREAMBUFFERSZ = 64 * 8192;
   std::condition_variable ReadCond;
+  std::mutex ReadMutex;
 
   uint64_t Time;
   int64_t SeekPosition;
