@@ -87,9 +87,9 @@ class Label final : public Widget {
   bool OutlineAlphaEnabled = false;
 
  protected:
-  bool IsText;
+  bool IsText{};
   Sprite LabelSprite;
-  float FontSize;
+  float FontSize{};
   std::vector<ProcessedTextGlyph> Text;
   float TextWidth = 0.0f;
   RendererOutlineMode OutlineMode = RendererOutlineMode::None;
