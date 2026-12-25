@@ -436,11 +436,11 @@ void TipsMenu::Init() {
     ItemsList.Next();
   }
 
-  TipsEntriesScrollbar =
-      Scrollbar(0, {TipsListBounds.X + TipsListBounds.Width, TipsListBounds.Y},
-                0.0f, GetEndScroll(allTipsGroup), &TipsEntryScrollPos,
-                SBDIR_VERTICAL, TipsScrollTrack, TipsScrollThumb, {0.0f, 0.0f},
-                TipsScrollThumb.ScaledHeight(), TipsListBounds);
+  TipsEntriesScrollbar = Scrollbar(
+      0, {TipsListBounds.X + TipsListBounds.Width, TipsListBounds.Y}, 0.0f,
+      GetEndScroll(static_cast<Group*>(*ItemsList.GetCurrent())),
+      &TipsEntryScrollPos, SBDIR_VERTICAL, TipsScrollTrack, TipsScrollThumb,
+      {0.0f, 0.0f}, TipsScrollThumb.ScaledHeight(), TipsListBounds);
   TipsEntriesScrollbar->SetScrollAreaBounds(TipsListBounds);
   TipsEntriesScrollbar->Step = TipListYPadding;
   Name = new Label();
