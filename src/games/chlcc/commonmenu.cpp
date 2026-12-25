@@ -34,6 +34,33 @@ CommonMenu::CommonMenu(bool canGoFromSysMenu) {
   RedBarPosition = InitialRedBarPosition;
 }
 
+bool CommonMenu::ShouldHide(int menuFlag, MenuState state,
+                            bool checkSystemMenuCHG) {
+  const int sysMenuCt = ScrWork[SW_SYSMENUCT];
+  bool CHGCheck = false;
+  if (checkSystemMenuCHG) {
+    const int systemMenuCHG = ScrWork[SW_SYSTEMMENUCHG];
+    CHGCheck = sysMenuCt == 10000 && systemMenuCHG != 0 && systemMenuCHG != 64;
+  }
+
+  return ((!GetFlag(menuFlag) || sysMenuCt < 10000 || CHGCheck) &&
+          state == Shown) ||
+         (MenuStartedClosing() && state != Hidden);
+}
+
+bool CommonMenu::ShouldShow(int menuFlag, MenuState state) {
+  const int sysMenuCt = ScrWork[SW_SYSMENUCT];
+  return GetFlag(menuFlag) && sysMenuCt > 0 && state == Hidden;
+}
+
+bool CommonMenu::MenuStartedClosing() {
+  const int sysMenuCt = ScrWork[SW_SYSMENUCT];
+  const bool startedClosing =
+      LastSystemMenuCounter == 10000 && sysMenuCt < LastSystemMenuCounter;
+  LastSystemMenuCounter = sysMenuCt;
+  return startedClosing;
+}
+
 void CommonMenu::DrawSubmenu(uint32_t backgroundColor,
                              const Sprite& currentCircleSprite,
                              const Sprite& menuTitleSprite,
