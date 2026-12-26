@@ -17,6 +17,7 @@
 #include "userconfig.h"
 #include "io/physicalfilestream.h"
 #include "io/filemeta.h"
+#include "tester/tester.h"
 
 #ifndef IMPACTO_DISABLE_IMGUI
 #include "overlay/updater.h"
@@ -95,7 +96,7 @@ void PaceLoop(std::optional<int> maxFPS, uint64_t frameStart) {
 
 void GameLoop() {
   const uint64_t frameStart = SDL_GetPerformanceCounter();
-  const float dt = TickDeltaTime();
+  const float dt = Tester::FixedDt.value_or(TickDeltaTime());
 
   Game::UpdateSystem(dt);
 
@@ -104,6 +105,7 @@ void GameLoop() {
   if (const auto frameDt = GetNextFrameDt(maxFPS, dt)) {
     Game::Update(*frameDt);
     Game::Render();
+    Tester::Update(*frameDt);
   }
 
   PaceLoop(maxFPS, frameStart);
@@ -226,6 +228,11 @@ static void HandleArguments(std::vector<std::string_view> args) {
         make_handler(
             [&](std::string_view input) { UserConfig::UserConfigPath = input; },
             "-uc", "--userconfigpath"),
+        make_handler(
+            [&](std::string_view input) {
+              Tester::TestScript = std::string(input);
+            },
+            "-ts", "--testscript"),
     };
 
     std::apply(
@@ -351,6 +358,10 @@ int main(int argc, char* argv[]) {
 
     if (!Game::ShouldQuit) {
       Game::InitGameProfile();
+
+      if (!Tester::TestScript.empty()) {
+        Tester::Init();
+      }
 
 #ifndef IMPACTO_DISABLE_IMGUI
       ShowOverlayHint();
