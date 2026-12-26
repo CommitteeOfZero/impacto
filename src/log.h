@@ -40,7 +40,8 @@ enum class LogChannel : uint32_t {
   Subtitle = (1 << 14),
   Config = (1 << 15),
   Overlay = (1 << 16),
-  All = (Overlay << 1) - 1,
+  Tester = (1 << 17),
+  All = (Tester << 1) - 1,
 };
 
 constexpr std::string ChannelToString(LogChannel channel);
