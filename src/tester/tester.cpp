@@ -246,10 +246,19 @@ static int LuaGetFlag(lua_State* ctx) {
   return 1;
 }
 
+static int LuaPrint(lua_State* ctx) {
+  ImpLog(LogLevel::Info, LogChannel::Tester, "Lua: {:s}\n",
+         lua_tostring(ctx, 1));
+  return 0;
+}
+
 void Init() {
   LuaState = luaL_newstate();
   // Set up API
   luaL_openlibs(LuaState);
+
+  lua_pushcfunction(LuaState, LuaPrint);
+  lua_setglobal(LuaState, "print");
 
   lua_pushcfunction(LuaState, LuaSetFixedDt);
   lua_setglobal(LuaState, "set_fixed_dt");
