@@ -37,18 +37,23 @@ void main() {
 
     // Vita's blur effect operates on a 480 x 255 texture
     float weightDistance = IsHorizontal ? TextureDimensions.x / 480.0 : TextureDimensions.y / 255.0;
-    int maxDistance = int(ceil(weightDistance * float(WEIGHTS_COUNT)));
+    float maxDistance = ceil(weightDistance * float(WEIGHTS_COUNT));
 
     color = vec4(0.0);
-    float totalWeight = 0.0;
-    for (int i = 0; i < maxDistance; i++) {
-        float weight = interpolateWeight(float(i) / weightDistance);
-        totalWeight += weight * 2.0f;
+    float halfWeight = 0.0;
+    vec2 offset = normalizedOffset / 2.0f;
+    for (float dist = 0.5; dist < maxDistance; dist += 2.0f) {
+        float weight = interpolateWeight(dist / weightDistance);
+        halfWeight += weight;
 
-        color += weight * texture(ColorMap, uv + normalizedOffset * float(i));
-        color += weight * texture(ColorMap, uv - normalizedOffset * float(i));
+        color += weight * (
+            texture(ColorMap, uv + offset) +
+            texture(ColorMap, uv - offset)
+        );
+
+        offset += normalizedOffset * 2.0f;
     }
-    color /= totalWeight;
+    color /= halfWeight * 2.0f;
 
     color.a = 1.0;
     color *= tint;
