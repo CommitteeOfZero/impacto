@@ -1219,6 +1219,10 @@ void Renderer::CaptureScreencap(Sprite& sprite) {
 
   RectF viewport = Window->GetViewport();
 
+  const bool needsTexture = sprite.Sheet.Texture == 0 ||
+                            sprite.Sheet.DesignWidth != viewport.Width ||
+                            sprite.Sheet.DesignHeight != viewport.Height;
+
   sprite.Sheet.DesignWidth = viewport.Width;
   sprite.Sheet.DesignHeight = viewport.Height;
   sprite.Bounds = RectF{0.0f, 0.0f, viewport.Width, viewport.Height};
@@ -1236,8 +1240,7 @@ void Renderer::CaptureScreencap(Sprite& sprite) {
   GLC::BindFramebuffer(GL_READ_FRAMEBUFFER, drawBuffer);
   glBindTexture(GL_TEXTURE_2D, sprite.Sheet.Texture);
 
-  if (sprite.Sheet.DesignWidth != viewport.Width ||
-      sprite.Sheet.DesignHeight != viewport.Height) {
+  if (needsTexture) {
     glDeleteTextures(1, &sprite.Sheet.Texture);
     glGenTextures(1, &sprite.Sheet.Texture);
     glBindTexture(GL_TEXTURE_2D, sprite.Sheet.Texture);
