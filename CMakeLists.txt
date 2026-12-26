@@ -404,6 +404,8 @@ set(Impacto_Src
     src/video/clock.cpp
 
     src/subtitle/subtitlesystem.cpp
+
+    src/tester/tester.cpp
 )
 
 set(Impacto_Header
@@ -789,6 +791,8 @@ set(Impacto_Header
 
     src/subtitle/subtitlesystem.h
     src/subtitle/subtitlerenderer.h
+
+    src/tester/tester.h
 )
 
 if (WIN32)
