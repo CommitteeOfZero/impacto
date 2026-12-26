@@ -230,6 +230,12 @@ void InitGameProfile() {
 
 void Shutdown() {
   UserConfig::WriteUserConfig();
+#ifndef IMPACTO_DISABLE_IMGUI
+  if (+Profile::Game::GameFeatures & +GameFeature::Overlay) {
+    Profile::Overlay::ToastNotification::NotificationFont.reset();
+  }
+#endif
+
   if (+Profile::Game::GameFeatures & +GameFeature::Audio) {
     Audio::AudioShutdown();
   }
