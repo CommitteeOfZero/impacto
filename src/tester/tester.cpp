@@ -157,6 +157,15 @@ static int LuaShouldEnd(lua_State* ctx) {
   return 0;
 }
 
+static int LuaSetFixedDt(lua_State* ctx) {
+  if (lua_isnil(ctx, 1)) {
+    FixedDt.reset();
+  } else {
+    FixedDt = static_cast<float>(luaL_checknumber(ctx, 1));
+  }
+  return 0;
+}
+
 static int ScreenshotImage(lua_State* ctx) {
   auto imgPathStr = luaL_checkstring(ctx, 1);
   bool isBmp = false;
@@ -175,11 +184,11 @@ static int ScreenshotImage(lua_State* ctx) {
   Sprite sprite;
   Renderer->CaptureScreencap(sprite);
   auto imgBuffer = Renderer->GetSpriteSheetImage(sprite.Sheet);
-  ScreenshotsQueue.push_back(ScreenshotData{
-      .Path = std::string(imgPathStr),
-      .Dimensions = {static_cast<int>(sprite.ScaledWidth()),
-                     static_cast<int>(sprite.ScaledHeight())},
-      .ImgBuf = std::move(imgBuffer)});
+  ScreenshotsQueue.push_back(
+      ScreenshotData{.Path = std::string(imgPathStr),
+                     .Dimensions = {static_cast<int>(sprite.ScaledWidth()),
+                                    static_cast<int>(sprite.ScaledHeight())},
+                     .ImgBuf = std::move(imgBuffer)});
   Renderer->FreeTexture(sprite.Sheet.Texture);
   return 0;
 }
@@ -242,6 +251,9 @@ void Init() {
   // Set up API
   luaL_openlibs(LuaState);
 
+  lua_pushcfunction(LuaState, LuaSetFixedDt);
+  lua_setglobal(LuaState, "set_fixed_dt");
+
   lua_pushcfunction(LuaState, ScreenshotImage);
   lua_setglobal(LuaState, "screenshot");
 
@@ -301,6 +313,7 @@ void Shutdown() {
   lua_close(LuaState);
   LuaState = nullptr;
   CoroutineState = nullptr;
+  FixedDt = std::nullopt;
 }
 
 void Update(float dt) {
