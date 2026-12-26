@@ -212,14 +212,25 @@ void ShowDockableArea() {
   }
 }
 
-void Show() {
-  if (((Input::KeyboardButtonIsDown[SDL_SCANCODE_LALT] &&
-        Input::KeyboardButtonWentDown[SDL_SCANCODE_D]) ||
-       (Input::ControllerButtonWentDown[SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER] &&
-        Input::ControllerButtonWentDown[SDL_GAMEPAD_BUTTON_NORTH])) &&
-      !DebugMenuShown)
-    DebugMenuShown = true;
+bool HandleShowEvent(SDL_Event const& event) {
+  if (DebugMenuShown) return false;
 
+  const bool showRequested =
+      (event.type == SDL_EVENT_KEY_DOWN &&
+       event.key.scancode == SDL_SCANCODE_D &&
+       (event.key.mod & SDL_KMOD_LALT)) ||
+      (event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN &&
+       ((event.gbutton.button == SDL_GAMEPAD_BUTTON_NORTH &&
+         Input::ControllerButtonWentDown[SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER]) ||
+        (event.gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER &&
+         Input::ControllerButtonWentDown[SDL_GAMEPAD_BUTTON_NORTH])));
+  if (!showRequested) return false;
+
+  DebugMenuShown = true;
+  return true;
+}
+
+void Show() {
   if (DebugMenuShown) {
     // Cursor will be captured and reset of the timer in the Input::HandleEvent
     // will be unreachable

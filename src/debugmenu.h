@@ -2,6 +2,7 @@
 
 #include "impacto.h"
 
+#include <SDL3/SDL_events.h>
 #include <magic_enum/magic_enum.hpp>
 
 namespace Impacto {
@@ -22,6 +23,7 @@ enum class ThreadGroupType : uint8_t {
   Script4 = 0x8,
   None = 0xFF,
 };
+bool HandleShowEvent(SDL_Event const& event);
 void Show();
 void ShowDockableArea();
 void ShowSingleWindow();

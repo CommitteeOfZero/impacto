@@ -334,64 +334,68 @@ void UpdateSystem(float dt) {
     return;
   }
 
-  SDL_Event e;
-  if (+Profile::Game::GameFeatures & +GameFeature::Input) {
-    Input::BeginFrame();
-    RequestCursor(CursorType::Default);
-  }
-
-  while (SDL_PollEvent(&e)) {
-    if (e.type == SDL_EVENT_QUIT) {
-      if (Profile::Patch::HasScriptedExitLogic) {
-        Input::KeyboardButtonWentDown[SDL_SCANCODE_ESCAPE] = true;
-      } else {
-        ShouldQuit = true;
-      }
-    }
-
-    if (Window->HandleWindowEvents(&e)) continue;
-#ifndef IMPACTO_DISABLE_IMGUI
-    // should be handled here, otherwise might get skipped on low fps
-    if ((+Profile::Game::GameFeatures & +GameFeature::Overlay) &&
-        Overlay::HandleToggleEvent(e)) {
-      continue;
-    }
-    ImGuiIO& io = ImGui::GetIO();
-    const bool isImguiEvent = [&e] {
-      switch (e.type) {
-        case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
-        case SDL_EVENT_GAMEPAD_BUTTON_UP:
-        case SDL_EVENT_GAMEPAD_AXIS_MOTION:
-        case SDL_EVENT_FINGER_MOTION:
-        case SDL_EVENT_FINGER_DOWN:
-        case SDL_EVENT_FINGER_UP:
-          return true;
-        default:
-          return ImGui_ImplSDL3_ProcessEvent(&e);
-      }
-    }();
-    // pass key button up to the app so Alt + D won't cause sticky D key
-    const bool isReleaseEvent =
-        e.type == SDL_EVENT_KEY_UP || e.type == SDL_EVENT_GAMEPAD_BUTTON_UP;
-
-    if (isImguiEvent && !isReleaseEvent &&
-        (io.WantCaptureKeyboard || io.WantCaptureMouse || io.NavActive))
-      continue;
-#endif
-
-    if (+Profile::Game::GameFeatures & +GameFeature::Input) {
-      if (Input::HandleEvent(&e)) continue;
-    }
-
-    WorkQueue::HandleEvent(&e);
-  }
-#ifndef IMPACTO_DISABLE_IMGUI
-  if (+Profile::Game::GameFeatures & +GameFeature::Overlay) {
-    Overlay::CheckShowInputs();
-  }
-#endif
-
   while (UpdateSystemCounter >= updateInterval) {
+    SDL_Event e;
+    if (+Profile::Game::GameFeatures & +GameFeature::Input) {
+      Input::BeginFrame();
+      RequestCursor(CursorType::Default);
+    }
+
+    while (SDL_PollEvent(&e)) {
+      if (e.type == SDL_EVENT_QUIT) {
+        if (Profile::Patch::HasScriptedExitLogic) {
+          Input::KeyboardButtonWentDown[SDL_SCANCODE_ESCAPE] = true;
+        } else {
+          ShouldQuit = true;
+        }
+      }
+
+      if (Window->HandleWindowEvents(&e)) continue;
+#ifndef IMPACTO_DISABLE_IMGUI
+      // should be handled here, otherwise might get skipped on low fps
+      if ((+Profile::Game::GameFeatures & +GameFeature::Overlay) &&
+          Overlay::HandleToggleEvent(e)) {
+        continue;
+      }
+      if ((+Profile::Game::GameFeatures & +GameFeature::DebugMenu) &&
+          DebugMenu::HandleShowEvent(e)) {
+        continue;
+      }
+      ImGuiIO& io = ImGui::GetIO();
+      const bool isImguiEvent = [&e] {
+        switch (e.type) {
+          case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+          case SDL_EVENT_GAMEPAD_BUTTON_UP:
+          case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+          case SDL_EVENT_FINGER_MOTION:
+          case SDL_EVENT_FINGER_DOWN:
+          case SDL_EVENT_FINGER_UP:
+            return true;
+          default:
+            return ImGui_ImplSDL3_ProcessEvent(&e);
+        }
+      }();
+      // pass key button up to the app so Alt + D won't cause sticky D key
+      const bool isReleaseEvent =
+          e.type == SDL_EVENT_KEY_UP || e.type == SDL_EVENT_GAMEPAD_BUTTON_UP;
+
+      if (isImguiEvent && !isReleaseEvent &&
+          (io.WantCaptureKeyboard || io.WantCaptureMouse || io.NavActive))
+        continue;
+#endif
+
+      if (+Profile::Game::GameFeatures & +GameFeature::Input) {
+        if (Input::HandleEvent(&e)) continue;
+      }
+
+      WorkQueue::HandleEvent(&e);
+    }
+#ifndef IMPACTO_DISABLE_IMGUI
+    if (+Profile::Game::GameFeatures & +GameFeature::Overlay) {
+      Overlay::CheckShowInputs();
+      Overlay::ToastNotificationHandlerInst.UpdateInput(updateInterval);
+    }
+#endif
     ++fpsSampleTicks;
     if (+Profile::Game::GameFeatures & +GameFeature::Sc3VirtualMachine) {
       Vm::Interface::UpdatePADInput();
