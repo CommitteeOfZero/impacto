@@ -96,7 +96,7 @@ void PaceLoop(std::optional<int> maxFPS, uint64_t frameStart) {
 
 void GameLoop() {
   const uint64_t frameStart = SDL_GetPerformanceCounter();
-  const float dt = TickDeltaTime();
+  const float dt = Tester::FixedDt.value_or(TickDeltaTime());
 
   Game::UpdateSystem(dt);
 
