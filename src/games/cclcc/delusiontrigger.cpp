@@ -370,7 +370,7 @@ void DelusionTrigger::Update(float dt) {
   }
   if (Video::Players[0]->IsPlaying) return;
   if ((ScrWork[SW_MOVIE_PLAYNO] == 0xffff) ||
-      (ScrWork[SW_MOVIE_PLAYNO] == 0xffff)) {
+      (ScrWork[SW_MOVIE_LOADNO] == 0xffff)) {
     SetFlag(SF_MOVIELOADPLAYFL, 0);
     ScrWork[SW_MOVIE_PLAYNO] = 0xffff;
     ScrWork[SW_MOVIE_LOADNO] = 0xffff;
