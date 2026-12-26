@@ -15,6 +15,13 @@ static int WaitFrames = 0;
 static float WaitTime = 0.0f;
 static bool ExitOnCompletion = false;
 
+struct ScreenshotData {
+  std::string Path;
+  glm::ivec2 Dimensions;
+  std::vector<uint8_t> ImgBuf;
+};
+static std::vector<ScreenshotData> ScreenshotsQueue;
+
 namespace Impacto::Tester {
 static void InputKey(Input::KeyboardScanCode scancode, bool down) {
   SDL_Event ev{};
@@ -168,12 +175,26 @@ static int ScreenshotImage(lua_State* ctx) {
   Sprite sprite;
   Renderer->CaptureScreencap(sprite);
   auto imgBuffer = Renderer->GetSpriteSheetImage(sprite.Sheet);
-  SDL_Surface* surf = SDL_CreateSurfaceFrom(
-      sprite.ScaledWidth(), sprite.ScaledHeight(), SDL_PIXELFORMAT_RGBA32,
-      imgBuffer.data(), sprite.ScaledWidth() * 4);
-  SDL_SaveBMP(surf, imgPathStr);
-  SDL_DestroySurface(surf);
+  ScreenshotsQueue.push_back(ScreenshotData{
+      .Path = std::string(imgPathStr),
+      .Dimensions = {static_cast<int>(sprite.ScaledWidth()),
+                     static_cast<int>(sprite.ScaledHeight())},
+      .ImgBuf = std::move(imgBuffer)});
   Renderer->FreeTexture(sprite.Sheet.Texture);
+  return 0;
+}
+
+static int FlushScreenshots(lua_State*) {
+  for (auto& screenshot : ScreenshotsQueue) {
+    SDL_Surface* surf =
+        SDL_CreateSurfaceFrom(screenshot.Dimensions.x, screenshot.Dimensions.y,
+                              SDL_PIXELFORMAT_RGBA32, screenshot.ImgBuf.data(),
+                              screenshot.Dimensions.x * 4);
+    SDL_SaveBMP(surf, screenshot.Path.c_str());
+    SDL_DestroySurface(surf);
+  }
+  ScreenshotsQueue.clear();
+
   return 0;
 }
 
@@ -223,6 +244,9 @@ void Init() {
 
   lua_pushcfunction(LuaState, ScreenshotImage);
   lua_setglobal(LuaState, "screenshot");
+
+  lua_pushcfunction(LuaState, FlushScreenshots);
+  lua_setglobal(LuaState, "flush_screenshots");
 
   lua_pushcfunction(LuaState, LuaInputControllerButton);
   lua_setglobal(LuaState, "input_controller_button");
