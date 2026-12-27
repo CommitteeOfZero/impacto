@@ -61,6 +61,12 @@ void ToastNotificationHandler::Render() {
   CurrentNotification->Render(ShowAnimation);
 }
 
+void ToastNotificationHandler::UpdateInput(const float dt) {
+  if (OverlayShown || CurrentNotification == nullptr) return;
+
+  CurrentNotification->UpdateInput(dt, ShowAnimation);
+}
+
 void ToastNotificationHandler::Update(const float dt) {
   if (OverlayShown) return;
 
@@ -75,7 +81,6 @@ void ToastNotificationHandler::Update(const float dt) {
   }
 
   if (CurrentNotification != nullptr) {
-    CurrentNotification->UpdateInput(dt, ShowAnimation);
     ShowAnimation.Update(dt);
 
     if (ShowAnimation.IsIn()) {

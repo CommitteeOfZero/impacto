@@ -81,6 +81,7 @@ class ToastNotificationHandler {
   ToastNotificationHandler();
 
   void Render();
+  void UpdateInput(float dt);
   void Update(float dt);
 
   void Push(std::unique_ptr<ToastNotificationInterface>&& notification);
