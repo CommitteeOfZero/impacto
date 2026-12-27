@@ -15,6 +15,14 @@ using namespace Profile::CCLCC::YesNoTrigger;
 using namespace Vm::Interface;
 using namespace Impacto::Profile::ScriptVars;
 
+YesNoTrigger::YesNoTrigger() {
+  auto onClick = [this](auto* area) { return AreaClick(area); };
+  YesClickArea =
+      Widgets::ClickArea(static_cast<int>(YesNoSelect::YES), RectF(), onClick);
+  NoClickArea =
+      Widgets::ClickArea(static_cast<int>(YesNoSelect::NO), RectF(), onClick);
+}
+
 int YesNoTrigger::Load(uint8_t* data) {
   int dataSize = 0;
   dataSize += 4;
@@ -419,11 +427,6 @@ void YesNoTrigger::Start(int type, int bgBufId, int chipsBufId) {
   DispSel = false;
   AllowInput = false;
   GoToNextQuestion = false;
-  auto onClick = [this](auto* area) { return AreaClick(area); };
-  YesClickArea =
-      Widgets::ClickArea(static_cast<int>(YesNoSelect::YES), RectF(), onClick);
-  NoClickArea =
-      Widgets::ClickArea(static_cast<int>(YesNoSelect::NO), RectF(), onClick);
 }
 
 void YesNoTrigger::Show() {
