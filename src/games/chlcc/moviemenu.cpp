@@ -192,21 +192,19 @@ void MovieMenu::UpdateInput(float dt) {
 }
 
 void MovieMenu::Update(float dt) {
-  if ((!GetFlag(SF_MOVIEMENU) || ScrWork[SW_SYSMENUCT] < 10000) &&
-      State == Shown) {
+  const int sysMenuCt = ScrWork[SW_SYSMENUCT];
+
+  if (ShouldHide(SF_MOVIEMENU, State)) {
     Hide();
-  } else if (GetFlag(SF_MOVIEMENU) && ScrWork[SW_SYSMENUCT] > 0 &&
-             State == Hidden) {
+  } else if (ShouldShow(SF_MOVIEMENU, State)) {
     Show();
   }
 
-  if (MenuTransition.IsOut() &&
-      (ScrWork[SW_SYSMENUCT] == 0 || GetFlag(SF_SYSTEMMENU)) &&
+  if (MenuTransition.IsOut() && (sysMenuCt == 0 || GetFlag(SF_SYSTEMMENU)) &&
       State == Hiding) {
     State = Hidden;
     MovieItems->Hide();
-  } else if (MenuTransition.IsIn() && ScrWork[SW_SYSMENUCT] == 10000 &&
-             State == Showing) {
+  } else if (MenuTransition.IsIn() && sysMenuCt == 10000 && State == Showing) {
     State = Shown;
     MovieItems->HasFocus = true;
   }

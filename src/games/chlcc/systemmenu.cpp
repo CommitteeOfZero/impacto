@@ -148,9 +148,9 @@ void SystemMenu::Update(float dt) {
   UpdateInput(dt);
   const bool isSysMenuOpen = GetFlag(SF_SYSTEMMENU);
   const int sysMenuCt = ScrWork[SW_SYSMENUCT];
-  if ((!isSysMenuOpen || sysMenuCt < 10000) && State == Shown) {
+  if (ShouldHide(SF_SYSTEMMENU, State)) {
     Hide();
-  } else if (isSysMenuOpen && sysMenuCt > 0 && State == Hidden) {
+  } else if (ShouldShow(SF_SYSTEMMENU, State)) {
     Show();
   }
 
