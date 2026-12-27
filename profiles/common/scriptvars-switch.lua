@@ -255,6 +255,8 @@ root.ScriptVars = { -- Initially filled from CCLCC Switch
     SW_MOVIE_SHADER = 5791,
     SW_MOVIETOTALFRAME = 5792,
     SW_RENDERTARGET = 7100,
+    -- Made up ScrWork
+    SW_SKIPSTATE=7999,
     -- FlagWork
     SF_LOADING = 1264,
     SF_SYSTEMMENUCAPTURE = 1378,
