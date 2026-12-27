@@ -30,6 +30,7 @@ class YesNoTrigger {
     glm::vec2 BlurMaskPos;
   };
 
+  YesNoTrigger();
   void Start(int bgType, int bgBufId, int chipsBufId);
   void Show();
   void Hide();
