@@ -86,6 +86,8 @@
     void hapticStop(int);
 }
 
+-dontwarn androidx.browser.customtabs.**
+
 -keep class com.committeeofzero.impacto** {
    public static *** **(...);
    public *** **(...);

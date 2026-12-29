@@ -53,6 +53,11 @@ static void ShowCommonSettings() {
     ImGui::Checkbox("Swap Confirm/Cancel Buttons",
                     &commonSettings.SwapConfirmCancelButtons);
 
+#ifndef IMPACTO_DISABLE_DISCORD
+    ImGui::Checkbox("Discord Rich Presence",
+                    &commonSettings.DiscordRichPresence);
+#endif
+
     ShowNotificationsOptions();
 
     ImGui::Checkbox("Log to Console", &commonSettings.LoggingToConsole);

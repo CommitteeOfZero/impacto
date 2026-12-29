@@ -1,9 +1,14 @@
+root.DiscordApplicationId = "1584957283467796602";
+
+local iconUrl = "https://raw.githubusercontent.com/CommitteeOfZero/impacto/master/resources/%s/icondata/icon.png";
+
 root.GameDefinitions = {
   chlcc = {
     Name = "CHAOS;HEAD Love Chu☆Chu! (PS3)",
     LauncherOrderId = 0,
     LauncherTheme = 0xF4C7CC,
     GameProfile = root.BasePaths.RootProfilesDir .. "/chlcc/game.lua",
+    DiscordImage = iconUrl:format("chlcc"),
     Patch = {
       English = root.BasePaths.RootPatchesDir .. "/english/profiles/chlcc/patch.lua",
       Japanese = root.BasePaths.RootPatchesDir .. "/japanese/profiles/chlcc/patch.lua",
@@ -14,12 +19,14 @@ root.GameDefinitions = {
     Name = "CHAOS;HEAD Love Chu☆Chu! (Switch)",
     GameProfile = root.BasePaths.RootProfilesDir .. "/chlcc-switch/game.lua",
     IconGameKey = "chlcc",
+    DiscordImage = iconUrl:format("chlcc"),
   },
   cclcc = {
     Name = "CHAOS;CHILD Love Chu☆Chu!! (PS4)",
     LauncherOrderId = 3,
     LauncherTheme = 0xFF7698,
     GameProfile = root.BasePaths.RootProfilesDir .. "/cclcc/game.lua",
+    DiscordImage = iconUrl:format("cclcc"),
     Patch = {
       English = root.BasePaths.RootPatchesDir .. "/english/profiles/cclcc/patch.lua",
       Japanese = root.BasePaths.RootPatchesDir .. "/japanese/profiles/cclcc/patch.lua",
@@ -32,6 +39,7 @@ root.GameDefinitions = {
     LauncherTheme = 0xFF7698,
     GameProfile = root.BasePaths.RootProfilesDir .. "/cclcc-switch/game.lua",
     IconGameKey = "cclcc",
+    DiscordImage = iconUrl:format("cclcc"),
     Patch = {
       English = root.BasePaths.RootPatchesDir .. "/english/profiles/cclcc-switch/patch.lua",
     }

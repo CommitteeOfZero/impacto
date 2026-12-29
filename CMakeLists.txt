@@ -842,6 +842,53 @@ if (UNIX AND NOT CYGWIN)
     set(IMPACTO_DISABLE_DX9 ON)
 endif ()
 
+if (NOT DEFINED IMPACTO_DISABLE_DISCORD)
+    find_path(DISCORD_SOCIAL_SDK_INCLUDE_DIR discordpp.h
+        HINTS "${DISCORD_SOCIAL_SDK_DIR}" ENV DISCORD_SOCIAL_SDK_DIR
+        PATH_SUFFIXES include
+    )
+    cmake_path(GET DISCORD_SOCIAL_SDK_INCLUDE_DIR PARENT_PATH DiscordSocialSdk_Root)
+    set(DiscordSocialSdk_Aar "${DiscordSocialSdk_Root}/lib/release/discord_partner_sdk.aar")
+
+    if (WIN32)
+        set(DiscordSocialSdk_Library "${DiscordSocialSdk_Root}/bin/release/discord_partner_sdk.dll")
+    elseif (ANDROID)
+        set(DiscordSocialSdk_Library "${PROJECT_BINARY_DIR}/discord_social_sdk/jni/${CMAKE_ANDROID_ARCH_ABI}/libdiscord_partner_sdk.so")
+        if (EXISTS "${DiscordSocialSdk_Aar}")
+            file(ARCHIVE_EXTRACT INPUT "${DiscordSocialSdk_Aar}"
+                DESTINATION "${PROJECT_BINARY_DIR}/discord_social_sdk"
+                PATTERNS "jni/${CMAKE_ANDROID_ARCH_ABI}/*"
+            )
+        endif ()
+    elseif (APPLE OR LINUX)
+        set(DiscordSocialSdk_Library "${DiscordSocialSdk_Root}/lib/release/libdiscord_partner_sdk${CMAKE_SHARED_LIBRARY_SUFFIX}")
+    endif ()
+
+    if (NOT EXISTS "${DiscordSocialSdk_Library}")
+        message(STATUS "Discord Social SDK not found for this platform, disabling Discord Rich Presence (set DISCORD_SOCIAL_SDK_DIR to enable)")
+        set(IMPACTO_DISABLE_DISCORD ON)
+    endif ()
+endif ()
+
+if (NOT DEFINED IMPACTO_DISABLE_DISCORD)
+    add_library(DiscordSocialSdk SHARED IMPORTED)
+    set_target_properties(DiscordSocialSdk PROPERTIES
+        IMPORTED_LOCATION "${DiscordSocialSdk_Library}"
+        IMPORTED_IMPLIB "${DiscordSocialSdk_Root}/lib/release/discord_partner_sdk.lib"
+        INTERFACE_INCLUDE_DIRECTORIES "${DISCORD_SOCIAL_SDK_INCLUDE_DIR}"
+    )
+
+    list(APPEND Impacto_Libs DiscordSocialSdk)
+    list(APPEND Impacto_Src
+        src/discord/richpresence.cpp
+        src/profile/discord.cpp
+    )
+    list(APPEND Impacto_Header
+        src/discord/richpresence.h
+        src/profile/discord.h
+    )
+endif ()
+
 if (IMPACTO_ASAN)
     if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
         message(STATUS "Enabling ASAN/UBSAN for clang")
@@ -1468,6 +1515,9 @@ target_precompile_headers(impacto PRIVATE
 
 if (ANDROID)
     install(TARGETS impacto LIBRARY DESTINATION ${CMAKE_SOURCE_DIR}/android/app/src/main/jniLibs/${CMAKE_ANDROID_ARCH_ABI})
+    if (NOT DEFINED IMPACTO_DISABLE_DISCORD)
+        install(FILES "${DiscordSocialSdk_Aar}" DESTINATION ${CMAKE_SOURCE_DIR}/android/app/libs)
+    endif ()
 elseif (NX)
     find_program(ELF2NRO elf2nro HINTS "$ENV{DEVKITPRO}/tools/bin")
     find_program(NACPTOOL nacptool HINTS "$ENV{DEVKITPRO}/tools/bin")
@@ -1516,6 +1566,9 @@ elseif(APPLE)
     install(TARGETS atrac9
             LIBRARY DESTINATION Impacto.app/Contents/Frameworks
     )
+    if (NOT DEFINED IMPACTO_DISABLE_DISCORD)
+        install(FILES $<TARGET_FILE:DiscordSocialSdk> DESTINATION Impacto.app/Contents/Frameworks)
+    endif ()
 else()
     if (LINUX)
         set_property(
