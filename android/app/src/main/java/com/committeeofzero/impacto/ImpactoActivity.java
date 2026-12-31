@@ -65,7 +65,18 @@ public class ImpactoActivity extends SDLActivity {
             copyAssetFile("gamedefinitions.lua", externalFilesDir.getAbsolutePath() + "/" + "gamedefinitions.lua");
         }
         updateBasePaths();
+        initDiscordSdk();
         super.onCreate(savedInstanceState);
+    }
+
+    private void initDiscordSdk() {
+        try {
+            Class.forName("com.discord.socialsdk.DiscordSocialSdkInit")
+                    .getMethod("setEngineActivity", Activity.class)
+                    .invoke(null, this);
+        } catch (ReflectiveOperationException e) {
+            Log.i("Impacto", "Discord Social SDK not available");
+        }
     }
 
     public boolean copyAssetFolder(String srcName, String dstName) {

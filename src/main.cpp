@@ -24,6 +24,8 @@
 #include "overlay/notification/toastnotification.h"
 #endif
 
+#include "integration/discordrichpresence.h"
+
 using namespace Impacto;
 
 static uint64_t t;
@@ -107,6 +109,8 @@ void GameLoop() {
     Game::Render();
     Tester::Update(*frameDt);
   }
+
+  Discord::Update();
 
   PaceLoop(maxFPS, frameStart);
 }
@@ -358,6 +362,8 @@ int main(int argc, char* argv[]) {
 
     if (!Game::ShouldQuit) {
       Game::InitGameProfile();
+
+      Discord::Init();
 
       if (!Tester::TestScript.empty()) {
         Tester::Init();
