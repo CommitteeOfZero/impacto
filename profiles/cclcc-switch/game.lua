@@ -59,7 +59,7 @@ include(root.BasePaths.RootProfilesDir .. '/common/charset.lua');
 include(root.BasePaths.RootProfilesDir .. '/common/scriptinput.lua');
 include(root.BasePaths.RootProfilesDir .. '/common/scriptvars-switch.lua');
 
-inlcude(root.BasePaths.RootProfilesDir .. '/cclcc/achievementsystem.lua');
+include(root.BasePaths.RootProfilesDir .. '/cclcc/achievementsystem.lua');
 include(root.BasePaths.RootProfilesDir .. '/cclcc-switch/scriptvars.lua');
 include(root.BasePaths.RootProfilesDir .. '/cclcc-switch/sprites.lua');
 include(root.BasePaths.RootProfilesDir .. '/cclcc/savedata.lua');

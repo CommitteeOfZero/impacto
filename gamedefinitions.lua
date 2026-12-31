@@ -10,8 +10,8 @@ root.GameDefinitions = {
     }
   },
   ["chlcc-switch"] = {
-    Hidden = true,
     Name = "CHAOS;HEAD Love Chu☆Chu! (Switch)",
+    LauncherTheme = 0xF4C7CC,
     GameProfile = root.BasePaths.RootProfilesDir .. "/chlcc-switch/game.lua",
     IconGameKey = "chlcc",
   },
@@ -26,7 +26,6 @@ root.GameDefinitions = {
     }
   },
   ["cclcc-switch"] = {
-    Hidden = true,
     Name = "CHAOS;CHILD Love Chu☆Chu!! (Switch)",
     LauncherOrderId = 4,
     LauncherTheme = 0xFF7698,
