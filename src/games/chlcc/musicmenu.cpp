@@ -304,7 +304,6 @@ void MusicMenu::Update(float dt) {
         CurrentlyPlayingTrackId < 40 &&
         abs(Audio::Channels[Audio::AC_BGM0]->PositionInSeconds() -
             PreviousPosition) > 1.0f) {
-      CurrentlyPlayingTrackId.reset();
       NowPlayingAnimation.StartOut();
       Audio::Channels[Audio::AC_BGM0]->Stop(2.0f);
     }
