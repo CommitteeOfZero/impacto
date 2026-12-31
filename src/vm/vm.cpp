@@ -26,9 +26,7 @@
 #include "../profile/dialogue.h"
 #include "../ui/ui.h"
 
-#ifndef IMPACTO_DISABLE_DISCORD
-#include "../discord/richpresence.h"
-#endif
+#include "../integration/discordrichpresence.h"
 
 namespace Impacto {
 namespace Vm {
@@ -208,9 +206,7 @@ bool LoadScript(uint32_t bufferId, uint32_t scriptId) {
   ScriptBuffers[bufferId] = std::span(static_cast<uint8_t*>(file), fileSize);
   ScrWork[SW_SCRIPTNO0 + bufferId] = scriptId;
   LoadedScriptMetas[bufferId] = meta;
-#ifndef IMPACTO_DISABLE_DISCORD
   Discord::OnScriptLoad(meta.FileName);
-#endif
   return true;
 }
 

@@ -5,6 +5,7 @@
 
 #include "../userconfig.h"
 #include "../util.h"
+#include "../integration/discordrichpresence.h"
 #include "../profile/game.h"
 #include "../profile/gamedefinitions.h"
 
@@ -53,10 +54,10 @@ static void ShowCommonSettings() {
     ImGui::Checkbox("Swap Confirm/Cancel Buttons",
                     &commonSettings.SwapConfirmCancelButtons);
 
-#ifndef IMPACTO_DISABLE_DISCORD
-    ImGui::Checkbox("Discord Rich Presence",
-                    &commonSettings.DiscordRichPresence);
-#endif
+    if (Discord::IsSupported()) {
+      ImGui::Checkbox("Discord Rich Presence",
+                      &commonSettings.DiscordRichPresence);
+    }
 
     ShowNotificationsOptions();
 

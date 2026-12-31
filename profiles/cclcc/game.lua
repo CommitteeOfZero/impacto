@@ -53,6 +53,7 @@ include(root.BasePaths.RootProfilesDir .. '/common/charset.lua');
 include(root.BasePaths.RootProfilesDir .. '/common/scriptinput.lua');
 include(root.BasePaths.RootProfilesDir .. '/common/scriptvars.lua');
 include(root.BasePaths.RootProfilesDir .. '/common/overlay.lua');
+include(root.BasePaths.RootProfilesDir .. '/common/discord.lua');
 
 include(root.BasePaths.RootProfilesDir .. '/cclcc/achievementsystem.lua');
 include(root.BasePaths.RootProfilesDir .. '/cclcc/scriptinput.lua');

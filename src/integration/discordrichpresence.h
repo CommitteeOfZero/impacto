@@ -4,6 +4,7 @@
 
 namespace Impacto::Discord {
 
+bool IsSupported();
 void Init();
 void OnScriptLoad(std::string_view fileName);
 void Update();

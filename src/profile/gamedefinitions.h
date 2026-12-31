@@ -31,12 +31,9 @@ struct GameDefinition {
   bool Hidden = false;
   int LauncherOrderId = 99;
   uint32_t LauncherTheme = 0xFFFFFF;
-  std::string DiscordImage;
 
   static void Configure();
 };
-
-inline std::string DiscordApplicationId;
 
 inline ankerl::unordered_dense::map<std::string, GameDefinition, string_hash,
                                     std::equal_to<>>

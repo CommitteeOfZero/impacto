@@ -73,10 +73,9 @@
 #include "profile/ui/gamespecific.h"
 #include "profile/ui/buttonprompticons.h"
 #include "profile/subtitle.h"
-
-#ifndef IMPACTO_DISABLE_DISCORD
 #include "profile/discord.h"
-#endif
+
+#include "integration/discordrichpresence.h"
 
 namespace Impacto {
 
@@ -148,9 +147,7 @@ void InitGameProfile() {
 
   Profile::ConfigSystem::Configure();
 
-#ifndef IMPACTO_DISABLE_DISCORD
   Profile::Discord::Configure();
-#endif
 
   if (+Profile::Game::GameFeatures & +GameFeature::Audio) {
     Audio::AudioInit();
@@ -238,6 +235,7 @@ void InitGameProfile() {
 
 void Shutdown() {
   UserConfig::WriteUserConfig();
+  Discord::Shutdown();
 #ifndef IMPACTO_DISABLE_IMGUI
   if (+Profile::Game::GameFeatures & +GameFeature::Overlay) {
     Profile::Overlay::ToastNotification::NotificationFont.reset();

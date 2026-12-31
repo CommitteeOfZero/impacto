@@ -5,8 +5,10 @@ namespace Impacto::Profile::Discord {
 
 void Configure() {
   if (TryPushMember("Discord")) {
-    TryGetMember("MenuText", MenuText);
-    TryGetMember("GameText", GameText);
+    ApplicationId = TryGetMember<std::string>("ApplicationId");
+    Image = TryGetMember<std::string>("Image");
+    MenuText = EnsureGetMember<std::string>("MenuText");
+    GameText = EnsureGetMember<std::string>("GameText");
     TryGetMember("SceneNames", SceneNames);
     Pop();
   }

@@ -93,6 +93,7 @@ set(Impacto_Src
     src/profile/scriptinput.cpp
     src/profile/configsystem.cpp
     src/profile/subtitle.cpp
+    src/profile/discord.cpp
 
     src/profile/data/bgeff.cpp
     src/profile/data/savesystem.cpp
@@ -475,6 +476,7 @@ set(Impacto_Header
     src/profile/scriptinput.h
     src/profile/configsystem.h
     src/profile/subtitle.h
+    src/profile/discord.h
 
     src/profile/data/bgeff.h
     src/profile/data/savesystem.h
@@ -744,6 +746,8 @@ set(Impacto_Header
     src/texture/bntxloader.h
     src/texture/plainloader.h
 
+    src/integration/discordrichpresence.h
+
     src/vm/vm.h
     src/vm/expression.h
     src/vm/thread.h
@@ -880,13 +884,11 @@ if (NOT DEFINED IMPACTO_DISABLE_DISCORD)
 
     list(APPEND Impacto_Libs DiscordSocialSdk)
     list(APPEND Impacto_Src
-        src/discord/richpresence.cpp
-        src/profile/discord.cpp
+        src/integration/discordpp.cpp
+        src/integration/discordrichpresence.cpp
     )
-    list(APPEND Impacto_Header
-        src/discord/richpresence.h
-        src/profile/discord.h
-    )
+else ()
+    list(APPEND Impacto_Src src/integration/discordrichpresence_noop.cpp)
 endif ()
 
 if (IMPACTO_ASAN)
