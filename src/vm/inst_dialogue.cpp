@@ -1264,6 +1264,14 @@ void ChkMesSkip(float dt) {
   static bool swipeSkipAll = false;
   static float touchHoldTimeS = 0.0f;
 
+  enum SkipState : uint8_t {
+    NotSkipping = 0,
+    SkipRead = 1,
+    SkipAll = 2,
+    ForceSkip = 3,
+  };
+
+  SkipState skipState = SkipState::NotSkipping;
   bool mesSkip = false;
   bool mesAllSkip = false;
 
@@ -1280,6 +1288,7 @@ void ChkMesSkip(float dt) {
                                    Interface::InputDownType::IsDown)) {
       mesSkip = true;
       mesAllSkip = true;
+      skipState = SkipState::ForceSkip;
     };
 
     if (Interface::GetControlState(Interface::ControlType::SkipMode,
@@ -1326,10 +1335,17 @@ void ChkMesSkip(float dt) {
       mesSkip = true;
       mesAllSkip = true;
     }
+
+    if (SkipModeEnabled && skipState != SkipState::ForceSkip) {
+      skipState = Profile::ConfigSystem::SkipRead && !swipeSkipAll
+                      ? SkipState::SkipRead
+                      : SkipState::SkipAll;
+    }
   }
 
   SetFlag(SF_MESSKIP, mesSkip);
   SetFlag(SF_MESALLSKIP, mesAllSkip);
+  ScrWork[SW_SKIPSTATE] = static_cast<int>(skipState);
 }
 
 }  // namespace Vm
