@@ -33,7 +33,7 @@ class TipsMenu : public UI::TipsMenu {
 
   Widgets::Carousel ItemsList;
   Widgets::Group TipViewItems;
-  Sprite* ThumbnailSprite;
+  const Sprite* ThumbnailSprite;
   Widgets::Label* PageSeparator;
   Widgets::Label* CurrentPage;
   Widgets::Label* TotalPages;

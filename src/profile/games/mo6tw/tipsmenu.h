@@ -1,59 +1,59 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace TipsMenu {
+class TipsMenu : public ProfileBase<TipsMenu, ProfileId::MO6TW> {
+ public:
+  static int constexpr ThumbnailCount = 37;
+  static int constexpr MaxCategoryString = 5;
 
-int constexpr ThumbnailCount = 37;
-int constexpr MaxCategoryString = 5;
+  Sprite TipThumbnails[ThumbnailCount];
+  Sprite TipTextOnlyThumbnail;
+  glm::vec2 ThumbnailPosition{};
+  uint16_t CategoryString[MaxCategoryString]{};
 
-inline Sprite TipThumbnails[ThumbnailCount];
-inline Sprite TipTextOnlyThumbnail;
-inline glm::vec2 ThumbnailPosition;
-inline uint16_t CategoryString[MaxCategoryString];
+  int DefaultColorIndex{};
+  int UnreadColorIndex{};
+  RectF NameInitialBounds;
+  float NameFontSize{};
+  RectF PronunciationInitialBounds;
+  float PronunciationFontSize{};
+  RectF CategoryInitialBounds;
+  float CategoryEndX{};
+  float CategoryFontSize{};
+  int SortStringTable{};
+  int SortStringIndex{};
+  float TipListInitialY{};
+  int TipListCategoriesPerPage{};
+  int TipListMaxPages{};
+  RectF TipListEntryBounds;
+  float TipListEntryFontSize{};
+  float TipListYPadding{};
+  glm::vec2 TipListEntryHighlightOffset{};
+  float TipListEntryNameXOffset{};
+  std::string TipListEntryNewText;
+  float TipListEntryNewOffset{};
+  int TipListEntryLockedTable{};
+  int TipListEntryLockedIndex{};
+  int NumberLabelStrTable{};
+  int NumberLabelStrIndex{};
+  glm::vec2 NumberLabelPosition{};
+  float NumberLabelFontSize{};
+  RectF NumberBounds;
+  float NumberFontSize{};
+  int PageSeparatorTable{};
+  int PageSeparatorIndex{};
+  glm::vec2 PageSeparatorPosition{};
+  float PageSeparatorFontSize{};
+  RectF CurrentPageBounds;
+  RectF TotalPagesBounds;
 
-inline int DefaultColorIndex;
-inline int UnreadColorIndex;
-inline RectF NameInitialBounds;
-inline float NameFontSize;
-inline RectF PronunciationInitialBounds;
-inline float PronunciationFontSize;
-inline RectF CategoryInitialBounds;
-inline float CategoryEndX;
-inline float CategoryFontSize;
-inline int SortStringTable;
-inline int SortStringIndex;
-inline float TipListInitialY;
-inline int TipListCategoriesPerPage;
-inline int TipListMaxPages;
-inline RectF TipListEntryBounds;
-inline float TipListEntryFontSize;
-inline float TipListYPadding;
-inline glm::vec2 TipListEntryHighlightOffset;
-inline float TipListEntryNameXOffset;
-inline std::string TipListEntryNewText;
-inline float TipListEntryNewOffset;
-inline int TipListEntryLockedTable;
-inline int TipListEntryLockedIndex;
-inline int NumberLabelStrTable;
-inline int NumberLabelStrIndex;
-inline glm::vec2 NumberLabelPosition;
-inline float NumberLabelFontSize;
-inline RectF NumberBounds;
-inline float NumberFontSize;
-inline int PageSeparatorTable;
-inline int PageSeparatorIndex;
-inline glm::vec2 PageSeparatorPosition;
-inline float PageSeparatorFontSize;
-inline RectF CurrentPageBounds;
-inline RectF TotalPagesBounds;
-
-void Configure();
-
-}  // namespace TipsMenu
+  void ConfigureImpl();
+};
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto
