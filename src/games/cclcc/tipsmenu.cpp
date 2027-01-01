@@ -23,7 +23,6 @@ namespace UI {
 namespace CCLCC {
 
 using namespace Impacto::Profile::TipsMenu;
-using namespace Impacto::Profile::CCLCC::TipsMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::Vm::Interface;
@@ -32,18 +31,19 @@ using namespace Impacto::UI::Widgets;
 using namespace Impacto::UI::Widgets::CCLCC;
 
 TipsMenu::TipsMenu() : CommonMenu(FadeAnimation), TipViewItems(this) {
-  TransitionAnimation.DurationIn = TransitionInDuration;
-  TransitionAnimation.DurationOut = TransitionOutDuration;
+  const auto& tipsMenu = Profile::CCLCC::TipsMenu::Get();
+  TransitionAnimation.DurationIn = tipsMenu.TransitionInDuration;
+  TransitionAnimation.DurationOut = tipsMenu.TransitionOutDuration;
 
   Name = new Label();
   Pronunciation = new Label();
   Category = new Label();
   Number = new Label();
 
-  Name->Bounds.SetPos(NamePos);
-  Pronunciation->Bounds.SetPos(PronunciationPos);
-  Category->Bounds.SetPos(CategoryPos);
-  Number->Bounds.SetPos(NumberPos);
+  Name->Bounds.SetPos(tipsMenu.NamePos);
+  Pronunciation->Bounds.SetPos(tipsMenu.PronunciationPos);
+  Category->Bounds.SetPos(tipsMenu.CategoryPos);
+  Number->Bounds.SetPos(tipsMenu.NumberPos);
 
   TipViewItems.Add(Name);
   TipViewItems.Add(Pronunciation);
@@ -52,10 +52,10 @@ TipsMenu::TipsMenu() : CommonMenu(FadeAnimation), TipViewItems(this) {
 
   TextPage.Clear();
 
-  TipsScrollStartPos = {TipsScrollDetailsX, TipsScrollYStart};
+  TipsScrollStartPos = {tipsMenu.TipsScrollDetailsX, tipsMenu.TipsScrollYStart};
 
-  TipsScrollTrackBounds = {TipsScrollThumbSprite.Bounds.Width,
-                           TipsScrollYEnd - TipsScrollYStart};
+  TipsScrollTrackBounds = {tipsMenu.TipsScrollThumbSprite.Bounds.Width,
+                           tipsMenu.TipsScrollYEnd - tipsMenu.TipsScrollYStart};
 }
 
 void TipsMenu::Show() {
@@ -78,10 +78,11 @@ void TipsMenu::Show() {
 
     CommonMenu::OnShow(FadeInDuration, FadeOutDuration, FadeAnimation);
 
-    Name->Bounds.SetPos(NamePos);
-    Pronunciation->Bounds.SetPos(PronunciationPos);
-    Category->Bounds.SetPos(CategoryPos);
-    Number->Bounds.SetPos(NumberPos);
+    const auto& tipsMenu = Profile::CCLCC::TipsMenu::Get();
+    Name->Bounds.SetPos(tipsMenu.NamePos);
+    Pronunciation->Bounds.SetPos(tipsMenu.PronunciationPos);
+    Category->Bounds.SetPos(tipsMenu.CategoryPos);
+    Number->Bounds.SetPos(tipsMenu.NumberPos);
 
     TipsTabs[CurrentTabType]->Show();
     TipViewItems.Show();
@@ -145,7 +146,8 @@ void TipsMenu::UpdateInput(float dt) {
             TextModesInfo[Profile::Dialogue::TipsMessageModeIdx];
         RectF pageBounds =
             RectF(textModeInfo.WindowPos.x, textModeInfo.WindowPos.y,
-                  textModeInfo.MaxLineWidth, TipsTextPageHeight);
+                  textModeInfo.MaxLineWidth,
+                  Profile::CCLCC::TipsMenu::Get().TipsTextPageHeight);
         MouseInTextBounds = pageBounds.ContainsPoint(Input::CurMousePos);
       }
 
@@ -267,13 +269,14 @@ void TipsMenu::Render() {
   TipsTabs[CurrentTabType]->Tint.a = fade.a;
   TipsTabs[CurrentTabType]->Render();
 
+  const auto& tipsMenu = Profile::CCLCC::TipsMenu::Get();
   if (CurrentlyDisplayedTipId != -1) {
     TipViewItems.Tint.a = fade.a;
     TipViewItems.Render();
 
     Profile::Dialogue::DialogueFont->DrawProcessedText(
         TextPage.Glyphs, FadeAnimation.Progress, FadeAnimation.Progress,
-        RendererOutlineMode::None, &TipsMaskSheet);
+        RendererOutlineMode::None, &tipsMenu.TipsMaskSheet);
 
     TipsScrollbar->Render();
   }
@@ -287,10 +290,10 @@ void TipsMenu::Render() {
   }
 
   UI::DrawButtonPrompt(
-      TipsGuideSprite,
-      glm::vec2(TipsGuidePosition.x, TipsGuidePosition.y +
-                                         Profile::Game::Get().DesignHeight / 2 -
-                                         LastYPos),
+      tipsMenu.TipsGuideSprite,
+      glm::vec2(tipsMenu.TipsGuidePosition.x,
+                tipsMenu.TipsGuidePosition.y +
+                    Profile::Game::Get().DesignHeight / 2 - LastYPos),
       fade);
 }
 
@@ -301,8 +304,9 @@ void TipsMenu::Init() {
       TipRecords->begin(), TipRecords->end(), std::back_inserter(SortedTipIds),
       [](TipsSystem::TipsDataRecord const& record) { return record.Id; });
   std::sort(SortedTipIds.begin(), SortedTipIds.end(),
-            TipsSystem::TipsComparator(TipsTextTableIndex,
-                                       TipsTextSortStringIndex, 3));
+            TipsSystem::TipsComparator(
+                Profile::CCLCC::TipsMenu::Get().TipsTextTableIndex,
+                Profile::CCLCC::TipsMenu::Get().TipsTextSortStringIndex, 3));
   for (int i = 0; i < TabCount; i++) {
     TipsTabType type = static_cast<TipsTabType>(i);
     TipsTabs[i] = new TipsTabGroup(
@@ -327,12 +331,14 @@ void TipsMenu::SwitchToTipId(int id) {
   auto categoryStr = TipsSystem::GetTextStringStream(actualId, 0);
   auto nameStr = TipsSystem::GetTextStringStream(actualId, 1);
   auto pronunciationStr = TipsSystem::GetTextStringStream(actualId, 2);
-  Category->SetText(categoryStr, CategoryPos, (float)CategoryFontSize,
-                    RendererOutlineMode::None, {TipsMenuDarkTextColor, 0});
-  Name->SetText(nameStr, NamePos, (float)NameFontSize,
-                RendererOutlineMode::None, {TipsMenuDarkTextColor, 0});
-  Pronunciation->SetText(pronunciationStr, PronunciationPos,
-                         (float)PronunciationFontSize,
+  const auto& tipsMenu = Profile::CCLCC::TipsMenu::Get();
+  Category->SetText(categoryStr, tipsMenu.CategoryPos,
+                    (float)tipsMenu.CategoryFontSize, RendererOutlineMode::None,
+                    {tipsMenu.TipsMenuDarkTextColor, 0});
+  Name->SetText(nameStr, tipsMenu.NamePos, (float)tipsMenu.NameFontSize,
+                RendererOutlineMode::None, {tipsMenu.TipsMenuDarkTextColor, 0});
+  Pronunciation->SetText(pronunciationStr, tipsMenu.PronunciationPos,
+                         (float)tipsMenu.PronunciationFontSize,
                          RendererOutlineMode::None, 0);
 
   {
@@ -356,7 +362,7 @@ void TipsMenu::SwitchToTipId(int id) {
                       ? lambda.template operator()<uint32_t>()
                       : lambda.template operator()<uint16_t>();
 
-    Number->SetText(stream, NumberPos, (float)NumberFontSize,
+    Number->SetText(stream, tipsMenu.NumberPos, (float)tipsMenu.NumberFontSize,
                     RendererOutlineMode::None, 0);
   }
 
@@ -372,7 +378,7 @@ void TipsMenu::SwitchToTipId(int id) {
       TextModesInfo[Profile::Dialogue::TipsMessageModeIdx];
   const RectF pageBounds =
       RectF(textModeInfo.WindowPos.x, textModeInfo.WindowPos.y,
-            textModeInfo.MaxLineWidth, TipsTextPageHeight);
+            textModeInfo.MaxLineWidth, tipsMenu.TipsTextPageHeight);
 
   int scrollDistance =
       static_cast<int>(TextPage.Bounds.Height - pageBounds.Height);
@@ -380,8 +386,8 @@ void TipsMenu::SwitchToTipId(int id) {
   TipPageY = 0;
   TipsScrollbar = std::make_unique<Widgets::Scrollbar>(
       0, TipsScrollStartPos, 0.0f, std::max(0.0f, (float)scrollDistance),
-      &TipPageY, SBDIR_VERTICAL, TipsScrollThumbSprite, TipsScrollTrackBounds,
-      TipsScrollThumbLength, pageBounds, 5.0f);
+      &TipPageY, SBDIR_VERTICAL, tipsMenu.TipsScrollThumbSprite,
+      TipsScrollTrackBounds, tipsMenu.TipsScrollThumbLength, pageBounds, 5.0f);
   TipsScrollbar->SetScrollAreaBounds(pageBounds);
   TipsScrollbar->HasFocus = false;  // We want to manually control kb/pad input
 

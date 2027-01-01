@@ -20,22 +20,28 @@ namespace Widgets {
 namespace CCLCC {
 
 using namespace Impacto::TipsSystem;
-using namespace Impacto::Profile::CCLCC::TipsMenu;
 using namespace Impacto::UI::CCLCC;
 
 TipsTabButton::TipsTabButton(
     TipsTabType type, std::function<void(Widgets::Button*)> onClickHandler)
 
     : Button(
-          type, TipsHighlightedTabSprite, Sprite(), Sprite(),
-          TipsTabNameDisplay + glm::vec2(type * TipsHighlightedTabAdder, 0)) {
+          type, Profile::CCLCC::TipsMenu::Get().TipsHighlightedTabSprite,
+          Sprite(), Sprite(),
+          Profile::CCLCC::TipsMenu::Get().TipsTabNameDisplay +
+              glm::vec2(
+                  type *
+                      Profile::CCLCC::TipsMenu::Get().TipsHighlightedTabAdder,
+                  0)) {
   OnClickHandler = std::move(onClickHandler);
-  NormalSprite.Bounds.X += type * TipsHighlightedTabAdder;
+  NormalSprite.Bounds.X +=
+      type * Profile::CCLCC::TipsMenu::Get().TipsHighlightedTabAdder;
 }
 
 void TipsTabButton::Reset() {
-  Bounds.X = TipsTabNameDisplay.x + Id * TipsHighlightedTabAdder;
-  Bounds.Y = TipsTabNameDisplay.y;
+  Bounds.X = Profile::CCLCC::TipsMenu::Get().TipsTabNameDisplay.x +
+             Id * Profile::CCLCC::TipsMenu::Get().TipsHighlightedTabAdder;
+  Bounds.Y = Profile::CCLCC::TipsMenu::Get().TipsTabNameDisplay.y;
 }
 
 void TipsTabButton::UpdateInput(float dt) {
@@ -64,11 +70,13 @@ TipsTabGroup::TipsTabGroup(
       TipClickHandler(tipClickHandler) {
   TipsEntriesGroup.WrapFocus = true;
 
-  TipsScrollStartPos = {TipsScrollEntriesX, TipsScrollYStart};
+  const auto& tipsMenu = Profile::CCLCC::TipsMenu::Get();
+  TipsScrollStartPos = {tipsMenu.TipsScrollEntriesX, tipsMenu.TipsScrollYStart};
 
-  TipsScrollTrackBounds = {TipsScrollThumbSprite.Bounds.Width,
-                           TipsScrollYEnd - TipsScrollYStart};
-  EntriesPerPage = (int)std::ceil(TipsTabBounds.Height / GetEntryStride());
+  TipsScrollTrackBounds = {tipsMenu.TipsScrollThumbSprite.Bounds.Width,
+                           tipsMenu.TipsScrollYEnd - tipsMenu.TipsScrollYStart};
+  EntriesPerPage =
+      (int)std::ceil(tipsMenu.TipsTabBounds.Height / GetEntryStride());
 }
 
 void TipsTabGroup::UpdatePageInput(float dt) {
@@ -82,7 +90,8 @@ void TipsTabGroup::UpdatePageInput(float dt) {
     }
 
     auto checkScrollBounds = [&]() {
-      return !TipsTabBounds.Contains(CurrentlyFocusedElement->Bounds);
+      return !Profile::CCLCC::TipsMenu::Get().TipsTabBounds.Contains(
+          CurrentlyFocusedElement->Bounds);
     };
 
     const uint32_t btnUp = PADcustom[28];
@@ -259,6 +268,7 @@ void TipsTabGroup::UpdateTipsEntries(std::vector<int> const& SortedTipIds) {
   int sortIndex = 1;
   TipsEntriesGroup.Clear();
   TipsEntryButtons.clear();
+  const auto& tipsMenu = Profile::CCLCC::TipsMenu::Get();
   for (auto& tipId : SortedTipIds) {
     auto& record = *TipsSystem::GetTipRecord(tipId);
     if (!tipsFilterPredicate(record)) {
@@ -266,10 +276,11 @@ void TipsTabGroup::UpdateTipsEntries(std::vector<int> const& SortedTipIds) {
       continue;
     }
     bool dispNew = record.IsNew && !record.IsLocked;
-    RectF buttonBounds = TipsEntryBounds;
+    RectF buttonBounds = tipsMenu.TipsEntryBounds;
     buttonBounds.Y += TipsEntryButtons.size() * GetEntryStride();
-    TipsEntryButton* button = new TipsEntryButton(
-        tipId, sortIndex++, buttonBounds, TipsHighlightedSprite, dispNew);
+    TipsEntryButton* button =
+        new TipsEntryButton(tipId, sortIndex++, buttonBounds,
+                            tipsMenu.TipsHighlightedSprite, dispNew);
     button->OnClickHandler = TipClickHandler;
     TipsEntriesGroup.Add(button, FDIR_DOWN);
     TipsEntryButtons.push_back(button);
@@ -292,16 +303,17 @@ void TipsTabGroup::UpdateTipsEntries(std::vector<int> const& SortedTipIds) {
   };
   int scrollDistance =
       (int)(GetEntryStride() * TipsEntryButtons.size() -
-            roundUpMultiple(TipsTabBounds.Height, GetEntryStride()));
+            roundUpMultiple(tipsMenu.TipsTabBounds.Height, GetEntryStride()));
 
   TipsEntriesScrollbar = std::make_unique<Scrollbar>(
       0, TipsScrollStartPos, 0.0f, std::max(0.0f, (float)scrollDistance),
-      &ScrollPosY, SBDIR_VERTICAL, TipsScrollThumbSprite, TipsScrollTrackBounds,
-      TipsScrollThumbLength, TipsTabBounds);
-  TipsEntriesScrollbar->SetScrollAreaBounds(TipsTabBounds);
+      &ScrollPosY, SBDIR_VERTICAL, tipsMenu.TipsScrollThumbSprite,
+      TipsScrollTrackBounds, tipsMenu.TipsScrollThumbLength,
+      tipsMenu.TipsTabBounds);
+  TipsEntriesScrollbar->SetScrollAreaBounds(tipsMenu.TipsTabBounds);
   TipsEntriesScrollbar->Step = GetEntryStride();
-  TipsEntriesGroup.RenderingBounds = TipsTabBounds;
-  TipsEntriesGroup.HoverBounds = TipsTabBounds;
+  TipsEntriesGroup.RenderingBounds = tipsMenu.TipsTabBounds;
+  TipsEntriesGroup.HoverBounds = tipsMenu.TipsTabBounds;
   TabName.Reset();
 }
 
