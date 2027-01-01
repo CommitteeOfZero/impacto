@@ -18,7 +18,6 @@ namespace Impacto {
 namespace UI {
 namespace MO6TW {
 
-using namespace Impacto::Profile::TipsMenu;
 using namespace Impacto::Profile::MO6TW::TipsMenu;
 using namespace Impacto::Profile::ScriptVars;
 
@@ -35,8 +34,8 @@ void TipsMenu::TipOnClick(Button* target) {
 TipsMenu::TipsMenu() : ItemsList(CDIR_HORIZONTAL), TipViewItems(this) {
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  FadeAnimation.DurationIn = Profile::TipsMenu::Get().FadeInDuration;
+  FadeAnimation.DurationOut = Profile::TipsMenu::Get().FadeOutDuration;
 
   TipViewItems.FocusLock = false;
   TipViewItems.VisibilityState = Shown;
@@ -125,7 +124,8 @@ void TipsMenu::Update(float dt) {
 void TipsMenu::Render() {
   if (State != Hidden && ScrWork[SW_TIPSALPHA] > 0) {
     glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
-    Renderer->DrawSprite(BackgroundSprite, glm::vec2(0.0f), col);
+    Renderer->DrawSprite(Profile::TipsMenu::Get().BackgroundSprite,
+                         glm::vec2(0.0f), col);
     ItemsList.Render();
 
     if (CurrentlyDisplayedTipId != -1) {

@@ -22,7 +22,6 @@ namespace Impacto {
 namespace UI {
 namespace CCLCC {
 
-using namespace Impacto::Profile::TipsMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::Vm::Interface;
@@ -76,7 +75,8 @@ void TipsMenu::Show() {
       }
     }
 
-    CommonMenu::OnShow(FadeInDuration, FadeOutDuration, FadeAnimation);
+    CommonMenu::OnShow(Profile::TipsMenu::Get().FadeInDuration,
+                       Profile::TipsMenu::Get().FadeOutDuration, FadeAnimation);
 
     const auto& tipsMenu = Profile::CCLCC::TipsMenu::Get();
     Name->Bounds.SetPos(tipsMenu.NamePos);
@@ -264,7 +264,7 @@ void TipsMenu::Render() {
   if (OpenedAsDirect) CommonMenu::DrawBgSprite<false>(State, FadeAnimation);
 
   Renderer->DrawSprite(
-      BackgroundSprite,
+      Profile::TipsMenu::Get().BackgroundSprite,
       glm::vec2(0.0f, Profile::Game::Get().DesignHeight / 2 - LastYPos), fade);
   TipsTabs[CurrentTabType]->Tint.a = fade.a;
   TipsTabs[CurrentTabType]->Render();
