@@ -405,9 +405,16 @@ void TextGetSc3String(std::string_view str, std::span<T> out) {
 
   size_t sc3Idx = 0;
   while (strIt != strEnd) {
-    const auto codePoint = utf8::next(strIt, strEnd);
+    const uint32_t codePoint = utf8::next(strIt, strEnd);
 
-    const uint16_t sc3Val = Profile::Charset::CharacterToSc3[codePoint];
+    auto it = Profile::Charset::Get().CharacterToSc3.find(codePoint);
+    if (it == Profile::Charset::Get().CharacterToSc3.end()) {
+      ImpLog(LogLevel::Error, LogChannel::VM,
+             "Failed to find SC3 value for codepoint U+{:04X}\n", codePoint);
+      out[sc3Idx++] = 0xFF;
+      continue;
+    }
+    const uint16_t sc3Val = it->second;
 
     if constexpr (std::is_same_v<T, uint32_t>) {
       if (Profile::Vm::Get().StringEncodingType ==

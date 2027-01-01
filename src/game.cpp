@@ -166,7 +166,7 @@ void InitGameProfile() {
   if (+Profile::Game::Get().GameFeatures & +GameFeature::Renderer2D) {
     Profile::LoadSpritesheets();
     Profile::ButtonPromptIcons::Configure();
-    Profile::Charset::Load();
+    Profile::Charset::Configure();
     Profile::LoadFonts();
     Profile::LoadAnimations();
     DialoguePage::Init();
