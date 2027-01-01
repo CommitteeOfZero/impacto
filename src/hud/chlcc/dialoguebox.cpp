@@ -13,7 +13,6 @@ namespace Impacto {
 namespace CHLCC {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::CHLCC::DialogueBox;
 
 void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
                          glm::vec4 tint) {
@@ -24,9 +23,10 @@ void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
   switch (mode) {
     case DPM_ADV: {
       tint = {1.0f, 1.0f, 1.0f, tint.a};
-      const Sprite advBoxSprite = ScrWork[SW_MESWINDOW_COLOR] == 1
-                                      ? SecondaryADVBoxSprite
-                                      : Profile::Dialogue::Get().ADVBoxSprite;
+      const Sprite advBoxSprite =
+          ScrWork[SW_MESWINDOW_COLOR] == 1
+              ? Profile::CHLCC::DialogueBox::Get().SecondaryADVBoxSprite
+              : Profile::Dialogue::Get().ADVBoxSprite;
       Renderer->DrawSprite(advBoxSprite,
                            Profile::Dialogue::Get().ADVBoxPos + posOfs, tint);
 
@@ -40,9 +40,10 @@ void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
                    +MesWinTypeBit::UseScrWorkPos
                ? GetScrWorkPos()
                : ParentPage.get().GetTextModeInfo().WindowPos) +
-          ErinBoxPos - posOfs;
+          Profile::CHLCC::DialogueBox::Get().ErinBoxPos - posOfs;
 
-      Renderer->DrawSprite(ErinBoxSprite, pos, {1.0f, 1.0f, 1.0f, tint.a});
+      Renderer->DrawSprite(Profile::CHLCC::DialogueBox::Get().ErinBoxSprite,
+                           pos, {1.0f, 1.0f, 1.0f, tint.a});
     } break;
 
     case DPM_NVL: {
