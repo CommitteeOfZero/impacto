@@ -22,7 +22,6 @@ namespace UI {
 namespace CHLCC {
 
 using namespace Impacto::Profile::TitleMenu;
-using namespace Impacto::Profile::CHLCC::TitleMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile;
 
@@ -121,43 +120,49 @@ TitleMenu::TitleMenu() {
   };
 
   // Start menu button
-  Start = new TitleButton(0, MenuEntriesSprites[0], MenuEntriesHSprites[0],
-                          ItemHighlightSprite,
-                          glm::vec2(ItemHighlightOffset.x - 1.0f,
-                                    ItemYBase - 1.0f + 0 * ItemPadding));
+  const auto& titleMenu = Profile::CHLCC::TitleMenu::Get();
+  Start = new TitleButton(
+      0, MenuEntriesSprites[0], MenuEntriesHSprites[0],
+      titleMenu.ItemHighlightSprite,
+      glm::vec2(titleMenu.ItemHighlightOffset.x - 1.0f,
+                titleMenu.ItemYBase - 1.0f + 0 * titleMenu.ItemPadding));
   Start->OnClickHandler = onClick;
   MainItems->Add(Start, FDIR_DOWN);
 
   // Load menu button
-  Load = new TitleButton(1, MenuEntriesSprites[1], MenuEntriesHSprites[1],
-                         ItemHighlightSprite,
-                         glm::vec2(ItemHighlightOffset.x - 1.0f,
-                                   ItemYBase - 1.0f + 1 * ItemPadding));
+  Load = new TitleButton(
+      1, MenuEntriesSprites[1], MenuEntriesHSprites[1],
+      titleMenu.ItemHighlightSprite,
+      glm::vec2(titleMenu.ItemHighlightOffset.x - 1.0f,
+                titleMenu.ItemYBase - 1.0f + 1 * titleMenu.ItemPadding));
   Load->OnClickHandler = onClick;
   MainItems->Add(Load, FDIR_DOWN);
 
   // Extra menu button
-  Extra = new TitleButton(2, MenuEntriesSprites[2], MenuEntriesHSprites[2],
-                          ItemHighlightSprite,
-                          glm::vec2(ItemHighlightOffset.x - 1.0f,
-                                    ItemYBase - 1.0f + 2 * ItemPadding));
+  Extra = new TitleButton(
+      2, MenuEntriesSprites[2], MenuEntriesHSprites[2],
+      titleMenu.ItemHighlightSprite,
+      glm::vec2(titleMenu.ItemHighlightOffset.x - 1.0f,
+                titleMenu.ItemYBase - 1.0f + 2 * titleMenu.ItemPadding));
   Extra->OnClickHandler = onClick;
   MainItems->Add(Extra, FDIR_DOWN);
 
   // System menu button
-  System = new TitleButton(3, MenuEntriesSprites[3], MenuEntriesHSprites[3],
-                           ItemHighlightSprite,
-                           glm::vec2(ItemHighlightOffset.x - 1.0f,
-                                     ItemYBase - 1.0f + 3 * ItemPadding));
+  System = new TitleButton(
+      3, MenuEntriesSprites[3], MenuEntriesHSprites[3],
+      titleMenu.ItemHighlightSprite,
+      glm::vec2(titleMenu.ItemHighlightOffset.x - 1.0f,
+                titleMenu.ItemYBase - 1.0f + 3 * titleMenu.ItemPadding));
   System->OnClickHandler = onClick;
   MainItems->Add(System, FDIR_DOWN);
 
   // Exit menu button (Configuration/Patch driven)
   if (Patch::HasScriptedExitLogic) {
-    auto* const exitPtr =
-        new TitleButton(4, ExitSprite, ExitHighlightSprite, ItemHighlightSprite,
-                        glm::vec2(ItemHighlightOffset.x - 1.0f,
-                                  ItemYBase - 1.0f + 4 * ItemPadding));
+    auto* const exitPtr = new TitleButton(
+        4, titleMenu.ExitSprite, titleMenu.ExitHighlightSprite,
+        titleMenu.ItemHighlightSprite,
+        glm::vec2(titleMenu.ItemHighlightOffset.x - 1.0f,
+                  titleMenu.ItemYBase - 1.0f + 4 * titleMenu.ItemPadding));
     exitPtr->OnClickHandler = [this](auto* btn) {
       return ExitButtonOnClick(btn);
     };
@@ -167,153 +172,165 @@ TitleMenu::TitleMenu() {
   }
 
   // Quick Load secondary Load menu button
-  QuickLoad = new TitleButton(0, MenuEntriesSprites[4], MenuEntriesHSprites[4],
-                              SecondaryItemHighlightSprite,
-                              glm::vec2(SecondaryItemX, ItemLoadQuickY));
+  QuickLoad = new TitleButton(
+      0, MenuEntriesSprites[4], MenuEntriesHSprites[4],
+      titleMenu.SecondaryItemHighlightSprite,
+      glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemLoadQuickY));
   QuickLoad->OnClickHandler = secondaryOnClick;
   QuickLoad->IsSubButton = true;
-  QuickLoad->LineDecoration = LineSprites[2];
-  QuickLoad->LineY = SecondaryMenuLoadLineY;
+  QuickLoad->LineDecoration = titleMenu.LineSprites[2];
+  QuickLoad->LineY = titleMenu.SecondaryMenuLoadLineY;
   LoadItems->Add(QuickLoad, FDIR_DOWN);
 
   // Sub Load secondary Load menu button
-  SubLoad = new TitleButton(1, MenuEntriesSprites[5], MenuEntriesHSprites[5],
-                            SecondaryItemHighlightSprite,
-                            glm::vec2(SecondaryItemX, ItemLoadY));
+  SubLoad =
+      new TitleButton(1, MenuEntriesSprites[5], MenuEntriesHSprites[5],
+                      titleMenu.SecondaryItemHighlightSprite,
+                      glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemLoadY));
   SubLoad->OnClickHandler = secondaryOnClick;
   SubLoad->IsSubButton = true;
-  SubLoad->LineDecoration = LineSprites[3];
-  SubLoad->LineY = SecondaryMenuLoadQuickLineY;
+  SubLoad->LineDecoration = titleMenu.LineSprites[3];
+  SubLoad->LineY = titleMenu.SecondaryMenuLoadQuickLineY;
   LoadItems->Add(SubLoad, FDIR_DOWN);
 
   // Locked Extra Menus
 
   // Clear List secondary Extra menu button
-  ClearList = new TitleButton(0, MenuEntriesSprites[6], MenuEntriesHSprites[6],
-                              SecondaryItemHighlightSprite,
-                              glm::vec2(SecondaryItemX, ItemSoundLibraryY));
+  ClearList = new TitleButton(
+      0, MenuEntriesSprites[6], MenuEntriesHSprites[6],
+      titleMenu.SecondaryItemHighlightSprite,
+      glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemSoundLibraryY));
   ClearList->OnClickHandler = secondaryOnClick;
   ClearList->IsSubButton = true;
-  ClearList->LineDecoration = LineSprites[2];
-  ClearList->LineY = SecondaryMenuExtraSoundY;
+  ClearList->LineDecoration = titleMenu.LineSprites[2];
+  ClearList->LineY = titleMenu.SecondaryMenuExtraSoundY;
   LockedExtraItems->Add(ClearList, FDIR_DOWN);
 
   // Tips secondary Extra menu button
-  Tips = new TitleButton(1, MenuEntriesSprites[10], MenuEntriesHSprites[10],
-                         SecondaryItemHighlightSprite,
-                         glm::vec2(SecondaryItemX, ItemMovieLibraryY));
+  Tips = new TitleButton(
+      1, MenuEntriesSprites[10], MenuEntriesHSprites[10],
+      titleMenu.SecondaryItemHighlightSprite,
+      glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemMovieLibraryY));
   Tips->OnClickHandler = secondaryOnClick;
   Tips->IsSubButton = true;
-  Tips->LineDecoration = LineSprites[3];
-  Tips->LineY = SecondaryMenuExtraMovieY;
+  Tips->LineDecoration = titleMenu.LineSprites[3];
+  Tips->LineY = titleMenu.SecondaryMenuExtraMovieY;
   LockedExtraItems->Add(Tips, FDIR_DOWN);
 
   if (AchievementSystem::Implementation->GetAchievementCount() != 0) {
     // Trophy secondary Extra menu button
-    Trophy = new TitleButton(2, MenuEntriesSprites[11], MenuEntriesHSprites[11],
-                             SecondaryItemHighlightSprite,
-                             glm::vec2(SecondaryItemX, ItemTipsY));
+    Trophy = new TitleButton(
+        2, MenuEntriesSprites[11], MenuEntriesHSprites[11],
+        titleMenu.SecondaryItemHighlightSprite,
+        glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemTipsY));
     Trophy->OnClickHandler = secondaryOnClick;
     Trophy->IsSubButton = true;
-    Trophy->LineDecoration = LineSprites[4];
-    Trophy->LineY = SecondaryMenuExtraTipsY;
+    Trophy->LineDecoration = titleMenu.LineSprites[4];
+    Trophy->LineY = titleMenu.SecondaryMenuExtraTipsY;
     LockedExtraItems->Add(Trophy, FDIR_DOWN);
   }
 
   // Unlocked Extra Menus
 
   // Clear List secondary Extra menu button
-  ClearList = new TitleButton(0, MenuEntriesSprites[6], MenuEntriesHSprites[6],
-                              SecondaryItemHighlightSprite,
-                              glm::vec2(SecondaryItemX, ItemClearListY));
+  ClearList = new TitleButton(
+      0, MenuEntriesSprites[6], MenuEntriesHSprites[6],
+      titleMenu.SecondaryItemHighlightSprite,
+      glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemClearListY));
   ClearList->OnClickHandler = secondaryOnClick;
   ClearList->IsSubButton = true;
-  ClearList->LineDecoration = LineSprites[0];
-  ClearList->LineY = SecondaryMenuExtraClearY;
+  ClearList->LineDecoration = titleMenu.LineSprites[0];
+  ClearList->LineY = titleMenu.SecondaryMenuExtraClearY;
   UnlockedExtraItems->Add(ClearList, FDIR_DOWN);
 
   // CG Library secondary Extra menu button
-  CGLibrary = new TitleButton(1, MenuEntriesSprites[7], MenuEntriesHSprites[7],
-                              SecondaryItemHighlightSprite,
-                              glm::vec2(SecondaryItemX, ItemCGLibraryY));
+  CGLibrary = new TitleButton(
+      1, MenuEntriesSprites[7], MenuEntriesHSprites[7],
+      titleMenu.SecondaryItemHighlightSprite,
+      glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemCGLibraryY));
   CGLibrary->OnClickHandler = secondaryOnClick;
   CGLibrary->IsSubButton = true;
-  CGLibrary->LineDecoration = LineSprites[1];
-  CGLibrary->LineY = SecondaryMenuExtraCGY;
+  CGLibrary->LineDecoration = titleMenu.LineSprites[1];
+  CGLibrary->LineY = titleMenu.SecondaryMenuExtraCGY;
   UnlockedExtraItems->Add(CGLibrary, FDIR_DOWN);
 
   // Sound Library secondary Extra menu button
-  SoundLibrary =
-      new TitleButton(2, MenuEntriesSprites[8], MenuEntriesHSprites[8],
-                      SecondaryItemHighlightSprite,
-                      glm::vec2(SecondaryItemX, ItemSoundLibraryY));
+  SoundLibrary = new TitleButton(
+      2, MenuEntriesSprites[8], MenuEntriesHSprites[8],
+      titleMenu.SecondaryItemHighlightSprite,
+      glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemSoundLibraryY));
   SoundLibrary->OnClickHandler = secondaryOnClick;
   SoundLibrary->IsSubButton = true;
-  SoundLibrary->LineDecoration = LineSprites[2];
-  SoundLibrary->LineY = SecondaryMenuExtraSoundY;
+  SoundLibrary->LineDecoration = titleMenu.LineSprites[2];
+  SoundLibrary->LineY = titleMenu.SecondaryMenuExtraSoundY;
   UnlockedExtraItems->Add(SoundLibrary, FDIR_DOWN);
 
   // Movie Library secondary Extra menu button
-  MovieLibrary =
-      new TitleButton(3, MenuEntriesSprites[9], MenuEntriesHSprites[9],
-                      SecondaryItemHighlightSprite,
-                      glm::vec2(SecondaryItemX, ItemMovieLibraryY));
+  MovieLibrary = new TitleButton(
+      3, MenuEntriesSprites[9], MenuEntriesHSprites[9],
+      titleMenu.SecondaryItemHighlightSprite,
+      glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemMovieLibraryY));
   MovieLibrary->OnClickHandler = secondaryOnClick;
   MovieLibrary->IsSubButton = true;
-  MovieLibrary->LineDecoration = LineSprites[3];
-  MovieLibrary->LineY = SecondaryMenuExtraMovieY;
+  MovieLibrary->LineDecoration = titleMenu.LineSprites[3];
+  MovieLibrary->LineY = titleMenu.SecondaryMenuExtraMovieY;
   UnlockedExtraItems->Add(MovieLibrary, FDIR_DOWN);
 
   // Tips secondary Extra menu button
-  Tips = new TitleButton(4, MenuEntriesSprites[10], MenuEntriesHSprites[10],
-                         SecondaryItemHighlightSprite,
-                         glm::vec2(SecondaryItemX, ItemTipsY));
+  Tips =
+      new TitleButton(4, MenuEntriesSprites[10], MenuEntriesHSprites[10],
+                      titleMenu.SecondaryItemHighlightSprite,
+                      glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemTipsY));
   Tips->OnClickHandler = secondaryOnClick;
   Tips->IsSubButton = true;
-  Tips->LineDecoration = LineSprites[4];
-  Tips->LineY = SecondaryMenuExtraTipsY;
+  Tips->LineDecoration = titleMenu.LineSprites[4];
+  Tips->LineY = titleMenu.SecondaryMenuExtraTipsY;
   UnlockedExtraItems->Add(Tips, FDIR_DOWN);
 
   if (AchievementSystem::Implementation->GetAchievementCount() != 0) {
     // Trophy secondary Extra menu button
-    Trophy = new TitleButton(5, MenuEntriesSprites[11], MenuEntriesHSprites[11],
-                             SecondaryItemHighlightSprite,
-                             glm::vec2(SecondaryItemX, ItemTrophyY));
+    Trophy = new TitleButton(
+        5, MenuEntriesSprites[11], MenuEntriesHSprites[11],
+        titleMenu.SecondaryItemHighlightSprite,
+        glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemTrophyY));
     Trophy->OnClickHandler = secondaryOnClick;
     Trophy->IsSubButton = true;
-    Trophy->LineDecoration = LineSprites[5];
-    Trophy->LineY = SecondaryMenuExtraTrophyY;
+    Trophy->LineDecoration = titleMenu.LineSprites[5];
+    Trophy->LineY = titleMenu.SecondaryMenuExtraTrophyY;
     UnlockedExtraItems->Add(Trophy, FDIR_DOWN);
   }
 
   // Option secondary System menu button
-  Config = new TitleButton(0, MenuEntriesSprites[12], MenuEntriesHSprites[12],
-                           SecondaryItemHighlightSprite,
-                           glm::vec2(SecondaryItemX, ItemConfigY));
+  Config = new TitleButton(
+      0, MenuEntriesSprites[12], MenuEntriesHSprites[12],
+      titleMenu.SecondaryItemHighlightSprite,
+      glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemConfigY));
   Config->OnClickHandler = secondaryOnClick;
   Config->IsSubButton = true;
-  Config->LineDecoration = LineSprites[2];
-  Config->LineY = SecondaryMenuSystemConfigY;
+  Config->LineDecoration = titleMenu.LineSprites[2];
+  Config->LineY = titleMenu.SecondaryMenuSystemConfigY;
   SystemItems->Add(Config, FDIR_DOWN);
 
   // System Save secondary System menu button
   SystemSave = new TitleButton(
       1, MenuEntriesSprites[13], MenuEntriesHSprites[13],
-      SecondaryItemHighlightSprite, glm::vec2(SecondaryItemX, ItemSystemSaveY));
+      titleMenu.SecondaryItemHighlightSprite,
+      glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemSystemSaveY));
   SystemSave->OnClickHandler = secondaryOnClick;
   SystemSave->IsSubButton = true;
-  SystemSave->LineDecoration = LineSprites[3];
-  SystemSave->LineY = SecondaryMenuSystemSaveY;
+  SystemSave->LineDecoration = titleMenu.LineSprites[3];
+  SystemSave->LineY = titleMenu.SecondaryMenuSystemSaveY;
   SystemItems->Add(SystemSave, FDIR_DOWN);
 
   CurrentExtraItems = LockedExtraItems;
 
   SpinningCircleAnimation.LoopMode = AnimationLoopMode::Loop;
-  SpinningCircleAnimation.SetDuration(SpinningCircleAnimationDuration);
+  SpinningCircleAnimation.SetDuration(
+      titleMenu.SpinningCircleAnimationDuration);
   SpinningCircleFlashingAnimation.LoopMode =
       AnimationLoopMode::ReverseDirection;
   SpinningCircleFlashingAnimation.SetDuration(
-      SpinningCircleFlashingAnimationDuration);
+      titleMenu.SpinningCircleFlashingAnimationDuration);
 }
 
 void TitleMenu::Show() {
@@ -435,7 +452,8 @@ void TitleMenu::Update(float dt) {
         }
       } break;
       case TitleDispCtState::PressStart: {
-        MainItems->MoveTo({-ItemHighlightOffset.x, 0});
+        MainItems->MoveTo(
+            {-Profile::CHLCC::TitleMenu::Get().ItemHighlightOffset.x, 0});
         if (!GetFlag(SF_TITLEMODE)) {
           Hide();
           break;
@@ -445,7 +463,8 @@ void TitleMenu::Update(float dt) {
         }
       } break;
       case TitleDispCtState::EmptyBackground: {
-        MainItems->MoveTo({-ItemHighlightOffset.x, 0});
+        MainItems->MoveTo(
+            {-Profile::CHLCC::TitleMenu::Get().ItemHighlightOffset.x, 0});
         PrimaryFadeAnimation.Reset(AnimationDirection::In);
         SecondaryFadeAnimation.Reset(AnimationDirection::In);
       } break;
@@ -461,7 +480,8 @@ void TitleMenu::Update(float dt) {
         } else if (MainItems->VisibilityState != Hidden &&
                    ScrWork[SW_TITLECT] == 32) {
           PrimaryFadeAnimation.StartOut();
-          const glm::vec2 mainItemsEndPos = {-ItemHighlightOffset.x, 0};
+          const glm::vec2 mainItemsEndPos = {
+              -Profile::CHLCC::TitleMenu::Get().ItemHighlightOffset.x, 0};
           MainItems->MoveTo(mainItemsEndPos, PrimaryFadeAnimation.DurationOut);
 
         } else if (ScrWork[SW_TITLECT] == 0) {
@@ -544,7 +564,9 @@ void TitleMenu::Render() {
       switch (presentationState) {
         case TitleDispCtState::IntroAnimation: {
           if (IntroSequence.FallingStarsAnimation.IsIn()) {
-            Renderer->DrawSprite(BackgroundSprite, glm::vec2(0.0f));
+            Renderer->DrawSprite(
+                Profile::CHLCC::TitleMenu::Get().BackgroundSprite,
+                glm::vec2(0.0f));
           }
 
           if (SpinningCircleAnimation.State == AnimationState::Playing) {
@@ -606,36 +628,45 @@ void TitleMenu::Render() {
 
 void TitleMenu::DrawSpinningCircle(float alpha) const {
   const CornersQuad dest =
-      SpinningCircleSprite.ScaledBounds()
+      Profile::CHLCC::TitleMenu::Get()
+          .SpinningCircleSprite.ScaledBounds()
           .Scale({2.0f, 2.0f}, {0.0f, 0.0f})
           .RotateAroundCenter(-SpinningCircleAnimation.Progress * 2.0f *
                               std::numbers::pi_v<float>)
-          .Translate(SpinningCirclePosition);
+          .Translate(Profile::CHLCC::TitleMenu::Get().SpinningCirclePosition);
 
   glm::vec4 tint = {1.0f, 1.0f, 1.0f, alpha};
   float intensity = SpinningCircleFlashingAnimation.Progress;
   glm::vec3 colorShift(intensity);
 
-  Renderer->DrawSprite(SpinningCircleSprite, dest, tint, colorShift);
+  Renderer->DrawSprite(Profile::CHLCC::TitleMenu::Get().SpinningCircleSprite,
+                       dest, tint, colorShift);
 }
 
 void TitleMenu::DrawTitleMenuBackGraphics() const {
-  Renderer->DrawSprite(BackgroundSprite, glm::vec2(0.0f));
+  const auto& titleMenu = Profile::CHLCC::TitleMenu::Get();
+  Renderer->DrawSprite(titleMenu.BackgroundSprite, glm::vec2(0.0f));
   DrawSpinningCircle(1.0f);
-  Renderer->DrawSprite(DelusionADVUnderSprite,
-                       DelusionADVPosition - DelusionADVPopoutOffset);
-  Renderer->DrawSprite(DelusionADVSprite, DelusionADVPosition);
-  Renderer->DrawSprite(SeiraUnderSprite, SeiraUnderPosition);
-  Renderer->DrawSprite(SeiraSprite, SeiraPosition);
-  Renderer->DrawSprite(CHLogoSprite, CHLogoPosition);
-  Renderer->DrawSprite(LCCLogoUnderSprite, LCCLogoUnderPosition);
-  Renderer->DrawSprite(CopyrightTextSprite, CopyrightTextPosition);
+  Renderer->DrawSprite(
+      titleMenu.DelusionADVUnderSprite,
+      titleMenu.DelusionADVPosition - titleMenu.DelusionADVPopoutOffset);
+  Renderer->DrawSprite(titleMenu.DelusionADVSprite,
+                       titleMenu.DelusionADVPosition);
+  Renderer->DrawSprite(titleMenu.SeiraUnderSprite,
+                       titleMenu.SeiraUnderPosition);
+  Renderer->DrawSprite(titleMenu.SeiraSprite, titleMenu.SeiraPosition);
+  Renderer->DrawSprite(titleMenu.CHLogoSprite, titleMenu.CHLogoPosition);
+  Renderer->DrawSprite(titleMenu.LCCLogoUnderSprite,
+                       titleMenu.LCCLogoUnderPosition);
+  Renderer->DrawSprite(titleMenu.CopyrightTextSprite,
+                       titleMenu.CopyrightTextPosition);
 
-  for (size_t i : LCCLogoDrawOrder) {
-    Renderer->DrawSprite(LCCLogoSprites[i], LCCLogoPositions[i]);
+  for (size_t i : Profile::CHLCC::TitleMenu::LCCLogoDrawOrder) {
+    Renderer->DrawSprite(titleMenu.LCCLogoSprites[i],
+                         titleMenu.LCCLogoPositions[i]);
   }
 
-  Renderer->DrawSprite(StarLogoSprite, StarLogoPosition);
+  Renderer->DrawSprite(titleMenu.StarLogoSprite, titleMenu.StarLogoPosition);
 }
 
 }  // namespace CHLCC

@@ -8,22 +8,23 @@ namespace UI {
 namespace Widgets {
 namespace CHLCC {
 
-using namespace Impacto::Profile::CHLCC::TitleMenu;
-
 void TitleButton::Render() {
   if (HasFocus) {
+    const auto& titleMenu = Profile::CHLCC::TitleMenu::Get();
     if (!IsSubButton) {  // Main buttons
       Renderer->DrawSprite(HighlightSprite,
-                           Bounds.GetPos() - ItemHighlightOffset, Tint);
+                           Bounds.GetPos() - titleMenu.ItemHighlightOffset,
+                           Tint);
       Renderer->DrawSprite(FocusedSprite, Bounds.GetPos(), Tint);
     } else {  // Sub buttons
       Renderer->DrawSprite(
           HighlightSprite,
-          glm::vec2(SecondaryItemHighlightX, Bounds.Y - ItemHighlightOffset.y),
+          glm::vec2(titleMenu.SecondaryItemHighlightX,
+                    Bounds.Y - titleMenu.ItemHighlightOffset.y),
           Tint);
       Renderer->DrawSprite(FocusedSprite, Bounds.GetPos(), Tint);
-      Renderer->DrawSprite(LineDecoration, glm::vec2(SecondaryMenuLineX, LineY),
-                           Tint);
+      Renderer->DrawSprite(
+          LineDecoration, glm::vec2(titleMenu.SecondaryMenuLineX, LineY), Tint);
     }
   } else {
     if (Enabled) {

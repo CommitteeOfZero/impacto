@@ -11,9 +11,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace TitleMenu {
 
-void Configure() {
+void TitleMenu::ConfigureImpl() {
   if (Patch::HasScriptedExitLogic) {
     ExitSprite = EnsureGetMember<Sprite>("ExitSprite");
     ExitHighlightSprite = EnsureGetMember<Sprite>("ExitHighlightSprite");
@@ -208,7 +207,6 @@ void Configure() {
   UI::TitleMenuPtr = menu;
 }
 
-}  // namespace TitleMenu
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto
