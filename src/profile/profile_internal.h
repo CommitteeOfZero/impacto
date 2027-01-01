@@ -293,9 +293,9 @@ inline const auto& GetEntityMap() {
   } else if constexpr (std::is_same_v<decayedT, Font*>) {
     return Fonts;
   } else if constexpr (std::is_same_v<decayedT, SpriteAnimationDef>) {
-    return Animations;
+    return Animations::Get().SpriteAnimations;
   } else if constexpr (std::is_same_v<decayedT, FixedSpriteAnimationDef>) {
-    return FixedSpriteAnimations;
+    return Animations::Get().FixedSpriteAnimations;
   } else {
     static_assert(sizeof(T*) == 0, "Not a valid Entity type");
   }
