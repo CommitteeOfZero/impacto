@@ -11,7 +11,6 @@ namespace Widgets {
 namespace CHLCC {
 
 using namespace Impacto::Profile::BacklogMenu;
-using namespace Impacto::Profile::CHLCC::BacklogMenu;
 
 constexpr std::array<std::string_view, 2> NametagCommonStrings = {
     "【　",

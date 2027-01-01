@@ -13,7 +13,6 @@ namespace Impacto {
 namespace UI {
 namespace CHLCC {
 
-using namespace Impacto::Profile::CHLCC::BacklogMenu;
 using namespace Impacto::Profile::CHLCC::CommonMenu;
 using namespace Impacto::UI::Widgets::CHLCC;
 using namespace Impacto::Profile::ScriptVars;
@@ -52,8 +51,10 @@ void BacklogMenu::Hide() {
 
 void BacklogMenu::Render() {
   if (State == Hidden) return;
-  CommonMenu::DrawSubmenu(BackgroundColor, CircleSprite, MenuTitleText,
-                          MenuTitleTextAngle);
+  const auto& backlogMenu = Profile::CHLCC::BacklogMenu::Get();
+  CommonMenu::DrawSubmenu(backlogMenu.BackgroundColor, backlogMenu.CircleSprite,
+                          backlogMenu.MenuTitleText,
+                          backlogMenu.MenuTitleTextAngle);
 
   if (MenuTransition.Progress < 0.22f) return;
 
@@ -61,12 +62,13 @@ void BacklogMenu::Render() {
 
   yOffset = MenuTransition.GetPageOffset().y;
   Renderer->DrawSprite(BacklogBackground, {0.0f, 0.0f + yOffset});
-  CommonMenu::DrawButtonPrompt(ButtonPromptSprite, ButtonPromptPosition);
+  CommonMenu::DrawButtonPrompt(backlogMenu.ButtonPromptSprite,
+                               backlogMenu.ButtonPromptPosition);
 
   if (MenuTransition.Progress > 0.34f) {
     Renderer->EnableScissor();
     Renderer->SetScissorRect(BacklogBackground.Bounds);
-    Renderer->DrawSprite(MenuTitleText, LeftTitlePos);
+    Renderer->DrawSprite(backlogMenu.MenuTitleText, LeftTitlePos);
     Renderer->DisableScissor();
     RenderHighlight({0.0f, yOffset});
   }
@@ -124,7 +126,9 @@ void BacklogMenu::Update(float dt) {
       TitleFade.StartIn();
     }
     TitleFade.Update(dt);
-    UpdateTitles(MenuTitleTextRightPosition, MenuTitleTextLeftPosition, false);
+    UpdateTitles(Profile::CHLCC::BacklogMenu::Get().MenuTitleTextRightPosition,
+                 Profile::CHLCC::BacklogMenu::Get().MenuTitleTextLeftPosition,
+                 false);
   }
 }
 }  // namespace CHLCC

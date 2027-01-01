@@ -370,7 +370,7 @@ glm::vec4 SystemMenu::GetCurrentBgColor() {
   const glm::vec4 sourceColor = RgbIntToFloat(BackgroundColor);
   if (UI::FocusedMenu != this) {
     if (GetFlag(SF_BACKLOGMENU)) {
-      CurrentColor = Profile::CHLCC::BacklogMenu::BackgroundColor;
+      CurrentColor = Profile::CHLCC::BacklogMenu::Get().BackgroundColor;
     } else if (GetFlag(SF_SAVEMENU)) {
       CurrentColor = Profile::CHLCC::SaveMenu::BackgroundColor;
     } else if (GetFlag(SF_OPTIONMENU)) {
