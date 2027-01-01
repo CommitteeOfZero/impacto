@@ -10,9 +10,8 @@
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace SaveMenu {
 
-void Configure() {
+void SaveMenu::ConfigureImpl() {
   SaveMenuBackgroundSprite =
       EnsureGetMember<Sprite>("SaveMenuBackgroundSprite");
 
@@ -41,7 +40,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::SaveMenuPtr);
 }
 
-}  // namespace SaveMenu
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

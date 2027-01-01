@@ -16,12 +16,12 @@ namespace UI {
 namespace MO6TW {
 
 using namespace Impacto::Profile::SaveMenu;
-using namespace Impacto::Profile::MO6TW::SaveMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::UI::Widgets::MO6TW;
 
-Widget* EntryGrid[RowsPerPage][EntriesPerRow];
+Widget* EntryGrid[Profile::MO6TW::SaveMenu::RowsPerPage]
+                 [Profile::MO6TW::SaveMenu::EntriesPerRow];
 
 void SaveMenu::MenuButtonOnClick(Widgets::Button* target) {
   target->Hovered = false;
@@ -58,27 +58,28 @@ void SaveMenu::Show() {
     Sprite nullSprite = Sprite();
     nullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
 
+    const auto& saveMenu = Profile::MO6TW::SaveMenu::Get();
     switch (*ActiveMenuType) {
       case SaveMenuPageType::QuickLoad:
-        entrySprite = QuickLoadEntrySprite;
-        entryHSprite = QuickLoadEntryHighlightedSprite;
+        entrySprite = saveMenu.QuickLoadEntrySprite;
+        entryHSprite = saveMenu.QuickLoadEntryHighlightedSprite;
         break;
       case SaveMenuPageType::Save:
-        entrySprite = SaveEntrySprite;
-        entryHSprite = SaveEntryHighlightedSprite;
+        entrySprite = saveMenu.SaveEntrySprite;
+        entryHSprite = saveMenu.SaveEntryHighlightedSprite;
         break;
       case SaveMenuPageType::Load:
-        entrySprite = LoadEntrySprite;
-        entryHSprite = LoadEntryHighlightedSprite;
+        entrySprite = saveMenu.LoadEntrySprite;
+        entryHSprite = saveMenu.LoadEntryHighlightedSprite;
         break;
     }
     int id = 0;
-    for (int i = 0; i < RowsPerPage; i++) {
-      for (int j = 0; j < EntriesPerRow; j++) {
-        SaveEntryButton* saveEntryButton =
-            new SaveEntryButton(id, entrySprite, entryHSprite, nullSprite,
-                                glm::vec2(EntryStartX + (j * EntryXPadding),
-                                          EntryStartY + (i * EntryYPadding)));
+    for (int i = 0; i < Profile::MO6TW::SaveMenu::RowsPerPage; i++) {
+      for (int j = 0; j < Profile::MO6TW::SaveMenu::EntriesPerRow; j++) {
+        SaveEntryButton* saveEntryButton = new SaveEntryButton(
+            id, entrySprite, entryHSprite, nullSprite,
+            glm::vec2(saveMenu.EntryStartX + (j * saveMenu.EntryXPadding),
+                      saveMenu.EntryStartY + (i * saveMenu.EntryYPadding)));
 
         saveEntryButton->OnClickHandler = onClick;
         saveEntryButton->DisabledSprite = entrySprite;
@@ -102,7 +103,7 @@ void SaveMenu::Show() {
         }
         saveEntryButton->Thumbnail = EmptyThumbnailSprite;
         id++;
-        if (j == EntriesPerRow - 1) {
+        if (j == Profile::MO6TW::SaveMenu::EntriesPerRow - 1) {
           MainItems->Add(saveEntryButton, FDIR_RIGHT);
         } else {
           MainItems->Add(saveEntryButton);
@@ -110,9 +111,9 @@ void SaveMenu::Show() {
         EntryGrid[i][j] = saveEntryButton;
       }
     }
-    for (int j = 0; j < EntriesPerRow; j++) {
-      for (int i = 0; i < RowsPerPage; i++) {
-        if (i != RowsPerPage - 1) {
+    for (int j = 0; j < Profile::MO6TW::SaveMenu::EntriesPerRow; j++) {
+      for (int i = 0; i < Profile::MO6TW::SaveMenu::RowsPerPage; i++) {
+        if (i != Profile::MO6TW::SaveMenu::RowsPerPage - 1) {
           EntryGrid[i][j]->SetFocus(EntryGrid[i + 1][j], FDIR_DOWN);
           EntryGrid[i + 1][j]->SetFocus(EntryGrid[i][j], FDIR_UP);
         }
@@ -171,16 +172,21 @@ void SaveMenu::Update(float dt) {
 void SaveMenu::Render() {
   if (State != Hidden && ActiveMenuType) {
     glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
-    Renderer->DrawSprite(SaveMenuBackgroundSprite, glm::vec2(0.0f), col);
+    const auto& saveMenu = Profile::MO6TW::SaveMenu::Get();
+    Renderer->DrawSprite(saveMenu.SaveMenuBackgroundSprite, glm::vec2(0.0f),
+                         col);
     switch (*ActiveMenuType) {
       case SaveMenuPageType::QuickLoad:
-        Renderer->DrawSprite(QuickLoadTextSprite, MenuTitleTextPos, col);
+        Renderer->DrawSprite(saveMenu.QuickLoadTextSprite,
+                             saveMenu.MenuTitleTextPos, col);
         break;
       case SaveMenuPageType::Save:
-        Renderer->DrawSprite(SaveTextSprite, MenuTitleTextPos, col);
+        Renderer->DrawSprite(saveMenu.SaveTextSprite, saveMenu.MenuTitleTextPos,
+                             col);
         break;
       case SaveMenuPageType::Load:
-        Renderer->DrawSprite(LoadTextSprite, MenuTitleTextPos, col);
+        Renderer->DrawSprite(saveMenu.LoadTextSprite, saveMenu.MenuTitleTextPos,
+                             col);
         break;
     }
     MainItems->Tint = col;
