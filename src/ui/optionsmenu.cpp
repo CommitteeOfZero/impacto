@@ -8,7 +8,6 @@
 namespace Impacto {
 namespace UI {
 
-using namespace Impacto::Profile::OptionsMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::UI::Widgets;
 using namespace Impacto::Vm::Interface;
@@ -17,8 +16,8 @@ OptionsMenu::OptionsMenu()
     : PADinputButtonHoldMask(PAD1UP | PAD1DOWN | PAD1LEFT | PAD1RIGHT) {
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  FadeAnimation.DurationIn = Profile::OptionsMenu::Get().FadeInDuration;
+  FadeAnimation.DurationOut = Profile::OptionsMenu::Get().FadeOutDuration;
   FadeAnimation.SkipOnSkipMode = false;
 }
 

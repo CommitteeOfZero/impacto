@@ -12,7 +12,6 @@ namespace Impacto {
 namespace UI {
 namespace MO6TW {
 
-using namespace Impacto::Profile::OptionsMenu;
 using namespace Impacto::Profile::MO6TW::OptionsMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Vm::Interface;

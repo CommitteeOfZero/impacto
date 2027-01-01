@@ -16,7 +16,6 @@ namespace Impacto {
 namespace UI {
 namespace CCLCC {
 
-using namespace Impacto::Profile::OptionsMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile::ConfigSystem;
 using namespace Impacto::UI::Widgets;
@@ -238,7 +237,9 @@ OptionsMenu::OptionsMenu()
 
 void OptionsMenu::Show() {
   if (State != Shown) {
-    CommonMenu::OnShow(FadeInDuration, FadeOutDuration, FadeAnimation);
+    CommonMenu::OnShow(Profile::OptionsMenu::Get().FadeInDuration,
+                       Profile::OptionsMenu::Get().FadeOutDuration,
+                       FadeAnimation);
   }
 
   UI::OptionsMenu::Show();

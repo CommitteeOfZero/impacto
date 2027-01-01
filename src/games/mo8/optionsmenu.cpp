@@ -12,7 +12,6 @@ namespace Impacto {
 namespace UI {
 namespace MO8 {
 
-using namespace Impacto::Profile::OptionsMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Vm::Interface;
 
@@ -60,8 +59,8 @@ void OptionsMenu::SkipModeOnClick(Widgets::Toggle* target) {
 OptionsMenu::OptionsMenu() : UI::OptionsMenu() {
   PageFadeAnimation.Direction = AnimationDirection::In;
   PageFadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  PageFadeAnimation.DurationIn = FadeInDuration;
-  PageFadeAnimation.DurationOut = FadeOutDuration;
+  PageFadeAnimation.DurationIn = Profile::OptionsMenu::Get().FadeInDuration;
+  PageFadeAnimation.DurationOut = Profile::OptionsMenu::Get().FadeOutDuration;
 
   auto nextPageOnClick = [this](auto* btn) { return NextPageOnClick(btn); };
   auto previousPageOnClick = [this](auto* btn) {
