@@ -1,37 +1,42 @@
 #pragma once
 
+#include <string>
+
 #include "../../spritesheet.h"
-#include "../../text/fonts/font.h"
 #include "../../text/processedtextglyph.h"
+#include "../profilebase.h"
 
 namespace Impacto::Profile::Overlay {
-namespace ToastNotification {
 
-inline Sprite NotificationBackgroundSprite;
-inline std::optional<Impacto::Fonts::ExternalFont> NotificationFont;
+class ToastNotification : public ProfileBase<ToastNotification> {
+ public:
+  struct AchievementNotificationConfig {
+    float IconSize{};
+    glm::vec2 IconOffset{};
+    float TextGap{};
 
-inline float Scale;
+    float TitleFontSize{};
+    float DescriptionFontSize{};
+  };
 
-inline float DisplayDuration;
-inline float FadeDuration;
+  Sprite NotificationBackgroundSprite;
+  std::string FontPath;
 
-inline float TextPadding;
-inline float TextSize;
-inline float TextLineGap;
+  float Scale{};
 
-inline DialogueColorPair TextColors;
+  float DisplayDuration{};
+  float FadeDuration{};
 
-namespace AchievementNotification {
+  float TextPadding{};
+  float TextSize{};
+  float TextLineGap{};
 
-inline float IconSize;
-inline glm::vec2 IconOffset;
-inline float TextGap;
+  DialogueColorPair TextColors{};
 
-inline float TitleFontSize;
-inline float DescriptionFontSize;
+  AchievementNotificationConfig AchievementNotification{};
 
-}  // namespace AchievementNotification
-}  // namespace ToastNotification
+  void ConfigureImpl();
+};
 
 void Configure();
 

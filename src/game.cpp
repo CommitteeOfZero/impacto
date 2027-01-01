@@ -142,6 +142,7 @@ void InitGameProfile() {
 #ifndef IMPACTO_DISABLE_IMGUI
   if (+Profile::Game::Get().GameFeatures & +GameFeature::Overlay) {
     Profile::Overlay::Configure();
+    Overlay::ToastNotificationHandlerInst.Init();
   }
 #endif
 
@@ -237,7 +238,7 @@ void Shutdown() {
     const auto gameFeatures = Profile::Game::Get().GameFeatures;
 #ifndef IMPACTO_DISABLE_IMGUI
     if (+gameFeatures & +GameFeature::Overlay) {
-      Profile::Overlay::ToastNotification::NotificationFont.reset();
+      Overlay::ToastNotificationHandlerInst.Shutdown();
     }
 #endif
 

@@ -19,9 +19,6 @@
 
 namespace Impacto::Overlay {
 
-using namespace Profile::Overlay::ToastNotification;
-using namespace Profile::Overlay::ToastNotification::AchievementNotification;
-
 void AchievementNotification::BuildTextGlyphs() {
   TextGlyphs.clear();
   const AchievementSystem::Achievement& achievementData = AchievementData.get();
@@ -33,24 +30,34 @@ void AchievementNotification::BuildTextGlyphs() {
     description = "Achievement System not implemented.";
   }
 
+  const auto& toastNotification = Profile::Overlay::ToastNotification::Get();
+  const auto& achievementNotification =
+      toastNotification.AchievementNotification;
   const RectF rect = GetNotificationRect();
   TextGlyphsScale = GetScale();
 
-  const float iconRight = (IconOffset.x + IconSize) * TextGlyphsScale;
+  const float iconRight = (achievementNotification.IconOffset.x +
+                           achievementNotification.IconSize) *
+                          TextGlyphsScale;
 
-  const float titleFontSize = TitleFontSize * TextGlyphsScale;
-  const float descriptionFontSize = DescriptionFontSize * TextGlyphsScale;
+  const float titleFontSize =
+      achievementNotification.TitleFontSize * TextGlyphsScale;
+  const float descriptionFontSize =
+      achievementNotification.DescriptionFontSize * TextGlyphsScale;
   const float descriptionBaseline =
       (titleFontSize + descriptionFontSize) / 2.0f +
-      TextLineGap * TextGlyphsScale;
+      toastNotification.TextLineGap * TextGlyphsScale;
   const float availableWidth =
-      rect.Width - iconRight - (TextPadding + TextGap) * TextGlyphsScale;
+      rect.Width - iconRight -
+      (toastNotification.TextPadding + achievementNotification.TextGap) *
+          TextGlyphsScale;
 
   Overlay::BuildTextLine(TextGlyphs, title, titleFontSize, 0.0f, 0.0f,
-                         availableWidth, TextColors.TextColor);
+                         availableWidth,
+                         toastNotification.TextColors.TextColor);
   Overlay::BuildTextLine(TextGlyphs, description, descriptionFontSize, 0.0f,
                          descriptionBaseline, availableWidth,
-                         TextColors.TextColor);
+                         toastNotification.TextColors.TextColor);
 }
 
 AchievementNotification::AchievementNotification(
@@ -75,23 +82,30 @@ void AchievementNotification::UpdateInput(const float dt,
 }
 
 void AchievementNotification::Render(const Animation& animation) {
+  const auto& toastNotification = Profile::Overlay::ToastNotification::Get();
+  const auto& achievementNotification =
+      toastNotification.AchievementNotification;
   RectF rect = GetNotificationRect();
   rect.Y += rect.Height * (1.0f - animation.Progress);
   const float scale = GetScale();
 
-  Renderer->DrawSprite(NotificationBackgroundSprite, rect);
+  Renderer->DrawSprite(toastNotification.NotificationBackgroundSprite, rect);
 
   const Sprite& icon = AchievementData.get().Icon();
-  const RectF iconDest(rect.X + IconOffset.x * scale,
-                       rect.Y + IconOffset.y * scale, IconSize * scale,
-                       IconSize * scale);
+  const RectF iconDest(rect.X + achievementNotification.IconOffset.x * scale,
+                       rect.Y + achievementNotification.IconOffset.y * scale,
+                       achievementNotification.IconSize * scale,
+                       achievementNotification.IconSize * scale);
   Renderer->DrawSprite(icon, iconDest);
 
   if (!TextGlyphs.empty()) {
     const glm::vec2 offset = {
-        iconDest.Right() + TextGap * scale,
+        iconDest.Right() + achievementNotification.TextGap * scale,
         rect.Top() +
-            (rect.Height - (DescriptionFontSize + TextLineGap) * scale) / 2.0f};
+            (rect.Height - (achievementNotification.DescriptionFontSize +
+                            toastNotification.TextLineGap) *
+                               scale) /
+                2.0f};
     const glm::mat4 transformation = TransformationMatrix(
         glm::vec2(0.0f), glm::vec2(scale / TextGlyphsScale), glm::vec2(0.0f),
         0.0f, offset);

@@ -47,7 +47,7 @@ struct ToastNotificationInterface {
 
   [[nodiscard]] static RectF GetNotificationRect();
   [[nodiscard]] static float GetScale() {
-    return Profile::Overlay::ToastNotification::Scale * Window->DpiScale *
+    return Profile::Overlay::ToastNotification::Get().Scale * Window->DpiScale *
            Profile::Game::Get().DesignHeight /
            Window->GetScaledViewport().Height;
   }
@@ -81,6 +81,9 @@ class ToastNotificationHandler {
  public:
   ToastNotificationHandler();
 
+  void Init();
+  void Shutdown();
+
   void Render();
   void UpdateInput(float dt);
   void Update(float dt);
@@ -95,6 +98,7 @@ class ToastNotificationHandler {
   float TimeHeld = 0.0f;
 };
 
+inline std::optional<Fonts::ExternalFont> NotificationFont;
 inline ToastNotificationHandler ToastNotificationHandlerInst;
 
 }  // namespace Impacto::Overlay

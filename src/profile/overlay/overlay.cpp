@@ -7,7 +7,7 @@
 
 namespace Impacto::Profile::Overlay {
 
-static void LoadBackground() {
+static Sprite LoadBackground() {
   std::string path = EnsureGetMember<std::string>("BackgroundPath");
 
   Io::Stream* stream = nullptr;
@@ -30,31 +30,30 @@ static void LoadBackground() {
   SpriteSheet sheet(static_cast<float>(texture.Width),
                     static_cast<float>(texture.Height));
   sheet.Texture = texture.Submit();
-  ToastNotification::NotificationBackgroundSprite =
-      Sprite(sheet, 0.0f, 0.0f, sheet.DesignWidth, sheet.DesignHeight);
+  return Sprite(sheet, 0.0f, 0.0f, sheet.DesignWidth, sheet.DesignHeight);
 }
 
-static void ConfigureAchievementNotification() {
-  using namespace ToastNotification::AchievementNotification;
+static ToastNotification::AchievementNotificationConfig
+ConfigureAchievementNotification() {
   EnsurePushMemberOfType("AchievementNotification", LUA_TTABLE);
 
-  IconSize = EnsureGetMember<float>("IconSize");
-  IconOffset = EnsureGetMember<glm::vec2>("IconOffset");
-  TextGap = EnsureGetMember<float>("TextGap");
-
-  TitleFontSize = EnsureGetMember<float>("TitleFontSize");
-  DescriptionFontSize = EnsureGetMember<float>("DescriptionFontSize");
+  ToastNotification::AchievementNotificationConfig config{
+      .IconSize = EnsureGetMember<float>("IconSize"),
+      .IconOffset = EnsureGetMember<glm::vec2>("IconOffset"),
+      .TextGap = EnsureGetMember<float>("TextGap"),
+      .TitleFontSize = EnsureGetMember<float>("TitleFontSize"),
+      .DescriptionFontSize = EnsureGetMember<float>("DescriptionFontSize"),
+  };
 
   Pop();
+  return config;
 }
 
-static void ConfigureToastNotification() {
-  using namespace ToastNotification;
+void ToastNotification::ConfigureImpl() {
   EnsurePushMemberOfType("ToastNotification", LUA_TTABLE);
 
-  LoadBackground();
-  NotificationFont.emplace(EnsureGetMember<std::string>("FontPath"),
-                           "overlay toast notification font");
+  NotificationBackgroundSprite = LoadBackground();
+  FontPath = EnsureGetMember<std::string>("FontPath");
 
   Scale = EnsureGetMember<float>("Scale");
 
@@ -67,7 +66,7 @@ static void ConfigureToastNotification() {
 
   TextColors = EnsureGetMember<DialogueColorPair>("TextColors");
 
-  ConfigureAchievementNotification();
+  AchievementNotification = ConfigureAchievementNotification();
 
   Pop();
 }
@@ -75,7 +74,7 @@ static void ConfigureToastNotification() {
 void Configure() {
   EnsurePushMemberOfType("Overlay", LUA_TTABLE);
 
-  ConfigureToastNotification();
+  ToastNotification::Configure();
   HelpMenu::Configure();
 
   Pop();
