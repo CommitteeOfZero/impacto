@@ -177,7 +177,7 @@ void InitGameProfile() {
     Mask2D::Init();
 
     if (Profile::Game::Get().UseWaveEffects) {
-      Profile::WaveEffects::Load();
+      Profile::WaveEffects::Configure();
       Effects::Init();
     }
 

@@ -35,7 +35,9 @@ class Wave {
     }
   }
 
-  virtual void Init() { WaveData.resize(Profile::WaveEffects::WaveMaxCount); };
+  virtual void Init() {
+    WaveData.resize(Profile::WaveEffects::Get().WaveMaxCount);
+  };
   virtual void CalcPos(int startPhase,
                        std::optional<float> alpha = std::nullopt) = 0;
   PrimitiveData GetPrimitives() {
@@ -59,7 +61,7 @@ class CHAWave : public Wave {
  public:
   // maybe
   inline void Init() override {
-    WaveData.resize(Profile::WaveEffects::WaveMaxCount);
+    WaveData.resize(Profile::WaveEffects::Get().WaveMaxCount);
     WavePos.resize(28 * 20);
   }
   void CalcPos(int startPhase,

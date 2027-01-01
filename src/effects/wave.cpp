@@ -6,8 +6,6 @@
 namespace Impacto {
 namespace Effects {
 
-using namespace Impacto::Profile::WaveEffects;
-
 void Init() {
   WaveBG.Init();
   WaveEFF.Init();
@@ -15,24 +13,29 @@ void Init() {
 }
 
 void BGWave::Init() {
-  WaveData.resize(WaveMaxCount);
-  WavePos.resize((size_t)BGWaveGridSize.x * (size_t)BGWaveGridSize.y);
-  Vertices.resize((size_t)BGWaveGridSize.x * (size_t)BGWaveGridSize.y);
-  Indices.resize((BGWaveGridSize.x * 2 + 2) * (BGWaveGridSize.y - 1) - 2);
+  const auto& waveEffects = Profile::WaveEffects::Get();
+  WaveData.resize(waveEffects.WaveMaxCount);
+  WavePos.resize((size_t)waveEffects.BGWaveGridSize.x *
+                 (size_t)waveEffects.BGWaveGridSize.y);
+  Vertices.resize((size_t)waveEffects.BGWaveGridSize.x *
+                  (size_t)waveEffects.BGWaveGridSize.y);
+  Indices.resize((waveEffects.BGWaveGridSize.x * 2 + 2) *
+                     (waveEffects.BGWaveGridSize.y - 1) -
+                 2);
 
   // triangle strips with degenerate triangles for restarting a row
   size_t i = 0;
-  for (uint16_t y = 0; y < BGWaveGridSize.y - 1; y++) {
-    for (uint16_t x = 0; x < BGWaveGridSize.x; x++) {
-      const uint16_t firstIndex = y * BGWaveGridSize.x + x;
+  for (uint16_t y = 0; y < waveEffects.BGWaveGridSize.y - 1; y++) {
+    for (uint16_t x = 0; x < waveEffects.BGWaveGridSize.x; x++) {
+      const uint16_t firstIndex = y * waveEffects.BGWaveGridSize.x + x;
       Indices[i++] = firstIndex;
-      Indices[i++] = firstIndex + BGWaveGridSize.x;
+      Indices[i++] = firstIndex + waveEffects.BGWaveGridSize.x;
     }
 
-    if (y != BGWaveGridSize.y - 2) {
-      const uint16_t lastIndex =
-          (y + 1) * BGWaveGridSize.x + (BGWaveGridSize.x - 1);
-      const uint16_t nextIndex = (y + 1) * BGWaveGridSize.x;
+    if (y != waveEffects.BGWaveGridSize.y - 2) {
+      const uint16_t lastIndex = (y + 1) * waveEffects.BGWaveGridSize.x +
+                                 (waveEffects.BGWaveGridSize.x - 1);
+      const uint16_t nextIndex = (y + 1) * waveEffects.BGWaveGridSize.x;
 
       Indices[i++] = lastIndex;
       Indices[i++] = nextIndex;
@@ -63,16 +66,17 @@ void Wave::SetWave(int index, WaveParams params) {
 }
 
 void BGWave::CalcPos(int startPhase, std::optional<float> alpha) {
-  std::vector<float> left = std::vector(BGWaveGridSize.y, 0.0f);
-  std::vector<float> right =
-      std::vector(BGWaveGridSize.y, (float)Profile::Game::Get().DesignWidth);
+  const auto& waveEffects = Profile::WaveEffects::Get();
+  std::vector<float> left = std::vector(waveEffects.BGWaveGridSize.y, 0.0f);
+  std::vector<float> right = std::vector(
+      waveEffects.BGWaveGridSize.y, (float)Profile::Game::Get().DesignWidth);
 
-  std::vector<float> top = std::vector(BGWaveGridSize.x, 0.0f);
-  std::vector<float> bottom =
-      std::vector(BGWaveGridSize.x, (float)Profile::Game::Get().DesignHeight);
+  std::vector<float> top = std::vector(waveEffects.BGWaveGridSize.x, 0.0f);
+  std::vector<float> bottom = std::vector(
+      waveEffects.BGWaveGridSize.x, (float)Profile::Game::Get().DesignHeight);
 
   const uint16_t maxGridDimension =
-      std::max(BGWaveGridSize.x, BGWaveGridSize.y);
+      std::max(waveEffects.BGWaveGridSize.x, waveEffects.BGWaveGridSize.y);
 
   for (size_t i = 0; i < WaveCount; i++) {
     int currentPhase = WaveData[i].Phase + startPhase;
@@ -88,7 +92,7 @@ void BGWave::CalcPos(int startPhase, std::optional<float> alpha) {
       currentPhase = (currentPhase + frequency) & 0xFFFF;
       const float ampedSin =
           amplitude * std::sin(ScrWorkAngleToRad(currentPhase));
-      if (j < BGWaveGridSize.y) {
+      if (j < waveEffects.BGWaveGridSize.y) {
         if (leftFlag) {
           left[j] += ampedSin - amplitude;
         }
@@ -100,7 +104,7 @@ void BGWave::CalcPos(int startPhase, std::optional<float> alpha) {
 
       // top and bottom are switched since original engine has an upside-down
       // mesh
-      if (j < BGWaveGridSize.x) {
+      if (j < waveEffects.BGWaveGridSize.x) {
         if (topFlag) {
           top[j] += ampedSin - amplitude;
         }
@@ -112,49 +116,53 @@ void BGWave::CalcPos(int startPhase, std::optional<float> alpha) {
     }
   }
 
-  std::vector<float> lerpStepX = std::vector(BGWaveGridSize.y, 0.0f);
-  std::vector<float> lerpStepY = std::vector(BGWaveGridSize.x, 0.0f);
-  const float HorzIntervalCountInverted = 1.0f / (BGWaveGridSize.x - 1.0f);
-  const float VertIntervalCountInverted = 1.0f / (BGWaveGridSize.y - 1.0f);
+  std::vector<float> lerpStepX =
+      std::vector(waveEffects.BGWaveGridSize.y, 0.0f);
+  std::vector<float> lerpStepY =
+      std::vector(waveEffects.BGWaveGridSize.x, 0.0f);
+  const float HorzIntervalCountInverted =
+      1.0f / (waveEffects.BGWaveGridSize.x - 1.0f);
+  const float VertIntervalCountInverted =
+      1.0f / (waveEffects.BGWaveGridSize.y - 1.0f);
 
-  for (size_t i = 0; i < BGWaveGridSize.x; i++) {
+  for (size_t i = 0; i < waveEffects.BGWaveGridSize.x; i++) {
     lerpStepY[i] = (bottom[i] - top[i]) * VertIntervalCountInverted;
   }
 
-  for (size_t i = 0; i < BGWaveGridSize.y; i++) {
+  for (size_t i = 0; i < waveEffects.BGWaveGridSize.y; i++) {
     lerpStepX[i] = (right[i] - left[i]) * HorzIntervalCountInverted;
   }
 
-  for (size_t i = 0; i < BGWaveGridSize.y; i++) {
+  for (size_t i = 0; i < waveEffects.BGWaveGridSize.y; i++) {
     float currentVal = left[i];
     const float step = lerpStepX[i];
-    size_t rowStart = i * BGWaveGridSize.x;
+    size_t rowStart = i * waveEffects.BGWaveGridSize.x;
 
-    for (size_t j = 0; j < BGWaveGridSize.x; j++) {
+    for (size_t j = 0; j < waveEffects.BGWaveGridSize.x; j++) {
       WavePos[rowStart + j].x = currentVal;
       currentVal += step;
     }
   }
 
-  for (size_t j = 0; j < BGWaveGridSize.x; j++) {
+  for (size_t j = 0; j < waveEffects.BGWaveGridSize.x; j++) {
     float currentVal = top[j];
     const float step = lerpStepY[j];
 
-    for (size_t i = 0; i < BGWaveGridSize.y; i++) {
-      WavePos[i * BGWaveGridSize.x + j].y = currentVal;
+    for (size_t i = 0; i < waveEffects.BGWaveGridSize.y; i++) {
+      WavePos[i * waveEffects.BGWaveGridSize.x + j].y = currentVal;
       currentVal += step;
     }
   }
 
   const glm::vec4 tint = glm::vec4(1.0f, 1.0f, 1.0f, alpha.value_or(1.0f));
   // update vertices
-  for (size_t y = 0; y < BGWaveGridSize.y; y++) {
-    float yUV =
-        static_cast<float>(y) / static_cast<float>(BGWaveGridSize.y - 1);
-    size_t row_start = y * BGWaveGridSize.x;
-    for (size_t x = 0; x < BGWaveGridSize.x; x++) {
-      float xUV =
-          static_cast<float>(x) / static_cast<float>(BGWaveGridSize.x - 1);
+  for (size_t y = 0; y < waveEffects.BGWaveGridSize.y; y++) {
+    float yUV = static_cast<float>(y) /
+                static_cast<float>(waveEffects.BGWaveGridSize.y - 1);
+    size_t row_start = y * waveEffects.BGWaveGridSize.x;
+    for (size_t x = 0; x < waveEffects.BGWaveGridSize.x; x++) {
+      float xUV = static_cast<float>(x) /
+                  static_cast<float>(waveEffects.BGWaveGridSize.x - 1);
 
       size_t index = row_start + x;
       Vertices[index] = VertexBufferSprites{
