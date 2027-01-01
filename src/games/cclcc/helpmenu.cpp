@@ -18,7 +18,6 @@ namespace Impacto {
 namespace UI {
 namespace CCLCC {
 
-using namespace Impacto::Profile::CCLCC::HelpMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::Vm::Interface;
@@ -32,14 +31,18 @@ static void SignalSubmenuExit() {
 }
 
 HelpMenu::HelpMenu() : CommonMenu(FadeAnimation) {
-  NextPageAnimation.DurationIn = NextPageInDuration;
-  NextPageAnimation.DurationOut = NextPageOutDuration;
+  NextPageAnimation.DurationIn =
+      Profile::CCLCC::HelpMenu::Get().NextPageInDuration;
+  NextPageAnimation.DurationOut =
+      Profile::CCLCC::HelpMenu::Get().NextPageOutDuration;
 }
 
 void HelpMenu::Show() {
   if (State != Showing) {
     State = Showing;
-    CommonMenu::OnShow(FadeInDuration, FadeOutDuration, FadeAnimation);
+    CommonMenu::OnShow(Profile::CCLCC::HelpMenu::Get().FadeInDuration,
+                       Profile::CCLCC::HelpMenu::Get().FadeOutDuration,
+                       FadeAnimation);
 
     if (UI::FocusedMenu != 0) {
       LastFocusedMenu = UI::FocusedMenu;
@@ -110,7 +113,7 @@ void HelpMenu::UpdateInput(float dt) {
     SignalSubmenuExit();
   }
 
-  auto manualPages = ManualPages.size();
+  auto manualPages = Profile::CCLCC::HelpMenu::Get().ManualPages.size();
 
   if (manualPages > 1) {
     bool prevBtnPressed =
@@ -145,22 +148,25 @@ void HelpMenu::Render() {
 
   if (OpenedAsDirect) CommonMenu::DrawBgSprite<false>(State, FadeAnimation);
 
-  if (!ManualPages.empty()) {
+  const auto& helpMenu = Profile::CCLCC::HelpMenu::Get();
+  if (!helpMenu.ManualPages.empty()) {
     // If the help menu is managed by the overlay, there are 0 manual pages
 
     if (PreviousPage != -1) {
-      Renderer->DrawSprite(ManualPages[PreviousPage], glm::vec2(0.0f, 0.0f),
-                           glm::vec4{1.0f});
+      Renderer->DrawSprite(helpMenu.ManualPages[PreviousPage],
+                           glm::vec2(0.0f, 0.0f), glm::vec4{1.0f});
 
       transition = NextPageAnimation.Progress;
       topLeftX = IsGoingNext ? NextPageAnimation.Progress * 1920.0f - 1920.0f
                              : (1.0f - NextPageAnimation.Progress) * 1920.0f;
-      Renderer->DrawSprite(ManualPages[CurrentPage], glm::vec2(topLeftX, 0.0f),
+      Renderer->DrawSprite(helpMenu.ManualPages[CurrentPage],
+                           glm::vec2(topLeftX, 0.0f),
                            glm::vec4{glm::vec3{1.0f}, transition});
     } else {
       topLeftX =
           (OpenedAsDirect ? 1.0f : transition) * 32 * 200 * 0.0625f - 400.0f;
-      Renderer->DrawSprite(ManualPages[CurrentPage], glm::vec2(topLeftX, 0.0f),
+      Renderer->DrawSprite(helpMenu.ManualPages[CurrentPage],
+                           glm::vec2(topLeftX, 0.0f),
                            glm::vec4{glm::vec3{1.0f}, transition});
     }
   }
