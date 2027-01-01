@@ -21,11 +21,10 @@ static const Sprite* GetControllerIcon(ButtonPromptIcon::KeyType key) {
     }
 
     const Sprite* operator()(Vm::Interface::PADinput button) const {
-      using Profile::ScriptInput::PADToController;
-      using Profile::ScriptInput::PADToControllerAxis;
-
-      if (auto const controllerBtnMapping = PADToController.find(button);
-          controllerBtnMapping != PADToController.end()) {
+      const auto& scriptInput = Profile::ScriptInput::Get();
+      if (auto const controllerBtnMapping =
+              scriptInput.PADToController.find(button);
+          controllerBtnMapping != scriptInput.PADToController.end()) {
         static const auto& icons =
             Profile::ButtonPromptIcons::Get().ControllerButtonIcons;
         Input::ControllerButton controllerButton = controllerBtnMapping->second;
@@ -38,8 +37,9 @@ static const Sprite* GetControllerIcon(ButtonPromptIcon::KeyType key) {
         auto icon = icons.find(controllerButton);
         return icon != icons.end() ? &icon->second : nullptr;
       } else if (auto const controllerAxisMapping =
-                     PADToControllerAxis.find(button);
-                 controllerAxisMapping != PADToControllerAxis.end()) {
+                     scriptInput.PADToControllerAxis.find(button);
+                 controllerAxisMapping !=
+                 scriptInput.PADToControllerAxis.end()) {
         static const auto& icons =
             Profile::ButtonPromptIcons::Get().ControllerAxisIcons;
         Input::ControllerAxis controllerAxis =
@@ -65,9 +65,9 @@ static const Sprite* GetKeyboardIcon(ButtonPromptIcon::KeyType key) {
     }
 
     const Sprite* operator()(Vm::Interface::PADinput button) const {
-      using Profile::ScriptInput::PADToKBcustom;
-      auto mapping = PADToKBcustom.find(button);
-      if (mapping == PADToKBcustom.end()) return nullptr;
+      auto mapping = Profile::ScriptInput::Get().PADToKBcustom.find(button);
+      if (mapping == Profile::ScriptInput::Get().PADToKBcustom.end())
+        return nullptr;
 
       static const auto& icons =
           Profile::ButtonPromptIcons::Get().KeyboardKeyIcons;

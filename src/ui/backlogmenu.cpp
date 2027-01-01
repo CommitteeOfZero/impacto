@@ -29,7 +29,6 @@ namespace Impacto {
 namespace UI {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::ScriptInput;
 using namespace Impacto::Vm::Interface;
 
 using namespace Impacto::UI::Widgets;
