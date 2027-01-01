@@ -23,17 +23,17 @@ static Animation FadeAnimation;
 
 void Init() {
   Profile::LoadingDisplay::Configure();
-  FadeAnimation.DurationIn = Profile::LoadingDisplay::FadeInDuration;
-  FadeAnimation.DurationOut = Profile::LoadingDisplay::FadeOutDuration;
+  const auto& loadingDisplay = Profile::LoadingDisplay::Get();
+  FadeAnimation.DurationIn = loadingDisplay.FadeInDuration;
+  FadeAnimation.DurationOut = loadingDisplay.FadeOutDuration;
 
-  SaveLoadBg.emplace(Profile::LoadingDisplay::SaveLoadBgAnim.Instantiate());
+  SaveLoadBg.emplace(loadingDisplay.SaveLoadBgAnim.Instantiate());
   SaveLoadBg->LoopMode = AnimationLoopMode::Loop;
-  ResourceLoadBg.emplace(
-      Profile::LoadingDisplay::ResourceLoadBgAnim.Instantiate());
+  ResourceLoadBg.emplace(loadingDisplay.ResourceLoadBgAnim.Instantiate());
   ResourceLoadBg->LoopMode = AnimationLoopMode::Loop;
-  LoadingIcon.emplace(Profile::LoadingDisplay::LoadingIconAnim.Instantiate());
+  LoadingIcon.emplace(loadingDisplay.LoadingIconAnim.Instantiate());
   LoadingIcon->LoopMode = AnimationLoopMode::Loop;
-  LoadingText.emplace(Profile::LoadingDisplay::LoadingTextAnim.Instantiate());
+  LoadingText.emplace(loadingDisplay.LoadingTextAnim.Instantiate());
   LoadingText->LoopMode = AnimationLoopMode::Loop;
 }
 
@@ -80,16 +80,16 @@ void Render() {
 
   if (IsResourceLoad) {
     Renderer->DrawSprite(ResourceLoadBg->CurrentSprite(),
-                         Profile::LoadingDisplay::ResourceBgPos, col);
+                         Profile::LoadingDisplay::Get().ResourceBgPos, col);
   } else {
     Renderer->DrawSprite(SaveLoadBg->CurrentSprite(),
-                         Profile::LoadingDisplay::SaveBgPos, col);
+                         Profile::LoadingDisplay::Get().SaveBgPos, col);
   }
 
   Renderer->DrawSprite(LoadingIcon->CurrentSprite(),
-                       Profile::LoadingDisplay::IconPos, col);
+                       Profile::LoadingDisplay::Get().IconPos, col);
   Renderer->DrawSprite(LoadingText->CurrentSprite(),
-                       Profile::LoadingDisplay::TextPos, col);
+                       Profile::LoadingDisplay::Get().TextPos, col);
 }
 
 }  // namespace LoadingDisplay

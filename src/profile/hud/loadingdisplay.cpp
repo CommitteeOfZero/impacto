@@ -3,9 +3,8 @@
 
 namespace Impacto {
 namespace Profile {
-namespace LoadingDisplay {
 
-void Configure() {
+void LoadingDisplay::ConfigureImpl() {
   EnsurePushMemberOfType("LoadingDisplay", LUA_TTABLE);
 
   ResourceLoadBgAnim =
@@ -23,6 +22,5 @@ void Configure() {
   Pop();
 }
 
-}  // namespace LoadingDisplay
 }  // namespace Profile
 }  // namespace Impacto
