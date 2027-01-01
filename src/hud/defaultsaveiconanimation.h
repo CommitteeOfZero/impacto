@@ -13,7 +13,7 @@ class DefaultSaveIconAnimation {
   Sprite BackgroundSprite;
   glm::vec2 BackgroundOffset;
   float BackgroundMaxAlpha;
-  DefaultSaveIconAnimation(SpriteAnimationDef& foregroundAnimDef,
+  DefaultSaveIconAnimation(const SpriteAnimationDef& foregroundAnimDef,
                            Sprite backgroundSprite, glm::vec2 backgroundOffset,
                            float backgroundMaxAlpha, float fadeInDuration,
                            float fadeOutDuration);

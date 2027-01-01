@@ -792,7 +792,7 @@ void Render() {
           break;
         }
         case DrawComponentType::SaveIcon: {
-          if (Profile::SaveIcon::SaveIconMenuOverlay) {
+          if (Profile::SaveIcon::Get().SaveIconMenuOverlay) {
             SaveIconDisplay::Render();
           }
           break;

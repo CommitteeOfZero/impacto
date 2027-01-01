@@ -7,7 +7,6 @@
 
 namespace Impacto {
 namespace SaveIconDisplay {
-using namespace Impacto::Profile::SaveIcon;
 
 static glm::vec2 Position;
 
@@ -19,19 +18,23 @@ static Animation Timer;
 static bool IsTimed = false;
 
 void Init() {
-  Configure();
-  switch (SaveIconCurrentType) {
+  Profile::SaveIcon::Configure();
+  const auto& saveIcon = Profile::SaveIcon::Get();
+  switch (saveIcon.SaveIconCurrentType) {
     default:
-    case (SaveIconType::Default): {
+    case (Profile::SaveIcon::SaveIconType::Default): {
       IconAnimation.emplace(UI::DefaultSaveIconAnimation(
-          ForegroundAnimation, BackgroundSprite, BackgroundOffset,
-          BackgroundMaxAlpha, FadeInDuration, FadeOutDuration));
+          saveIcon.ForegroundAnimation, saveIcon.BackgroundSprite,
+          saveIcon.BackgroundOffset, saveIcon.BackgroundMaxAlpha,
+          saveIcon.FadeInDuration, saveIcon.FadeOutDuration));
       break;
     }
-    case (SaveIconType::CHLCC): {
+    case (Profile::SaveIcon::SaveIconType::CHLCC): {
       IconAnimation.emplace(UI::CHLCC::SaveIconAnimation(
-          ActiveAnimationDuration, FadeInDuration, FadeOutDuration,
-          std::span<Sprite, CHLCC_SAVE_ICON_SPRITES>(SaveIconSprites)));
+          saveIcon.ActiveAnimationDuration, saveIcon.FadeInDuration,
+          saveIcon.FadeOutDuration,
+          std::span<const Sprite, Profile::SaveIcon::CHLCC_SAVE_ICON_SPRITES>(
+              saveIcon.SaveIconSprites)));
       break;
     }
   }
@@ -42,7 +45,7 @@ void Hide() {
   IsTimed = false;
 }
 
-void Show() { ShowAt(DefaultPosition); }
+void Show() { ShowAt(Profile::SaveIcon::Get().DefaultPosition); }
 void ShowAt(glm::vec2 pos) {
   Position = pos;
   std::visit([](auto& anim) { anim.Show(); }, *IconAnimation);

@@ -7,7 +7,7 @@ namespace Impacto {
 namespace UI {
 
 DefaultSaveIconAnimation::DefaultSaveIconAnimation(
-    SpriteAnimationDef& foregroundAnimDef, Sprite backgroundSprite,
+    const SpriteAnimationDef& foregroundAnimDef, Sprite backgroundSprite,
     glm::vec2 backgroundOffset, float backgroundMaxAlpha, float fadeInDuration,
     float fadeOutDuration)
     : ForegroundAnimation(foregroundAnimDef.Instantiate()),
@@ -48,7 +48,7 @@ void DefaultSaveIconAnimation::Render(glm::vec2 position) {
   Renderer->DrawSprite(
       FadeAnimation.IsPlaying()
           ? ForegroundAnimation.Def.get()
-                .Frames[Profile::SaveIcon::FullyVisibleSpriteIndex]
+                .Frames[Profile::SaveIcon::Get().FullyVisibleSpriteIndex]
           : ForegroundAnimation.CurrentSprite(),
       position, col);
 }
