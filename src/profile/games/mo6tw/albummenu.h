@@ -1,62 +1,62 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace AlbumMenu {
+class AlbumMenu : public ProfileBase<AlbumMenu, ProfileId::MO6TW> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  static int constexpr CharacterButtonCount = 8;
+  static int constexpr CharacterPortraitCount = 5;
+  static int constexpr CharacterCount = 6;
+  static int constexpr EventCgCount = 104;
 
-int constexpr CharacterButtonCount = 8;
-int constexpr CharacterPortraitCount = 5;
-int constexpr CharacterCount = 6;
-int constexpr EventCgCount = 104;
+  Sprite BackgroundSprite;
 
-inline Sprite BackgroundSprite;
+  Sprite CharacterButtonSprites[CharacterButtonCount];
+  Sprite HighlightedCharacterButtonSprites[CharacterButtonCount];
+  glm::vec2 InitialButtonPosition{};
+  float ButtonOddX{};
+  float ButtonEvenX{};
+  glm::vec2 ButtonMargin{};
+  float HighlightAnimationDuration{};
+  int YunoButtonIdx{};
+  int SuzuButtonIdx{};
+  Sprite CharacterPortraits[CharacterPortraitCount];
+  Sprite OthersPortraitTopPart;
+  Sprite OthersPortraitBottomPart;
+  glm::vec2 PortraitPosition{};
+  glm::vec2 OthersPortraitPosition{};
+  int ThumbnailsPerRow{};
+  int ThumbnailsPerColumn{};
+  Sprite Thumbnails[EventCgCount];
+  int ThumbnailOffsets[CharacterCount]{};
+  Sprite LockedThumbnail;
+  Sprite ThumbnailBorder;
+  Sprite ThumbnailHighlightTopLeft;
+  Sprite ThumbnailHighlightTopRight;
+  Sprite ThumbnailHighlightBottomLeft;
+  Sprite ThumbnailHighlightBottomRight;
+  glm::vec2 ThumbnailGridFirstPosition{};
+  glm::vec2 ThumbnailGridMargin{};
+  RectF ThumbnailGridBounds;
+  float ArrowsAnimationDuration{};
+  Sprite ArrowUp;
+  glm::vec2 ArrowUpPosition{};
+  Sprite ArrowDown;
+  glm::vec2 ArrowDownPosition{};
+  glm::vec2 ThumbnailButtonBorderOffset{};
+  float ThumbnailButtonTextFontSize{};
+  int ThumbnailButtonTextColorIndex{};
+  glm::vec2 ThumbnailButtonTextOffset{};
 
-inline Sprite CharacterButtonSprites[CharacterButtonCount];
-inline Sprite HighlightedCharacterButtonSprites[CharacterButtonCount];
-inline glm::vec2 InitialButtonPosition;
-inline float ButtonOddX;
-inline float ButtonEvenX;
-inline glm::vec2 ButtonMargin;
-inline float HighlightAnimationDuration;
-inline int YunoButtonIdx;
-inline int SuzuButtonIdx;
-inline Sprite CharacterPortraits[CharacterPortraitCount];
-inline Sprite OthersPortraitTopPart;
-inline Sprite OthersPortraitBottomPart;
-inline glm::vec2 PortraitPosition;
-inline glm::vec2 OthersPortraitPosition;
-inline int ThumbnailsPerRow;
-inline int ThumbnailsPerColumn;
-inline Sprite Thumbnails[EventCgCount];
-inline int ThumbnailOffsets[CharacterCount];
-inline Sprite LockedThumbnail;
-inline Sprite ThumbnailBorder;
-inline Sprite ThumbnailHighlightTopLeft;
-inline Sprite ThumbnailHighlightTopRight;
-inline Sprite ThumbnailHighlightBottomLeft;
-inline Sprite ThumbnailHighlightBottomRight;
-inline glm::vec2 ThumbnailGridFirstPosition;
-inline glm::vec2 ThumbnailGridMargin;
-inline RectF ThumbnailGridBounds;
-inline float ArrowsAnimationDuration;
-inline Sprite ArrowUp;
-inline glm::vec2 ArrowUpPosition;
-inline Sprite ArrowDown;
-inline glm::vec2 ArrowDownPosition;
-inline glm::vec2 ThumbnailButtonBorderOffset;
-inline float ThumbnailButtonTextFontSize;
-inline int ThumbnailButtonTextColorIndex;
-inline glm::vec2 ThumbnailButtonTextOffset;
-
-inline float FadeInDuration;
-inline float FadeOutDuration;
-
-}  // namespace AlbumMenu
+  float FadeInDuration{};
+  float FadeOutDuration{};
+};
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

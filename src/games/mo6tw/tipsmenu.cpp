@@ -18,7 +18,6 @@ namespace Impacto {
 namespace UI {
 namespace MO6TW {
 
-using namespace Impacto::Profile::MO6TW::TipsMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::Vm::Interface;
@@ -41,15 +40,16 @@ TipsMenu::TipsMenu() : ItemsList(CDIR_HORIZONTAL), TipViewItems(this) {
   TipViewItems.VisibilityState = Shown;
 
   Name = new Label();
-  Name->Bounds = NameInitialBounds;
+  Name->Bounds = Profile::MO6TW::TipsMenu::Get().NameInitialBounds;
   TipViewItems.Add(Name);
 
   Pronunciation = new Label();
-  Pronunciation->Bounds = PronunciationInitialBounds;
+  Pronunciation->Bounds =
+      Profile::MO6TW::TipsMenu::Get().PronunciationInitialBounds;
   TipViewItems.Add(Pronunciation);
 
   Category = new Label();
-  Category->Bounds = CategoryInitialBounds;
+  Category->Bounds = Profile::MO6TW::TipsMenu::Get().CategoryInitialBounds;
   TipViewItems.Add(Category);
 
   TextPage.Glyphs.reserve(Profile::Dialogue::Get().MaxPageSize);
@@ -132,7 +132,9 @@ void TipsMenu::Render() {
       TipViewItems.Render();
       TextPage.Render(col.a, RendererOutlineMode::Full);
       if (ThumbnailSprite) {
-        Renderer->DrawSprite(*ThumbnailSprite, ThumbnailPosition, col);
+        Renderer->DrawSprite(*ThumbnailSprite,
+                             Profile::MO6TW::TipsMenu::Get().ThumbnailPosition,
+                             col);
       }
     }
   }
@@ -143,12 +145,13 @@ void TipsMenu::Init() {
   int currentPage = 0, currentCategoryId = -1;
 
   // String of characters by which tips are sorted, taken from _system script
-  auto [buffers, bufferId, sortStrAddr] =
-      Vm::ScriptGetTextTableStrAddress(SortStringTable, SortStringIndex);
+  const auto& tipsMenu = Profile::MO6TW::TipsMenu::Get();
+  auto [buffers, bufferId, sortStrAddr] = Vm::ScriptGetTextTableStrAddress(
+      tipsMenu.SortStringTable, tipsMenu.SortStringIndex);
   uint8_t* sortString = &buffers[bufferId][sortStrAddr];
   auto recordCount = TipsSystem::GetTipCount();
 
-  float currentY = TipListInitialY;
+  float currentY = tipsMenu.TipListInitialY;
 
   ItemsList.Clear();
   TipViewItems.Clear();
@@ -161,11 +164,11 @@ void TipsMenu::Init() {
     // categories per page, with each category being a character from
     // the sort string and containing all tips the names of which begin with
     // that character
-    auto page = record->CategoryLetterIndex / TipListCategoriesPerPage;
+    auto page = record->CategoryLetterIndex / tipsMenu.TipListCategoriesPerPage;
     if (page != currentPage) {
       if (currentPage == 0) pageItems->Show();
       currentPage = page;
-      currentY = TipListInitialY;
+      currentY = tipsMenu.TipListInitialY;
       ItemsList.Add(pageItems);
       pageItems = new Group(this);
     }
@@ -175,56 +178,63 @@ void TipsMenu::Init() {
     // name inside a predefined template
     if (record->CategoryLetterIndex != currentCategoryId) {
       currentCategoryId = record->CategoryLetterIndex;
-      CategoryString[1] = UnalignedRead<uint16_t>(
+      std::array<uint16_t, Profile::MO6TW::TipsMenu::MaxCategoryString>
+          categoryString;
+      std::copy(std::begin(tipsMenu.CategoryString),
+                std::end(tipsMenu.CategoryString), categoryString.begin());
+      categoryString[1] = UnalignedRead<uint16_t>(
           &sortString[currentCategoryId * sizeof(uint16_t)]);
 
       Label* categoryLabel = new Label();
       Vm::Sc3Stream categoryStrStream(
-          reinterpret_cast<uint8_t*>(CategoryString));
+          reinterpret_cast<uint8_t*>(categoryString.data()));
       categoryLabel->SetText(
-          categoryStrStream, {TipListEntryBounds.X, currentY},
-          TipListEntryFontSize, RendererOutlineMode::Full, 0);
+          categoryStrStream, {tipsMenu.TipListEntryBounds.X, currentY},
+          tipsMenu.TipListEntryFontSize, RendererOutlineMode::Full, 0);
       pageItems->Add(categoryLabel);
-      currentY += TipListYPadding;
+      currentY += tipsMenu.TipListYPadding;
     }
 
     // Actual tip entry button
-    TipListEntryBounds.Y = currentY;
+    RectF entryBounds = tipsMenu.TipListEntryBounds;
+    entryBounds.Y = currentY;
     TipsEntryButton* button =
-        new TipsEntryButton(record->Id, record, TipListEntryBounds,
+        new TipsEntryButton(record->Id, record, entryBounds,
                             Profile::BacklogMenu::Get().EntryHighlight);
     button->OnClickHandler = onClick;
 
     pageItems->Add(button, FDIR_DOWN);
-    currentY += TipListYPadding;
+    currentY += tipsMenu.TipListYPadding;
   }
 
   // Add last category
   ItemsList.Add(pageItems);
 
   // Number label
-  NumberText = new Label(Vm::ScriptGetTextTableStrAddress(NumberLabelStrTable,
-                                                          NumberLabelStrIndex),
-                         NumberLabelPosition, NumberLabelFontSize,
-                         RendererOutlineMode::Full, DefaultColorIndex);
+  NumberText =
+      new Label(Vm::ScriptGetTextTableStrAddress(tipsMenu.NumberLabelStrTable,
+                                                 tipsMenu.NumberLabelStrIndex),
+                tipsMenu.NumberLabelPosition, tipsMenu.NumberLabelFontSize,
+                RendererOutlineMode::Full, tipsMenu.DefaultColorIndex);
   TipViewItems.Add(NumberText);
   // Tip number
   Number = new Label();
-  Number->Bounds = NumberBounds;
+  Number->Bounds = tipsMenu.NumberBounds;
   TipViewItems.Add(Number);
   // Tip page separator
-  PageSeparator = new Label(
-      Vm::ScriptGetTextTableStrAddress(PageSeparatorTable, PageSeparatorIndex),
-      PageSeparatorPosition, PageSeparatorFontSize, RendererOutlineMode::Full,
-      DefaultColorIndex);
+  PageSeparator =
+      new Label(Vm::ScriptGetTextTableStrAddress(tipsMenu.PageSeparatorTable,
+                                                 tipsMenu.PageSeparatorIndex),
+                tipsMenu.PageSeparatorPosition, tipsMenu.PageSeparatorFontSize,
+                RendererOutlineMode::Full, tipsMenu.DefaultColorIndex);
   TipViewItems.Add(PageSeparator);
   // Current tip page
   CurrentPage = new Label();
-  CurrentPage->Bounds = CurrentPageBounds;
+  CurrentPage->Bounds = tipsMenu.CurrentPageBounds;
   TipViewItems.Add(CurrentPage);
   // Total tip pages
   TotalPages = new Label();
-  TotalPages->Bounds = TotalPagesBounds;
+  TotalPages->Bounds = tipsMenu.TotalPagesBounds;
   TipViewItems.Add(TotalPages);
 }
 
@@ -236,47 +246,53 @@ void TipsMenu::SwitchToTipId(int id) {
   auto [buffers, tipsScriptBufferId] = TipsSystem::GetTipsScriptBufferCtx();
 
   auto tipRecord = TipsSystem::GetTipRecord(id);
+  const auto& tipsMenu = Profile::MO6TW::TipsMenu::Get();
   Name->SetText(Vm::BufferOffsetContext{.Buffers = buffers,
                                         .BufferId = tipsScriptBufferId,
                                         .IpOffset = tipRecord->StringAdr[0]},
-                NameInitialBounds.GetPos(), NameFontSize,
-                RendererOutlineMode::Full, DefaultColorIndex);
+                tipsMenu.NameInitialBounds.GetPos(), tipsMenu.NameFontSize,
+                RendererOutlineMode::Full, tipsMenu.DefaultColorIndex);
   Pronunciation->SetText(
       Vm::BufferOffsetContext{.Buffers = buffers,
                               .BufferId = tipsScriptBufferId,
                               .IpOffset = tipRecord->StringAdr[1]},
-      PronunciationInitialBounds.GetPos(), PronunciationFontSize,
-      RendererOutlineMode::Full, DefaultColorIndex);
+      tipsMenu.PronunciationInitialBounds.GetPos(),
+      tipsMenu.PronunciationFontSize, RendererOutlineMode::Full,
+      tipsMenu.DefaultColorIndex);
 
   Vm::Sc3VmThread dummy;
   dummy.IpOffset = tipRecord->StringAdr[2];
   dummy.ScriptBufferId = tipsScriptBufferId;
   dummy.UseMSBBuffers = Profile::Vm::Get().UseMsbStrings;
-  float categoryWidth = TextGetPlainLineWidth(
-      &dummy, *Profile::Dialogue::Get().DialogueFont, CategoryFontSize);
-  Category->Bounds.X = CategoryEndX - categoryWidth;
+  float categoryWidth =
+      TextGetPlainLineWidth(&dummy, *Profile::Dialogue::Get().DialogueFont,
+                            tipsMenu.CategoryFontSize);
+  Category->Bounds.X = tipsMenu.CategoryEndX - categoryWidth;
   Category->SetText(
       Vm::BufferOffsetContext{.Buffers = buffers,
                               .BufferId = tipsScriptBufferId,
                               .IpOffset = tipRecord->StringAdr[2]},
-      {CategoryEndX - categoryWidth, CategoryInitialBounds.Y}, CategoryFontSize,
-      RendererOutlineMode::Full, DefaultColorIndex);
+      {tipsMenu.CategoryEndX - categoryWidth, tipsMenu.CategoryInitialBounds.Y},
+      tipsMenu.CategoryFontSize, RendererOutlineMode::Full,
+      tipsMenu.DefaultColorIndex);
   if (tipRecord->ThumbnailIndex != 0xFFFF)
-    ThumbnailSprite = &TipThumbnails[tipRecord->ThumbnailIndex];
+    ThumbnailSprite = &tipsMenu.TipThumbnails[tipRecord->ThumbnailIndex];
   else
-    ThumbnailSprite = &TipTextOnlyThumbnail;
+    ThumbnailSprite = &tipsMenu.TipTextOnlyThumbnail;
 
   Number->SetText(fmt::format("{:4d}", tipRecord->Id + 1),
-                  NumberBounds.GetPos(), NumberFontSize,
-                  RendererOutlineMode::Full, DefaultColorIndex);
+                  tipsMenu.NumberBounds.GetPos(), tipsMenu.NumberFontSize,
+                  RendererOutlineMode::Full, tipsMenu.DefaultColorIndex);
 
   CurrentPage->SetText(fmt::to_string(CurrentTipPage),
-                       CurrentPageBounds.GetPos(), PageSeparatorFontSize,
-                       RendererOutlineMode::Full, DefaultColorIndex);
+                       tipsMenu.CurrentPageBounds.GetPos(),
+                       tipsMenu.PageSeparatorFontSize,
+                       RendererOutlineMode::Full, tipsMenu.DefaultColorIndex);
 
   TotalPages->SetText(fmt::to_string(tipRecord->NumberOfContentStrings),
-                      TotalPagesBounds.GetPos(), PageSeparatorFontSize,
-                      RendererOutlineMode::Full, DefaultColorIndex);
+                      tipsMenu.TotalPagesBounds.GetPos(),
+                      tipsMenu.PageSeparatorFontSize, RendererOutlineMode::Full,
+                      tipsMenu.DefaultColorIndex);
 
   TextPage.Clear();
   dummy.IpOffset = tipRecord->StringAdr[3];
@@ -310,9 +326,12 @@ void TipsMenu::AdvanceTipPage(TipAdvanceMode mode) {
   dummy.ScriptBufferId = TipsSystem::GetTipsScriptBufferCtx().BufferId;
   dummy.IpOffset = currentRecord->StringAdr[2 + CurrentTipPage];
   TextPage.AddString(&dummy);
-  CurrentPage->SetText(fmt::to_string(CurrentTipPage),
-                       CurrentPageBounds.GetPos(), PageSeparatorFontSize,
-                       RendererOutlineMode::Full, DefaultColorIndex);
+  CurrentPage->SetText(
+      fmt::to_string(CurrentTipPage),
+      Profile::MO6TW::TipsMenu::Get().CurrentPageBounds.GetPos(),
+      Profile::MO6TW::TipsMenu::Get().PageSeparatorFontSize,
+      RendererOutlineMode::Full,
+      Profile::MO6TW::TipsMenu::Get().DefaultColorIndex);
 }
 
 }  // namespace MO6TW

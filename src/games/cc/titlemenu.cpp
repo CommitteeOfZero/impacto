@@ -25,7 +25,6 @@ namespace Impacto {
 namespace UI {
 namespace CC {
 
-using namespace Impacto::Profile::CC::TitleMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::Vm::Interface;
@@ -69,94 +68,117 @@ TitleMenu::TitleMenu() {
 
   // NewGame menu button
   const auto& titleMenu = Profile::TitleMenu::Get();
+  const auto& titleMenuProfile = Profile::CC::TitleMenu::Get();
   NewGame = new TitleButton(
       0, titleMenu.MenuEntriesSprites[0], titleMenu.MenuEntriesHSprites[0],
-      ItemHighlightSprite,
-      glm::vec2(((ItemHighlightOffsetX)-1.0f) + ItemHighlightOffsetX,
-                (ItemYBase + (0 * ItemPadding))));
+      titleMenuProfile.ItemHighlightSprite,
+      glm::vec2(
+          ((titleMenuProfile.ItemHighlightOffsetX) - 1.0f) +
+              titleMenuProfile.ItemHighlightOffsetX,
+          (titleMenuProfile.ItemYBase + (0 * titleMenuProfile.ItemPadding))));
   NewGame->OnClickHandler = onClick;
   MainItems->Add(NewGame, FDIR_DOWN);
 
   // Continue menu button
-  Continue =
-      new TitleButton(1, titleMenu.MenuEntriesSprites[1],
-                      titleMenu.MenuEntriesHSprites[1], ItemHighlightSprite,
-                      glm::vec2(((ItemHighlightOffsetX)) + ItemHighlightOffsetX,
-                                (ItemYBase + (1 * ItemPadding))));
+  Continue = new TitleButton(
+      1, titleMenu.MenuEntriesSprites[1], titleMenu.MenuEntriesHSprites[1],
+      titleMenuProfile.ItemHighlightSprite,
+      glm::vec2(
+          ((titleMenuProfile.ItemHighlightOffsetX)) +
+              titleMenuProfile.ItemHighlightOffsetX,
+          (titleMenuProfile.ItemYBase + (1 * titleMenuProfile.ItemPadding))));
   Continue->OnClickHandler = continueOnClick;
   MainItems->Add(Continue, FDIR_DOWN);
 
   // Extra menu button
-  Extra =
-      new TitleButton(2, titleMenu.MenuEntriesSprites[2],
-                      titleMenu.MenuEntriesHSprites[2], ItemHighlightSprite,
-                      glm::vec2(((ItemHighlightOffsetX)) + ItemHighlightOffsetX,
-                                (ItemYBase + (2 * ItemPadding))));
+  Extra = new TitleButton(
+      2, titleMenu.MenuEntriesSprites[2], titleMenu.MenuEntriesHSprites[2],
+      titleMenuProfile.ItemHighlightSprite,
+      glm::vec2(
+          ((titleMenuProfile.ItemHighlightOffsetX)) +
+              titleMenuProfile.ItemHighlightOffsetX,
+          (titleMenuProfile.ItemYBase + (2 * titleMenuProfile.ItemPadding))));
   Extra->OnClickHandler = extraOnClick;
   MainItems->Add(Extra, FDIR_DOWN);
 
   // Config menu button
-  Config =
-      new TitleButton(20, titleMenu.MenuEntriesSprites[3],
-                      titleMenu.MenuEntriesHSprites[3], ItemHighlightSprite,
-                      glm::vec2(((ItemHighlightOffsetX)) + ItemHighlightOffsetX,
-                                (ItemYBase + (3 * ItemPadding))));
+  Config = new TitleButton(
+      20, titleMenu.MenuEntriesSprites[3], titleMenu.MenuEntriesHSprites[3],
+      titleMenuProfile.ItemHighlightSprite,
+      glm::vec2(
+          ((titleMenuProfile.ItemHighlightOffsetX)) +
+              titleMenuProfile.ItemHighlightOffsetX,
+          (titleMenuProfile.ItemYBase + (3 * titleMenuProfile.ItemPadding))));
   Config->OnClickHandler = onClick;
   MainItems->Add(Config, FDIR_DOWN);
 
   // Help menu button
-  Help =
-      new TitleButton(40, titleMenu.MenuEntriesSprites[4],
-                      titleMenu.MenuEntriesHSprites[4], ItemHighlightSprite,
-                      glm::vec2(((ItemHighlightOffsetX)) + ItemHighlightOffsetX,
-                                (ItemYBase + (4 * ItemPadding))));
+  Help = new TitleButton(
+      40, titleMenu.MenuEntriesSprites[4], titleMenu.MenuEntriesHSprites[4],
+      titleMenuProfile.ItemHighlightSprite,
+      glm::vec2(
+          ((titleMenuProfile.ItemHighlightOffsetX)) +
+              titleMenuProfile.ItemHighlightOffsetX,
+          (titleMenuProfile.ItemYBase + (4 * titleMenuProfile.ItemPadding))));
   Help->OnClickHandler = onClick;
   MainItems->Add(Help, FDIR_DOWN);
 
   // Load secondary Continue menu button
-  Load = new TitleButton(10, LoadSprite, LoadHighlightSprite, nullSprite,
-                         glm::vec2(((SecondaryFirstItemHighlightOffsetX)) +
-                                       SecondaryFirstItemHighlightOffsetX,
-                                   (ItemYBase + (2 * ItemPadding))));
+  Load = new TitleButton(
+      10, titleMenuProfile.LoadSprite, titleMenuProfile.LoadHighlightSprite,
+      nullSprite,
+      glm::vec2(
+          ((titleMenuProfile.SecondaryFirstItemHighlightOffsetX)) +
+              titleMenuProfile.SecondaryFirstItemHighlightOffsetX,
+          (titleMenuProfile.ItemYBase + (2 * titleMenuProfile.ItemPadding))));
   Load->OnClickHandler = onClick;
   Load->IsSubButton = true;
   ContinueItems->Add(Load, FDIR_RIGHT);
 
   // QuickLoad secondary Continue menu button
-  QuickLoad =
-      new TitleButton(11, QuickLoadSprite, QuickLoadHighlightSprite, nullSprite,
-                      glm::vec2(((SecondarySecondItemHighlightOffsetX)) +
-                                    SecondarySecondItemHighlightOffsetX,
-                                (ItemYBase + (2 * ItemPadding))));
+  QuickLoad = new TitleButton(
+      11, titleMenuProfile.QuickLoadSprite,
+      titleMenuProfile.QuickLoadHighlightSprite, nullSprite,
+      glm::vec2(
+          ((titleMenuProfile.SecondarySecondItemHighlightOffsetX)) +
+              titleMenuProfile.SecondarySecondItemHighlightOffsetX,
+          (titleMenuProfile.ItemYBase + (2 * titleMenuProfile.ItemPadding))));
   QuickLoad->OnClickHandler = onClick;
   QuickLoad->IsSubButton = true;
   ContinueItems->Add(QuickLoad, FDIR_RIGHT);
 
   // Tips secondary Extra menu button
-  Tips = new TitleButton(30, TipsSprite, TipsHighlightSprite, nullSprite,
-                         glm::vec2(((SecondaryFirstItemHighlightOffsetX)) +
-                                       SecondaryFirstItemHighlightOffsetX,
-                                   (ItemYBase + (3 * ItemPadding))));
+  Tips = new TitleButton(
+      30, titleMenuProfile.TipsSprite, titleMenuProfile.TipsHighlightSprite,
+      nullSprite,
+      glm::vec2(
+          ((titleMenuProfile.SecondaryFirstItemHighlightOffsetX)) +
+              titleMenuProfile.SecondaryFirstItemHighlightOffsetX,
+          (titleMenuProfile.ItemYBase + (3 * titleMenuProfile.ItemPadding))));
   Tips->OnClickHandler = onClick;
   Tips->IsSubButton = true;
   ExtraItems->Add(Tips, FDIR_RIGHT);
 
   // Library secondary Extra menu button
-  Library =
-      new TitleButton(31, LibrarySprite, LibraryHighlightSprite, nullSprite,
-                      glm::vec2(((SecondarySecondItemHighlightOffsetX)) +
-                                    SecondarySecondItemHighlightOffsetX,
-                                (ItemYBase + (3 * ItemPadding))));
+  Library = new TitleButton(
+      31, titleMenuProfile.LibrarySprite,
+      titleMenuProfile.LibraryHighlightSprite, nullSprite,
+      glm::vec2(
+          ((titleMenuProfile.SecondarySecondItemHighlightOffsetX)) +
+              titleMenuProfile.SecondarySecondItemHighlightOffsetX,
+          (titleMenuProfile.ItemYBase + (3 * titleMenuProfile.ItemPadding))));
   Library->OnClickHandler = onClick;
   Library->IsSubButton = true;
   ExtraItems->Add(Library, FDIR_RIGHT);
 
   // EndingList secondary Extra menu button
   EndingList = new TitleButton(
-      32, EndingListSprite, EndingListHighlightSprite, nullSprite,
-      glm::vec2(((SecondaryThirdItemHighlightOffsetX)) +
-                    SecondaryThirdItemHighlightOffsetX,
-                (ItemYBase + (3 * ItemPadding))));
+      32, titleMenuProfile.EndingListSprite,
+      titleMenuProfile.EndingListHighlightSprite, nullSprite,
+      glm::vec2(
+          ((titleMenuProfile.SecondaryThirdItemHighlightOffsetX)) +
+              titleMenuProfile.SecondaryThirdItemHighlightOffsetX,
+          (titleMenuProfile.ItemYBase + (3 * titleMenuProfile.ItemPadding))));
   EndingList->OnClickHandler = onClick;
   EndingList->IsSubButton = true;
   ExtraItems->Add(EndingList, FDIR_RIGHT);
@@ -233,8 +255,10 @@ void TitleMenu::Update(float dt) {
             Profile::TitleMenu::Get().PressToStartAnimDurationOut;
       } break;
       case StartTransition: {
-        PressToStartAnimation.DurationIn = PressToStartAnimFastDurationIn;
-        PressToStartAnimation.DurationOut = PressToStartAnimFastDurationOut;
+        PressToStartAnimation.DurationIn =
+            Profile::CC::TitleMenu::Get().PressToStartAnimFastDurationIn;
+        PressToStartAnimation.DurationOut =
+            Profile::CC::TitleMenu::Get().PressToStartAnimFastDurationOut;
       } break;
       case Main: {
         MainItems->Update(dt);
@@ -257,15 +281,16 @@ void TitleMenu::Update(float dt) {
 
 void TitleMenu::Render() {
   if (State != Hidden && GetFlag(SF_TITLEMODE)) {
+    const auto& titleMenu = Profile::CC::TitleMenu::Get();
     switch (ScrWork[SW_TITLEMODE]) {
       using enum TitleMenuMode::PS4::Mode;
       case PressToStart: {
         DrawMainBackground(true);
         DrawStartButton();
-        Renderer->DrawSprite(OverlaySprite,
+        Renderer->DrawSprite(titleMenu.OverlaySprite,
                              RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
                                    Profile::Game::Get().DesignHeight));
-        DrawSmoke(SmokeOpacityNormal);
+        DrawSmoke(titleMenu.SmokeOpacityNormal);
         Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
                                  Profile::Game::Get().DesignHeight),
                            glm::vec4(1.0f, 1.0f, 1.0f,
@@ -274,39 +299,47 @@ void TitleMenu::Render() {
       case StartTransition: {
         DrawMainBackground(true);
         DrawStartButton();
-        Renderer->DrawSprite(OverlaySprite,
+        Renderer->DrawSprite(titleMenu.OverlaySprite,
                              RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
                                    Profile::Game::Get().DesignHeight));
-        DrawSmoke(SmokeOpacityNormal);
+        DrawSmoke(titleMenu.SmokeOpacityNormal);
       } break;
       case Main: {
-        float backgroundBoundsY = BackgroundBoundsYNormal,
-              fenceBoundsY = FenceBoundsYNormal;
+        float backgroundBoundsY = titleMenu.BackgroundBoundsYNormal,
+              fenceBoundsY = titleMenu.FenceBoundsYNormal;
         if (GetFlag(SF_CLR_TRUE_CC)) {
-          backgroundBoundsY = BackgroundBoundsYTrue;
-          fenceBoundsY = FenceBoundsYTrue;
+          backgroundBoundsY = titleMenu.BackgroundBoundsYTrue;
+          fenceBoundsY = titleMenu.FenceBoundsYTrue;
         }
-        BackgroundSprite.Bounds = RectF(
-            BackgroundBoundsX -
-                (BackgroundBoundsX * MoveLeftAnimation.Progress),
-            backgroundBoundsY, BackgroundBoundsWidth, BackgroundBoundsHeight);
-        FenceSprite.Bounds =
-            RectF(FenceBoundsX - (FenceBoundsX * MoveLeftAnimation.Progress),
-                  fenceBoundsY, FenceBoundsWidth, FenceBoundsHeight);
-        Renderer->DrawSprite(BackgroundSprite,
-                             glm::vec2(BackgroundX, BackgroundY));
-        Renderer->DrawSprite(FenceSprite, glm::vec2(FenceX, FenceY));
+        Sprite backgroundSprite = titleMenu.BackgroundSprite;
+        backgroundSprite.Bounds = RectF(
+            titleMenu.BackgroundBoundsX -
+                (titleMenu.BackgroundBoundsX * MoveLeftAnimation.Progress),
+            backgroundBoundsY, titleMenu.BackgroundBoundsWidth,
+            titleMenu.BackgroundBoundsHeight);
+        Sprite fenceSprite = titleMenu.FenceSprite;
+        fenceSprite.Bounds =
+            RectF(titleMenu.FenceBoundsX -
+                      (titleMenu.FenceBoundsX * MoveLeftAnimation.Progress),
+                  fenceBoundsY, titleMenu.FenceBoundsWidth,
+                  titleMenu.FenceBoundsHeight);
         Renderer->DrawSprite(
-            CopyrightSprite,
-            glm::vec2(CopyrightX +
-                          (CopyrightXMoveOffset * MoveLeftAnimation.Progress),
-                      CopyrightY));
-        Renderer->DrawSprite(OverlaySprite,
+            backgroundSprite,
+            glm::vec2(titleMenu.BackgroundX, titleMenu.BackgroundY));
+        Renderer->DrawSprite(fenceSprite,
+                             glm::vec2(titleMenu.FenceX, titleMenu.FenceY));
+        Renderer->DrawSprite(
+            titleMenu.CopyrightSprite,
+            glm::vec2(titleMenu.CopyrightX + (titleMenu.CopyrightXMoveOffset *
+                                              MoveLeftAnimation.Progress),
+                      titleMenu.CopyrightY));
+        Renderer->DrawSprite(titleMenu.OverlaySprite,
                              RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
                                    Profile::Game::Get().DesignHeight));
-        Renderer->DrawSprite(MenuSprite, glm::vec2(MenuX, MenuY));
+        Renderer->DrawSprite(titleMenu.MenuSprite,
+                             glm::vec2(titleMenu.MenuX, titleMenu.MenuY));
         if (!GetFlag(SF_CLR_TRUE_CC)) {
-          DrawSmoke(SmokeOpacityNormal);
+          DrawSmoke(titleMenu.SmokeOpacityNormal);
         }
         MainItems->Render();
         ContinueItems->Render();
@@ -316,7 +349,7 @@ void TitleMenu::Render() {
       } break;
       case InitialFade: {
         DrawMainBackground(ScrWork[SW_TITLEDISPCT] / 32.0f);
-        Renderer->DrawSprite(OverlaySprite,
+        Renderer->DrawSprite(titleMenu.OverlaySprite,
                              RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
                                    Profile::Game::Get().DesignHeight));
         DrawSmoke(ScrWork[SW_TITLEDISPCT] / 128.0f);
@@ -328,10 +361,15 @@ void TitleMenu::Render() {
 void TitleMenu::DrawMainBackground(float opacity) {
   glm::vec4 col = glm::vec4(1.0f);
   col.a = opacity;
-  Renderer->DrawSprite(BackgroundSprite, glm::vec2(BackgroundX, BackgroundY),
+  const auto& titleMenu = Profile::CC::TitleMenu::Get();
+  Renderer->DrawSprite(titleMenu.BackgroundSprite,
+                       glm::vec2(titleMenu.BackgroundX, titleMenu.BackgroundY),
                        col);
-  Renderer->DrawSprite(FenceSprite, glm::vec2(FenceX, FenceY), col);
-  Renderer->DrawSprite(CopyrightSprite, glm::vec2(CopyrightX, CopyrightY), col);
+  Renderer->DrawSprite(titleMenu.FenceSprite,
+                       glm::vec2(titleMenu.FenceX, titleMenu.FenceY), col);
+  Renderer->DrawSprite(titleMenu.CopyrightSprite,
+                       glm::vec2(titleMenu.CopyrightX, titleMenu.CopyrightY),
+                       col);
 }
 
 void TitleMenu::DrawStartButton() {
@@ -344,24 +382,29 @@ void TitleMenu::DrawStartButton() {
 void TitleMenu::DrawSmoke(float opacity) {
   glm::vec4 col = glm::vec4(1.0f);
   col.a = opacity;
-  SmokeSprite.Bounds = RectF(
-      SmokeBoundsWidth - (SmokeAnimationBoundsXMax * SmokeAnimation.Progress) +
-          SmokeAnimationBoundsXOffset,
-      SmokeBoundsY,
-      SmokeBoundsWidth -
-          (SmokeAnimationBoundsXMax * (1.0f - SmokeAnimation.Progress)),
-      SmokeBoundsHeight);
-  Renderer->DrawSprite(SmokeSprite, glm::vec2(SmokeX, SmokeY), col);
-  SmokeSprite.Bounds = RectF(
-      SmokeBoundsX, SmokeBoundsY,
-      SmokeBoundsWidth - (SmokeAnimationBoundsXMax * SmokeAnimation.Progress),
-      SmokeBoundsHeight);
-  Renderer->DrawSprite(
-      SmokeSprite,
-      glm::vec2(SmokeBoundsWidth - (SmokeAnimationBoundsXMax *
-                                    (1.0f - SmokeAnimation.Progress)),
-                SmokeY),
-      col);
+  const auto& titleMenu = Profile::CC::TitleMenu::Get();
+  Sprite smokeSprite = titleMenu.SmokeSprite;
+  smokeSprite.Bounds =
+      RectF(titleMenu.SmokeBoundsWidth -
+                (titleMenu.SmokeAnimationBoundsXMax * SmokeAnimation.Progress) +
+                titleMenu.SmokeAnimationBoundsXOffset,
+            titleMenu.SmokeBoundsY,
+            titleMenu.SmokeBoundsWidth - (titleMenu.SmokeAnimationBoundsXMax *
+                                          (1.0f - SmokeAnimation.Progress)),
+            titleMenu.SmokeBoundsHeight);
+  Renderer->DrawSprite(smokeSprite,
+                       glm::vec2(titleMenu.SmokeX, titleMenu.SmokeY), col);
+  smokeSprite.Bounds =
+      RectF(titleMenu.SmokeBoundsX, titleMenu.SmokeBoundsY,
+            titleMenu.SmokeBoundsWidth -
+                (titleMenu.SmokeAnimationBoundsXMax * SmokeAnimation.Progress),
+            titleMenu.SmokeBoundsHeight);
+  Renderer->DrawSprite(smokeSprite,
+                       glm::vec2(titleMenu.SmokeBoundsWidth -
+                                     (titleMenu.SmokeAnimationBoundsXMax *
+                                      (1.0f - SmokeAnimation.Progress)),
+                                 titleMenu.SmokeY),
+                       col);
 }
 
 }  // namespace CC

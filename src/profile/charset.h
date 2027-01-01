@@ -2,15 +2,15 @@
 
 #include "../impacto.h"
 #include <ankerl/unordered_dense.h>
+#include "profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace Charset {
+class Charset : public ProfileBase<Charset> {
+ public:
+  ankerl::unordered_dense::map<uint32_t, uint16_t> CharacterToSc3;
 
-inline ankerl::unordered_dense::map<uint32_t, uint16_t> CharacterToSc3;
-
-void Load();
-
-}  // namespace Charset
+  void ConfigureImpl();
+};
 }  // namespace Profile
 }  // namespace Impacto

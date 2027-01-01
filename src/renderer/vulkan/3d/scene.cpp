@@ -24,8 +24,8 @@ void Scene3D::Init() {
 
   Profile::Scene3D::Configure();
 
-  Renderables = new IRenderable3D*[Profile::Scene3D::MaxRenderables];
-  for (int i = 0; i < Profile::Scene3D::MaxRenderables; i++) {
+  Renderables = new IRenderable3D*[Profile::Scene3D::Get().MaxRenderables];
+  for (int i = 0; i < Profile::Scene3D::Get().MaxRenderables; i++) {
     Renderables[i] = new Renderable3D();
   }
 
@@ -50,7 +50,7 @@ void Scene3D::Shutdown() {
 }
 
 void Scene3D::Update(float dt) {
-  for (int i = 0; i < Profile::Scene3D::MaxRenderables; i++) {
+  for (int i = 0; i < Profile::Scene3D::Get().MaxRenderables; i++) {
     if (Renderables[i]->Status == LoadStatus::Loaded) {
       Renderables[i]->Update(dt);
     }
@@ -63,14 +63,14 @@ void Scene3D::Render() {
 
   Renderable3D::BeginFrame(this, &MainCamera);
 
-  for (int i = 0; i < Profile::Scene3D::MaxRenderables; i++) {
+  for (int i = 0; i < Profile::Scene3D::Get().MaxRenderables; i++) {
     if (Renderables[i]->Status == LoadStatus::Loaded &&
         Renderables[i]->StaticModel->Type == ModelType_Background) {
       Renderables[i]->Render();
     }
   }
 
-  for (int i = 0; i < Profile::Scene3D::MaxRenderables; i++) {
+  for (int i = 0; i < Profile::Scene3D::Get().MaxRenderables; i++) {
     if (Renderables[i]->Status == LoadStatus::Loaded &&
         Renderables[i]->StaticModel->Type == ModelType_Character) {
       Renderables[i]->Render();

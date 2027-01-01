@@ -6,9 +6,8 @@
 
 namespace Impacto {
 namespace Profile {
-namespace Charset {
 
-void Load() {
+void Charset::ConfigureImpl() {
   EnsurePushMemberOfType("Charset", LUA_TTABLE);
 
   if (TryPushMember("Flags")) {
@@ -48,6 +47,5 @@ void Load() {
   Pop();
 }
 
-}  // namespace Charset
 }  // namespace Profile
 }  // namespace Impacto

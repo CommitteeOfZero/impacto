@@ -2,93 +2,93 @@
 
 #include "../../../spritesheet.h"
 #include "../../../ui/buttonprompt.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace OptionsMenu {
+class OptionsMenu : public ProfileBase<OptionsMenu, ProfileId::CHLCC> {
+ public:
+  uint32_t BackgroundColor{};
 
-inline uint32_t BackgroundColor;
+  Sprite CircleSprite;
 
-inline Sprite CircleSprite;
+  float ShowPageAnimationStartTime{};
+  float ShowPageAnimationDuration{};
 
-inline float ShowPageAnimationStartTime;
-inline float ShowPageAnimationDuration;
+  glm::vec2 MenuTitleTextRightPosition{};
+  float MenuTitleTextAngle{};
+  Sprite MenuTitleText;
 
-inline glm::vec2 MenuTitleTextRightPosition;
-inline float MenuTitleTextAngle;
-inline Sprite MenuTitleText;
+  float PageRotationAngle{};
+  float PageTransitionDuration{};
 
-inline float PageRotationAngle;
-inline float PageTransitionDuration;
+  UI::ButtonPrompt ButtonPromptSprite;
+  glm::vec2 ButtonPromptPosition{};
 
-inline UI::ButtonPrompt ButtonPromptSprite;
-inline glm::vec2 ButtonPromptPosition;
+  Sprite SelectedSprite;
+  float SelectedSlideDuration{};
+  Sprite SelectedLabelSprite;
+  glm::vec2 SelectedLabelOffset{};
+  Sprite SelectedDotSprite;
+  glm::vec2 SelectedDotOffset{};
+  glm::vec2 SelectedDotVoicesOffset{};
+  Sprite VoiceMutedSprite;
+  glm::vec2 VoiceMutedOffset{};
 
-inline Sprite SelectedSprite;
-inline float SelectedSlideDuration;
-inline Sprite SelectedLabelSprite;
-inline glm::vec2 SelectedLabelOffset;
-inline Sprite SelectedDotSprite;
-inline glm::vec2 SelectedDotOffset;
-inline glm::vec2 SelectedDotVoicesOffset;
-inline Sprite VoiceMutedSprite;
-inline glm::vec2 VoiceMutedOffset;
+  float SelectedLabelBaseSpeed{};
+  float SelectedLabelModalDistancePerEntry{};
 
-inline float SelectedLabelBaseSpeed;
-inline float SelectedLabelModalDistancePerEntry;
+  Sprite BasicSettingsSprite;
+  glm::vec2 BasicSettingsPos{};
+  Sprite TextSettingsSprite;
+  glm::vec2 TextSettingsPos{};
+  Sprite SoundSettingsSprite;
+  glm::vec2 SoundSettingsPos{};
+  Sprite VoiceSettingsSprite;
+  glm::vec2 VoiceSettingsPos{};
 
-inline Sprite BasicSettingsSprite;
-inline glm::vec2 BasicSettingsPos;
-inline Sprite TextSettingsSprite;
-inline glm::vec2 TextSettingsPos;
-inline Sprite SoundSettingsSprite;
-inline glm::vec2 SoundSettingsPos;
-inline Sprite VoiceSettingsSprite;
-inline glm::vec2 VoiceSettingsPos;
+  Sprite SliderBarBaseSprite;
+  Sprite SliderBarFillSprite;
+  float SliderBarFadeDuration{};
+  glm::vec2 SliderBarTopRightOffset{};
+  glm::vec2 SliderBarFillOffset{};
 
-inline Sprite SliderBarBaseSprite;
-inline Sprite SliderBarFillSprite;
-inline float SliderBarFadeDuration;
-inline glm::vec2 SliderBarTopRightOffset;
-inline glm::vec2 SliderBarFillOffset;
+  Sprite SettingInstantSprite;
+  Sprite SettingFastSprite;
+  Sprite SettingNormalSprite;
+  Sprite SettingSlowSprite;
+  Sprite SettingShortSprite;
+  Sprite SettingLongSprite;
+  Sprite SettingDoSprite;
+  Sprite SettingDontSprite;
+  Sprite SettingYesSprite;
+  Sprite SettingNoSprite;
+  Sprite SettingReadSprite;
+  Sprite SettingAllSprite;
+  Sprite SettingOnTriggerSprite;
+  Sprite SettingOnSceneSprite;
+  Sprite SettingOnTriggerAndSceneSprite;
+  Sprite SettingTypeASprite;
+  Sprite SettingTypeBSprite;
+  glm::vec2 SettingButtonTopRightOffset{};
 
-inline Sprite SettingInstantSprite;
-inline Sprite SettingFastSprite;
-inline Sprite SettingNormalSprite;
-inline Sprite SettingSlowSprite;
-inline Sprite SettingShortSprite;
-inline Sprite SettingLongSprite;
-inline Sprite SettingDoSprite;
-inline Sprite SettingDontSprite;
-inline Sprite SettingYesSprite;
-inline Sprite SettingNoSprite;
-inline Sprite SettingReadSprite;
-inline Sprite SettingAllSprite;
-inline Sprite SettingOnTriggerSprite;
-inline Sprite SettingOnSceneSprite;
-inline Sprite SettingOnTriggerAndSceneSprite;
-inline Sprite SettingTypeASprite;
-inline Sprite SettingTypeBSprite;
-inline glm::vec2 SettingButtonTopRightOffset;
+  std::array<glm::vec2, 8> TextPageEntryPositions{};
+  std::array<glm::vec2, 6> SoundPageEntryPositions{};
+  std::array<glm::vec2, 11> VoicePageEntryPositions{};
 
-inline std::array<glm::vec2, 8> TextPageEntryPositions;
-inline std::array<glm::vec2, 6> SoundPageEntryPositions;
-inline std::array<glm::vec2, 11> VoicePageEntryPositions;
+  std::array<bool, 2> TriggerStopSkipValues{};
+  std::array<bool, 2> ShowTipsNotificationValues{};
+  std::array<uint8_t, 4> AutoQuickSaveValues{};
+  std::array<uint8_t, 2> ControllerTypeValues{};
+  std::array<float, 4> TextSpeedValues{};
+  std::array<float, 3> AutoSpeedValues{};
+  std::array<bool, 2> SkipReadValues{};
+  std::array<bool, 2> SyncVoiceValues{};
+  std::array<bool, 2> SkipVoiceValues{};
 
-inline std::array<bool, 2> TriggerStopSkipValues;
-inline std::array<bool, 2> ShowTipsNotificationValues;
-inline std::array<uint8_t, 4> AutoQuickSaveValues;
-inline std::array<uint8_t, 2> ControllerTypeValues;
-inline std::array<float, 4> TextSpeedValues;
-inline std::array<float, 3> AutoSpeedValues;
-inline std::array<bool, 2> SkipReadValues;
-inline std::array<bool, 2> SyncVoiceValues;
-inline std::array<bool, 2> SkipVoiceValues;
-
-void Configure();
-
-}  // namespace OptionsMenu
+  void ConfigureImpl();
+};
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

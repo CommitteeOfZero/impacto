@@ -8,9 +8,8 @@
 namespace Impacto {
 namespace Profile {
 namespace Darling {
-namespace SysMesBox {
 
-void Configure() {
+void SysMesBox::ConfigureImpl() {
   SelectionHighlight = EnsureGetMember<Sprite>("SelectionHighlight");
 
   BoxPartLeft = EnsureGetMember<Sprite>("BoxPartLeft");
@@ -38,7 +37,6 @@ void Configure() {
   };
 }
 
-}  // namespace SysMesBox
 }  // namespace Darling
 }  // namespace Profile
 }  // namespace Impacto

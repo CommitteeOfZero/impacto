@@ -3,9 +3,8 @@
 
 namespace Impacto {
 namespace Profile {
-namespace SaveIcon {
 
-void Configure() {
+void SaveIcon::ConfigureImpl() {
   EnsurePushMemberOfType("SaveIcon", LUA_TTABLE);
 
   SaveIconCurrentType = TryGetMember<SaveIconType>("SaveIconCurrentType")
@@ -42,6 +41,5 @@ void Configure() {
   Pop();
 }
 
-}  // namespace SaveIcon
 }  // namespace Profile
 }  // namespace Impacto

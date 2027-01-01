@@ -12,9 +12,8 @@
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace TipsMenu {
 
-void Configure() {
+void TipsMenu::ConfigureImpl() {
   GetMemberArray<Sprite>(std::span(TipThumbnails, 37), "Thumbnails");
   TipTextOnlyThumbnail = EnsureGetMember<Sprite>("TextOnlyThumbnail");
   ThumbnailPosition = EnsureGetMember<glm::vec2>("ThumbnailPosition");
@@ -65,7 +64,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::TipsMenuPtr);
 }
 
-}  // namespace TipsMenu
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

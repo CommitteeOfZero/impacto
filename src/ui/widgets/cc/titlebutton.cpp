@@ -8,18 +8,18 @@ namespace UI {
 namespace Widgets {
 namespace CC {
 
-using namespace Impacto::Profile::CC::TitleMenu;
-
 void TitleButton::Render() {
   if (HasFocus) {
     if (!IsSubButton) {  // Main buttons
+      const auto& titleMenu = Profile::CC::TitleMenu::Get();
       Renderer->DrawSprite(HighlightSprite,
-                           glm::vec2(Bounds.X - ItemHighlightOffsetX,
-                                     Bounds.Y - ItemHighlightOffsetY),
+                           glm::vec2(Bounds.X - titleMenu.ItemHighlightOffsetX,
+                                     Bounds.Y - titleMenu.ItemHighlightOffsetY),
                            Tint);
       Renderer->DrawSprite(
-          ItemHighlightPointerSprite,
-          glm::vec2(Bounds.X - ItemHighlightPointerY, Bounds.Y), Tint);
+          titleMenu.ItemHighlightPointerSprite,
+          glm::vec2(Bounds.X - titleMenu.ItemHighlightPointerY, Bounds.Y),
+          Tint);
       Renderer->DrawSprite(FocusedSprite, glm::vec2(Bounds.X, Bounds.Y), Tint);
     } else {  // Sub buttons
       Renderer->DrawSprite(HighlightSprite, glm::vec2(Bounds.X, Bounds.Y),

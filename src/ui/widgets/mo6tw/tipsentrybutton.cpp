@@ -13,8 +13,6 @@ namespace MO6TW {
 
 using namespace Impacto::TipsSystem;
 
-using namespace Impacto::Profile::MO6TW::TipsMenu;
-
 TipsEntryButton::TipsEntryButton(int id, TipsDataRecord* tipRecord,
                                  RectF const& dest, Sprite const& highlight) {
   Id = id;
@@ -22,43 +20,45 @@ TipsEntryButton::TipsEntryButton(int id, TipsDataRecord* tipRecord,
   Bounds = dest;
   HighlightSprite = highlight;
   Enabled = true;
-  HighlightOffset = TipListEntryHighlightOffset;
+  const auto& tipsMenu = Profile::MO6TW::TipsMenu::Get();
+  HighlightOffset = tipsMenu.TipListEntryHighlightOffset;
   PrevUnreadState = TipEntryRecord->IsUnread;
   const auto& dialogue = Profile::Dialogue::Get();
   TextLayoutPlainString(fmt::format("{:3d}.", tipRecord->Id + 1), TipNumber,
-                        *dialogue.DialogueFont, TipListEntryFontSize,
-                        dialogue.ColorTable[DefaultColorIndex], 1.0f,
+                        *dialogue.DialogueFont, tipsMenu.TipListEntryFontSize,
+                        dialogue.ColorTable[tipsMenu.DefaultColorIndex], 1.0f,
                         glm::vec2(Bounds.X, Bounds.Y), TextAlignment::Left);
   Vm::Sc3VmThread dummy;
   dummy.IpOffset = tipRecord->StringAdr[0];
   dummy.ScriptBufferId = TipsSystem::GetTipsScriptBufferCtx().BufferId;
   Text = TextLayoutPlainLine(
-      &dummy, 255, *dialogue.DialogueFont, TipListEntryFontSize,
-      dialogue.ColorTable[DefaultColorIndex], 1.0f,
-      glm::vec2(Bounds.X + TipListEntryNameXOffset, Bounds.Y),
+      &dummy, 255, *dialogue.DialogueFont, tipsMenu.TipListEntryFontSize,
+      dialogue.ColorTable[tipsMenu.DefaultColorIndex], 1.0f,
+      glm::vec2(Bounds.X + tipsMenu.TipListEntryNameXOffset, Bounds.Y),
       TextAlignment::Left);
   NewText = TextLayoutPlainString(
-      TipListEntryNewText, *dialogue.DialogueFont, TipListEntryFontSize,
-      dialogue.ColorTable[DefaultColorIndex], 1.0f,
-      glm::vec2(Bounds.X + TipListEntryNewOffset, Bounds.Y),
+      tipsMenu.TipListEntryNewText, *dialogue.DialogueFont,
+      tipsMenu.TipListEntryFontSize,
+      dialogue.ColorTable[tipsMenu.DefaultColorIndex], 1.0f,
+      glm::vec2(Bounds.X + tipsMenu.TipListEntryNewOffset, Bounds.Y),
       TextAlignment::Left);
-  auto lockedScrPos = Vm::ScriptGetTextTableStrAddress(TipListEntryLockedTable,
-                                                       TipListEntryLockedIndex);
+  auto lockedScrPos = Vm::ScriptGetTextTableStrAddress(
+      tipsMenu.TipListEntryLockedTable, tipsMenu.TipListEntryLockedIndex);
   dummy.IpOffset = lockedScrPos.IpOffset;
   dummy.ScriptBufferId = lockedScrPos.BufferId;
   TipLockedText = TextLayoutPlainLine(
-      &dummy, 255, *dialogue.DialogueFont, TipListEntryFontSize,
-      dialogue.ColorTable[UnreadColorIndex], 1.0f,
-      glm::vec2(Bounds.X + TipListEntryNameXOffset, Bounds.Y),
+      &dummy, 255, *dialogue.DialogueFont, tipsMenu.TipListEntryFontSize,
+      dialogue.ColorTable[tipsMenu.UnreadColorIndex], 1.0f,
+      glm::vec2(Bounds.X + tipsMenu.TipListEntryNameXOffset, Bounds.Y),
       TextAlignment::Left);
 }
 
 void TipsEntryButton::Update(float dt) {
   Button::Update(dt);
   if (PrevUnreadState != TipEntryRecord->IsUnread) {
-    int colorIndex = DefaultColorIndex;
+    int colorIndex = Profile::MO6TW::TipsMenu::Get().DefaultColorIndex;
     if (TipEntryRecord->IsUnread) {
-      colorIndex = UnreadColorIndex;
+      colorIndex = Profile::MO6TW::TipsMenu::Get().UnreadColorIndex;
     }
     for (ProcessedTextGlyph& glyph : Text) {
       glyph.Colors = Profile::Dialogue::Get().ColorTable[colorIndex];

@@ -47,8 +47,8 @@ VmInstruction(InstCHAload3D) {
   } else if (ScrWork[SW_MDL1FILENO + 30 * bufferId] != modelId) {
     ScrWork[SW_MDL1FILENO + 30 * bufferId] = modelId;
 
-    auto charId = Profile::Scene3D::ModelsToCharacters.find(modelId);
-    if (charId != Profile::Scene3D::ModelsToCharacters.end()) {
+    auto charId = Profile::Scene3D::Get().ModelsToCharacters.find(modelId);
+    if (charId != Profile::Scene3D::Get().ModelsToCharacters.end()) {
       ScrWork[SW_MDL1CHANO + 30 * bufferId] = charId->second;
     } else {
       // background
@@ -187,7 +187,7 @@ VmInstruction(InstPositionObject) {
 
   if (parentObjId && objectId) {
     if (parentObjId == 1 || parentObjId == 2) {  // camera
-      pos.z += Profile::Scene3D::DefaultCameraPosition.z;
+      pos.z += Profile::Scene3D::Get().DefaultCameraPosition.z;
     } else if (ObjectIsRenderable(parentObjId)) {
       // note, these are different than SW_CHAnPOSa ???
       pos = ScrWorkGetVec3(20 * parentRenderableId + 5706,
@@ -198,7 +198,7 @@ VmInstruction(InstPositionObject) {
       pos = ScrWorkGetVec3(20 * parentObjId + 4900, 20 * parentObjId + 4901,
                            20 * parentObjId + 4902);
     }
-    pos.y += Profile::Scene3D::DefaultCameraPosition.y;
+    pos.y += Profile::Scene3D::Get().DefaultCameraPosition.y;
 
     if (parentObjId != 1 && parentObjId != 2) {
       // I don't even know
@@ -213,9 +213,9 @@ VmInstruction(InstPositionObject) {
     pos -= radius * sphericalOffset;
 
     // undo offsets
-    pos.y -= Profile::Scene3D::DefaultCameraPosition.y;
+    pos.y -= Profile::Scene3D::Get().DefaultCameraPosition.y;
     if (objectId == 1 || objectId == 2) {
-      pos.z -= Profile::Scene3D::DefaultCameraPosition.z;
+      pos.z -= Profile::Scene3D::Get().DefaultCameraPosition.z;
     }
     if (ObjectIsRenderable(objectId)) {
       pos.y -= ScrWorkGetFloat(30 * renderableId + SW_MDL1CENY);
@@ -395,7 +395,8 @@ VmInstruction(InstUnk0213) {  // Set Camera position ???
       PopExpression(outX);
       PopExpression(outY);
       PopExpression(outZ);
-      ScrWorkSetVec3(outX, outY, outZ, Profile::Scene3D::DefaultCameraPosition);
+      ScrWorkSetVec3(outX, outY, outZ,
+                     Profile::Scene3D::Get().DefaultCameraPosition);
     } break;
     case 1: {
       PopExpression(charId);
@@ -405,7 +406,7 @@ VmInstruction(InstUnk0213) {  // Set Camera position ???
       glm::vec3 pos = ScrWorkGetVec3(5706 + 20 * charId, 5707 + 20 * charId,
                                      5708 + 20 * charId);
       pos.y += ScrWorkGetFloat(SW_MDL1CENY + 30 * charId);
-      pos.y += Profile::Scene3D::DefaultCameraPosition.y;
+      pos.y += Profile::Scene3D::Get().DefaultCameraPosition.y;
       ScrWorkSetVec3(outX, outY, outZ, pos);
     } break;
     case 2: {
@@ -415,7 +416,7 @@ VmInstruction(InstUnk0213) {  // Set Camera position ???
       PopExpression(outZ);
       glm::vec3 pos =
           ScrWorkGetVec3(5500 + 20 * arg1, 5501 + 20 * arg1, 5502 + 20 * arg1);
-      pos.y += Profile::Scene3D::DefaultCameraPosition.y;
+      pos.y += Profile::Scene3D::Get().DefaultCameraPosition.y;
       ScrWorkSetVec3(outX, outY, outZ, pos);
     } break;
   }
@@ -553,7 +554,7 @@ VmInstruction(InstUnk0218) {
       glm::vec3 lookat =
           LookAtEulerZYX(glm::vec3(ScrRealToFloat(arg1), ScrRealToFloat(arg2),
                                    ScrRealToFloat(arg3)),
-                         Profile::Scene3D::DefaultCameraPosition);
+                         Profile::Scene3D::Get().DefaultCameraPosition);
 
       ScrWork[outXRot] = -FloatToScrReal(RadToDeg(NormalizeRad(lookat.x)));
       ScrWork[outYRot] = FloatToScrReal(RadToDeg(NormalizeRad(lookat.y)));

@@ -8,9 +8,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace MapSystem {
 
-void Configure() {
+void MapSystem::ConfigureImpl() {
   if (!TryPushMember("MapSystem")) return;
   AssertIs(LUA_TTABLE);
   MapBgSprite = EnsureGetMember<Sprite>("MapBackground");
@@ -34,7 +33,6 @@ void Configure() {
   Pop();
 }
 
-}  // namespace MapSystem
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

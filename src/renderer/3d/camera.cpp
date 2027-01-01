@@ -17,13 +17,13 @@ void Camera::LookAt(glm::vec3 target) {
 }
 
 void Camera::ResetTransform() {
-  CameraTransform.Position = Profile::Scene3D::DefaultCameraPosition;
+  CameraTransform.Position = Profile::Scene3D::Get().DefaultCameraPosition;
   Up = glm::vec3(0.0f, 1.0f, 0.0f);
-  LookAt(Profile::Scene3D::DefaultCameraTarget);
+  LookAt(Profile::Scene3D::Get().DefaultCameraTarget);
 }
 
 void Camera::ResetPerspective() {
-  Fov = Profile::Scene3D::DefaultFov;
+  Fov = Profile::Scene3D::Get().DefaultFov;
   Near = 0.1f;
   Far = 1000.0f;
   AspectRatio = 1.0f;
@@ -37,7 +37,7 @@ void Camera::Init() {
 
 void Camera::Recalculate() {
   // X axis is flipped in DaSH, for whatever reason
-  if (Profile::Scene3D::Version == LKMVersion::DaSH) {
+  if (Profile::Scene3D::Get().Version == LKMVersion::DaSH) {
     Transform xFlippedTransform = CameraTransform;
     xFlippedTransform.Scale.x = -xFlippedTransform.Scale.x;
     View = glm::inverse(xFlippedTransform.Matrix());

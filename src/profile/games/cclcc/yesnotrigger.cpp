@@ -6,9 +6,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace YesNoTrigger {
 
-void Configure() {
+void YesNoTrigger::ConfigureImpl() {
   if (!TryPushMember("YesNoTrigger")) return;
   AssertIs(LUA_TTABLE);
 
@@ -75,7 +74,6 @@ void Configure() {
   Pop();
 }
 
-}  // namespace YesNoTrigger
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

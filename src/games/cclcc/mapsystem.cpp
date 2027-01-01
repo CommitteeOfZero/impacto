@@ -18,7 +18,6 @@ namespace UI {
 namespace CCLCC {
 using namespace Impacto::Vm::Interface;
 using namespace Impacto::UI::Widgets;
-using namespace Impacto::Profile::CCLCC::MapSystem;
 using namespace Impacto::Profile::ScriptVars;
 
 inline float toFlt(double d) { return static_cast<float>(d); }
@@ -161,8 +160,10 @@ void MapSystem::MapInit() {
   MapResetPoolAll(0);
   for (auto itr = MapPartsDisp.begin(); itr != MapPartsDisp.end(); ++itr) {
     *itr = MapPartsDispStruct{0xff, 0, Animation{}, Hidden, 0, 0, 0};
-    itr->fadeAnim.DurationIn = FadeAnimationDuration;
-    itr->fadeAnim.DurationOut = FadeAnimationDuration;
+    itr->fadeAnim.DurationIn =
+        Profile::CCLCC::MapSystem::Get().FadeAnimationDuration;
+    itr->fadeAnim.DurationOut =
+        Profile::CCLCC::MapSystem::Get().FadeAnimationDuration;
     itr->fadeAnim.SkipOnSkipMode = true;
   }
   for (size_t i = 0; i < MapGroup.size(); i++) {
@@ -201,7 +202,8 @@ int MapSystem::MapLoad(uint8_t* data) {
     }
     int progress = data[dataSize];
     dataSize += 4;
-    float conversionFactor = FadeAnimationDuration * 60.0f;
+    float conversionFactor =
+        Profile::CCLCC::MapSystem::Get().FadeAnimationDuration * 60.0f;
     MapPartsDisp[i].fadeAnim.Progress =
         (MapPartsDisp[i].state == Hiding || MapPartsDisp[i].state == Hidden)
             ? progress / conversionFactor
@@ -236,7 +238,8 @@ int MapSystem::MapLoad(uint8_t* data) {
 
     int progress = data[dataSize];
     dataSize += 4;
-    float conversionFactor = FadeAnimationDuration * 60.0f;
+    float conversionFactor =
+        Profile::CCLCC::MapSystem::Get().FadeAnimationDuration * 60.0f;
     MapPoolDisp[i].fadeAnim.Progress =
         (MapPoolDisp[i].state == Hiding || MapPoolDisp[i].state == Shown)
             ? progress / conversionFactor
@@ -282,6 +285,7 @@ int MapSystem::MapSave(uint8_t* data) {
   int dataSize = 0;
   memmove(data, &MapGroup, sizeof(MapGroup));
   dataSize += sizeof(MapGroup);
+  const auto& mapSystem = Profile::CCLCC::MapSystem::Get();
   for (size_t i = 0; i < MapPartsDisp.size(); i++) {
     data[dataSize] = (uint8_t)MapPartsDisp[i].partId;
     dataSize += 4;
@@ -313,10 +317,10 @@ int MapSystem::MapSave(uint8_t* data) {
     data[dataSize] =
         (MapPartsDisp[i].state == Hiding || MapPartsDisp[i].state == Hidden)
             ? (uint8_t)(MapPartsDisp[i].fadeAnim.Progress *
-                        FadeAnimationDuration * 60.0f)
+                        mapSystem.FadeAnimationDuration * 60.0f)
         : (MapPartsDisp[i].state == Showing || MapPartsDisp[i].state == Shown)
             ? (uint8_t)((1 - MapPartsDisp[i].fadeAnim.Progress) *
-                        FadeAnimationDuration * 60.0f)
+                        mapSystem.FadeAnimationDuration * 60.0f)
             : 0;
     dataSize += 4;
     data[dataSize] = (uint8_t)MapPartsDisp[i].delay;
@@ -355,10 +359,10 @@ int MapSystem::MapSave(uint8_t* data) {
     data[dataSize] =
         (MapPoolDisp[i].state == Hiding || MapPoolDisp[i].state == Shown)
             ? (uint8_t)(MapPoolDisp[i].fadeAnim.Progress *
-                        FadeAnimationDuration * 60.0f)
+                        mapSystem.FadeAnimationDuration * 60.0f)
         : (MapPoolDisp[i].state == Showing || MapPoolDisp[i].state == Hidden)
             ? (uint8_t)((1 - MapPoolDisp[i].fadeAnim.Progress) *
-                        FadeAnimationDuration * 60.0f)
+                        mapSystem.FadeAnimationDuration * 60.0f)
             : 0;
     dataSize += 4;
     data[dataSize] = (uint8_t)MapPoolDisp[i].delay;
@@ -700,8 +704,10 @@ void MapSystem::MapResetPoolAll(int arg1) {
   }
   for (int i = 0; i < 40; ++i) {
     MapPoolDisp[i].state = Hidden;
-    MapPoolDisp[i].fadeAnim.DurationIn = FadeAnimationDuration;
-    MapPoolDisp[i].fadeAnim.DurationOut = FadeAnimationDuration;
+    MapPoolDisp[i].fadeAnim.DurationIn =
+        Profile::CCLCC::MapSystem::Get().FadeAnimationDuration;
+    MapPoolDisp[i].fadeAnim.DurationOut =
+        Profile::CCLCC::MapSystem::Get().FadeAnimationDuration;
     MapPoolDisp[i].fadeAnim.SkipOnSkipMode = true;
     MapPoolDisp[i].angle = 0;
   }
@@ -974,19 +980,20 @@ void MapSystem::MapResetPool(int poolIdx) {
 void getMapPos(float newSize, float newX, float newY, float& setX, float& setY,
                float& setSize, float scaleX, float scaleY) {
   setSize = (newSize < 100) ? 100 : (newSize > 800) ? 800 : newSize;
-  float mapWidth = MapBgSprite.Sheet.DesignWidth * 100.0f / setSize;
-  float mapHeight = MapBgSprite.Sheet.DesignHeight * 100.0f / setSize;
+  const auto& mapSystem = Profile::CCLCC::MapSystem::Get();
+  float mapWidth = mapSystem.MapBgSprite.Sheet.DesignWidth * 100.0f / setSize;
+  float mapHeight = mapSystem.MapBgSprite.Sheet.DesignHeight * 100.0f / setSize;
   float offsetMapX = newX - mapWidth * 0.5f;
   float offsetMapY = newY - mapHeight * 0.5f;
 
   if (!GetFlag(SF_MAP_NO_CLAMP)) {
-    if (offsetMapX > MapBgSprite.Sheet.DesignWidth - mapWidth)
-      offsetMapX = MapBgSprite.Sheet.DesignWidth - mapWidth;
+    if (offsetMapX > mapSystem.MapBgSprite.Sheet.DesignWidth - mapWidth)
+      offsetMapX = mapSystem.MapBgSprite.Sheet.DesignWidth - mapWidth;
 
     if (offsetMapX < 0) offsetMapX = 0;
 
-    if (offsetMapY > MapBgSprite.Sheet.DesignHeight - mapHeight)
-      offsetMapY = MapBgSprite.Sheet.DesignHeight - mapHeight;
+    if (offsetMapY > mapSystem.MapBgSprite.Sheet.DesignHeight - mapHeight)
+      offsetMapY = mapSystem.MapBgSprite.Sheet.DesignHeight - mapHeight;
 
     if (offsetMapY < 0) offsetMapY = 0;
   }
@@ -1104,14 +1111,19 @@ bool MapSystem::MapZoomMain() {
   float clampedSize = (ScrWork[SW_MAP_ZOOM] < 100)   ? 100.0f
                       : (ScrWork[SW_MAP_ZOOM] > 800) ? 800.0f
                                                      : ScrWork[SW_MAP_ZOOM];
-  float newMapPosX = MapPosTransitions[MapZoom].Current.x -
-                     (MapPosTransitions[MapZoom].End.x / 1920.0f + -0.5f) *
-                         (MapBgSprite.Sheet.DesignWidth * 100.0f) / clampedSize;
+  float newMapPosX =
+      MapPosTransitions[MapZoom].Current.x -
+      (MapPosTransitions[MapZoom].End.x / 1920.0f + -0.5f) *
+          (Profile::CCLCC::MapSystem::Get().MapBgSprite.Sheet.DesignWidth *
+           100.0f) /
+          clampedSize;
 
-  float newMapPosY = MapPosTransitions[MapZoom].Current.y -
-                     (MapPosTransitions[MapZoom].End.y / 1080.0f + -0.5f) *
-                         (MapBgSprite.Sheet.DesignHeight * 100.0f) /
-                         clampedSize;
+  float newMapPosY =
+      MapPosTransitions[MapZoom].Current.y -
+      (MapPosTransitions[MapZoom].End.y / 1080.0f + -0.5f) *
+          (Profile::CCLCC::MapSystem::Get().MapBgSprite.Sheet.DesignHeight *
+           100.0f) /
+          clampedSize;
 
   ScrWork[SW_MAP_POS_X] = static_cast<int>(newMapPosX);
   ScrWork[SW_MAP_POS_Y] = static_cast<int>(newMapPosY);
@@ -1241,8 +1253,12 @@ bool MapSystem::MapZoomInit3(int setMapX, int setMapY, int setMapSize,
                              MapPosTransitions[MapZoom3].Start.y) *
                                 (MapPosTransitions[MapZoom3].End.y -
                                  MapPosTransitions[MapZoom3].Start.y));
-    float mapBGNewHeight = MapBgSprite.Sheet.DesignHeight * 100.0f / zoomSize;
-    float mapBGNewWidth = MapBgSprite.Sheet.DesignWidth * 100.0f / zoomSize;
+    float mapBGNewHeight =
+        Profile::CCLCC::MapSystem::Get().MapBgSprite.Sheet.DesignHeight *
+        100.0f / zoomSize;
+    float mapBGNewWidth =
+        Profile::CCLCC::MapSystem::Get().MapBgSprite.Sheet.DesignWidth *
+        100.0f / zoomSize;
     float mapBGDiag =
         sqrt(mapBGNewHeight * mapBGNewHeight + mapBGNewWidth * mapBGNewWidth);
 
@@ -1354,20 +1370,21 @@ void MapSystem::MapSystem_28() {}
 void MapSystem::MapDispPhoto(int id, int photoGroupId) {
   int alpha = 256;
   float shadowZoom = 1.0f, zoomMulti = 1.0f;
+  const auto& mapSystem = Profile::CCLCC::MapSystem::Get();
   if (MapPartsDisp[id].state == Hiding && !MapPartsDisp[id].delay) {
     zoomMulti = 16.0f - MapPartsDisp[id].fadeAnim.Progress * 60.0f *
-                            FadeAnimationDuration;
+                            mapSystem.FadeAnimationDuration;
     shadowZoom = (zoomMulti) / 24.0f + 1.0f;
     zoomMulti = zoomMulti / 32.0f + 1.0f;
     alpha = toInt(MapPartsDisp[id].fadeAnim.Progress * 60.0f *
-                  FadeAnimationDuration * 16);
+                  mapSystem.FadeAnimationDuration * 16);
   } else if (MapPartsDisp[id].state == Showing) {
-    zoomMulti =
-        -MapPartsDisp[id].fadeAnim.Progress * 60.0f * FadeAnimationDuration;
+    zoomMulti = -MapPartsDisp[id].fadeAnim.Progress * 60.0f *
+                mapSystem.FadeAnimationDuration;
     shadowZoom = (zoomMulti) / 24.0f + 1.6666f;
     zoomMulti = zoomMulti / 32.0f + 1.5f;
     alpha = toInt(MapPartsDisp[id].fadeAnim.Progress * 60.0f *
-                  FadeAnimationDuration * 16);
+                  mapSystem.FadeAnimationDuration * 16);
   }
 
   float xOffset = toFlt(id);
@@ -1400,7 +1417,7 @@ void MapSystem::MapDispPhoto(int id, int photoGroupId) {
   zoomMulti *= scaledFactor;
   shadowZoom *= scaledFactor;
 
-  Sprite displayedSprite = MapPartsPhotoSprites[mappedId];
+  Sprite displayedSprite = mapSystem.MapPartsPhotoSprites[mappedId];
   xOffset = xOffset - 16.0f - 82.0f;
   yOffset = yOffset - 10.0f;
 
@@ -1445,14 +1462,15 @@ void MapSystem::MapPoolDispPhoto(int poolId) {
   float yOffset;
 
   // Display Photo
+  const auto& mapSystem = Profile::CCLCC::MapSystem::Get();
   if (mappedMapPoolId < 1000) {
-    displayedSprite = MapPartsPhotoSprites[mappedMapPoolId];
+    displayedSprite = mapSystem.MapPartsPhotoSprites[mappedMapPoolId];
     xOffset = MapPoolPosOffsets[poolId][0];
     yOffset = MapPoolPosOffsets[poolId][1];
   }
   // Display Article
   else {
-    displayedSprite = MapPartsArticleSprites[mappedMapPoolId - 1000];
+    displayedSprite = mapSystem.MapPartsArticleSprites[mappedMapPoolId - 1000];
     xOffset = MapPoolArticleOffsets[poolId][0];
     yOffset = MapPoolArticleOffsets[poolId][1];
   }
@@ -1465,18 +1483,18 @@ void MapSystem::MapPoolDispPhoto(int poolId) {
   if (MapPoolDisp[poolId * 2].state == Hiding &&
       !MapPoolDisp[poolId * 2].delay) {
     zoomMulti = 16.0f - MapPoolDisp[poolId * 2].fadeAnim.Progress * 60.0f *
-                            FadeAnimationDuration;
+                            mapSystem.FadeAnimationDuration;
     shadowZoom = (zoomMulti) / 24.0f + 1.0f;
     zoomMulti = zoomMulti / 32.0f + 1.0f;
     alpha = toInt(MapPoolDisp[poolId * 2].fadeAnim.Progress * 60.0f *
-                  FadeAnimationDuration * 16);
+                  mapSystem.FadeAnimationDuration * 16);
   } else if (MapPoolDisp[poolId * 2].state == Showing) {
     zoomMulti = -MapPoolDisp[poolId * 2].fadeAnim.Progress * 60.0f *
-                FadeAnimationDuration;
+                mapSystem.FadeAnimationDuration;
     shadowZoom = (zoomMulti) / 24.0f + 1.6666f;
     zoomMulti = zoomMulti / 32.0f + 1.5f;
     alpha = toInt(MapPoolDisp[poolId * 2].fadeAnim.Progress * 60.0f *
-                  FadeAnimationDuration * 16);
+                  mapSystem.FadeAnimationDuration * 16);
   }
   float scaledFactor = 1080.0f / MapBGHeight;
   zoomMulti *= scaledFactor;
@@ -1505,7 +1523,7 @@ void MapSystem::MapPoolDispPhoto(int poolId) {
       const glm::mat4 transformation = TransformationMatrix(
           origin, glm::vec2(zoomMulti / 2.0f), origin, angle,
           {scaledPosOffsetX - selectedTagXOffset, scaledPosOffsetY - 18});
-      Renderer->DrawSprite(SelectedMapPoolTagSprite, transformation,
+      Renderer->DrawSprite(mapSystem.SelectedMapPoolTagSprite, transformation,
                            {1.0f, 1.0f, 1.0f, alpha / 256.0f});
     }
     // Shadow
@@ -1539,23 +1557,25 @@ void MapSystem::MapPoolDispPhoto(int poolId) {
 
 void MapSystem::MapPoolDispPin(int poolId) {
   int poolDispIndex = poolId * 2 + 1;
-  Sprite displayedSprite = MapPartsPinSprites[MapPoolDisp[poolDispIndex].pinId];
+  const auto& mapSystem = Profile::CCLCC::MapSystem::Get();
+  Sprite displayedSprite =
+      mapSystem.MapPartsPinSprites[MapPoolDisp[poolDispIndex].pinId];
 
   int alpha = 256;
   float zoomMulti = 1.0f;
   if (MapPoolDisp[poolDispIndex].state == Hiding &&
       !MapPoolDisp[poolDispIndex].delay) {
     zoomMulti = 16.0f - MapPoolDisp[poolDispIndex].fadeAnim.Progress * 60.0f *
-                            FadeAnimationDuration;
+                            mapSystem.FadeAnimationDuration;
     zoomMulti = zoomMulti / 32.0f + 1.0f;
     alpha = toInt(MapPoolDisp[poolDispIndex].fadeAnim.Progress * 60.0f *
-                  FadeAnimationDuration * 16);
+                  mapSystem.FadeAnimationDuration * 16);
   } else if (MapPoolDisp[poolDispIndex].state == Showing) {
     zoomMulti = -MapPoolDisp[poolDispIndex].fadeAnim.Progress * 60.0f *
-                FadeAnimationDuration;
+                mapSystem.FadeAnimationDuration;
     zoomMulti = zoomMulti / 32.0f + 1.5f;
     alpha = toInt(MapPoolDisp[poolDispIndex].fadeAnim.Progress * 60.0f *
-                  FadeAnimationDuration * 16);
+                  mapSystem.FadeAnimationDuration * 16);
   }
   float scaledFactor = 1080.0f / MapBGHeight;
   zoomMulti *= scaledFactor;
@@ -1586,22 +1606,23 @@ void MapSystem::MapPoolDispPin(int poolId) {
 }
 
 void MapSystem::MapDispPin(int id) {
-  Sprite displayedSprite = MapPartsPinSprites[MapPartsDisp[id].angle];
+  const auto& mapSystem = Profile::CCLCC::MapSystem::Get();
+  Sprite displayedSprite = mapSystem.MapPartsPinSprites[MapPartsDisp[id].angle];
 
   int alpha = 256;
   float zoomMulti = 1.0f;
   if (MapPartsDisp[id].state == Hiding && !MapPartsDisp[id].delay) {
     zoomMulti = 16.0f - MapPartsDisp[id].fadeAnim.Progress * 60.0f *
-                            FadeAnimationDuration;
+                            mapSystem.FadeAnimationDuration;
     zoomMulti = zoomMulti / 32.0f + 1.0f;
     alpha = toInt(MapPartsDisp[id].fadeAnim.Progress * 60.0f *
-                  FadeAnimationDuration * 16);
+                  mapSystem.FadeAnimationDuration * 16);
   } else if (MapPartsDisp[id].state == Showing) {
-    zoomMulti =
-        -MapPartsDisp[id].fadeAnim.Progress * 60.0f * FadeAnimationDuration;
+    zoomMulti = -MapPartsDisp[id].fadeAnim.Progress * 60.0f *
+                mapSystem.FadeAnimationDuration;
     zoomMulti = zoomMulti / 32.0f + 1.5f;
     alpha = toInt(MapPartsDisp[id].fadeAnim.Progress * 60.0f *
-                  FadeAnimationDuration * 16);
+                  mapSystem.FadeAnimationDuration * 16);
   }
 
   float scaledFactor = 1080.0f / MapBGHeight;
@@ -1665,20 +1686,21 @@ void MapSystem::MapDispArticle(int id) {
   int alpha = 256;
   float shadowZoom = 1.0f;
   float zoomMulti = 1.0f;
+  const auto& mapSystem = Profile::CCLCC::MapSystem::Get();
   if (MapPartsDisp[id].state == Hiding && !MapPartsDisp[id].delay) {
     zoomMulti = 16.0f - MapPartsDisp[id].fadeAnim.Progress * 60.0f *
-                            FadeAnimationDuration;
+                            mapSystem.FadeAnimationDuration;
     shadowZoom = (zoomMulti) / 24.0f + 1.0f;
     zoomMulti = zoomMulti / 32.0f + 1.0f;
     alpha = toInt(MapPartsDisp[id].fadeAnim.Progress * 60.0f *
-                  FadeAnimationDuration * 16);
+                  mapSystem.FadeAnimationDuration * 16);
   } else if (MapPartsDisp[id].state == Showing) {
-    zoomMulti =
-        -MapPartsDisp[id].fadeAnim.Progress * 60.0f * FadeAnimationDuration;
+    zoomMulti = -MapPartsDisp[id].fadeAnim.Progress * 60.0f *
+                mapSystem.FadeAnimationDuration;
     shadowZoom = (zoomMulti) / 24.0f + 1.6666f;
     zoomMulti = zoomMulti / 32.0f + 1.5f;
     alpha = toInt(MapPartsDisp[id].fadeAnim.Progress * 60.0f *
-                  FadeAnimationDuration * 16);
+                  mapSystem.FadeAnimationDuration * 16);
   }
 
   float xPartOffset = PartsOffsetData[partId][2][0] - 166;
@@ -1704,36 +1726,40 @@ void MapSystem::MapDispArticle(int id) {
     const glm::mat4 shadowTransformation = TransformationMatrix(
         {166.0f, 16.0f}, glm::vec2(shadowZoom * 0.5f * scaledFactor),
         {166.0f, 16.0f}, angle, {displayShadowPhotoX, displayShadowPhotoY});
-    Renderer->DrawSprite(MapPartsArticleSprites[partId], shadowTransformation,
+    Renderer->DrawSprite(mapSystem.MapPartsArticleSprites[partId],
+                         shadowTransformation,
                          {0.0f, 0.0f, 0.0f, (alpha >> 1) / 256.0f});
     // Photo
     const glm::mat4 photoTransformation = TransformationMatrix(
         {166.0f, 16.0f}, glm::vec2(zoomMulti * 0.5f * scaledFactor),
         {166.0f, 16.0f}, angle, {displayPhotoX, displayPhotoY});
-    Renderer->DrawSprite(MapPartsArticleSprites[partId], photoTransformation);
+    Renderer->DrawSprite(mapSystem.MapPartsArticleSprites[partId],
+                         photoTransformation);
   }
 }
 
 void MapSystem::MapDispTag(int id) {
-  Sprite displayedSprite = MapPartsTagSprites[MapPartsDisp[id].partId];
+  const auto& mapSystem = Profile::CCLCC::MapSystem::Get();
+  Sprite displayedSprite =
+      mapSystem.MapPartsTagSprites[MapPartsDisp[id].partId];
 
   int alpha = 256;
   float zoomMulti = 1.0f;
   float shadowZoom = 1.0f;
   if (MapPartsDisp[id].state == Hiding && !MapPartsDisp[id].delay) {
     zoomMulti = 16.0f - MapPartsDisp[id].fadeAnim.Progress * 60.0f *
-                            FadeAnimationDuration;
+                            mapSystem.FadeAnimationDuration;
     shadowZoom = (zoomMulti) / 24.0f + 1.0f;
     zoomMulti = zoomMulti / 32.0f + 1.0f;
     alpha = toInt(MapPartsDisp[id].fadeAnim.Progress * 60.0f *
-                  FadeAnimationDuration * 16);
+                  mapSystem.FadeAnimationDuration * 16);
   } else if (MapPartsDisp[id].state == Showing) {
-    zoomMulti =
-        -MapPartsDisp[id].fadeAnim.Progress * 60.0f * FadeAnimationDuration;
+    zoomMulti = -MapPartsDisp[id].fadeAnim.Progress * 60.0f *
+                mapSystem.FadeAnimationDuration;
     shadowZoom = (zoomMulti) / 24.0f + 1.6666f;
     zoomMulti = zoomMulti / 32.0f + 1.5f;
     alpha = toInt(MapPartsDisp[id].fadeAnim.Progress * 60.0f *
-                  FadeAnimationDuration * 16);
+                  mapSystem.FadeAnimationDuration * 16);
   }
   float scaledFactor = 1080.0f / MapBGHeight;
   zoomMulti *= scaledFactor;
@@ -1798,13 +1824,15 @@ void MapSystem::MapDispLine(int id, int partType) {
 
   float linePercent = 1.0f;
   if (MapPartsDisp[id].state == Hiding && !MapPartsDisp[id].delay) {
-    linePercent = toFlt(MapPartsDisp[id].fadeAnim.Progress * 60.0f *
-                        FadeAnimationDuration) /
-                  MapPartsDisp[id].dist;
+    linePercent =
+        toFlt(MapPartsDisp[id].fadeAnim.Progress * 60.0f *
+              Profile::CCLCC::MapSystem::Get().FadeAnimationDuration) /
+        MapPartsDisp[id].dist;
   } else if (MapPartsDisp[id].state == Showing) {
-    linePercent = toFlt(MapPartsDisp[id].fadeAnim.Progress * 60.0f *
-                        FadeAnimationDuration) /
-                  MapPartsDisp[id].dist;
+    linePercent =
+        toFlt(MapPartsDisp[id].fadeAnim.Progress * 60.0f *
+              Profile::CCLCC::MapSystem::Get().FadeAnimationDuration) /
+        MapPartsDisp[id].dist;
   }
   float scaledFactor = 1080.0f / MapBGHeight;
 
@@ -1828,7 +1856,7 @@ void MapSystem::MapDispLine(int id, int partType) {
                            ? (yOffset1 + lineY2 - 5.0f) / 2.0f - MapPosY - 5.0f
                            : (yOffset1 + lineY2 + 5.0f) / 2.0f - MapPosY - 5.0f;
 
-    Sprite shortenedLine = MapLine;
+    Sprite shortenedLine = Profile::CCLCC::MapSystem::Get().MapLine;
     shortenedLine.Bounds.Width = lineWidth;
 
     RectF lineShadowRect(xPos * scaledFactor, yPosShadow * scaledFactor,
@@ -1858,11 +1886,12 @@ void MapSystem::MapSetPos(float dt) {
                     : (ScrWork[SW_MAP_ZOOM] > 800)
                         ? 800.0f
                         : toFlt(ScrWork[SW_MAP_ZOOM]);
-  float MapSheetWidth = MapBgSprite.Sheet.DesignWidth;
-  float MapSheetHeight = MapBgSprite.Sheet.DesignHeight;
+  const auto& mapSystem = Profile::CCLCC::MapSystem::Get();
+  float MapSheetWidth = mapSystem.MapBgSprite.Sheet.DesignWidth;
+  float MapSheetHeight = mapSystem.MapBgSprite.Sheet.DesignHeight;
 
-  MapBGWidth = MapBgSprite.Sheet.DesignWidth * 100.0f / mapScaler;
-  MapBGHeight = MapBgSprite.Sheet.DesignHeight * 100.0f / mapScaler;
+  MapBGWidth = mapSystem.MapBgSprite.Sheet.DesignWidth * 100.0f / mapScaler;
+  MapBGHeight = mapSystem.MapBgSprite.Sheet.DesignHeight * 100.0f / mapScaler;
 
   MapPosX = ScrWork[SW_MAP_POS_X] - MapBGWidth / 2;
   MapPosY = ScrWork[SW_MAP_POS_Y] - MapBGHeight / 2;
@@ -1984,10 +2013,11 @@ void MapSystem::Render() {
   Renderer->SetFramebuffer(mapSystemFrameBufferId);
 
   // Render map bg
-  MapBgSprite.Bounds =
+  Sprite mapBg = Profile::CCLCC::MapSystem::Get().MapBgSprite;
+  mapBg.Bounds =
       Rect(static_cast<int>(MapPosX), static_cast<int>(MapPosY),
            static_cast<int>(MapBGWidth), static_cast<int>(MapBGHeight));
-  Renderer->DrawSprite(MapBgSprite, Rect(0, 0, 1920, 1080));
+  Renderer->DrawSprite(mapBg, Rect(0, 0, 1920, 1080));
 
   // Render map parts
   for (int i = 0; i < MapPartsMax; ++i) {

@@ -1,41 +1,41 @@
 #pragma once
 #include "../../../games/cclcc/yesnotrigger.h"
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace YesNoTrigger {
+class YesNoTrigger : public ProfileBase<YesNoTrigger, ProfileId::CCLCC> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  static constexpr int BackgroundPositionsNum = 8;
+  static constexpr int YesNoDataSize = 20;
 
-constexpr int BackgroundPositionsNum = 8;
-constexpr int YesNoDataSize = 20;
+  Sprite YesNoBackground0;
+  Sprite YesNoBackground1;
+  Sprite YesNoBackground2;
+  Sprite YesNoBackground3;
+  Sprite YNChipBlurBg0;
+  Sprite YNChipBlurBg1;
+  Sprite YNChipBlurBg2;
+  Sprite YN1YesChipSmall;
+  Sprite YN1YesChipLarge;
+  Sprite YN1NoChipSmall;
+  Sprite YN1NoChipLarge;
+  Sprite YN2YesChipSmall;
+  Sprite YN2YesChipLarge;
+  Sprite YN2NoChipSmall;
+  Sprite YN2NoChipLarge;
+  Sprite StarChip;
+  Sprite YesNoBlurMask;
+  float StarRotationDegPerSec{};
 
-inline Sprite YesNoBackground0;
-inline Sprite YesNoBackground1;
-inline Sprite YesNoBackground2;
-inline Sprite YesNoBackground3;
-inline Sprite YNChipBlurBg0;
-inline Sprite YNChipBlurBg1;
-inline Sprite YNChipBlurBg2;
-inline Sprite YN1YesChipSmall;
-inline Sprite YN1YesChipLarge;
-inline Sprite YN1NoChipSmall;
-inline Sprite YN1NoChipLarge;
-inline Sprite YN2YesChipSmall;
-inline Sprite YN2YesChipLarge;
-inline Sprite YN2NoChipSmall;
-inline Sprite YN2NoChipLarge;
-inline Sprite StarChip;
-inline Sprite YesNoBlurMask;
-inline float StarRotationDegPerSec;
-
-inline glm::vec2 BackgroundPositions[BackgroundPositionsNum];
-inline UI::CCLCC::YesNoTrigger::YesNoPositions YesNoData1[YesNoDataSize];
-inline UI::CCLCC::YesNoTrigger::YesNoPositions YesNoData2[YesNoDataSize];
-
-}  // namespace YesNoTrigger
+  glm::vec2 BackgroundPositions[BackgroundPositionsNum]{};
+  UI::CCLCC::YesNoTrigger::YesNoPositions YesNoData1[YesNoDataSize]{};
+  UI::CCLCC::YesNoTrigger::YesNoPositions YesNoData2[YesNoDataSize]{};
+};
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto
