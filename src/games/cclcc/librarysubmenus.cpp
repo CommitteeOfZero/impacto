@@ -12,12 +12,13 @@ namespace Impacto {
 namespace UI {
 namespace CCLCC {
 
-using namespace Impacto::Profile::CCLCC::LibraryMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 LibrarySubmenu::LibrarySubmenu() : Menu(), MainItems(this) {
-  FadeAnimation.DurationIn = SubMenuFadeInDuration;
-  FadeAnimation.DurationOut = SubMenuFadeOutDuration;
+  FadeAnimation.DurationIn =
+      Profile::CCLCC::LibraryMenu::Get().SubMenuFadeInDuration;
+  FadeAnimation.DurationOut =
+      Profile::CCLCC::LibraryMenu::Get().SubMenuFadeOutDuration;
 };
 
 void LibrarySubmenu::Show() {

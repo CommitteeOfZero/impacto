@@ -11,7 +11,6 @@
 #include "../../background2d.h"
 #include "../../audio/audiosystem.h"
 
-using namespace Impacto::Profile::CCLCC::LibraryMenu;
 using namespace Impacto::Profile::ScriptVars;
 namespace Impacto::UI::CCLCC {
 
@@ -125,8 +124,8 @@ AlbumThumbnail::AlbumThumbnail(int id, uint8_t gridId,
       GridId(gridId),
       Menu(albumMenu) {
   Id = id;
-  IndexInPage = AlbumData[id].IndexInPage;
-  Page = AlbumData[id].PageNumber;
+  IndexInPage = Profile::CCLCC::LibraryMenu::Get().AlbumData[id].IndexInPage;
+  Page = Profile::CCLCC::LibraryMenu::Get().AlbumData[id].PageNumber;
 };
 
 void AlbumThumbnail::UpdateInput(float dt) {
@@ -176,26 +175,28 @@ void AlbumThumbnail::Render() {
     const bool isClickedThumbnail =
         Menu.CGViewer && &Menu.CGViewer->ClickedThumbnail.get() == this;
     constexpr static float frameTime = 1 / 60.0f;
+    const auto& libraryMenu = Profile::CCLCC::LibraryMenu::Get();
     if (Menu.AlbumPgChangeAnimation.IsPlaying()) {
-      const float itemDuration = AlbumItemFadeDuration / 2;
-      const float changeTime =
-          Menu.AlbumPgChangeAnimation.Progress * AlbumPgChangeDuration;
+      const float itemDuration = libraryMenu.AlbumItemFadeDuration / 2;
+      const float changeTime = Menu.AlbumPgChangeAnimation.Progress *
+                               libraryMenu.AlbumPgChangeDuration;
       const int revId = static_cast<int>(
           Menu.ThumbnailPages[Menu.ActivePage].size() - GridId - 1);
-      const float staggerTime =
-          AlbumPgChangeDuration - (revId * frameTime + itemDuration);
+      const float staggerTime = libraryMenu.AlbumPgChangeDuration -
+                                (revId * frameTime + itemDuration);
       return std::clamp(changeTime - staggerTime, 0.0f, itemDuration) /
              itemDuration;
     } else if (isClickedThumbnail &&
                (Menu.AlbumModeChangeAnimation.IsPlaying() ||
                 Menu.AlbumModeChangeAnimation.IsIn())) {
-      float changeTime =
-          Menu.AlbumModeChangeAnimation.Progress * AlbumModeChangeDuration;
+      float changeTime = Menu.AlbumModeChangeAnimation.Progress *
+                         libraryMenu.AlbumModeChangeDuration;
 
-      if (changeTime < AlbumItemFadeDuration)  // Delay portion
+      if (changeTime < libraryMenu.AlbumItemFadeDuration)  // Delay portion
         return 0.0f;
       else {  // Fade portion
-        return (changeTime - AlbumItemFadeDuration) / AlbumItemFadeDuration;
+        return (changeTime - libraryMenu.AlbumItemFadeDuration) /
+               libraryMenu.AlbumItemFadeDuration;
       }
     }
 
@@ -205,6 +206,7 @@ void AlbumThumbnail::Render() {
   glm::vec4 tint = Tint;
   tint.a *= (1.0f - animProgress);
   if (tint.a <= 0.0f) return;
+  const auto& libraryMenu = Profile::CCLCC::LibraryMenu::Get();
   if (Enabled) {
     for (const auto& spriteInfo : Variants) {
       Sprite thumbnailSprite = spriteInfo.ThumbnailSprite;
@@ -230,24 +232,30 @@ void AlbumThumbnail::Render() {
     if (HasFocus && Menu.AlbumPgChangeAnimation.IsOut() &&
         Menu.AlbumModeChangeAnimation.IsOut()) {
       const glm::vec2 thumbTopLeft =
-          GridPos - glm::vec2(AlbumThumbnailThumbSprite.Bounds.Width / 2, 0);
+          GridPos -
+          glm::vec2(libraryMenu.AlbumThumbnailThumbSprite.Bounds.Width / 2, 0);
       glm::vec4 thumbTint = RgbIntToFloat(
           0x10101 * (uint32_t)(0xFF * Menu.ThumbnailThumbBlink.Progress),
           tint.a);
-      Renderer->DrawSprite(AlbumThumbnailThumbSprite, thumbTopLeft, thumbTint);
+      Renderer->DrawSprite(libraryMenu.AlbumThumbnailThumbSprite, thumbTopLeft,
+                           thumbTint);
     }
   }
-  const auto& pinSprite = AlbumThumbnailPinSprites[IndexInPage];
-  const glm::vec2 pinOffset = animProgress * AlbumThumbnailPinRemoveOffset;
+  const auto& pinSprite = libraryMenu.AlbumThumbnailPinSprites[IndexInPage];
+  const glm::vec2 pinOffset =
+      animProgress * libraryMenu.AlbumThumbnailPinRemoveOffset;
   const glm::vec2 pinTopLeft =
       GridPos - glm::vec2(pinSprite.Bounds.Width / 2, 0) - pinOffset;
   Renderer->DrawSprite(pinSprite, pinTopLeft, tint);
 }
 
 AlbumMenu::AlbumMenu() : LibrarySubmenu() {
-  AlbumPgChangeAnimation.SetDuration(AlbumPgChangeDuration);
-  ThumbnailThumbBlink.SetDuration(AlbumThumbnailThumbBlinkDuration);
-  AlbumModeChangeAnimation.SetDuration(AlbumModeChangeDuration);
+  AlbumPgChangeAnimation.SetDuration(
+      Profile::CCLCC::LibraryMenu::Get().AlbumPgChangeDuration);
+  ThumbnailThumbBlink.SetDuration(
+      Profile::CCLCC::LibraryMenu::Get().AlbumThumbnailThumbBlinkDuration);
+  AlbumModeChangeAnimation.SetDuration(
+      Profile::CCLCC::LibraryMenu::Get().AlbumModeChangeDuration);
   ThumbnailThumbBlink.LoopMode = AnimationLoopMode::ReverseDirection;
 }
 
@@ -279,7 +287,8 @@ void AlbumMenu::Init() {
     }
   };
   size_t index = 0;
-  for (const auto& thumbnailEntry : AlbumData) {
+  for (const auto& thumbnailEntry :
+       Profile::CCLCC::LibraryMenu::Get().AlbumData) {
     uint8_t itemCountInPage = 0;
     if (ThumbnailPages.size() <= thumbnailEntry.PageNumber) {
       ThumbnailPages.resize(thumbnailEntry.PageNumber + 1, {});
@@ -287,7 +296,8 @@ void AlbumMenu::Init() {
     }
     auto& page = ThumbnailPages[thumbnailEntry.PageNumber];
     const glm::vec2 gridDispPosition =
-        AlbumThumbDispPos[thumbnailEntry.IndexInPage];
+        Profile::CCLCC::LibraryMenu::Get()
+            .AlbumThumbDispPos[thumbnailEntry.IndexInPage];
     auto* thumbnailWidget = new AlbumThumbnail(i++, thumbnailEntry.IndexInPage,
                                                gridDispPosition, *this);
     thumbnailWidget->OnClickHandler = [this, thumbnailWidget,
@@ -301,8 +311,10 @@ void AlbumMenu::Init() {
       SetFlag(SF_ALBUMLOAD_COMPLETE, 0);
       CGViewer->ActiveThumbnailIndex = static_cast<int>(index);
       CGViewer->ActiveVariantIndex = 0;
-      CGViewer->PageSwapAnimation.SetDuration(AlbumItemFadeDuration);
-      CGViewer->TransitionDuration.SetDuration(AlbumItemFadeDuration);
+      CGViewer->PageSwapAnimation.SetDuration(
+          Profile::CCLCC::LibraryMenu::Get().AlbumItemFadeDuration);
+      CGViewer->TransitionDuration.SetDuration(
+          Profile::CCLCC::LibraryMenu::Get().AlbumItemFadeDuration);
       IsFocused = false;
       AlbumModeChangeAnimation.StartIn();
       Audio::PlayInGroup(Audio::ACG_SE, "sysse", 2, false, 0);
@@ -692,8 +704,9 @@ void AlbumMenu::Render() {
       glm::vec4{1.0f, 1.0f, 1.0f, FadeAnimation.Progress};
   const uint8_t dispPrevPg = PrevPage + 1;
   const uint8_t dispActivePg = ActivePage + 1;
-  Renderer->DrawSprite(AlbumPageNumberSprites[dispActivePg / 10],
-                       AlbumPageNumberPositions[0], pgBtnTint);
+  const auto& libraryMenu = Profile::CCLCC::LibraryMenu::Get();
+  Renderer->DrawSprite(libraryMenu.AlbumPageNumberSprites[dispActivePg / 10],
+                       libraryMenu.AlbumPageNumberPositions[0], pgBtnTint);
   if (dispActivePg != dispPrevPg) {
     const float totalProgress =
         static_cast<int>(AlbumPgChangeAnimation.Direction) +
@@ -702,18 +715,18 @@ void AlbumMenu::Render() {
             : (1.0f + (1.0f - AlbumPgChangeAnimation.Progress)) / 2.0f;
     const float alpha = pgBtnTint.a * totalProgress;
     const float prevAlpha = 1.0f - alpha;
-    Renderer->DrawSprite(AlbumPageNumberSprites[dispPrevPg % 10],
-                         AlbumPageNumberPositions[1],
+    Renderer->DrawSprite(libraryMenu.AlbumPageNumberSprites[dispPrevPg % 10],
+                         libraryMenu.AlbumPageNumberPositions[1],
                          pgBtnTint * glm::vec4{1.0f, 1.0f, 1.0f, prevAlpha});
-    Renderer->DrawSprite(AlbumPageNumberSprites[dispActivePg % 10],
-                         AlbumPageNumberPositions[1],
+    Renderer->DrawSprite(libraryMenu.AlbumPageNumberSprites[dispActivePg % 10],
+                         libraryMenu.AlbumPageNumberPositions[1],
                          pgBtnTint * glm::vec4{1.0f, 1.0f, 1.0f, alpha});
 
   } else {
-    Renderer->DrawSprite(AlbumPageNumberSprites[dispActivePg % 10],
-                         AlbumPageNumberPositions[1], pgBtnTint);
+    Renderer->DrawSprite(libraryMenu.AlbumPageNumberSprites[dispActivePg % 10],
+                         libraryMenu.AlbumPageNumberPositions[1], pgBtnTint);
   }
-  Renderer->DrawSprite(AlbumCameraPageIconSprite, AlbumCameraPageIconPosition,
-                       pgBtnTint);
+  Renderer->DrawSprite(libraryMenu.AlbumCameraPageIconSprite,
+                       libraryMenu.AlbumCameraPageIconPosition, pgBtnTint);
 }
 }  // namespace Impacto::UI::CCLCC

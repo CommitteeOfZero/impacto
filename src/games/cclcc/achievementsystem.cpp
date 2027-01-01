@@ -9,7 +9,7 @@ namespace Impacto::AchievementSystem::CCLCC {
 void AchievementSystem::UpdateBGMAchievements() {
   if (!Profile::AchievementSystem::Get().AllBGMsId.has_value()) return;
 
-  if (std::ranges::all_of(Profile::CCLCC::LibraryMenu::MusicBGMFlagIds,
+  if (std::ranges::all_of(Profile::CCLCC::LibraryMenu::Get().MusicBGMFlagIds,
                           SaveSystem::GetBgmFlag)) {
     UnlockAchievement(*Profile::AchievementSystem::Get().AllBGMsId);
   }

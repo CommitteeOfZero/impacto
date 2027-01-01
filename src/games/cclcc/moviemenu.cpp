@@ -7,12 +7,12 @@
 #include "../../vm/interface/input.h"
 
 namespace Impacto::UI::CCLCC {
-using namespace Impacto::Profile::CCLCC::LibraryMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 static bool IsExtraMoviesPresent() {
   static bool isPresent = [] {
-    if (!MovieExtraVideosEnabled) return false;
+    if (!Profile::CCLCC::LibraryMenu::Get().MovieExtraVideosEnabled)
+      return false;
     std::map<uint32_t, std::string> listing;
     Io::VfsListFiles("movie", listing);
     // There are 62 videos in the base game.
@@ -23,28 +23,32 @@ static bool IsExtraMoviesPresent() {
 
 void MovieMenu::UpdateFirstMovieDiskVisuals() const {
   auto* disk = static_cast<Widgets::Button*>(MainItems.Children[0]);
-  disk->NormalSprite =
-      IsExtraMovieModeOn ? MovieDiskExtraOp : MovieDiskSprites[0];
-  disk->FocusedSprite = IsExtraMovieModeOn ? MovieDiskExtraOpHighlight
-                                           : MovieDiskHighlightSprites[0];
+  const auto& libraryMenu = Profile::CCLCC::LibraryMenu::Get();
+  disk->NormalSprite = IsExtraMovieModeOn ? libraryMenu.MovieDiskExtraOp
+                                          : libraryMenu.MovieDiskSprites[0];
+  disk->FocusedSprite = IsExtraMovieModeOn
+                            ? libraryMenu.MovieDiskExtraOpHighlight
+                            : libraryMenu.MovieDiskHighlightSprites[0];
 }
 
 MovieMenu::MovieMenu() : LibrarySubmenu() {
-  for (size_t i = 0; i < MovieDiskSprites.size(); ++i) {
-    const auto& diskSprite = MovieDiskSprites[i];
-    const auto& diskHighlightSprite = MovieDiskHighlightSprites[i];
+  const auto& libraryMenu = Profile::CCLCC::LibraryMenu::Get();
+  for (size_t i = 0; i < libraryMenu.MovieDiskSprites.size(); ++i) {
+    const auto& diskSprite = libraryMenu.MovieDiskSprites[i];
+    const auto& diskHighlightSprite = libraryMenu.MovieDiskHighlightSprites[i];
     auto movieOnclick = [this](Widgets::Button* target) {
       target->Hovered = false;
-      ScrWork[SW_MOVIEMODE_CUR] = IsExtraMovieModeOn && target->Id == 0
-                                      ? MovieDiskExtraOpPlayId
-                                      : MovieDiskPlayIds[target->Id];
+      ScrWork[SW_MOVIEMODE_CUR] =
+          IsExtraMovieModeOn && target->Id == 0
+              ? Profile::CCLCC::LibraryMenu::Get().MovieDiskExtraOpPlayId
+              : Profile::CCLCC::LibraryMenu::Get().MovieDiskPlayIds[target->Id];
       LibraryMenuPtr->AllowsScriptInput = true;
       Audio::PlayInGroup(Audio::ACG_SE, "sysse", 2, false, 0);
       Audio::Channels[Audio::AC_BGM0]->Stop(0.0f);
     };
     auto disk = new Widgets::Button(static_cast<int>(i), diskSprite,
                                     diskHighlightSprite, Sprite(),
-                                    MovieDiskDisplayPositions[i]);
+                                    libraryMenu.MovieDiskDisplayPositions[i]);
     disk->OnClickHandler = movieOnclick;
     MainItems.Add(disk, FDIR_RIGHT);
   }

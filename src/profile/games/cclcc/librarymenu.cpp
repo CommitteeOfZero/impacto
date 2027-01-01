@@ -8,15 +8,14 @@
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace LibraryMenu {
 
-std::vector<AlbumDataEntry> GetAlbumTbl() {
-  std::vector<AlbumDataEntry> albumData;
+static std::vector<LibraryMenu::AlbumDataEntry> GetAlbumTbl() {
+  std::vector<LibraryMenu::AlbumDataEntry> albumData;
 
   EnsurePushMemberOfType("AlbumTbl", LUA_TTABLE);
   ForEachProfileArray([&](uint32_t rowIndex) {
     AssertIs(LUA_TTABLE);
-    AlbumDataEntry entry;
+    LibraryMenu::AlbumDataEntry entry;
     ForEachProfileArray([&](uint32_t innerRowIndex) {
       switch (innerRowIndex) {
         case 0: {
@@ -56,7 +55,7 @@ std::vector<AlbumDataEntry> GetAlbumTbl() {
   return albumData;
 }
 
-void Configure() {
+void LibraryMenu::ConfigureImpl() {
   FadeInDuration = EnsureGetMember<float>("FadeInDuration");
   FadeOutDuration = EnsureGetMember<float>("FadeOutDuration");
   ButtonBlinkDuration = EnsureGetMember<float>("ButtonBlinkDuration");
@@ -200,7 +199,6 @@ void Configure() {
   UI::MovieMenuPtr = new UI::CCLCC::MovieMenu();
 }
 
-}  // namespace LibraryMenu
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto
