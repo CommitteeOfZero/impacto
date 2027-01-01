@@ -23,7 +23,6 @@ namespace CHLCC {
 using namespace Impacto::Profile::CHLCC::CommonMenu;
 
 using namespace Impacto::Profile::TipsMenu;
-using namespace Impacto::Profile::CHLCC::TipsMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::Vm::Interface;
@@ -36,15 +35,17 @@ static float GetEndScroll(Group* tipsItemsGroup) {
     return 0.0f;
   const Widget* lastItem = tipsItemsGroup->Children.back();
   const float lastItemEndPos = lastItem->Bounds.Height + lastItem->Bounds.Y;
-  const float pagePos =
-      lastItemEndPos - TipsListBounds.Height - TipsListBounds.Y;
+  const auto& tipsMenu = Profile::CHLCC::TipsMenu::Get();
+  const float pagePos = lastItemEndPos - tipsMenu.TipsListBounds.Height -
+                        tipsMenu.TipsListBounds.Y;
   if (pagePos < 0.0f) return 0.0f;
-  return round(pagePos / TipListYPadding) * TipListYPadding;
+  return round(pagePos / tipsMenu.TipListYPadding) * tipsMenu.TipListYPadding;
 }
 
 void TipsMenu::HandlePageChange(Widget* cur, Widget* next) {
   if (cur != next) {
-    static_cast<Group*>(cur)->MoveTo(TipsListBounds.GetPos());
+    const auto& tipsMenu = Profile::CHLCC::TipsMenu::Get();
+    static_cast<Group*>(cur)->MoveTo(tipsMenu.TipsListBounds.GetPos());
     cur->Hide();
     next->Show();
     CurrentlyFocusedElement =
@@ -52,12 +53,15 @@ void TipsMenu::HandlePageChange(Widget* cur, Widget* next) {
     CurrentlyFocusedElement->HasFocus = true;
     TipsEntryScrollPos = 0.0f;
     TipsEntriesScrollbar = Scrollbar(
-        0, {TipsListBounds.X + TipsListBounds.Width - 3.0f, TipsListBounds.Y},
+        0,
+        {tipsMenu.TipsListBounds.X + tipsMenu.TipsListBounds.Width - 3.0f,
+         tipsMenu.TipsListBounds.Y},
         0.0f, GetEndScroll(static_cast<Group*>(next)), &TipsEntryScrollPos,
-        SBDIR_VERTICAL, TipsScrollTrack, TipsScrollThumb, {0.0f, -4.0f},
-        TipsScrollThumb.ScaledHeight(), TipsListBounds);
-    TipsEntriesScrollbar->SetScrollAreaBounds(TipsListBounds);
-    TipsEntriesScrollbar->Step = TipListYPadding;
+        SBDIR_VERTICAL, tipsMenu.TipsScrollTrack, tipsMenu.TipsScrollThumb,
+        {0.0f, -4.0f}, tipsMenu.TipsScrollThumb.ScaledHeight(),
+        tipsMenu.TipsListBounds);
+    TipsEntriesScrollbar->SetScrollAreaBounds(tipsMenu.TipsListBounds);
+    TipsEntriesScrollbar->Step = tipsMenu.TipListYPadding;
   }
 }
 
@@ -85,34 +89,38 @@ TipsMenu::TipsMenu()
   NumberText = new Label();
   TipViewItems.Add(NumberText);
   // Tip page separator
+  const auto& tipsMenu = Profile::CHLCC::TipsMenu::Get();
   auto* const pageSeparator =
-      new Label(PageSeparatorSprite, PageSeparatorPosition);
+      new Label(tipsMenu.PageSeparatorSprite, tipsMenu.PageSeparatorPosition);
   TipViewItems.Add(pageSeparator);
   // Current tip page
   CurrentPage = new Label();
-  CurrentPage->Bounds.SetPos(CurrentPagePosition);
+  CurrentPage->Bounds.SetPos(tipsMenu.CurrentPagePosition);
   TipViewItems.Add(CurrentPage);
   // Total tip pages
   TotalPages = new Label();
-  TotalPages->Bounds.SetPos(TotalPagesPosition);
+  TotalPages->Bounds.SetPos(tipsMenu.TotalPagesPosition);
   TipViewItems.Add(TotalPages);
 
   // use size from CurrentPageSprite and use Y coord from CurrentPagePos
-  const glm::vec2 pageNumberSize = CurrentPageSprites[0].Bounds.GetSize();
-  RectF pagerBounds = RectF(CurrentPagePosition.x, CurrentPagePosition.y,
-                            pageNumberSize.x, pageNumberSize.y);
+  const glm::vec2 pageNumberSize =
+      tipsMenu.CurrentPageSprites[0].Bounds.GetSize();
+  RectF pagerBounds =
+      RectF(tipsMenu.CurrentPagePosition.x, tipsMenu.CurrentPagePosition.y,
+            pageNumberSize.x, pageNumberSize.y);
   const std::function<void(ClickArea*)> onClickPrev = [this](auto* btn) {
     return AdvanceTipPage(TipAdvanceMode::PrevClamped);
   };
   PrevPageTipClickArea = ClickArea(0, pagerBounds, onClickPrev);
 
-  pagerBounds.X = TotalPagesPosition.x;
+  pagerBounds.X = tipsMenu.TotalPagesPosition.x;
   const std::function<void(ClickArea*)> onClickNext = [this](auto* btn) {
     return AdvanceTipPage(TipAdvanceMode::NextClamped);
   };
   NextPageTipClickArea = ClickArea(1, pagerBounds, onClickNext);
 
-  std::ranges::copy(CategoryString, std::back_inserter(CategoryStringBuffer));
+  std::ranges::copy(tipsMenu.CategoryString,
+                    std::back_inserter(CategoryStringBuffer));
 }
 
 void TipsMenu::Show() {
@@ -135,7 +143,9 @@ void TipsMenu::Show() {
     TipViewItems.Show();
     if (TipsEntriesScrollbar) {
       TipsEntriesScrollbar->MoveTo(
-          {TipsListBounds.X + TipsListBounds.Width - 3.0f, TipsListBounds.Y});
+          {Profile::CHLCC::TipsMenu::Get().TipsListBounds.X +
+               Profile::CHLCC::TipsMenu::Get().TipsListBounds.Width - 3.0f,
+           Profile::CHLCC::TipsMenu::Get().TipsListBounds.Y});
     }
   }
 }
@@ -157,19 +167,22 @@ void TipsMenu::Hide() {
 
 void TipsMenu::Render() {
   if (State == Hidden) return;
-  CommonMenu::DrawSubmenu(BackgroundColor, CircleSprite, MenuTitleText,
-                          MenuTitleTextAngle);
+  const auto& tipsMenu = Profile::CHLCC::TipsMenu::Get();
+  CommonMenu::DrawSubmenu(tipsMenu.BackgroundColor, tipsMenu.CircleSprite,
+                          tipsMenu.MenuTitleText, tipsMenu.MenuTitleTextAngle);
   const glm::vec2 animationOffset = MenuTransition.GetPageOffset();
 
   if (MenuTransition.State != AnimationState::Stopped) {
     Group* currentPage = static_cast<Group*>(*ItemsList.GetCurrent());
     const glm::vec2 pgOffset = [&] {
-      glm::vec2 fOffset = TipsListBounds.GetPos() + animationOffset;
+      glm::vec2 fOffset =
+          Profile::CHLCC::TipsMenu::Get().TipsListBounds.GetPos() +
+          animationOffset;
       return glm::vec2{std::round(fOffset.x),
                        std::round(fOffset.y - TipsEntryScrollPos)};
     }();
     const glm::vec2 renderBoundsOffset =
-        TipsListRenderBounds.GetPos() + animationOffset;
+        tipsMenu.TipsListRenderBounds.GetPos() + animationOffset;
     const glm::vec2 tipsRenderBoundsOffset =
         TextModesInfo[Profile::Dialogue::TipsMessageModeIdx].WindowPos +
         animationOffset;
@@ -182,14 +195,16 @@ void TipsMenu::Render() {
     if (TipsEntriesScrollbar) {
       const glm::vec2 scrollbarOffset =
           animationOffset +
-          glm::vec2{TipsListBounds.X + TipsListBounds.Width, TipsListBounds.Y};
+          glm::vec2{tipsMenu.TipsListBounds.X + tipsMenu.TipsListBounds.Width,
+                    tipsMenu.TipsListBounds.Y};
       TipsEntriesScrollbar->MoveTo(scrollbarOffset);
     }
   }
 
   DrawTipsTree();
-  SelectAnimation.Draw(SelectWordSprites, SelectWordPos, animationOffset);
-  DrawLeftTitle(MenuTitleText);
+  SelectAnimation.Draw(tipsMenu.SelectWordSprites, tipsMenu.SelectWordPos,
+                       animationOffset);
+  DrawLeftTitle(tipsMenu.MenuTitleText);
 
   if (MenuTransition.Progress > 0.34) {
     // Alpha goes from 0 to 1 in half the time
@@ -207,7 +222,7 @@ void TipsMenu::Render() {
     }
   }
 
-  DrawButtonPrompt(ButtonPromptSprite, ButtonPromptPosition);
+  DrawButtonPrompt(tipsMenu.ButtonPromptSprite, tipsMenu.ButtonPromptPosition);
 }
 
 void TipsMenu::UpdateInput(float dt) {
@@ -227,10 +242,11 @@ void TipsMenu::UpdateInput(float dt) {
 
       if (Input::CurrentInputDevice == Input::Device::Mouse ||
           Input::CurrentInputDevice == Input::Device::Touch) {
-        const RectF tipBox(CurrentTipBackgroundPosition.x,
-                           CurrentTipBackgroundPosition.y,
-                           CurrentTipBackgroundSprite.Bounds.Width,
-                           CurrentTipBackgroundSprite.Bounds.Height);
+        const auto& tipsMenu = Profile::CHLCC::TipsMenu::Get();
+        const RectF tipBox(tipsMenu.CurrentTipBackgroundPosition.x,
+                           tipsMenu.CurrentTipBackgroundPosition.y,
+                           tipsMenu.CurrentTipBackgroundSprite.Bounds.Width,
+                           tipsMenu.CurrentTipBackgroundSprite.Bounds.Height);
 
         if (tipBox.ContainsPoint(Input::CurMousePos)) {
           if (Input::MouseWheelDeltaY > 0.0f) {
@@ -299,7 +315,8 @@ void TipsMenu::Update(float dt) {
       TitleFade.StartIn();
     }
     TitleFade.Update(dt);
-    UpdateTitles(MenuTitleTextRightPosition, MenuTitleTextLeftPosition);
+    UpdateTitles(Profile::CHLCC::TipsMenu::Get().MenuTitleTextRightPosition,
+                 Profile::CHLCC::TipsMenu::Get().MenuTitleTextLeftPosition);
     if (TipsEntriesScrollbar) {
       TipsEntriesScrollbar->Update(dt);
     }
@@ -331,15 +348,16 @@ void TipsMenu::Init() {
   int currentCategoryId = -1;
 
   // String of characters by which tips are sorted, taken from _system script
-  auto [buffers, bufferId, catStrAddr] =
-      Vm::ScriptGetTextTableStrAddress(TipsStringTable, CategoryStringIndex);
+  const auto& tipsMenu = Profile::CHLCC::TipsMenu::Get();
+  auto [buffers, bufferId, catStrAddr] = Vm::ScriptGetTextTableStrAddress(
+      tipsMenu.TipsStringTable, tipsMenu.CategoryStringIndex);
   uint8_t* categoryString = &buffers[bufferId][catStrAddr];
   ItemsList.Clear();
   CurrentlyFocusedElement = nullptr;
   std::ranges::fill(FocusStart, nullptr);
   Group* allTipsGroup = new Group(this);
-  allTipsGroup->Bounds = TipsListBounds;
-  allTipsGroup->RenderingBounds = TipsListRenderBounds;
+  allTipsGroup->Bounds = tipsMenu.TipsListBounds;
+  allTipsGroup->RenderingBounds = tipsMenu.TipsListRenderBounds;
   ItemsList.Add(allTipsGroup);
   TipsEntryScrollPos = 0;
 
@@ -349,8 +367,10 @@ void TipsMenu::Init() {
   const auto indexes = [recordCount] {
     std::vector<int> result(recordCount);
     std::iota(result.begin(), result.end(), 0);
-    std::ranges::sort(result, TipsSystem::TipsComparator(TipsStringTable,
-                                                         SortStringIndex, 2));
+    std::ranges::sort(result,
+                      TipsSystem::TipsComparator(
+                          Profile::CHLCC::TipsMenu::Get().TipsStringTable,
+                          Profile::CHLCC::TipsMenu::Get().SortStringIndex, 2));
     return result;
   }();
   const auto sortedView = std::ranges::views::transform(
@@ -364,9 +384,11 @@ void TipsMenu::Init() {
 
   const auto createCategory = [&](auto labelText, float yPos) {
     Label* categoryLabel = new Label();
-    categoryLabel->SetText(labelText, {TipListEntryBounds.X + 5.0f, yPos},
-                           TipListEntryFontSize,
-                           RendererOutlineMode::BottomRight, 0);
+    categoryLabel->SetText(
+        labelText,
+        {Profile::CHLCC::TipsMenu::Get().TipListEntryBounds.X + 5.0f, yPos},
+        Profile::CHLCC::TipsMenu::Get().TipListEntryFontSize,
+        RendererOutlineMode::BottomRight, 0);
     categoryLabel->Bounds.X -= 5.0f;
     categoryLabel->Bounds.Width += 5.0f;
     return categoryLabel;
@@ -376,17 +398,18 @@ void TipsMenu::Init() {
                                   Widgets::Group* const tipsGroup,
                                   const float currentY,
                                   TipsSystem::TipsDataRecord& record) {
-    RectF bounds = TipListEntryBounds;
+    RectF bounds = Profile::CHLCC::TipsMenu::Get().TipListEntryBounds;
     bounds.Y = currentY;
     TipsEntryButton* button = new TipsEntryButton(
-        sortedIndicesMap[record.Id], &record, bounds, TipsEntryHighlightBar);
+        sortedIndicesMap[record.Id], &record, bounds,
+        Profile::CHLCC::TipsMenu::Get().TipsEntryHighlightBar);
     button->OnClickHandler = onClick;
 
     tipsGroup->Add(button, FDIR_DOWN);
   };
 
   {
-    float currentY = TipListEntryBounds.Y;
+    float currentY = tipsMenu.TipListEntryBounds.Y;
     for (auto& record : sortedView) {
       //  Each category is a character from the sort string and contains all
       //  tips the names of which begin with that character
@@ -401,40 +424,41 @@ void TipsMenu::Init() {
           CategoryStringBuffer[1] = UnalignedRead<uint16_t>(
               &categoryString[currentCategoryId * sizeof(uint16_t)]);
         } else {
-          CategoryStringBuffer[1] = CategoryString[1];
+          CategoryStringBuffer[1] = tipsMenu.CategoryString[1];
         }
         Vm::Sc3Stream categoryStrStream(
             reinterpret_cast<uint8_t*>(CategoryStringBuffer.data()));
         allTipsGroup->Add(createCategory(categoryStrStream, currentY));
-        currentY += TipListYPadding;
+        currentY += tipsMenu.TipListYPadding;
       }
 
       // Actual tip entry button
       addTipEntryBtn(allTipsGroup, currentY, record);
-      currentY += TipListYPadding;
+      currentY += tipsMenu.TipListYPadding;
     }
   }
 
   const auto createFilteredTipsGroup = [this, &createCategory, &addTipEntryBtn](
                                            auto&& tipsView,
                                            uint32_t labelStrIdx) {
-    float currentY = TipListEntryBounds.Y;
+    const auto& tipsMenu = Profile::CHLCC::TipsMenu::Get();
+    float currentY = tipsMenu.TipListEntryBounds.Y;
     auto* tipsGroup = new Group(this);
     tipsGroup->Add(createCategory(
-        Vm::ScriptGetTextTableStrAddress(TipsStringTable, labelStrIdx),
+        Vm::ScriptGetTextTableStrAddress(tipsMenu.TipsStringTable, labelStrIdx),
         currentY));
-    currentY += TipListYPadding;
+    currentY += tipsMenu.TipListYPadding;
 
     size_t tipsCount = 0;
     for (auto& record : tipsView) {
       addTipEntryBtn(tipsGroup, currentY, record);
-      currentY += TipListYPadding;
+      currentY += tipsMenu.TipListYPadding;
       tipsCount++;
     }
     if (tipsCount > 0) {
       ItemsList.Add(tipsGroup);
-      tipsGroup->Bounds = TipsListBounds;
-      tipsGroup->RenderingBounds = TipsListRenderBounds;
+      tipsGroup->Bounds = tipsMenu.TipsListBounds;
+      tipsGroup->RenderingBounds = tipsMenu.TipsListRenderBounds;
     } else {
       delete tipsGroup;
       tipsGroup = nullptr;
@@ -449,30 +473,35 @@ void TipsMenu::Init() {
             return records[i];
           }) |
       std::views::reverse;
-  hasNewTips = createFilteredTipsGroup(newRecordsView, NewLabelStrIndex) != 0;
+  hasNewTips =
+      createFilteredTipsGroup(newRecordsView, tipsMenu.NewLabelStrIndex) != 0;
 
   auto unreadRecordsView =
       sortedView | std::views::filter([](auto const& record) {
         return record.IsUnread && !record.IsLocked;
       });
-  createFilteredTipsGroup(unreadRecordsView, UnreadLabelStrIndex);
+  createFilteredTipsGroup(unreadRecordsView, tipsMenu.UnreadLabelStrIndex);
   if (!GetFlag(SF_TITLEMODE) && hasNewTips) {
     ItemsList.Next();
   }
 
   TipsEntriesScrollbar = Scrollbar(
-      0, {TipsListBounds.X + TipsListBounds.Width, TipsListBounds.Y}, 0.0f,
-      GetEndScroll(static_cast<Group*>(*ItemsList.GetCurrent())),
-      &TipsEntryScrollPos, SBDIR_VERTICAL, TipsScrollTrack, TipsScrollThumb,
-      {0.0f, 0.0f}, TipsScrollThumb.ScaledHeight(), TipsListBounds);
-  TipsEntriesScrollbar->SetScrollAreaBounds(TipsListBounds);
-  TipsEntriesScrollbar->Step = TipListYPadding;
+      0,
+      {tipsMenu.TipsListBounds.X + tipsMenu.TipsListBounds.Width,
+       tipsMenu.TipsListBounds.Y},
+      0.0f, GetEndScroll(static_cast<Group*>(*ItemsList.GetCurrent())),
+      &TipsEntryScrollPos, SBDIR_VERTICAL, tipsMenu.TipsScrollTrack,
+      tipsMenu.TipsScrollThumb, {0.0f, 0.0f},
+      tipsMenu.TipsScrollThumb.ScaledHeight(), tipsMenu.TipsListBounds);
+  TipsEntriesScrollbar->SetScrollAreaBounds(tipsMenu.TipsListBounds);
+  TipsEntriesScrollbar->Step = tipsMenu.TipListYPadding;
 
   // Number label
   NumberText->SetText(
-      Vm::ScriptGetTextTableStrAddress(TipsStringTable, NumberLabelStrIndex),
-      NumberLabelPosition, NumberLabelFontSize,
-      RendererOutlineMode::BottomRight, DefaultColorIndex);
+      Vm::ScriptGetTextTableStrAddress(tipsMenu.TipsStringTable,
+                                       tipsMenu.NumberLabelStrIndex),
+      tipsMenu.NumberLabelPosition, tipsMenu.NumberLabelFontSize,
+      RendererOutlineMode::BottomRight, tipsMenu.DefaultColorIndex);
 }
 
 void TipsMenu::UpdatePageInput(float dt) {
@@ -482,7 +511,8 @@ void TipsMenu::UpdatePageInput(float dt) {
   const float oldScrollPos = TipsEntryScrollPos;
 
   auto checkScrollBounds = [&]() {
-    return !TipsListBounds.Contains(CurrentlyFocusedElement->Bounds);
+    return !Profile::CHLCC::TipsMenu::Get().TipsListBounds.Contains(
+        CurrentlyFocusedElement->Bounds);
   };
 
   UI::TipsMenu::UpdateInput(dt);
@@ -506,10 +536,11 @@ void TipsMenu::UpdatePageInput(float dt) {
 
   if (oldScrollPos != TipsEntryScrollPos) {
     float delta = oldScrollPos - TipsEntryScrollPos;
-    if (std::fmod(std::abs(delta), TipListYPadding) >
+    const auto& tipsMenu = Profile::CHLCC::TipsMenu::Get();
+    if (std::fmod(std::abs(delta), tipsMenu.TipListYPadding) >
         std::numeric_limits<float>::epsilon()) {
-      const float newDelta =
-          std::round(delta / TipListYPadding) * TipListYPadding;
+      const float newDelta = std::round(delta / tipsMenu.TipListYPadding) *
+                             tipsMenu.TipListYPadding;
       TipsEntryScrollPos = oldScrollPos - newDelta;
       delta = newDelta;
     }
@@ -520,7 +551,8 @@ void TipsMenu::UpdatePageInput(float dt) {
       // advance focus during drag
       FocusDirection dir = (delta < 0) ? FDIR_DOWN : FDIR_UP;
       Widget* startElement = CurrentlyFocusedElement;
-      while (!TipsListBounds.Contains(CurrentlyFocusedElement->Bounds)) {
+      while (
+          !tipsMenu.TipsListBounds.Contains(CurrentlyFocusedElement->Bounds)) {
         AdvanceFocus(dir);
         if (CurrentlyFocusedElement == startElement) break;
       }
@@ -533,21 +565,24 @@ void TipsMenu::UpdatePageInput(float dt) {
 
 void TipsMenu::DrawTipsTree() {
   const glm::vec2 animationOffset = MenuTransition.GetPageOffset();
+  const auto& tipsMenu = Profile::CHLCC::TipsMenu::Get();
   glm::vec2 currentTipBackgroundPosition(
-      CurrentTipBackgroundPosition.x,
-      CurrentTipBackgroundPosition.y + animationOffset.y);
-  Renderer->DrawSprite(CurrentTipBackgroundSprite,
+      tipsMenu.CurrentTipBackgroundPosition.x,
+      tipsMenu.CurrentTipBackgroundPosition.y + animationOffset.y);
+  Renderer->DrawSprite(tipsMenu.CurrentTipBackgroundSprite,
                        currentTipBackgroundPosition);
-  glm::vec2 gradientPosition(GradientPosition.x,
-                             GradientPosition.y + animationOffset.y);
-  Renderer->DrawSprite(TipsGradient, gradientPosition);
-  const float gradientEndY =
-      TipsListBounds.Y + TipsListBounds.Height + animationOffset.y - 5.0f;
-  Renderer->DrawQuad(
-      RectF(GradientPosition.x, gradientEndY, TipsGradient.Bounds.Width, 91.0f),
-      RgbIntToFloat(EndOfGradientColor));
-  glm::vec2 treePosition(TreePosition.x, TreePosition.y + animationOffset.y);
-  Renderer->DrawSprite(TipsTree, treePosition);
+  glm::vec2 gradientPosition(tipsMenu.GradientPosition.x,
+                             tipsMenu.GradientPosition.y + animationOffset.y);
+  Renderer->DrawSprite(tipsMenu.TipsGradient, gradientPosition);
+  const float gradientEndY = tipsMenu.TipsListBounds.Y +
+                             tipsMenu.TipsListBounds.Height +
+                             animationOffset.y - 5.0f;
+  Renderer->DrawQuad(RectF(tipsMenu.GradientPosition.x, gradientEndY,
+                           tipsMenu.TipsGradient.Bounds.Width, 91.0f),
+                     RgbIntToFloat(tipsMenu.EndOfGradientColor));
+  glm::vec2 treePosition(tipsMenu.TreePosition.x,
+                         tipsMenu.TreePosition.y + animationOffset.y);
+  Renderer->DrawSprite(tipsMenu.TipsTree, treePosition);
 
   const auto* const currentPage =
       static_cast<Widgets::Group*>(*ItemsList.GetCurrent());
@@ -555,18 +590,19 @@ void TipsMenu::DrawTipsTree() {
   for (const auto* const widget : currentPage->Children) {
     const glm::vec2 pos = widget->Bounds.GetPos();
     const glm::vec2 linePos = pos + glm::vec2{-22, 0};
-    const float bottomEdge =
-        animationOffset.y + TipsListBounds.Y + TipsListBounds.Height;
-    const bool lastViewable = bottomEdge - pos.y < TipListYPadding + 1.0f &&
-                              bottomEdge - pos.y > 0.0f;
+    const float bottomEdge = animationOffset.y + tipsMenu.TipsListBounds.Y +
+                             tipsMenu.TipsListBounds.Height;
+    const bool lastViewable =
+        bottomEdge - pos.y < tipsMenu.TipListYPadding + 1.0f &&
+        bottomEdge - pos.y > 0.0f;
 
-    std::reference_wrapper<const Sprite> barSprite = TipsListBgBar;
-    std::reference_wrapper<const Sprite> lineSprite = TipsLeftLine;
+    std::reference_wrapper<const Sprite> barSprite = tipsMenu.TipsListBgBar;
+    std::reference_wrapper<const Sprite> lineSprite = tipsMenu.TipsLeftLine;
     if (const auto* const btn = dynamic_cast<const TipsEntryButton*>(widget)) {
-      barSprite = TipsListBgBarHole;
-      lineSprite = TipsLeftLineHole;
+      barSprite = tipsMenu.TipsListBgBarHole;
+      lineSprite = tipsMenu.TipsLeftLineHole;
       if (btn == currentPage->Children.back()) {
-        lineSprite = TipsLeftLineHoleEnd;
+        lineSprite = tipsMenu.TipsLeftLineHoleEnd;
       }
     }
 
@@ -576,22 +612,23 @@ void TipsMenu::DrawTipsTree() {
     Renderer->DrawSprite(lineSprite, linePos);
     Renderer->DisableScissor();
     if (lastViewable && widget != currentPage->Children.back())
-      Renderer->DrawSprite(TipsLeftLineEnd,
-                           linePos + glm::vec2{0, TipListYPadding});
+      Renderer->DrawSprite(tipsMenu.TipsLeftLineEnd,
+                           linePos + glm::vec2{0, tipsMenu.TipListYPadding});
     ++i;
   }
   // Fill in the rest of the bg if tips is less than full page
-  if (i * TipListYPadding < TipsListBounds.Height) {
-    const float remainder = TipsListBounds.Height - (i * TipListYPadding);
-    const float start =
-        TipsListBounds.Y + animationOffset.y + (i * TipListYPadding);
+  if (i * tipsMenu.TipListYPadding < tipsMenu.TipsListBounds.Height) {
+    const float remainder =
+        tipsMenu.TipsListBounds.Height - (i * tipsMenu.TipListYPadding);
+    const float start = tipsMenu.TipsListBounds.Y + animationOffset.y +
+                        (i * tipsMenu.TipListYPadding);
     RectF dest{
-        GradientPosition.x + animationOffset.x,
+        tipsMenu.GradientPosition.x + animationOffset.x,
         start,
-        TipsListBounds.Width,
+        tipsMenu.TipsListBounds.Width,
         remainder,
     };
-    Renderer->DrawQuad(dest, RgbIntToFloat(EndOfGradientColor));
+    Renderer->DrawQuad(dest, RgbIntToFloat(tipsMenu.EndOfGradientColor));
   }
 }
 
@@ -605,14 +642,16 @@ void TipsMenu::SwitchToTipId(int id) {
   auto tipRecord = TipsSystem::GetTipRecord(id);
   auto nameStr = TipsSystem::GetTextStringStream(id, 0);
   auto pronunciationStr = TipsSystem::GetTextStringStream(id, 1);
-  Name->SetText(nameStr, {0.0f, 0.0f}, NameFontSize,
-                RendererOutlineMode::BottomRight, DefaultColorIndex);
-  Pronunciation->SetText(pronunciationStr, {0.0f, 0.0f}, PronunciationFontSize,
-                         RendererOutlineMode::BottomRight, DefaultColorIndex);
+  const auto& tipsMenu = Profile::CHLCC::TipsMenu::Get();
+  Name->SetText(nameStr, {0.0f, 0.0f}, tipsMenu.NameFontSize,
+                RendererOutlineMode::BottomRight, tipsMenu.DefaultColorIndex);
+  Pronunciation->SetText(
+      pronunciationStr, {0.0f, 0.0f}, tipsMenu.PronunciationFontSize,
+      RendererOutlineMode::BottomRight, tipsMenu.DefaultColorIndex);
   // Right alignment
-  Name->MoveTo(NameInitialBounds.GetPos() -
+  Name->MoveTo(tipsMenu.NameInitialBounds.GetPos() -
                glm::vec2{Name->Bounds.Width, 0.0f});
-  Pronunciation->MoveTo(PronunciationInitialBounds.GetPos() -
+  Pronunciation->MoveTo(tipsMenu.PronunciationInitialBounds.GetPos() -
                         glm::vec2{Pronunciation->Bounds.Width, 0.0f});
 
   const int sortedTipId =
@@ -620,11 +659,12 @@ void TipsMenu::SwitchToTipId(int id) {
   const glm::vec2 numberPosition =
       NumberText->Bounds.GetPos() + glm::vec2{NumberText->Bounds.Width, 0.0f};
   Number->SetText(fmt::format("{:4d}", sortedTipId + 1), numberPosition,
-                  NumberFontSize, RendererOutlineMode::BottomRight,
-                  DefaultColorIndex);
+                  tipsMenu.NumberFontSize, RendererOutlineMode::BottomRight,
+                  tipsMenu.DefaultColorIndex);
 
-  CurrentPage->SetSprite(CurrentPageSprites[CurrentTipPage]);
-  TotalPages->SetSprite(TotalPageSprites[tipRecord->NumberOfContentStrings]);
+  CurrentPage->SetSprite(tipsMenu.CurrentPageSprites[CurrentTipPage]);
+  TotalPages->SetSprite(
+      tipsMenu.TotalPageSprites[tipRecord->NumberOfContentStrings]);
 
   TextPage.Clear();
   Vm::Sc3VmThread dummy;
@@ -662,7 +702,8 @@ void TipsMenu::AdvanceTipPage(TipAdvanceMode mode) {
   dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
   dummy.IpOffset = currentRecord->StringAdr[3 + CurrentTipPage - 1];
   TextPage.AddString(&dummy);
-  CurrentPage->SetSprite(CurrentPageSprites[CurrentTipPage]);
+  CurrentPage->SetSprite(
+      Profile::CHLCC::TipsMenu::Get().CurrentPageSprites[CurrentTipPage]);
 }
 
 }  // namespace CHLCC

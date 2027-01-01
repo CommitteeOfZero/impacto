@@ -393,7 +393,7 @@ glm::vec4 SystemMenu::GetCurrentBgColor() {
     } else if (GetFlag(SF_OPTIONMENU)) {
       CurrentColor = Profile::CHLCC::OptionsMenu::BackgroundColor;
     } else if (GetFlag(SF_TIPSMENU)) {
-      CurrentColor = Profile::CHLCC::TipsMenu::BackgroundColor;
+      CurrentColor = Profile::CHLCC::TipsMenu::Get().BackgroundColor;
     } else if (GetFlag(SF_ACHIEVEMENTMENU)) {
       CurrentColor = Profile::CHLCC::TrophyMenu::BackgroundColor;
     } else {

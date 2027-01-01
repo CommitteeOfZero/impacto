@@ -13,7 +13,6 @@ namespace Impacto {
 namespace CHLCC {
 
 using namespace Impacto::Vm;
-using namespace Impacto::Profile::CHLCC::TipsMenu;
 using namespace Impacto::Io;
 
 void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
@@ -23,8 +22,9 @@ void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
 
   const std::unordered_map<uint32_t, int> strIndicesMap = [&] {
     std::unordered_map<uint32_t, int> sc3Map;
-    auto [buffers, bufferId, offset] =
-        ScriptGetTextTableStrAddress(TipsStringTable, SortStringIndex);
+    auto [buffers, bufferId, offset] = ScriptGetTextTableStrAddress(
+        Profile::CHLCC::TipsMenu::Get().TipsStringTable,
+        Profile::CHLCC::TipsMenu::Get().SortStringIndex);
     int distance = 0;
     Sc3Stream sortStream(&buffers[bufferId][offset]);
     while (sortStream.PeekU8() != 0xff) {
