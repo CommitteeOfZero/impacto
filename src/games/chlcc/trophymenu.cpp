@@ -25,7 +25,6 @@ namespace CHLCC {
 
 using namespace Impacto::Profile::CHLCC::CommonMenu;
 
-using namespace Impacto::Profile::TrophyMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::Vm::Interface;

@@ -6,11 +6,10 @@
 
 namespace Impacto {
 namespace Profile {
-namespace TrophyMenu {
 
 using namespace Impacto::UI;
 
-void Configure() {
+void TrophyMenu::ConfigureImpl() {
   if (TryPushMember("TrophyMenu")) {
     AssertIs(LUA_TTABLE);
 
@@ -24,6 +23,5 @@ void Configure() {
   }
 }
 
-}  // namespace TrophyMenu
 }  // namespace Profile
 }  // namespace Impacto
