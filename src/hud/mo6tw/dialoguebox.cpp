@@ -13,17 +13,20 @@ namespace MO6TW {
 
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile::Dialogue;
-using namespace Impacto::Profile::MO6TW::DialogueBox;
 
 void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
                          glm::vec4 tint) {
   tint = glm::vec4(glm::vec3(ScrWorkGetColor(SW_MESWINDOW_COLOR)), tint.a);
 
   if (mode == DPM_ADV) {
-    Renderer->DrawSprite(ADVBoxPartLeft, ADVBoxPartLeftPos, tint);
+    const auto& dialogueBox = Profile::MO6TW::DialogueBox::Get();
+    Renderer->DrawSprite(dialogueBox.ADVBoxPartLeft,
+                         dialogueBox.ADVBoxPartLeftPos, tint);
     Renderer->DrawSprite(ADVBoxSprite, ADVBoxPos, tint);
-    Renderer->DrawSprite(ADVBoxPartRight, ADVBoxPartRightPos, tint);
-    Renderer->DrawSprite(ADVBoxDecoration, ADVBoxDecorationPos, tint);
+    Renderer->DrawSprite(dialogueBox.ADVBoxPartRight,
+                         dialogueBox.ADVBoxPartRightPos, tint);
+    Renderer->DrawSprite(dialogueBox.ADVBoxDecoration,
+                         dialogueBox.ADVBoxDecorationPos, tint);
 
     NametagDisplayInst->Render(nameInfo, tint);
 

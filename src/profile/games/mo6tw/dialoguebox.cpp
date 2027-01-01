@@ -4,9 +4,8 @@
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace DialogueBox {
 
-void Configure() {
+void DialogueBox::ConfigureImpl() {
   ADVBoxPartLeft = EnsureGetMember<Sprite>("ADVBoxPartLeft");
   ADVBoxPartRight = EnsureGetMember<Sprite>("ADVBoxPartRight");
   ADVBoxDecoration = EnsureGetMember<Sprite>("ADVBoxDecoration");
@@ -16,7 +15,6 @@ void Configure() {
   ADVBoxDecorationPos = EnsureGetMember<glm::vec2>("ADVBoxDecorationPos");
 }
 
-}  // namespace DialogueBox
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

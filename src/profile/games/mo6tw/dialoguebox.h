@@ -1,23 +1,23 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace DialogueBox {
+class DialogueBox : public ProfileBase<DialogueBox, ProfileId::MO6TW> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  Sprite ADVBoxPartLeft;
+  Sprite ADVBoxPartRight;
+  Sprite ADVBoxDecoration;
 
-inline Sprite ADVBoxPartLeft;
-inline Sprite ADVBoxPartRight;
-inline Sprite ADVBoxDecoration;
-
-inline glm::vec2 ADVBoxPartLeftPos;
-inline glm::vec2 ADVBoxPartRightPos;
-inline glm::vec2 ADVBoxDecorationPos;
-
-}  // namespace DialogueBox
+  glm::vec2 ADVBoxPartLeftPos{};
+  glm::vec2 ADVBoxPartRightPos{};
+  glm::vec2 ADVBoxDecorationPos{};
+};
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto
