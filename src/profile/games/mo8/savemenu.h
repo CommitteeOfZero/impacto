@@ -1,37 +1,37 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace MO8 {
-namespace SaveMenu {
+class SaveMenu : public ProfileBase<SaveMenu, ProfileId::MO8> {
+ public:
+  static int constexpr EntriesPerRow = 2;
+  static int constexpr RowsPerPage = 4;
 
-int constexpr EntriesPerRow = 2;
-int constexpr RowsPerPage = 4;
+  float EntryStartX{};
+  float EntryXPadding{};
+  float EntryStartY{};
+  float EntryYPadding{};
 
-inline float EntryStartX;
-inline float EntryXPadding;
-inline float EntryStartY;
-inline float EntryYPadding;
+  Sprite QuickLoadTextSprite;
+  Sprite LoadTextSprite;
+  Sprite SaveTextSprite;
+  glm::vec2 MenuTitleTextPos{};
 
-inline Sprite QuickLoadTextSprite;
-inline Sprite LoadTextSprite;
-inline Sprite SaveTextSprite;
-inline glm::vec2 MenuTitleTextPos;
+  Sprite NextButtonSprite;
+  Sprite NextButtonHighlightedSprite;
+  glm::vec2 NextButtonPosition{};
+  Sprite BackButtonSprite;
+  Sprite BackButtonHighlightedSprite;
+  glm::vec2 BackButtonPosition{};
 
-inline Sprite NextButtonSprite;
-inline Sprite NextButtonHighlightedSprite;
-inline glm::vec2 NextButtonPosition;
-inline Sprite BackButtonSprite;
-inline Sprite BackButtonHighlightedSprite;
-inline glm::vec2 BackButtonPosition;
+  Sprite SaveMenuBackgroundSprite;
 
-inline Sprite SaveMenuBackgroundSprite;
-
-void Configure();
-
-}  // namespace SaveMenu
+  void ConfigureImpl();
+};
 }  // namespace MO8
 }  // namespace Profile
 }  // namespace Impacto
