@@ -11,7 +11,6 @@ namespace Impacto {
 namespace CCLCC {
 
 using namespace Impacto::Vm;
-using namespace Impacto::Profile::TipsSystem;
 using namespace Impacto::Io;
 
 void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
@@ -26,7 +25,7 @@ void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
       MemoryStream(&scriptBuffer[tipsDataAdr], tipsDataSize, false);
   int numberOfContentStrings = ReadLE<uint16_t>(&stream);
   while (numberOfContentStrings != 255) {
-    if (TipEntryCount >= MaxTipsCount) {
+    if (TipEntryCount >= Profile::TipsSystem::Get().MaxTipsCount) {
       ImpLog(LogLevel::Error, LogChannel::VM, "Too many tips in tips data\n");
       break;
     }

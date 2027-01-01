@@ -13,7 +13,6 @@ namespace Impacto {
 namespace CHLCC {
 
 using namespace Impacto::Vm;
-using namespace Impacto::Profile::TipsSystem;
 using namespace Impacto::Profile::CHLCC::TipsMenu;
 using namespace Impacto::Io;
 
@@ -49,7 +48,7 @@ void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
   auto& buffers = Profile::Vm::UseMsbStrings ? Impacto::Vm::MsbBuffers
                                              : Impacto::Vm::ScriptBuffers;
   while (numberOfContentStrings != 255) {
-    if (TipEntryCount >= MaxTipsCount) {
+    if (TipEntryCount >= Profile::TipsSystem::Get().MaxTipsCount) {
       ImpLog(LogLevel::Error, LogChannel::VM, "Too many tips in tips data\n");
       break;
     }
@@ -88,8 +87,9 @@ void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
 
     auto sortIndexItr = strIndicesMap.find(firstChar);
     assert(sortIndexItr != strIndicesMap.end());
-    record.CategoryLetterIndex =
-        static_cast<uint16_t>(SortCategoryMapping->at(sortIndexItr->second));
+    record.CategoryLetterIndex = static_cast<uint16_t>(
+        Profile::TipsSystem::Get().SortCategoryMapping->at(
+            sortIndexItr->second));
     Records[TipEntryCount] = std::move(record);
 
     // Next tip entry from the data array

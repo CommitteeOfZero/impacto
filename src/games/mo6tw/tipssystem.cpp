@@ -10,7 +10,6 @@ namespace Impacto {
 namespace MO6TW {
 
 using namespace Impacto::Vm;
-using namespace Impacto::Profile::TipsSystem;
 using namespace Impacto::Io;
 
 void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,

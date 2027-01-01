@@ -7,11 +7,10 @@
 
 namespace Impacto {
 namespace Profile {
-namespace TipsSystem {
 
 using namespace Impacto::TipsSystem;
 
-void Configure() {
+void TipsSystem::ConfigureImpl() {
   EnsurePushMemberOfType("TipsSystem", LUA_TTABLE);
 
   Type = EnsureGetMember<TipsSystemType>("Type");
@@ -43,6 +42,5 @@ void Configure() {
   Pop();
 }
 
-}  // namespace TipsSystem
 }  // namespace Profile
 }  // namespace Impacto

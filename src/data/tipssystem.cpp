@@ -10,8 +10,6 @@
 namespace Impacto {
 namespace TipsSystem {
 
-using namespace Impacto::Profile::TipsSystem;
-
 TipsComparator::TipsComparator(uint32_t tipsTableId, uint32_t sortStringIndex,
                                int tipIdStrIndex)
     : TipIdStrIndex(tipIdStrIndex) {
@@ -60,7 +58,7 @@ bool TipsComparator::operator()(int a, int b) const {
   return aString.PeekU8() == 0xff && bString.PeekU8() != 0xff;
 }
 
-void Init() { Configure(); }
+void Init() { Profile::TipsSystem::Configure(); }
 
 Vm::Sc3Stream GetTextStringStream(size_t record, size_t stringIndex) {
   if (!Implementation) return {nullptr};
