@@ -33,8 +33,9 @@ void AlbumMenu::ArrowDownOnClick(Widgets::Button* target) { MoveImageGrid(); }
 
 void AlbumMenu::CgOnClick(Widgets::Button* target) {
   ShowCgViewer = true;
-  CgViewerWidget->LoadCgSprites((size_t)target->Id, "bg",
-                                Profile::SaveSystem::AlbumData[target->Id]);
+  CgViewerWidget->LoadCgSprites(
+      (size_t)target->Id, "bg",
+      Profile::SaveSystem::Get().AlbumData[target->Id]);
 }
 
 void AlbumMenu::OnCgVariationEnd(Widgets::CgViewer* target) {

@@ -20,7 +20,6 @@ namespace CHLCC {
 
 using namespace Impacto::Vm;
 using namespace Impacto::Effects;
-using namespace Impacto::Profile::SaveSystem;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile::ConfigSystem;
 
@@ -227,10 +226,12 @@ SaveError SaveSystem::CheckSaveFile() const {
     return SaveError::OK;
   };
 
-  SaveError error = checkFile(SaveFilePath, SaveFileSize, "save file");
+  SaveError error = checkFile(Profile::SaveSystem::Get().SaveFilePath,
+                              SaveFileSize, "save file");
   if (error != SaveError::OK) return error;
 
-  error = checkFile(*ThumbnailFilePath, ThumbnailFileSize, "thumbnail file");
+  error = checkFile(*Profile::SaveSystem::Get().ThumbnailFilePath,
+                    ThumbnailFileSize, "thumbnail file");
 
   return error;
 }
@@ -510,7 +511,8 @@ SaveError SaveSystem::LoadSystemData() {
 
 SaveError SaveSystem::MountSaveFile(std::vector<QueuedTexture>& textures) {
   Io::Stream* stream;
-  IoError err = Io::PhysicalFileStream::Create(SaveFilePath, &stream);
+  IoError err = Io::PhysicalFileStream::Create(
+      Profile::SaveSystem::Get().SaveFilePath, &stream);
   switch (err) {
     case IoError_NotFound:
       return SaveError::NotFound;
@@ -625,7 +627,8 @@ SaveError SaveSystem::MountSaveFile(std::vector<QueuedTexture>& textures) {
 
   // Load thumbnails
 
-  err = Io::PhysicalFileStream::Create(*ThumbnailFilePath, &stream);
+  err = Io::PhysicalFileStream::Create(
+      *Profile::SaveSystem::Get().ThumbnailFilePath, &stream);
   switch (err) {
     case IoError_NotFound:
       return SaveError::NotFound;
@@ -728,7 +731,8 @@ SaveError SaveSystem::WriteSaveFile() {
   using CF = Io::PhysicalFileStream::CreateFlagsMode;
   Io::Stream* stream;
   IoError err = Io::PhysicalFileStream::Create(
-      SaveFilePath, &stream, CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
+      Profile::SaveSystem::Get().SaveFilePath, &stream,
+      CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
   if (err != IoError_OK) {
     ImpLog(LogLevel::Error, LogChannel::IO,
            "Failed to open save file for writing\n");
@@ -802,9 +806,9 @@ SaveError SaveSystem::WriteSaveFile() {
   // Write thumbnails
 
   Io::Stream* thumbnailsStream;
-  err =
-      Io::PhysicalFileStream::Create(*ThumbnailFilePath, &thumbnailsStream,
-                                     CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
+  err = Io::PhysicalFileStream::Create(
+      *Profile::SaveSystem::Get().ThumbnailFilePath, &thumbnailsStream,
+      CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
   if (err != IoError_OK) {
     ImpLog(LogLevel::Error, LogChannel::IO,
            "Failed to open thumbnail file for writing\n");
@@ -1092,8 +1096,11 @@ void SaveSystem::GetReadMessagesCount(int* totalMessageCount,
   *totalMessageCount = 0;
   *readMessageCount = 0;
 
-  for (size_t scriptId = 0; scriptId < ScriptMessageData.size(); scriptId++) {
-    ScriptMessageDataPair script = ScriptMessageData[scriptId];
+  for (size_t scriptId = 0;
+       scriptId < Profile::SaveSystem::Get().ScriptMessageData.size();
+       scriptId++) {
+    ScriptMessageDataPair script =
+        Profile::SaveSystem::Get().ScriptMessageData[scriptId];
     *totalMessageCount += script.LineCount;
 
     for (size_t lineId = 0; lineId < script.LineCount; lineId++) {
@@ -1104,12 +1111,12 @@ void SaveSystem::GetReadMessagesCount(int* totalMessageCount,
 
 void SaveSystem::GetViewedEVsCount(int* totalEVCount,
                                    int* viewedEVCount) const {
-  for (int i = 0; i < MaxAlbumEntries; i++) {
-    if (AlbumEvData[i][0] == 0xFFFF) break;
-    for (int j = 0; j < MaxAlbumSubEntries; j++) {
-      if (AlbumEvData[i][j] == 0xFFFF) break;
+  for (int i = 0; i < Profile::SaveSystem::MaxAlbumEntries; i++) {
+    if (Profile::SaveSystem::Get().AlbumEvData[i][0] == 0xFFFF) break;
+    for (int j = 0; j < Profile::SaveSystem::MaxAlbumSubEntries; j++) {
+      if (Profile::SaveSystem::Get().AlbumEvData[i][j] == 0xFFFF) break;
       *totalEVCount += 1;
-      *viewedEVCount += EVFlags[AlbumEvData[i][j]];
+      *viewedEVCount += EVFlags[Profile::SaveSystem::Get().AlbumEvData[i][j]];
     }
   }
 }
@@ -1117,10 +1124,11 @@ void SaveSystem::GetEVStatus(int evId, int* totalVariations,
                              int* viewedVariations) const {
   *totalVariations = 0;
   *viewedVariations = 0;
-  for (int i = 0; i < MaxAlbumSubEntries; i++) {
-    if (AlbumEvData[evId][i] == 0xFFFF) break;
+  for (int i = 0; i < Profile::SaveSystem::MaxAlbumSubEntries; i++) {
+    if (Profile::SaveSystem::Get().AlbumEvData[evId][i] == 0xFFFF) break;
     *totalVariations += 1;
-    *viewedVariations += EVFlags[AlbumEvData[evId][i]];
+    *viewedVariations +=
+        EVFlags[Profile::SaveSystem::Get().AlbumEvData[evId][i]];
   }
 }
 
@@ -1128,8 +1136,9 @@ void SaveSystem::SetEVStatus(int id) { EVFlags[id] = true; }
 
 bool SaveSystem::GetEVVariationIsUnlocked(size_t evId,
                                           size_t variationIdx) const {
-  if (AlbumEvData[evId][variationIdx] == 0xFFFF) return false;
-  return EVFlags[AlbumEvData[evId][variationIdx]];
+  if (Profile::SaveSystem::Get().AlbumEvData[evId][variationIdx] == 0xFFFF)
+    return false;
+  return EVFlags[Profile::SaveSystem::Get().AlbumEvData[evId][variationIdx]];
 }
 
 bool SaveSystem::GetBgmFlag(int id) const { return BGMFlags[id]; }

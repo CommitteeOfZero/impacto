@@ -28,7 +28,6 @@ namespace CCLCC_Switch {
 using namespace Impacto::Vm;
 using namespace Impacto::Effects;
 using namespace Impacto::SaveSystem;
-using namespace Impacto::Profile::SaveSystem;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile::ConfigSystem;
 
@@ -97,12 +96,12 @@ SaveError SaveSystem::CheckSaveFile() const {
     return SaveError::OK;
   };
 
-  auto error = checkFile(SaveFilePath, SaveFileSize);
+  auto error = checkFile(Profile::SaveSystem::Get().SaveFilePath, SaveFileSize);
   if (error != SaveError::OK) {
     return error;
   }
 
-  error = checkFile(*SystemDataPath, SystemSaveSize);
+  error = checkFile(*Profile::SaveSystem::Get().SystemDataPath, SystemSaveSize);
   if (error != SaveError::OK) {
     return error;
   }
@@ -127,8 +126,8 @@ SaveError SaveSystem::MountSaveFile(std::vector<QueuedTexture>& textures) {
   namespace fs = std::filesystem;
 
   Io::Stream* systemDataStream;
-  IoError err =
-      Io::PhysicalFileStream::Create(*SystemDataPath, &systemDataStream);
+  IoError err = Io::PhysicalFileStream::Create(
+      *Profile::SaveSystem::Get().SystemDataPath, &systemDataStream);
 
   if (auto saveErr = IoErrorToSaveError(err)) return *saveErr;
 
@@ -149,7 +148,8 @@ SaveError SaveSystem::MountSaveFile(std::vector<QueuedTexture>& textures) {
   delete systemDataStream;
 
   Io::Stream* saveDataStream;
-  err = Io::PhysicalFileStream::Create(SaveFilePath, &saveDataStream);
+  err = Io::PhysicalFileStream::Create(Profile::SaveSystem::Get().SaveFilePath,
+                                       &saveDataStream);
   if (auto saveErr = IoErrorToSaveError(err)) return *saveErr;
 
   /*
@@ -188,7 +188,7 @@ SaveError SaveSystem::MountSaveFile(std::vector<QueuedTexture>& textures) {
   delete saveDataStream;
 
   // read quick saves
-  fs::path qsavePath = *QuickDataPath;
+  fs::path qsavePath = *Profile::SaveSystem::Get().QuickDataPath;
   fs::path folder = qsavePath.parent_path();
   std::string stem = qsavePath.stem().string();      // MDATA_CC
   std::string ext = qsavePath.extension().string();  // .DAT
@@ -267,7 +267,8 @@ SaveError SaveSystem::WriteSaveFile() {
   using CF = Io::PhysicalFileStream::CreateFlagsMode;
   Io::Stream* stream;
   IoError err = Io::PhysicalFileStream::Create(
-      *SystemDataPath, &stream, CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
+      *Profile::SaveSystem::Get().SystemDataPath, &stream,
+      CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
   if (err != IoError_OK) {
     ImpLog(LogLevel::Error, LogChannel::IO,
            "Failed to open save file for writing\n");
@@ -285,7 +286,8 @@ SaveError SaveSystem::WriteSaveFile() {
   delete stream;
 
   err = Io::PhysicalFileStream::Create(
-      SaveFilePath, &stream, CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
+      Profile::SaveSystem::Get().SaveFilePath, &stream,
+      CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
   if (err != IoError_OK) {
     ImpLog(LogLevel::Error, LogChannel::IO,
            "Failed to open save file for writing\n");
@@ -316,7 +318,7 @@ SaveError SaveSystem::WriteQuickSaveFile() {
   auto* entry = GetSaveEntry<SaveFileEntry>(SaveType::Quick, 0);
 
   namespace fs = std::filesystem;
-  fs::path qsavePath = *QuickDataPath;
+  fs::path qsavePath = *Profile::SaveSystem::Get().QuickDataPath;
   std::string stem = qsavePath.stem().string();      // MDATA_CC
   std::string ext = qsavePath.extension().string();  // .DAT
   std::string filename = fmt::format("{}{:03d}{}", stem, id, ext);

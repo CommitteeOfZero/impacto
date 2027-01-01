@@ -305,7 +305,8 @@ void AlbumMenu::Init() {
       CGViewer.emplace(*thumbnailWidget);
 
       const int bufId = CGViewer->ViewBufId[1] ? 2 : 1;
-      ScrWork[SW_ALBUM_LOADFILE] = Profile::SaveSystem::AlbumData[index][0][0];
+      ScrWork[SW_ALBUM_LOADFILE] =
+          Profile::SaveSystem::Get().AlbumData[index][0][0];
       ScrWork[SW_ALBUM_LOADBUF] = bufId;
       SetFlag(SF_ALBUMLOAD, 1);
       SetFlag(SF_ALBUMLOAD_COMPLETE, 0);
@@ -427,8 +428,8 @@ void AlbumMenu::UpdateCGViewer(float dt) {
     CGViewer->ActiveVariantIndex++;
     if (CGViewer->ActiveVariantIndex < std::ssize(variants)) {
       ScrWork[SW_ALBUM_LOADFILE] =
-          Profile::SaveSystem::AlbumData[CGViewer->ActiveThumbnailIndex]
-                                        [CGViewer->ActiveVariantIndex][0];
+          Profile::SaveSystem::Get().AlbumData[CGViewer->ActiveThumbnailIndex]
+                                              [CGViewer->ActiveVariantIndex][0];
       std::swap(CGViewer->ViewBufId[0], CGViewer->ViewBufId[1]);
       std::swap(CGViewer->DestRect[0], CGViewer->DestRect[1]);
       ScrWork[SW_ALBUM_LOADBUF] = CGViewer->ViewBufId[1] ? 2 : 1;

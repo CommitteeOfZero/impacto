@@ -36,8 +36,9 @@ void AlbumMenu::CgOnClick(Widgets::Button* target) {
     SaveSystem::GetEVStatus(target->Id, &total, &viewed);
 
     ShowCgViewer = true;
-    CgViewerWidget->LoadCgSprites((size_t)target->Id, "bg",
-                                  Profile::SaveSystem::AlbumData[target->Id]);
+    CgViewerWidget->LoadCgSprites(
+        (size_t)target->Id, "bg",
+        Profile::SaveSystem::Get().AlbumData[target->Id]);
     ButtonGuideFade.StartOut();
   }
 }

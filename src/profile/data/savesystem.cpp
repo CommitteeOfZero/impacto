@@ -39,21 +39,6 @@ struct TryGetImpl<SaveSystem::AddedLinesDataStruct> {
   }
 };
 
-namespace SaveSystem {
-struct LineRange {
-  size_t ScriptId;
-  size_t StartLineId;
-  size_t EndLineId;
-
-  size_t EquivalentLineRangesIdx = 0;
-
-  bool Intersects(const LineRange& other) const {
-    return ScriptId == other.ScriptId &&
-           !(other.EndLineId < StartLineId || EndLineId < other.StartLineId);
-  }
-};
-}  // namespace SaveSystem
-
 template <>
 struct TryGetImpl<SaveSystem::LineRange> {
   static std::optional<SaveSystem::LineRange> Call() {
@@ -96,16 +81,8 @@ struct TryGetImpl<SaveSystem::LineRange> {
   }
 };
 
-namespace SaveSystem {
-using namespace Impacto::SaveSystem;
-
-// EquivalentRanges holds all equivalent classes between ranges.
-// ScriptRanges allows one to fetch all equivalent classes pertaining to an
-// individual script ID, for faster lookups.
-static std::vector<std::vector<LineRange>> EquivalentLineRanges;
-static std::map<size_t, std::vector<LineRange>> ScriptLineRanges;
-
-void Configure() {
+void SaveSystem::ConfigureImpl() {
+  using namespace Impacto::SaveSystem;
   EnsurePushMemberOfType("SaveData", LUA_TTABLE);
 
   Type = EnsureGetMember<SaveDataType>("Type");
@@ -224,7 +201,7 @@ void Configure() {
   AddedLinesData = TryGetMember<AddedLinesDataStruct>("AddedLinesData");
 
   if (TryPushMember("EquivalentLines")) {
-    ForEachProfileArray([](const uint32_t index) {
+    ForEachProfileArray([this](const uint32_t index) {
       std::vector<LineRange>& equivalentRangeList =
           EquivalentLineRanges.emplace_back(
               EnsureGet<std::vector<LineRange>>());
@@ -287,8 +264,8 @@ void Configure() {
   Pop();
 }
 
-std::vector<std::pair<size_t, size_t>> GetEquivalentLines(const size_t scriptId,
-                                                          const size_t lineId) {
+std::vector<std::pair<size_t, size_t>> SaveSystem::GetEquivalentLines(
+    const size_t scriptId, const size_t lineId) const {
   const auto scriptLineRangesIt = ScriptLineRanges.find(scriptId);
   if (scriptLineRangesIt == ScriptLineRanges.end()) return {{scriptId, lineId}};
 
@@ -310,6 +287,5 @@ std::vector<std::pair<size_t, size_t>> GetEquivalentLines(const size_t scriptId,
   return equivalentLines;
 }
 
-}  // namespace SaveSystem
 }  // namespace Profile
 }  // namespace Impacto

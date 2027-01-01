@@ -25,7 +25,6 @@ namespace CCLCC {
 
 using namespace Impacto::Vm;
 using namespace Impacto::Effects;
-using namespace Impacto::Profile::SaveSystem;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile::ConfigSystem;
 using namespace Impacto::UI::CCLCC;
@@ -700,8 +699,11 @@ void SaveSystem::GetReadMessagesCount(int* totalMessageCount,
   *totalMessageCount = 0;
   *readMessageCount = 0;
 
-  for (size_t scriptId = 0; scriptId < ScriptMessageData.size(); scriptId++) {
-    ScriptMessageDataPair script = ScriptMessageData[scriptId];
+  for (size_t scriptId = 0;
+       scriptId < Profile::SaveSystem::Get().ScriptMessageData.size();
+       scriptId++) {
+    ScriptMessageDataPair script =
+        Profile::SaveSystem::Get().ScriptMessageData[scriptId];
     *totalMessageCount += script.LineCount;
 
     for (size_t lineId = 0; lineId < script.LineCount; lineId++) {
@@ -713,12 +715,12 @@ void SaveSystem::GetReadMessagesCount(int* totalMessageCount,
 void SaveSystem::GetViewedEVsCount(int* totalEVCount,
                                    int* viewedEVCount) const {
   auto EVFlags = GetEVFlags();
-  for (int i = 0; i < MaxAlbumEntries; i++) {
-    if (AlbumEvData[i][0] == 0xFFFF) break;
-    for (int j = 0; j < MaxAlbumSubEntries; j++) {
-      if (AlbumEvData[i][j] == 0xFFFF) break;
+  for (int i = 0; i < Profile::SaveSystem::MaxAlbumEntries; i++) {
+    if (Profile::SaveSystem::Get().AlbumEvData[i][0] == 0xFFFF) break;
+    for (int j = 0; j < Profile::SaveSystem::MaxAlbumSubEntries; j++) {
+      if (Profile::SaveSystem::Get().AlbumEvData[i][j] == 0xFFFF) break;
       *totalEVCount += 1;
-      *viewedEVCount += EVFlags[AlbumEvData[i][j]];
+      *viewedEVCount += EVFlags[Profile::SaveSystem::Get().AlbumEvData[i][j]];
     }
   }
 }
@@ -727,10 +729,11 @@ void SaveSystem::GetEVStatus(int evId, int* totalVariations,
   auto EVFlags = GetEVFlags();
   *totalVariations = 0;
   *viewedVariations = 0;
-  for (int i = 0; i < MaxAlbumSubEntries; i++) {
-    if (AlbumEvData[evId][i] == 0xFFFF) break;
+  for (int i = 0; i < Profile::SaveSystem::MaxAlbumSubEntries; i++) {
+    if (Profile::SaveSystem::Get().AlbumEvData[evId][i] == 0xFFFF) break;
     *totalVariations += 1;
-    *viewedVariations += EVFlags[AlbumEvData[evId][i]];
+    *viewedVariations +=
+        EVFlags[Profile::SaveSystem::Get().AlbumEvData[evId][i]];
   }
 }
 
@@ -741,10 +744,11 @@ void SaveSystem::SetEVStatus(int id) {
 
 bool SaveSystem::GetEVVariationIsUnlocked(size_t evId,
                                           size_t variationIdx) const {
-  if (AlbumEvData[evId][variationIdx] == 0xFFFF) return false;
+  if (Profile::SaveSystem::Get().AlbumEvData[evId][variationIdx] == 0xFFFF)
+    return false;
   auto EVFlags = GetEVFlags();
 
-  return EVFlags[AlbumEvData[evId][variationIdx]];
+  return EVFlags[Profile::SaveSystem::Get().AlbumEvData[evId][variationIdx]];
 }
 
 bool SaveSystem::GetBgmFlag(int id) const {

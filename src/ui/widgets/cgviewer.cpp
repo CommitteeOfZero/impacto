@@ -241,7 +241,7 @@ void CgViewer::RenderVariation(size_t variation, glm::vec4 col) const {
 
 void CgViewer::LoadCgSprites(
     size_t evId, std::string mountPoint,
-    uint16_t loadIds[][Profile::SaveSystem::MaxCGSprites]) {
+    const uint16_t loadIds[][Profile::SaveSystem::MaxCGSprites]) {
   Clear();
 
   EvId = evId;
