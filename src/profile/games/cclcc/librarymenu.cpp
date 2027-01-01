@@ -27,7 +27,7 @@ static std::vector<LibraryMenu::AlbumDataEntry> GetAlbumTbl() {
         case 2: {
           ForEachProfileArray([&](uint32_t variantIndex) {
             Sprite thumbnail;
-            thumbnail.Sheet = SpriteSheets.at("Album");
+            thumbnail.Sheet = Sprites::Get().SpriteSheets.at("Album");
             ForEachProfileArray([&](uint32_t variantSpriteDataIndex) {
               switch (variantSpriteDataIndex) {
                 case 0:

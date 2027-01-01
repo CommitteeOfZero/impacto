@@ -164,7 +164,7 @@ void InitGameProfile() {
   FlagWork = {};
 
   if (+Profile::Game::Get().GameFeatures & +GameFeature::Renderer2D) {
-    Profile::LoadSpritesheets();
+    Profile::Sprites::Configure();
     Profile::ButtonPromptIcons::Configure();
     Profile::Charset::Configure();
     Profile::Fonts::Configure();

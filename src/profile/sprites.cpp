@@ -23,7 +23,7 @@ static Texture LoadTexture(Io::Stream* stream, std::string name) {
   return texture;
 }
 
-void LoadSpritesheets() {
+void Sprites::ConfigureImpl() {
   EnsurePushMemberOfType("SpriteSheets", LUA_TTABLE);
 
   std::vector<std::tuple<std::string, std::future<Texture>>> futures;
@@ -68,7 +68,7 @@ void LoadSpritesheets() {
   while (PushNextTableElement() != 0) {
     std::string name(EnsureGetKey<std::string>());
 
-    Sprite& sprite = Sprites[name];
+    Sprite& sprite = SpriteMap[name];
     sprite.Sheet = EnsureGetMember<SpriteSheet>("Sheet");
     sprite.Bounds = EnsureGetMember<RectF>("Bounds");
     if (!TryGetMember<glm::vec2>("BaseScale", sprite.BaseScale))
