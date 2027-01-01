@@ -167,7 +167,7 @@ void InitGameProfile() {
     Profile::LoadSpritesheets();
     Profile::ButtonPromptIcons::Configure();
     Profile::Charset::Configure();
-    Profile::LoadFonts();
+    Profile::Fonts::Configure();
     Profile::Animations::Configure();
     DialoguePage::Init();
 

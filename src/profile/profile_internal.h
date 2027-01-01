@@ -291,7 +291,7 @@ inline const auto& GetEntityMap() {
   } else if constexpr (std::is_same_v<decayedT, SpriteSheet>) {
     return SpriteSheets;
   } else if constexpr (std::is_same_v<decayedT, Font*>) {
-    return Fonts;
+    return Fonts::Get().FontMap;
   } else if constexpr (std::is_same_v<decayedT, SpriteAnimationDef>) {
     return Animations::Get().SpriteAnimations;
   } else if constexpr (std::is_same_v<decayedT, FixedSpriteAnimationDef>) {

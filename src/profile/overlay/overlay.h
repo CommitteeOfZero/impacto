@@ -8,7 +8,7 @@ namespace Impacto::Profile::Overlay {
 namespace ToastNotification {
 
 inline Sprite NotificationBackgroundSprite;
-inline std::optional<Fonts::ExternalFont> NotificationFont;
+inline std::optional<Impacto::Fonts::ExternalFont> NotificationFont;
 
 inline float Scale;
 

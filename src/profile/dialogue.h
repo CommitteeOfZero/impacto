@@ -114,7 +114,7 @@ class Dialogue : public ProfileBase<Dialogue> {
 
   Sprite AutoSkipArrowsSprite;
 
-  Fonts::Font* DialogueFont{};
+  Impacto::Fonts::Font* DialogueFont{};
   float SetFontSizeRatio{};
   float DefaultFontSize{};
 
