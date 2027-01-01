@@ -8,8 +8,8 @@ namespace Profile {
 namespace CCLCC {
 namespace YesNoTrigger {
 
-bool Configure() {
-  if (!TryPushMember("YesNoTrigger")) return false;
+void Configure() {
+  if (!TryPushMember("YesNoTrigger")) return;
   AssertIs(LUA_TTABLE);
 
   YesNoBackground0 = EnsureGetMember<Sprite>("YesNoBackground0");
@@ -73,7 +73,6 @@ bool Configure() {
   }
 
   Pop();
-  return true;
 }
 
 }  // namespace YesNoTrigger

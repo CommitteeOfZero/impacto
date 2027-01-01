@@ -7,7 +7,7 @@ namespace Profile {
 namespace CCLCC {
 namespace YesNoTrigger {
 
-bool Configure();
+void Configure();
 
 constexpr int BackgroundPositionsNum = 8;
 constexpr int YesNoDataSize = 20;
