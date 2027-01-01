@@ -1,30 +1,30 @@
 #pragma once
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace MapSystem {
+class MapSystem : public ProfileBase<MapSystem, ProfileId::CCLCC> {
+ public:
+  static constexpr int MapPartsPhotoSpritesNumMax = 32;
+  static constexpr int MapPartsArticleSpritesNumMax = 16;
+  static constexpr int MapPartsPinSpritesNumMax = 12;
+  static constexpr int MapPartsTagSpritesNumMax = 16;
 
-constexpr int MapPartsPhotoSpritesNumMax = 32;
-constexpr int MapPartsArticleSpritesNumMax = 16;
-constexpr int MapPartsPinSpritesNumMax = 12;
-constexpr int MapPartsTagSpritesNumMax = 16;
+  Sprite MapBgSprite;
+  Sprite MapPartsPhotoSprites[MapPartsPhotoSpritesNumMax];
+  Sprite MapPartsArticleSprites[MapPartsArticleSpritesNumMax];
+  Sprite MapPartsPinSprites[MapPartsPinSpritesNumMax];
+  Sprite MapPartsTagSprites[MapPartsTagSpritesNumMax];
+  Sprite SelectedMapPoolTagSprite;
+  Sprite MapLine;
+  Sprite MapLineRed;
 
-inline Sprite MapBgSprite;
-inline Sprite MapPartsPhotoSprites[MapPartsPhotoSpritesNumMax];
-inline Sprite MapPartsArticleSprites[MapPartsArticleSpritesNumMax];
-inline Sprite MapPartsPinSprites[MapPartsPinSpritesNumMax];
-inline Sprite MapPartsTagSprites[MapPartsTagSpritesNumMax];
-inline Sprite SelectedMapPoolTagSprite;
-inline Sprite MapLine;
-inline Sprite MapLineRed;
+  float FadeAnimationDuration{};
 
-inline float FadeAnimationDuration;
-
-void Configure();
-
-}  // namespace MapSystem
+  void ConfigureImpl();
+};
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto
