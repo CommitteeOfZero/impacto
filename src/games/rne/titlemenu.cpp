@@ -18,7 +18,6 @@ namespace Impacto {
 namespace UI {
 namespace RNE {
 
-using namespace Impacto::Profile::RNE::TitleMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 static int constexpr TitleBgBufferId = 3;
@@ -64,13 +63,6 @@ void TitleMenu::Update(float dt) {
         PressToStartAnimation.StartIn();
     }
     if (PreTitleItemsAnimation.IsIn()) State = Shown;
-
-    LineSprite.Bounds.Width = (LineWidth * PreTitleItemsAnimation.Progress);
-    CopyrightSprite.Bounds.Width =
-        (CopyrightWidth * PreTitleItemsAnimation.Progress);
-    LogoSprite.Bounds.Width = (LogoWidth * PreTitleItemsAnimation.Progress);
-    EliteSprite.Bounds.Height = (EliteHeight * PreTitleItemsAnimation.Progress);
-
   } else if (State == Hiding) {
     if (BackgroundAnimation->IsOut()) State = Hidden;
   }
@@ -84,14 +76,32 @@ void TitleMenu::Render() {
       Renderer->DrawSprite(Profile::TitleMenu::Get().PressToStartSprite,
                            Profile::TitleMenu::Get().PressToStartPos, col);
 
-      Renderer->DrawSprite(LineSprite, glm::vec2(LineX, LineY),
+      const auto& titleMenu = Profile::RNE::TitleMenu::Get();
+      Sprite lineSprite = titleMenu.LineSprite;
+      lineSprite.Bounds.Width =
+          titleMenu.LineWidth * PreTitleItemsAnimation.Progress;
+      Sprite copyrightSprite = titleMenu.CopyrightSprite;
+      copyrightSprite.Bounds.Width =
+          titleMenu.CopyrightWidth * PreTitleItemsAnimation.Progress;
+      Sprite eliteSprite = titleMenu.EliteSprite;
+      eliteSprite.Bounds.Height =
+          titleMenu.EliteHeight * PreTitleItemsAnimation.Progress;
+      Sprite logoSprite = titleMenu.LogoSprite;
+      logoSprite.Bounds.Width =
+          titleMenu.LogoWidth * PreTitleItemsAnimation.Progress;
+
+      Renderer->DrawSprite(lineSprite,
+                           glm::vec2(titleMenu.LineX, titleMenu.LineY),
                            glm::vec4(1.0f));
-      Renderer->DrawSprite(CopyrightSprite, glm::vec2(CopyrightX, CopyrightY),
+      Renderer->DrawSprite(
+          copyrightSprite,
+          glm::vec2(titleMenu.CopyrightX, titleMenu.CopyrightY),
+          glm::vec4(1.0f));
+      Renderer->DrawSprite(eliteSprite,
+                           glm::vec2(titleMenu.EliteX, titleMenu.EliteY),
                            glm::vec4(1.0f));
-      Renderer->DrawSprite(EliteSprite, glm::vec2(EliteX, EliteY),
-                           glm::vec4(1.0f));
-      Renderer->DrawSprite(LogoSprite, {LogoX, LogoY}, glm::vec4(1.0f),
-                           ScrWork[SW_TITLECGNO] == 542);
+      Renderer->DrawSprite(logoSprite, {titleMenu.LogoX, titleMenu.LogoY},
+                           glm::vec4(1.0f), ScrWork[SW_TITLECGNO] == 542);
     }
   }
 }

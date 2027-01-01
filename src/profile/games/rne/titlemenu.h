@@ -2,40 +2,36 @@
 
 #include "../../../spritesheet.h"
 #include "../../../games/rne/titlemenu.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace RNE {
-namespace TitleMenu {
+class TitleMenu : public ProfileBase<TitleMenu, ProfileId::RNE> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  Sprite LineSprite;
+  Sprite CopyrightSprite;
+  Sprite EliteSprite;
+  Sprite LogoSprite;
 
-inline Sprite LineSprite;
-inline Sprite CopyrightSprite;
-inline Sprite EliteSprite;
-inline Sprite LogoSprite;
+  float PreTitleAnimDurationIn{};
+  float PreTitleAnimDurationOut{};
 
-inline float PreTitleAnimDurationIn;
-inline float PreTitleAnimDurationOut;
-
-inline float LineWidth;
-inline float CopyrightWidth;
-inline float EliteHeight;
-inline float LogoWidth;
-inline float LineX;
-inline float LineY;
-inline float CopyrightX;
-inline float CopyrightY;
-inline float EliteX;
-inline float EliteY;
-inline float LogoX;
-inline float LogoY;
-
-inline Animation* BackgroundAnimation = nullptr;
-inline Animation PreTitleItemsAnimation;
-inline Animation PressToStartAnimation;
-
-}  // namespace TitleMenu
+  float LineWidth{};
+  float CopyrightWidth{};
+  float EliteHeight{};
+  float LogoWidth{};
+  float LineX{};
+  float LineY{};
+  float CopyrightX{};
+  float CopyrightY{};
+  float EliteX{};
+  float EliteY{};
+  float LogoX{};
+  float LogoY{};
+};
 }  // namespace RNE
 }  // namespace Profile
 }  // namespace Impacto

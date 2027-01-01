@@ -15,6 +15,10 @@ class TitleMenu : public Menu {
   void Hide() override;
   void Update(float dt) override;
   void Render() override;
+
+  Animation* BackgroundAnimation = nullptr;
+  Animation PreTitleItemsAnimation;
+  Animation PressToStartAnimation;
 };
 
 }  // namespace RNE
