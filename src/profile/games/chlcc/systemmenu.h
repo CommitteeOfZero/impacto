@@ -2,58 +2,59 @@
 
 #include "../../../spritesheet.h"
 #include "../../../ui/buttonprompt.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace SystemMenu {
-constexpr int MenuEntriesNumMax = 9;
-constexpr int STAR_COUNT = 6;
+class SystemMenu : public ProfileBase<SystemMenu, ProfileId::CHLCC> {
+ public:
+  static constexpr int MenuEntriesNumMax = 9;
+  static constexpr int STAR_COUNT = 6;
 
-inline uint32_t BackgroundColor;
-inline Sprite CircleSprite;
-inline uint32_t FocusTint;
-inline glm::vec2 MenuEntriesPositions[MenuEntriesNumMax];
-inline Sprite Background;
-inline glm::vec2 BackgroundPosition;
+  uint32_t BackgroundColor{};
+  Sprite CircleSprite;
+  uint32_t FocusTint{};
+  glm::vec2 MenuEntriesPositions[MenuEntriesNumMax]{};
+  Sprite Background;
+  glm::vec2 BackgroundPosition{};
 
-inline float MenuLoopDuration;
-inline Sprite MenuBackground;
-inline glm::vec2 MenuBackgroundPosition;
-inline Sprite MenuItemsLine;
-inline glm::vec2 MenuItemsLinePosition;
-inline Sprite MainMenuTitleText;
-inline glm::vec2 MenuTitleTextPosition;
-inline glm::vec2 MainMenuLabelRightPosition;
-inline float MenuTitleTextAngle;
-inline Sprite MenuSelectionDot;
-inline glm::vec2 MenuSelectionDotPosition;
-inline float MenuSelectionDotMultiplier;
-inline Sprite MenuSelection;
-inline glm::vec2 MenuSelectionPosition;
-inline std::vector<Sprite> SelectMenuHeader;
-inline std::vector<glm::vec2> SelectMenuHeaderPositions;
-inline int SelectMenuHeaderCount;
-inline Sprite MenuRunningSelectedLabel;
-inline glm::vec2 MenuRunningSelectedLabelPosition;
-inline float MenuRunningSelectedLabelAngle;
-inline UI::ButtonPrompt MenuButtonPrompt;
-inline glm::vec2 MenuButtonPromptPosition;
-inline glm::vec2 MenuTitleTextRightPosition;
-inline glm::vec2 MenuCHLCCLabelPosition;
-inline float SelectedLabelSpeed;
-inline float HoverLerpSpeed;
+  float MenuLoopDuration{};
+  Sprite MenuBackground;
+  glm::vec2 MenuBackgroundPosition{};
+  Sprite MenuItemsLine;
+  glm::vec2 MenuItemsLinePosition{};
+  Sprite MainMenuTitleText;
+  glm::vec2 MenuTitleTextPosition{};
+  glm::vec2 MainMenuLabelRightPosition{};
+  float MenuTitleTextAngle{};
+  Sprite MenuSelectionDot;
+  glm::vec2 MenuSelectionDotPosition{};
+  float MenuSelectionDotMultiplier{};
+  Sprite MenuSelection;
+  glm::vec2 MenuSelectionPosition{};
+  std::vector<Sprite> SelectMenuHeader;
+  std::vector<glm::vec2> SelectMenuHeaderPositions;
+  int SelectMenuHeaderCount{};
+  Sprite MenuRunningSelectedLabel;
+  glm::vec2 MenuRunningSelectedLabelPosition{};
+  float MenuRunningSelectedLabelAngle{};
+  UI::ButtonPrompt MenuButtonPrompt;
+  glm::vec2 MenuButtonPromptPosition{};
+  glm::vec2 MenuTitleTextRightPosition{};
+  glm::vec2 MenuCHLCCLabelPosition{};
+  float SelectedLabelSpeed{};
+  float HoverLerpSpeed{};
 
-inline float StarAnimationDuration;
-inline float StarRotationSpeed;
-inline float LeftAngle;
-inline std::array<glm::vec2, STAR_COUNT> StarsOffsetsStart;
-inline std::array<glm::vec2, STAR_COUNT> StarsOffsetsEnd;
-inline Sprite StarSprite;
+  float StarAnimationDuration{};
+  float StarRotationSpeed{};
+  float LeftAngle{};
+  std::array<glm::vec2, STAR_COUNT> StarsOffsetsStart{};
+  std::array<glm::vec2, STAR_COUNT> StarsOffsetsEnd{};
+  Sprite StarSprite;
 
-void Configure();
-
-}  // namespace SystemMenu
+  void ConfigureImpl();
+};
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

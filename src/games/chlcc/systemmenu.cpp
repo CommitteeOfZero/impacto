@@ -21,7 +21,6 @@ namespace UI {
 namespace CHLCC {
 
 using namespace Impacto::Profile::CHLCC::CommonMenu;
-using namespace Impacto::Profile::CHLCC::SystemMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Vm::Interface;
 using namespace Impacto::Profile::SystemMenu;
@@ -48,7 +47,8 @@ void SystemMenu::MenuButtonOnClick(Widgets::Button* target) {
 }
 
 SystemMenu::SystemMenu() : CommonMenu(false) {
-  CurrentColor = Profile::CHLCC::SystemMenu::BackgroundColor;
+  const auto& systemMenu = Profile::CHLCC::SystemMenu::Get();
+  CurrentColor = systemMenu.BackgroundColor;
   SubItemsTransition = MenuTransition;
   auto onClick = [this](auto* btn) { return MenuButtonOnClick(btn); };
 
@@ -57,11 +57,12 @@ SystemMenu::SystemMenu() : CommonMenu(false) {
   for (int i = 0; i < MenuEntriesNum; i++) {
     SystemMenuEntryButton* menuButton = new SystemMenuEntryButton(
         i, MenuEntriesSprites[i], MenuEntriesSprites[i],
-        RgbIntToFloat(FocusTint), Sprite(), MenuEntriesPositions[i],
-        RectF(
-            MenuEntriesPositions[i].x - 30,
-            (i + 1) * MenuSelectionDotMultiplier + MenuSelectionPosition.y - 14,
-            300, 40));
+        RgbIntToFloat(systemMenu.FocusTint), Sprite(),
+        systemMenu.MenuEntriesPositions[i],
+        RectF(systemMenu.MenuEntriesPositions[i].x - 30,
+              (i + 1) * systemMenu.MenuSelectionDotMultiplier +
+                  systemMenu.MenuSelectionPosition.y - 14,
+              300, 40));
 
     menuButton->OnClickHandler = onClick;
     MainItems->Add(menuButton, FDIR_DOWN);
@@ -256,41 +257,49 @@ void SystemMenu::Update(float dt) {
 
 void SystemMenu::Render() {
   if (State == Hidden) return;
-  CommonMenu::DrawSysMenu(GetCurrentBgColor(), CircleSprite, MainMenuTitleText,
-                          MenuTitleTextAngle);
+  const auto& systemMenu = Profile::CHLCC::SystemMenu::Get();
+  CommonMenu::DrawSysMenu(GetCurrentBgColor(), systemMenu.CircleSprite,
+                          systemMenu.MainMenuTitleText,
+                          systemMenu.MenuTitleTextAngle);
   if (SubItemsState == Hidden) return;
 
   if (MenuTransition.Progress < 0.22f) return;
 
-  CommonMenu::DrawButtonPrompt(MenuButtonPrompt, MenuButtonPromptPosition,
+  CommonMenu::DrawButtonPrompt(systemMenu.MenuButtonPrompt,
+                               systemMenu.MenuButtonPromptPosition,
                                SubItemsTransition);
 
   glm::vec2 offset = SubItemsTransition.GetPageOffset();
   if (IndexOfActiveButton >= 0 && State != Hidden) {
     DrawRunningSelectedLabel(SelectionOffsetY +
-                             MenuRunningSelectedLabelPosition.y + offset.y);
+                             systemMenu.MenuRunningSelectedLabelPosition.y +
+                             offset.y);
   }
 
-  Renderer->DrawSprite(Background, glm::vec2(BackgroundPosition.x, offset.y));
-  SelectAnimation.Draw(SelectMenuHeader, SelectMenuHeaderPositions, offset);
+  Renderer->DrawSprite(systemMenu.Background,
+                       glm::vec2(systemMenu.BackgroundPosition.x, offset.y));
+  SelectAnimation.Draw(systemMenu.SelectMenuHeader,
+                       systemMenu.SelectMenuHeaderPositions, offset);
 
   glm::vec3 tint = {1.0f, 1.0f, 1.0f};
   if (SubItemsState == Shown) {
-    DrawLeftTitle(MainMenuTitleText, glm::vec4(tint, TitleFade.Progress));
+    DrawLeftTitle(systemMenu.MainMenuTitleText,
+                  glm::vec4(tint, TitleFade.Progress));
   }
-  Renderer->DrawSprite(MenuItemsLine,
-                       glm::vec2(MenuItemsLinePosition.x, offset.y));
+  Renderer->DrawSprite(systemMenu.MenuItemsLine,
+                       glm::vec2(systemMenu.MenuItemsLinePosition.x, offset.y));
   if (IndexOfActiveButton >= 0 && State != Hidden) {
     Renderer->DrawSprite(
-        MenuSelectionDot,
-        glm::vec2(MenuSelectionDotPosition.x,
-                  MenuSelectionDotPosition.y +
-                      IndexOfActiveButton * MenuSelectionDotMultiplier +
-                      +offset.y));
-    Renderer->DrawSprite(
-        MenuSelection,
-        glm::vec2(MenuSelectionPosition.x,
-                  MenuSelectionPosition.y + SelectionOffsetY + offset.y));
+        systemMenu.MenuSelectionDot,
+        glm::vec2(
+            systemMenu.MenuSelectionDotPosition.x,
+            systemMenu.MenuSelectionDotPosition.y +
+                IndexOfActiveButton * systemMenu.MenuSelectionDotMultiplier +
+                +offset.y));
+    Renderer->DrawSprite(systemMenu.MenuSelection,
+                         glm::vec2(systemMenu.MenuSelectionPosition.x,
+                                   systemMenu.MenuSelectionPosition.y +
+                                       SelectionOffsetY + offset.y));
   }
 
   MainItems->MoveTo(offset);
@@ -299,28 +308,33 @@ void SystemMenu::Render() {
 }
 
 inline void SystemMenu::UpdateSmoothSelection(float dt) {
-  float target = MenuSelectionDotMultiplier * IndexOfActiveButton;
-  SelectionOffsetY += (target - SelectionOffsetY) * HoverLerpSpeed * dt;
+  float target = Profile::CHLCC::SystemMenu::Get().MenuSelectionDotMultiplier *
+                 IndexOfActiveButton;
+  SelectionOffsetY += (target - SelectionOffsetY) *
+                      Profile::CHLCC::SystemMenu::Get().HoverLerpSpeed * dt;
 }
 
 inline void SystemMenu::UpdateRunningSelectedLabel(float dt) {
-  CurrentRunningPosition += SelectedLabelSpeed * dt;
+  CurrentRunningPosition +=
+      Profile::CHLCC::SystemMenu::Get().SelectedLabelSpeed * dt;
   if (glm::abs(CurrentRunningPosition) >=
-      MenuRunningSelectedLabel.Bounds.Width) {
-    CurrentRunningPosition = MenuRunningSelectedLabel.Bounds.Width -
+      Profile::CHLCC::SystemMenu::Get().MenuRunningSelectedLabel.Bounds.Width) {
+    CurrentRunningPosition = Profile::CHLCC::SystemMenu::Get()
+                                 .MenuRunningSelectedLabel.Bounds.Width -
                              glm::abs(CurrentRunningPosition);
   }
 }
 
 inline void SystemMenu::DrawRunningSelectedLabel(float offsetY) {
   float x = 0;
-  for (int i = -1; i < (1280 / MenuRunningSelectedLabel.Bounds.Width) + 1;
-       i++) {
-    x = (i * (MenuRunningSelectedLabel.Bounds.Width - 3) +
+  const auto& systemMenu = Profile::CHLCC::SystemMenu::Get();
+  for (int i = -1;
+       i < (1280 / systemMenu.MenuRunningSelectedLabel.Bounds.Width) + 1; i++) {
+    x = (i * (systemMenu.MenuRunningSelectedLabel.Bounds.Width - 3) +
          CurrentRunningPosition);
     Renderer->DrawSprite(
-        MenuRunningSelectedLabel,
-        glm::vec2(x, x * MenuRunningSelectedLabelAngle + offsetY));
+        systemMenu.MenuRunningSelectedLabel,
+        glm::vec2(x, x * systemMenu.MenuRunningSelectedLabelAngle + offsetY));
   }
 }
 
@@ -328,7 +342,7 @@ void SystemMenu::UpdateTitles() {
   // it also uses SelectAnimation for leftTitle
   if (SelectAnimation.Progress < 0.362f) {
     LeftTitlePos = glm::vec2(
-        MenuTitleTextPosition.x,
+        Profile::CHLCC::SystemMenu::Get().MenuTitleTextPosition.x,
         glm::mix(1.0f, Profile::Game::Get().DesignHeight + 1.0f,
                  1.01011f * std::sin(1.62223f * (SelectAnimation.Progress *
                                                  2.7604561455f) +
@@ -336,13 +350,15 @@ void SystemMenu::UpdateTitles() {
                      1.01012f));
   } else if (SelectAnimation.Progress > 0.637f) {
     LeftTitlePos = glm::vec2(
-        MenuTitleTextPosition.x,
-        glm::mix(-MainMenuTitleText.Bounds.Height, 1.0f,
-                 1.01011f * std::sin(1.62223f * ((SelectAnimation.Progress *
-                                                  2.7604559169f) -
-                                                 1.774f) +
-                                     3.152f) +
-                     1.01012f));
+        Profile::CHLCC::SystemMenu::Get().MenuTitleTextPosition.x,
+        glm::mix(
+            -Profile::CHLCC::SystemMenu::Get().MainMenuTitleText.Bounds.Height,
+            1.0f,
+            1.01011f * std::sin(1.62223f * ((SelectAnimation.Progress *
+                                             2.7604559169f) -
+                                            1.774f) +
+                                3.152f) +
+                1.01012f));
   }
 
   if (MenuTransition.Progress <= 0.34f) return;
@@ -359,7 +375,7 @@ void SystemMenu::UpdateTitles() {
 void SystemMenu::UpdateRightTitle() {
   if (SubItemsTransition.Progress <= 0.34f) return;
 
-  RightTitlePos = MainMenuLabelRightPosition;
+  RightTitlePos = Profile::CHLCC::SystemMenu::Get().MainMenuLabelRightPosition;
 
   if (SubItemsTransition.Progress >= 0.73f) return;
   RightTitlePos += glm::mix(DiagonalTitlesOffsetStart, DiagonalTitlesOffsetEnd,
@@ -367,7 +383,8 @@ void SystemMenu::UpdateRightTitle() {
 }
 
 glm::vec4 SystemMenu::GetCurrentBgColor() {
-  const glm::vec4 sourceColor = RgbIntToFloat(BackgroundColor);
+  const glm::vec4 sourceColor =
+      RgbIntToFloat(Profile::CHLCC::SystemMenu::Get().BackgroundColor);
   if (UI::FocusedMenu != this) {
     if (GetFlag(SF_BACKLOGMENU)) {
       CurrentColor = Profile::CHLCC::BacklogMenu::Get().BackgroundColor;
@@ -380,7 +397,7 @@ glm::vec4 SystemMenu::GetCurrentBgColor() {
     } else if (GetFlag(SF_ACHIEVEMENTMENU)) {
       CurrentColor = Profile::CHLCC::TrophyMenu::BackgroundColor;
     } else {
-      CurrentColor = BackgroundColor;
+      CurrentColor = Profile::CHLCC::SystemMenu::Get().BackgroundColor;
     }
   }
   glm::vec4 targetColor = RgbIntToFloat(CurrentColor);
