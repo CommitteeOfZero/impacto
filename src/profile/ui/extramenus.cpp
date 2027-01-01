@@ -15,11 +15,10 @@
 
 namespace Impacto {
 namespace Profile {
-namespace ExtraMenus {
 
 using namespace Impacto::UI;
 
-void Configure() {
+void ExtraMenus::ConfigureImpl() {
   if (TryPushMember("ExtraMenus")) {
     AssertIs(LUA_TTABLE);
 
@@ -97,6 +96,5 @@ void Configure() {
   }
 }
 
-}  // namespace ExtraMenus
 }  // namespace Profile
 }  // namespace Impacto
