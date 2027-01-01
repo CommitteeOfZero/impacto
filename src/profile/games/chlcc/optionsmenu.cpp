@@ -11,9 +11,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace OptionsMenu {
 
-void Configure() {
+void OptionsMenu::ConfigureImpl() {
   BackgroundColor = EnsureGetMember<uint32_t>("BackgroundColor");
 
   CircleSprite = EnsureGetMember<Sprite>("CircleSprite");
@@ -129,7 +128,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::OptionsMenuPtr);
 }
 
-}  // namespace OptionsMenu
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

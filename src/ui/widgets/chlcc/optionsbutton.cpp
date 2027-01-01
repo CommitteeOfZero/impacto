@@ -12,7 +12,6 @@ namespace Widgets {
 namespace CHLCC {
 
 using namespace Impacto::Vm::Interface;
-using namespace Impacto::Profile::CHLCC::OptionsMenu;
 
 template <typename T>
 OptionsButton<T>::OptionsButton(
@@ -39,9 +38,11 @@ OptionsButton<T>::OptionsButton(
 template <typename T>
 void OptionsButton<T>::Render() {
   const Sprite& optionSprite = OptionsSprites[OptionId];
-  Renderer->DrawSprite(optionSprite,
-                       TopRight + SettingButtonTopRightOffset -
-                           glm::vec2(optionSprite.Bounds.Width, 0.0f));
+  Renderer->DrawSprite(
+      optionSprite,
+      TopRight +
+          Profile::CHLCC::OptionsMenu::Get().SettingButtonTopRightOffset -
+          glm::vec2(optionSprite.Bounds.Width, 0.0f));
 }
 
 template <typename T>

@@ -11,7 +11,6 @@ namespace Widgets {
 namespace CHLCC {
 
 using namespace Impacto::Vm::Interface;
-using namespace Impacto::Profile::CHLCC::OptionsMenu;
 
 void OptionsSlider::OnMutedClick(ClickArea const* clickArea) {
   if (*Slider.Value == Slider.StartValue) {
@@ -33,7 +32,9 @@ OptionsSlider::OptionsSlider(float& value, const float min, const float max,
     : OptionsEntry(hoverBounds, highlight),
       OldProgress(value),
       Slider(0,
-             topRight + SliderBarTopRightOffset + SliderBarFillOffset -
+             topRight +
+                 Profile::CHLCC::OptionsMenu::Get().SliderBarTopRightOffset +
+                 Profile::CHLCC::OptionsMenu::Get().SliderBarFillOffset -
                  glm::vec2(bar.ScaledWidth(), 0.0f),
              min, max, &value, ScrollbarDirection::SBDIR_HORIZONTAL,
              fill.Bounds.GetSize()),
@@ -42,12 +43,14 @@ OptionsSlider::OptionsSlider(float& value, const float min, const float max,
       BeforeMutedProgress(min) {
   Slider.FillSprite = fill;
 
-  ChangingFadeAnimation.SetDuration(SliderBarFadeDuration);
+  ChangingFadeAnimation.SetDuration(
+      Profile::CHLCC::OptionsMenu::Get().SliderBarFadeDuration);
   ChangingFadeAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
   ChangingFadeAnimation.StartIn();
 
   if (MutedSprite.has_value()) {
-    const glm::vec2 clickAreaPos = Bounds.GetPos() + VoiceMutedOffset;
+    const glm::vec2 clickAreaPos =
+        Bounds.GetPos() + Profile::CHLCC::OptionsMenu::Get().VoiceMutedOffset;
     const RectF clickRect(clickAreaPos.x, clickAreaPos.y,
                           MutedSprite->ScaledWidth(),
                           MutedSprite->ScaledHeight());
@@ -59,8 +62,9 @@ OptionsSlider::OptionsSlider(float& value, const float min, const float max,
 }
 
 void OptionsSlider::Render() {
-  Renderer->DrawSprite(BarSprite,
-                       Slider.GetTrackBounds().GetPos() - SliderBarFillOffset);
+  Renderer->DrawSprite(
+      BarSprite, Slider.GetTrackBounds().GetPos() -
+                     Profile::CHLCC::OptionsMenu::Get().SliderBarFillOffset);
 
   const float fillAlpha =
       Changing ? 0.5f + ChangingFadeAnimation.Progress * 0.5f : 1.0f;
@@ -71,8 +75,10 @@ void OptionsSlider::Render() {
     const float mutedAlpha =
         (Changing && OldProgress > Slider.StartValue) ? fillAlpha : 1.0f;
 
-    Renderer->DrawSprite(*MutedSprite, Bounds.GetPos() + VoiceMutedOffset,
-                         {1.0f, 1.0f, 1.0f, mutedAlpha});
+    Renderer->DrawSprite(
+        *MutedSprite,
+        Bounds.GetPos() + Profile::CHLCC::OptionsMenu::Get().VoiceMutedOffset,
+        {1.0f, 1.0f, 1.0f, mutedAlpha});
   }
 }
 

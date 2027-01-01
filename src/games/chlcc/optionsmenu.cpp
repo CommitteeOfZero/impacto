@@ -23,7 +23,6 @@ namespace UI {
 namespace CHLCC {
 
 using namespace Impacto::Profile::CHLCC::CommonMenu;
-using namespace Impacto::Profile::CHLCC::OptionsMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile::ConfigSystem;
 
@@ -36,15 +35,19 @@ static std::unique_ptr<Widgets::Group> CreateTextPage(
     OptionsMenu* const menu,
     const std::function<void(OptionsEntry*)>& highlight) {
   std::unique_ptr<Group> textPage = std::make_unique<Group>(menu);
-  RectF highlightBounds(0.0f, 0.0f, SelectedLabelSprite.ScaledWidth(),
-                        SelectedLabelSprite.ScaledHeight());
+  const auto& optionsMenu = Profile::CHLCC::OptionsMenu::Get();
+  RectF highlightBounds(0.0f, 0.0f,
+                        optionsMenu.SelectedLabelSprite.ScaledWidth(),
+                        optionsMenu.SelectedLabelSprite.ScaledHeight());
 
   const auto addButton =
       [&]<typename T>(
           size_t id, T& value, std::span<const T> values,
           std::span<const std::reference_wrapper<const Sprite>> sprites) {
-        highlightBounds.X = TextPageEntryPositions[id].x;
-        highlightBounds.Y = TextPageEntryPositions[id].y;
+        highlightBounds.X =
+            Profile::CHLCC::OptionsMenu::Get().TextPageEntryPositions[id].x;
+        highlightBounds.Y =
+            Profile::CHLCC::OptionsMenu::Get().TextPageEntryPositions[id].y;
         textPage->Add(
             new OptionsButton<T>(value, values, sprites,
                                  highlightBounds.GetPos() +
@@ -55,56 +58,66 @@ static std::unique_ptr<Widgets::Group> CreateTextPage(
 
   // Basic settings
   {
-    constexpr static std::array<std::reference_wrapper<const Sprite>, 2>
-        sprites{SettingDoSprite, SettingDontSprite};
-    addButton(0, TriggerStopSkip, std::span<const bool>(TriggerStopSkipValues),
+    const std::array<std::reference_wrapper<const Sprite>, 2> sprites{
+        optionsMenu.SettingDoSprite, optionsMenu.SettingDontSprite};
+    addButton(0, TriggerStopSkip,
+              std::span<const bool>(optionsMenu.TriggerStopSkipValues),
               sprites);
   }
   {
-    constexpr static std::array<std::reference_wrapper<const Sprite>, 2>
-        sprites{SettingDoSprite, SettingDontSprite};
+    const std::array<std::reference_wrapper<const Sprite>, 2> sprites{
+        optionsMenu.SettingDoSprite, optionsMenu.SettingDontSprite};
     addButton(1, ShowTipsNotification,
-              std::span<const bool>(ShowTipsNotificationValues), sprites);
-  }
-  {
-    constexpr static std::array<std::reference_wrapper<const Sprite>, 4>
-        sprites{SettingOnTriggerAndSceneSprite, SettingDontSprite,
-                SettingOnTriggerSprite, SettingOnSceneSprite};
-    addButton(2, AutoQuickSave, std::span<const uint8_t>(AutoQuickSaveValues),
+              std::span<const bool>(optionsMenu.ShowTipsNotificationValues),
               sprites);
   }
   {
-    constexpr static std::array<std::reference_wrapper<const Sprite>, 2>
-        sprites{SettingTypeASprite, SettingTypeBSprite};
-    addButton(3, ControllerType, std::span<const uint8_t>(ControllerTypeValues),
+    const std::array<std::reference_wrapper<const Sprite>, 4> sprites{
+        optionsMenu.SettingOnTriggerAndSceneSprite,
+        optionsMenu.SettingDontSprite, optionsMenu.SettingOnTriggerSprite,
+        optionsMenu.SettingOnSceneSprite};
+    addButton(2, AutoQuickSave,
+              std::span<const uint8_t>(optionsMenu.AutoQuickSaveValues),
+              sprites);
+  }
+  {
+    const std::array<std::reference_wrapper<const Sprite>, 2> sprites{
+        optionsMenu.SettingTypeASprite, optionsMenu.SettingTypeBSprite};
+    addButton(3, ControllerType,
+              std::span<const uint8_t>(optionsMenu.ControllerTypeValues),
               sprites);
   }
 
-  highlightBounds.X = TextPageEntryPositions[4].x;
-  highlightBounds.Y = TextPageEntryPositions[4].y;
+  highlightBounds.X = optionsMenu.TextPageEntryPositions[4].x;
+  highlightBounds.Y = optionsMenu.TextPageEntryPositions[4].y;
   textPage->Add(
       new OptionsSlider(
-          ImageSize, 0.0f, 1.0f, SliderBarBaseSprite, SliderBarFillSprite,
+          ImageSize, 0.0f, 1.0f, optionsMenu.SliderBarBaseSprite,
+          optionsMenu.SliderBarFillSprite,
           highlightBounds.GetPos() + glm::vec2(highlightBounds.Width, 0.0f),
           highlightBounds, highlight),
       FDIR_DOWN);
 
   // Text settings
   {
-    constexpr static std::array<std::reference_wrapper<const Sprite>, 4>
-        sprites{SettingNormalSprite, SettingFastSprite, SettingInstantSprite,
-                SettingSlowSprite};
-    addButton(5, TextSpeed, std::span<const float>(TextSpeedValues), sprites);
+    const std::array<std::reference_wrapper<const Sprite>, 4> sprites{
+        optionsMenu.SettingNormalSprite, optionsMenu.SettingFastSprite,
+        optionsMenu.SettingInstantSprite, optionsMenu.SettingSlowSprite};
+    addButton(5, TextSpeed, std::span<const float>(optionsMenu.TextSpeedValues),
+              sprites);
   }
   {
-    constexpr static std::array<std::reference_wrapper<const Sprite>, 3>
-        sprites{SettingNormalSprite, SettingFastSprite, SettingSlowSprite};
-    addButton(6, AutoSpeed, std::span<const float>(AutoSpeedValues), sprites);
+    const std::array<std::reference_wrapper<const Sprite>, 3> sprites{
+        optionsMenu.SettingNormalSprite, optionsMenu.SettingFastSprite,
+        optionsMenu.SettingSlowSprite};
+    addButton(6, AutoSpeed, std::span<const float>(optionsMenu.AutoSpeedValues),
+              sprites);
   }
   {
-    constexpr static std::array<std::reference_wrapper<const Sprite>, 2>
-        sprites{SettingReadSprite, SettingAllSprite};
-    addButton(7, SkipRead, std::span<const bool>(SkipReadValues), sprites);
+    const std::array<std::reference_wrapper<const Sprite>, 2> sprites{
+        optionsMenu.SettingReadSprite, optionsMenu.SettingAllSprite};
+    addButton(7, SkipRead, std::span<const bool>(optionsMenu.SkipReadValues),
+              sprites);
   }
 
   return textPage;
@@ -114,15 +127,19 @@ static std::unique_ptr<Widgets::Group> CreateSoundPage(
     OptionsMenu* const menu,
     const std::function<void(OptionsEntry*)>& highlight) {
   std::unique_ptr<Group> soundPage = std::make_unique<Group>(menu);
-  RectF highlightBounds(0.0f, 0.0f, SelectedLabelSprite.ScaledWidth(),
-                        SelectedLabelSprite.ScaledHeight());
+  const auto& optionsMenu = Profile::CHLCC::OptionsMenu::Get();
+  RectF highlightBounds(0.0f, 0.0f,
+                        optionsMenu.SelectedLabelSprite.ScaledWidth(),
+                        optionsMenu.SelectedLabelSprite.ScaledHeight());
 
   const auto addButton =
       [&]<typename T>(
           size_t id, T& value, std::span<const T> values,
           std::span<const std::reference_wrapper<const Sprite>> sprites) {
-        highlightBounds.X = SoundPageEntryPositions[id].x;
-        highlightBounds.Y = SoundPageEntryPositions[id].y;
+        highlightBounds.X =
+            Profile::CHLCC::OptionsMenu::Get().SoundPageEntryPositions[id].x;
+        highlightBounds.Y =
+            Profile::CHLCC::OptionsMenu::Get().SoundPageEntryPositions[id].y;
         const glm::vec2 topRight =
             highlightBounds.GetPos() + glm::vec2(highlightBounds.Width, 0.0f);
         soundPage->Add(new OptionsButton<T>(value, values, sprites, topRight,
@@ -130,14 +147,16 @@ static std::unique_ptr<Widgets::Group> CreateSoundPage(
                        FDIR_DOWN);
       };
   const auto addSlider = [&](size_t id, float& value, float min, float max) {
-    highlightBounds.X = SoundPageEntryPositions[id].x;
-    highlightBounds.Y = SoundPageEntryPositions[id].y;
+    const auto& optionsMenu = Profile::CHLCC::OptionsMenu::Get();
+    highlightBounds.X = optionsMenu.SoundPageEntryPositions[id].x;
+    highlightBounds.Y = optionsMenu.SoundPageEntryPositions[id].y;
     const glm::vec2 topRight =
         highlightBounds.GetPos() + glm::vec2(highlightBounds.Width, 0.0f);
-    soundPage->Add(new OptionsSlider(value, min, max, SliderBarBaseSprite,
-                                     SliderBarFillSprite, topRight,
-                                     highlightBounds, highlight),
-                   FDIR_DOWN);
+    soundPage->Add(
+        new OptionsSlider(value, min, max, optionsMenu.SliderBarBaseSprite,
+                          optionsMenu.SliderBarFillSprite, topRight,
+                          highlightBounds, highlight),
+        FDIR_DOWN);
   };
 
   addSlider(0, Audio::GroupVolumes[Audio::ACG_Voice], 0.0f, 1.0f);
@@ -145,14 +164,16 @@ static std::unique_ptr<Widgets::Group> CreateSoundPage(
   addSlider(2, Audio::GroupVolumes[Audio::ACG_SE], 0.0f, 1.0f);
   addSlider(3, Audio::GroupVolumes[Audio::ACG_Movie], 0.0f, 1.0f);
   {
-    constexpr static std::array<std::reference_wrapper<const Sprite>, 2>
-        sprites{SettingDoSprite, SettingDontSprite};
-    addButton(4, SyncVoice, std::span<const bool>(SyncVoiceValues), sprites);
+    const std::array<std::reference_wrapper<const Sprite>, 2> sprites{
+        optionsMenu.SettingDoSprite, optionsMenu.SettingDontSprite};
+    addButton(4, SyncVoice, std::span<const bool>(optionsMenu.SyncVoiceValues),
+              sprites);
   }
   {
-    constexpr static std::array<std::reference_wrapper<const Sprite>, 2>
-        sprites{SettingDontSprite, SettingDoSprite};
-    addButton(5, SkipVoice, std::span<const bool>(SkipVoiceValues), sprites);
+    const std::array<std::reference_wrapper<const Sprite>, 2> sprites{
+        optionsMenu.SettingDontSprite, optionsMenu.SettingDoSprite};
+    addButton(5, SkipVoice, std::span<const bool>(optionsMenu.SkipVoiceValues),
+              sprites);
   }
 
   return soundPage;
@@ -162,19 +183,22 @@ static std::unique_ptr<Widgets::Group> CreateVoicePage(
     OptionsMenu* const menu,
     const std::function<void(OptionsEntry*)>& highlight) {
   std::unique_ptr<Group> voicePage = std::make_unique<Group>(menu);
-  RectF highlightBounds(0.0f, 0.0f, SelectedLabelSprite.ScaledWidth(),
-                        SelectedLabelSprite.ScaledHeight());
+  const auto& optionsMenu = Profile::CHLCC::OptionsMenu::Get();
+  RectF highlightBounds(0.0f, 0.0f,
+                        optionsMenu.SelectedLabelSprite.ScaledWidth(),
+                        optionsMenu.SelectedLabelSprite.ScaledHeight());
 
-  for (size_t i = 0; i < VoicePageEntryPositions.size(); i++) {
-    highlightBounds.X = VoicePageEntryPositions[i].x;
-    highlightBounds.Y = VoicePageEntryPositions[i].y;
+  for (size_t i = 0; i < optionsMenu.VoicePageEntryPositions.size(); i++) {
+    highlightBounds.X = optionsMenu.VoicePageEntryPositions[i].x;
+    highlightBounds.Y = optionsMenu.VoicePageEntryPositions[i].y;
     const glm::vec2 topRight =
         highlightBounds.GetPos() + glm::vec2(highlightBounds.Width, 0.0f);
 
     voicePage->Add(
-        new OptionsSlider(Profile::ConfigSystem::VoiceVolume[i], 0.0f, 1.0f,
-                          SliderBarBaseSprite, SliderBarFillSprite, topRight,
-                          highlightBounds, highlight, VoiceMutedSprite),
+        new OptionsSlider(
+            Profile::ConfigSystem::VoiceVolume[i], 0.0f, 1.0f,
+            optionsMenu.SliderBarBaseSprite, optionsMenu.SliderBarFillSprite,
+            topRight, highlightBounds, highlight, optionsMenu.VoiceMutedSprite),
         FDIR_DOWN);
   }
 
@@ -185,10 +209,12 @@ OptionsMenu::OptionsMenu() : UI::OptionsMenu(), CommonMenu(true) {
   RememberLastPage = true;
   RememberHighlightedEntries = true;
 
-  PageTransitionAnimation.SetDuration(PageTransitionDuration);
+  PageTransitionAnimation.SetDuration(
+      Profile::CHLCC::OptionsMenu::Get().PageTransitionDuration);
   PageTransitionAnimation.SkipOnSkipMode = false;
 
-  SelectedAnimation.DurationIn = SelectedSlideDuration;
+  SelectedAnimation.DurationIn =
+      Profile::CHLCC::OptionsMenu::Get().SelectedSlideDuration;
   SelectedAnimation.LoopMode = AnimationLoopMode::Loop;
   SelectedAnimation.SkipOnSkipMode = false;
   SelectedAnimation.StartIn();
@@ -234,16 +260,21 @@ void OptionsMenu::Hide() {
 }
 
 void OptionsMenu::RenderPage(const size_t pageId, const glm::vec2 offset) {
+  const auto& optionsMenu = Profile::CHLCC::OptionsMenu::Get();
   switch (pageId) {
     case static_cast<int>(PageType::Text):
-      Renderer->DrawSprite(BasicSettingsSprite, BasicSettingsPos + offset);
-      Renderer->DrawSprite(TextSettingsSprite, TextSettingsPos + offset);
+      Renderer->DrawSprite(optionsMenu.BasicSettingsSprite,
+                           optionsMenu.BasicSettingsPos + offset);
+      Renderer->DrawSprite(optionsMenu.TextSettingsSprite,
+                           optionsMenu.TextSettingsPos + offset);
       break;
     case static_cast<int>(PageType::Sound):
-      Renderer->DrawSprite(SoundSettingsSprite, SoundSettingsPos + offset);
+      Renderer->DrawSprite(optionsMenu.SoundSettingsSprite,
+                           optionsMenu.SoundSettingsPos + offset);
       break;
     case static_cast<int>(PageType::Voice):
-      Renderer->DrawSprite(VoiceSettingsSprite, VoiceSettingsPos + offset);
+      Renderer->DrawSprite(optionsMenu.VoiceSettingsSprite,
+                           optionsMenu.VoiceSettingsPos + offset);
       break;
     default:
       ImpLogSlow(LogLevel::Warning, LogChannel::General,
@@ -258,29 +289,33 @@ void OptionsMenu::RenderPage(const size_t pageId, const glm::vec2 offset) {
 
 void OptionsMenu::Render() {
   if (State == Hidden) return;
-  CommonMenu::DrawSubmenu(BackgroundColor, CircleSprite, MenuTitleText,
-                          MenuTitleTextAngle);
+  const auto& optionsMenu = Profile::CHLCC::OptionsMenu::Get();
+  CommonMenu::DrawSubmenu(optionsMenu.BackgroundColor, optionsMenu.CircleSprite,
+                          optionsMenu.MenuTitleText,
+                          optionsMenu.MenuTitleTextAngle);
   if (FadeAnimation.Progress < 0.22f) return;
 
-  DrawButtonPrompt(ButtonPromptSprite, ButtonPromptPosition);
+  DrawButtonPrompt(optionsMenu.ButtonPromptSprite,
+                   optionsMenu.ButtonPromptPosition);
 
   glm::vec2 showPageOffset = MenuTransition.GetPageOffset();
   if ((CurrentlyFocusedElement != nullptr || !MenuTransition.IsIn()) &&
       PageTransitionAnimation.IsStopped()) {
-    for (float x = SelectedSprite.ScaledWidth() * -SelectedAnimation.Progress;
+    for (float x = optionsMenu.SelectedSprite.ScaledWidth() *
+                   -SelectedAnimation.Progress;
          x < Profile::Game::Get().DesignWidth;
-         x += SelectedSprite.ScaledWidth()) {
-      Renderer->DrawSprite(SelectedSprite,
+         x += optionsMenu.SelectedSprite.ScaledWidth()) {
+      Renderer->DrawSprite(optionsMenu.SelectedSprite,
                            glm::vec2(x, SelectedLabelPos.y) + showPageOffset);
     }
 
-    Renderer->DrawSprite(SelectedLabelSprite,
+    Renderer->DrawSprite(optionsMenu.SelectedLabelSprite,
                          SelectedLabelPos + showPageOffset);
     const glm::vec2 dotOffset =
         CurrentPage == static_cast<size_t>(PageType::Voice)
-            ? SelectedDotVoicesOffset
-            : SelectedDotOffset;
-    Renderer->DrawSprite(SelectedDotSprite,
+            ? optionsMenu.SelectedDotVoicesOffset
+            : optionsMenu.SelectedDotOffset;
+    Renderer->DrawSprite(optionsMenu.SelectedDotSprite,
                          SelectedLabelPos + dotOffset + showPageOffset);
   }
 
@@ -337,10 +372,13 @@ void OptionsMenu::UpdateSelectedLabel(float dt) {
 
   // Not exactly how the binary does it, but this is smoother
   const float entriesLeft =
-      std::abs(currentY - targetY) / SelectedLabelModalDistancePerEntry;
+      std::abs(currentY - targetY) /
+      Profile::CHLCC::OptionsMenu::Get().SelectedLabelModalDistancePerEntry;
   const float speedMultiplier =
       1.0f + 3.0f * glm::smoothstep(0.0f, 4.0f, entriesLeft);
-  const float pixelsMoved = SelectedLabelBaseSpeed * speedMultiplier * dt;
+  const float pixelsMoved =
+      Profile::CHLCC::OptionsMenu::Get().SelectedLabelBaseSpeed *
+      speedMultiplier * dt;
 
   if (SelectedLabelPos.y < CurrentlyFocusedElement->Bounds.Y) {
     SelectedLabelPos.y = std::min(SelectedLabelPos.y + pixelsMoved,
@@ -358,12 +396,14 @@ void OptionsMenu::UpdatePageTransitionAnimation(float dt) {
 
   constexpr glm::vec2 anchor = {1.0f, 0.0f};
 
-  float angle = (1.0f - PageTransitionAnimation.Progress) * PageRotationAngle;
+  float angle = (1.0f - PageTransitionAnimation.Progress) *
+                Profile::CHLCC::OptionsMenu::Get().PageRotationAngle;
   PageTransitionComingOffset =
       (glm::vec2(std::cos(angle), std::sin(angle)) - anchor) *
       Profile::Game::Get().DesignHeight;
 
-  angle = -PageTransitionAnimation.Progress * PageRotationAngle;
+  angle = -PageTransitionAnimation.Progress *
+          Profile::CHLCC::OptionsMenu::Get().PageRotationAngle;
   PageTransitionGoingOffset =
       (glm::vec2(std::cos(angle), std::sin(angle)) - anchor) *
       Profile::Game::Get().DesignHeight;
@@ -390,7 +430,8 @@ void OptionsMenu::Update(float dt) {
     }
     TitleFade.Update(dt);
 
-    UpdateTitles(MenuTitleTextRightPosition, glm::vec2(0));
+    UpdateTitles(Profile::CHLCC::OptionsMenu::Get().MenuTitleTextRightPosition,
+                 glm::vec2(0));
     MenuTransition.Update(dt);
     UpdatePageTransitionAnimation(dt);
     UpdateSelectedLabel(dt);
