@@ -10,9 +10,8 @@
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace TitleMenu {
 
-void Configure() {
+void TitleMenu::ConfigureImpl() {
   BackgroundSprite = EnsureGetMember<Sprite>("BackgroundSprite");
   CopyrightSprite = EnsureGetMember<Sprite>("CopyrightSprite");
   LogoSprite = EnsureGetMember<Sprite>("LogoSprite");
@@ -56,7 +55,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::TitleMenuPtr);
 }
 
-}  // namespace TitleMenu
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto
