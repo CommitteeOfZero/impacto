@@ -15,7 +15,7 @@ static const Sprite* GetControllerIcon(ButtonPromptIcon::KeyType key) {
   struct {
     const Sprite* operator()(std::string const& key) const {
       static const auto& icons =
-          Profile::ButtonPromptIcons::ControllerSpecialIcons;
+          Profile::ButtonPromptIcons::Get().ControllerSpecialIcons;
       auto icon = icons.find(key);
       return icon != icons.end() ? &icon->second : nullptr;
     }
@@ -27,7 +27,7 @@ static const Sprite* GetControllerIcon(ButtonPromptIcon::KeyType key) {
       if (auto const controllerBtnMapping = PADToController.find(button);
           controllerBtnMapping != PADToController.end()) {
         static const auto& icons =
-            Profile::ButtonPromptIcons::ControllerButtonIcons;
+            Profile::ButtonPromptIcons::Get().ControllerButtonIcons;
         Input::ControllerButton controllerButton = controllerBtnMapping->second;
         if (Input::FaceButtonsFlipped()) {
           if (controllerButton == SDL_GAMEPAD_BUTTON_SOUTH)
@@ -41,7 +41,7 @@ static const Sprite* GetControllerIcon(ButtonPromptIcon::KeyType key) {
                      PADToControllerAxis.find(button);
                  controllerAxisMapping != PADToControllerAxis.end()) {
         static const auto& icons =
-            Profile::ButtonPromptIcons::ControllerAxisIcons;
+            Profile::ButtonPromptIcons::Get().ControllerAxisIcons;
         Input::ControllerAxis controllerAxis =
             controllerAxisMapping->second.first;
         auto icon = icons.find(controllerAxis);
@@ -59,7 +59,7 @@ static const Sprite* GetKeyboardIcon(ButtonPromptIcon::KeyType key) {
   struct {
     const Sprite* operator()(std::string const& key) const {
       static const auto& icons =
-          Profile::ButtonPromptIcons::KeyboardSpecialIcons;
+          Profile::ButtonPromptIcons::Get().KeyboardSpecialIcons;
       auto icon = icons.find(key);
       return icon != icons.end() ? &icon->second : nullptr;
     }
@@ -69,7 +69,8 @@ static const Sprite* GetKeyboardIcon(ButtonPromptIcon::KeyType key) {
       auto mapping = PADToKBcustom.find(button);
       if (mapping == PADToKBcustom.end()) return nullptr;
 
-      static const auto& icons = Profile::ButtonPromptIcons::KeyboardKeyIcons;
+      static const auto& icons =
+          Profile::ButtonPromptIcons::Get().KeyboardKeyIcons;
       for (const auto& kbMapping : mapping->second) {
         auto keys = Vm::Interface::KBcustom.find(kbMapping.Id);
         if (keys == Vm::Interface::KBcustom.end()) continue;

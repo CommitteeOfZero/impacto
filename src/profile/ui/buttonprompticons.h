@@ -5,23 +5,23 @@
 
 #include "../../inputsystem.h"
 #include "../../spritesheet.h"
+#include "../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace ButtonPromptIcons {
+class ButtonPromptIcons : public ProfileBase<ButtonPromptIcons> {
+ public:
+  ankerl::unordered_dense::map<Input::ControllerButton, Sprite>
+      ControllerButtonIcons;
+  ankerl::unordered_dense::map<Input::ControllerAxis, Sprite>
+      ControllerAxisIcons;
+  ankerl::unordered_dense::map<std::string, Sprite> ControllerSpecialIcons;
 
-inline ankerl::unordered_dense::map<Input::ControllerButton, Sprite>
-    ControllerButtonIcons;
-inline ankerl::unordered_dense::map<Input::ControllerAxis, Sprite>
-    ControllerAxisIcons;
-inline ankerl::unordered_dense::map<std::string, Sprite> ControllerSpecialIcons;
+  ankerl::unordered_dense::map<Input::KeyboardScanCode, Sprite>
+      KeyboardKeyIcons;
+  ankerl::unordered_dense::map<std::string, Sprite> KeyboardSpecialIcons;
 
-inline ankerl::unordered_dense::map<Input::KeyboardScanCode, Sprite>
-    KeyboardKeyIcons;
-inline ankerl::unordered_dense::map<std::string, Sprite> KeyboardSpecialIcons;
-
-void Configure();
-
-}  // namespace ButtonPromptIcons
+  void ConfigureImpl();
+};
 }  // namespace Profile
 }  // namespace Impacto
