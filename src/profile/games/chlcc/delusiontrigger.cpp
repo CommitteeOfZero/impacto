@@ -11,9 +11,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace DelusionTrigger {
 
-void Configure() {
+void DelusionTrigger::ConfigureImpl() {
   if (!TryPushMember("DelusionTrigger")) return;
   AssertIs(LUA_TTABLE);
   BackgroundSprite = EnsureGetMember<Sprite>("BackgroundSprite");
@@ -51,7 +50,6 @@ void Configure() {
   Pop();
 }
 
-}  // namespace DelusionTrigger
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto
