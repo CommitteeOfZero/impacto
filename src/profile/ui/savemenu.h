@@ -2,20 +2,20 @@
 
 #include "../../ui/ui.h"
 #include "../../spritesheet.h"
+#include "../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace SaveMenu {
+class SaveMenu : public ProfileBase<SaveMenu> {
+ public:
+  Impacto::UI::SaveMenuType Type = Impacto::UI::SaveMenuType::None;
 
-inline Impacto::UI::SaveMenuType Type = Impacto::UI::SaveMenuType::None;
+  Sprite EmptyThumbnailSprite;
 
-inline Sprite EmptyThumbnailSprite;
+  float FadeInDuration{};
+  float FadeOutDuration{};
 
-inline float FadeInDuration;
-inline float FadeOutDuration;
-
-void Configure();
-
-}  // namespace SaveMenu
+  void ConfigureImpl();
+};
 }  // namespace Profile
 }  // namespace Impacto

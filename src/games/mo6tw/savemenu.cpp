@@ -15,7 +15,6 @@ namespace Impacto {
 namespace UI {
 namespace MO6TW {
 
-using namespace Impacto::Profile::SaveMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::UI::Widgets::MO6TW;
@@ -42,8 +41,8 @@ void SaveMenu::MenuButtonOnClick(Widgets::Button* target) {
 SaveMenu::SaveMenu() : UI::SaveMenu() {
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  FadeAnimation.DurationIn = Profile::SaveMenu::Get().FadeInDuration;
+  FadeAnimation.DurationOut = Profile::SaveMenu::Get().FadeOutDuration;
 }
 
 void SaveMenu::Show() {
@@ -101,7 +100,8 @@ void SaveMenu::Show() {
           saveEntryButton->AddSceneTitleText(
               Vm::ScriptGetTextTableStrAddress(0, 1), 24, true);
         }
-        saveEntryButton->Thumbnail = EmptyThumbnailSprite;
+        saveEntryButton->Thumbnail =
+            Profile::SaveMenu::Get().EmptyThumbnailSprite;
         id++;
         if (j == Profile::MO6TW::SaveMenu::EntriesPerRow - 1) {
           MainItems->Add(saveEntryButton, FDIR_RIGHT);

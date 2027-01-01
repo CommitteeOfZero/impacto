@@ -19,7 +19,6 @@ namespace Impacto {
 namespace UI {
 namespace CHLCC {
 
-using namespace Impacto::Profile::SaveMenu;
 using namespace Impacto::Profile::CHLCC::SaveMenu;
 using namespace Impacto::Profile::CHLCC::CommonMenu;
 using namespace Impacto::Profile::ScriptVars;
@@ -57,7 +56,8 @@ SaveMenu::SaveMenu() : UI::SaveMenu(), CommonMenu(true) {
                               EntryHighlightedSprite, QuickLoadEntrySprite,
                               EntryPositions[j], i, false, LockedSymbolSprite);
       saveEntryButton->OnClickHandler = onClick;
-      saveEntryButton->AddThumbnail(EmptyThumbnailSprite, ThumbnailRelativePos);
+      saveEntryButton->AddThumbnail(
+          Profile::SaveMenu::Get().EmptyThumbnailSprite, ThumbnailRelativePos);
       mainItems->Add(saveEntryButton);
       EntryGrid[j] = saveEntryButton;
     }

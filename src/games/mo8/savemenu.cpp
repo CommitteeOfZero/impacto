@@ -15,7 +15,6 @@ namespace Impacto {
 namespace UI {
 namespace MO8 {
 
-using namespace Impacto::Profile::SaveMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Vm::Interface;
 
@@ -36,8 +35,8 @@ void SaveMenu::MenuButtonOnClick(Widgets::Button* target) {
 SaveMenu::SaveMenu() : UI::SaveMenu() {
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  FadeAnimation.DurationIn = Profile::SaveMenu::Get().FadeInDuration;
+  FadeAnimation.DurationOut = Profile::SaveMenu::Get().FadeOutDuration;
 
   PageControls = new Group(this);
   PageControls->FocusLock = false;

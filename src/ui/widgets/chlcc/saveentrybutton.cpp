@@ -13,7 +13,6 @@ namespace UI {
 namespace Widgets {
 namespace CHLCC {
 
-using namespace Impacto::Profile::SaveMenu;
 using namespace Impacto::Profile::CHLCC::SaveMenu;
 using namespace Impacto::SaveSystem;
 
@@ -238,7 +237,7 @@ void SaveEntryButton::RefreshInfo(const SaveSystem::SaveType entryType) {
       AddSceneTitleText(Vm::ScriptGetTextTableStrAddress(0, 1), 24,
                         RendererOutlineMode::BottomRight, NoDataTextRelativePos,
                         0);
-      AddThumbnail(EmptyThumbnailSprite,
+      AddThumbnail(Profile::SaveMenu::Get().EmptyThumbnailSprite,
                    EntryPositions[Id % 6] + ThumbnailRelativePos);
     } break;
 
@@ -287,7 +286,7 @@ void SaveEntryButton::RefreshInfo(const SaveSystem::SaveType entryType) {
       AddSceneTitleText(Vm::ScriptGetTextTableStrAddress(0, 0), 24,
                         RendererOutlineMode::BottomRight, NoDataTextRelativePos,
                         53);
-      AddThumbnail(EmptyThumbnailSprite,
+      AddThumbnail(Profile::SaveMenu::Get().EmptyThumbnailSprite,
                    EntryPositions[Id % 6] + ThumbnailRelativePos);
     } break;
   }

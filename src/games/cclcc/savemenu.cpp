@@ -18,7 +18,6 @@ namespace Impacto {
 namespace UI {
 namespace CCLCC {
 
-using namespace Impacto::Profile::SaveMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::UI::Widgets::CCLCC;
 
@@ -67,7 +66,8 @@ void SaveMenu::Show() {
         magic_enum::enum_cast<SaveMenuPageType>(ScrWork[SW_SYSMENUCNO] - 2);
   }
 
-  CommonMenu::OnShow(FadeInDuration, FadeOutDuration, FadeAnimation);
+  CommonMenu::OnShow(Profile::SaveMenu::Get().FadeInDuration,
+                     Profile::SaveMenu::Get().FadeOutDuration, FadeAnimation);
 
   if (State != Showing) {
     HasCleared = false;

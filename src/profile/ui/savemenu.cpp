@@ -8,11 +8,10 @@
 
 namespace Impacto {
 namespace Profile {
-namespace SaveMenu {
 
 using namespace Impacto::UI;
 
-void Configure() {
+void SaveMenu::ConfigureImpl() {
   if (TryPushMember("SaveMenu")) {
     AssertIs(LUA_TTABLE);
 
@@ -37,6 +36,5 @@ void Configure() {
   }
 }
 
-}  // namespace SaveMenu
 }  // namespace Profile
 }  // namespace Impacto
