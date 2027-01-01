@@ -10,9 +10,8 @@
 namespace Impacto {
 namespace Profile {
 namespace MO8 {
-namespace SystemMenu {
 
-void Configure() {
+void SystemMenu::ConfigureImpl() {
   MenuEntriesLNum = EnsureGetMember<int>("MenuEntriesLNum");
   if (MenuEntriesLNum > 0) {
     GetMemberArray<Sprite>(std::span(MenuEntriesLSprites, MenuEntriesLNum),
@@ -31,7 +30,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::SystemMenuPtr);
 }
 
-}  // namespace SystemMenu
 }  // namespace MO8
 }  // namespace Profile
 }  // namespace Impacto
