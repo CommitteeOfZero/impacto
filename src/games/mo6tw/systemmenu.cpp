@@ -13,7 +13,6 @@ namespace UI {
 namespace MO6TW {
 
 using namespace Impacto::Profile::SystemMenu;
-using namespace Impacto::Profile::MO6TW::SystemMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::UI::Widgets;
@@ -30,11 +29,11 @@ SystemMenu::SystemMenu() {
   auto onClick = [this](auto* btn) { return MenuButtonOnClick(btn); };
 
   for (int i = 0; i < MenuEntriesNum; i++) {
-    Button* menuButton =
-        new Button(i, MenuEntriesSprites[i], MenuEntriesSprites[i],
-                   MenuEntriesHighlightedSprite,
-                   glm::vec2(*MenuEntriesX,
-                             *MenuEntriesFirstY + (*MenuEntriesYPadding * i)));
+    Button* menuButton = new Button(
+        i, MenuEntriesSprites[i], MenuEntriesSprites[i],
+        Profile::MO6TW::SystemMenu::Get().MenuEntriesHighlightedSprite,
+        glm::vec2(*MenuEntriesX,
+                  *MenuEntriesFirstY + (*MenuEntriesYPadding * i)));
 
     menuButton->OnClickHandler = onClick;
     MainItems->Add(menuButton, FDIR_DOWN);
@@ -109,8 +108,11 @@ void SystemMenu::Update(float dt) {
 void SystemMenu::Render() {
   if (State != Hidden && ScrWork[SW_SYSMENUALPHA] > 0) {
     glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
-    Renderer->DrawSprite(SystemMenuBackgroundSprite,
-                         glm::vec2(SystemMenuX, SystemMenuY), col);
+    Renderer->DrawSprite(
+        Profile::MO6TW::SystemMenu::Get().SystemMenuBackgroundSprite,
+        glm::vec2(Profile::MO6TW::SystemMenu::Get().SystemMenuX,
+                  Profile::MO6TW::SystemMenu::Get().SystemMenuY),
+        col);
     MainItems->Tint = col;
     MainItems->Render();
   }

@@ -10,9 +10,8 @@
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace SystemMenu {
 
-void Configure() {
+void SystemMenu::ConfigureImpl() {
   MenuEntriesHighlightedSprite =
       EnsureGetMember<Sprite>("MenuEntriesHighlightedSprite");
   SystemMenuBackgroundSprite =
@@ -27,7 +26,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::SystemMenuPtr);
 }
 
-}  // namespace SystemMenu
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

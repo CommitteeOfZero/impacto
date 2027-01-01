@@ -1,22 +1,22 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace SystemMenu {
+class SystemMenu : public ProfileBase<SystemMenu, ProfileId::MO6TW> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  Sprite SystemMenuBackgroundSprite;
+  Sprite MenuEntriesHighlightedSprite;
 
-inline Sprite SystemMenuBackgroundSprite;
-inline Sprite MenuEntriesHighlightedSprite;
-
-inline float MenuEntriesTargetWidth;
-inline float SystemMenuX;
-inline float SystemMenuY;
-
-}  // namespace SystemMenu
+  float MenuEntriesTargetWidth{};
+  float SystemMenuX{};
+  float SystemMenuY{};
+};
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto
