@@ -9,34 +9,40 @@ namespace Impacto {
 namespace CHLCC {
 
 using namespace Impacto::Profile::TipsNotification;
-using namespace Impacto::Profile::CHLCC::TipsNotification;
 using namespace Impacto::UI::Widgets;
 
 TipsNotification::TipsNotification() {
-  const auto headerText =
-      Vm::ScriptGetTextTableStrAddress(TextTableId, HeaderMessageId);
-  Header = Label(headerText, HeaderPosition, HeaderFontSize,
-                 RendererOutlineMode::BottomRight, HeaderColor);
+  const auto& tipsNotification = Profile::CHLCC::TipsNotification::Get();
+  const auto headerText = Vm::ScriptGetTextTableStrAddress(
+      TextTableId, tipsNotification.HeaderMessageId);
+  Header =
+      Label(headerText, tipsNotification.HeaderPosition,
+            tipsNotification.HeaderFontSize, RendererOutlineMode::BottomRight,
+            tipsNotification.HeaderColor);
   Header.OutlineAlphaEnabled = true;
 
   const auto beforeText = Vm::ScriptGetTextTableStrAddress(
       TextTableId, NotificationTextPart1MessageId);
-  TextPartBefore = Label(beforeText, TextStartPosition, TextFontSize,
-                         RendererOutlineMode::BottomRight, 0);
+  TextPartBefore =
+      Label(beforeText, tipsNotification.TextStartPosition,
+            tipsNotification.TextFontSize, RendererOutlineMode::BottomRight, 0);
   TextPartBefore.OutlineAlphaEnabled = true;
 
   const auto afterText = Vm::ScriptGetTextTableStrAddress(
       TextTableId, NotificationTextPart2MessageId);
   TextPartAfter =
       Label(afterText,
-            TextStartPosition + glm::vec2(TextPartBefore.Bounds.Width, 0.0f),
-            TextFontSize, RendererOutlineMode::BottomRight, 0);
+            tipsNotification.TextStartPosition +
+                glm::vec2(TextPartBefore.Bounds.Width, 0.0f),
+            tipsNotification.TextFontSize, RendererOutlineMode::BottomRight, 0);
   TextPartAfter.OutlineAlphaEnabled = true;
 
-  TipName = Label(
-      "", TextStartPosition + glm::vec2(TextPartBefore.Bounds.Width, 0.0f),
-      TextFontSize, RendererOutlineMode::BottomRight,
-      static_cast<int>(TipNameColorIndex));
+  TipName =
+      Label("",
+            tipsNotification.TextStartPosition +
+                glm::vec2(TextPartBefore.Bounds.Width, 0.0f),
+            tipsNotification.TextFontSize, RendererOutlineMode::BottomRight,
+            static_cast<int>(tipsNotification.TipNameColorIndex));
   TipName.OutlineAlphaEnabled = true;
 
   FadeAnimation.DurationIn = FadeInDuration;
@@ -44,9 +50,9 @@ TipsNotification::TipsNotification() {
 
   FadeOutAnimation = FadeAnimation;
 
-  SlideAnimation.DurationIn = SlideTime;
+  SlideAnimation.DurationIn = tipsNotification.SlideTime;
 
-  HoldAnimation.DurationIn = HoldTime;
+  HoldAnimation.DurationIn = tipsNotification.HoldTime;
 
   TipsAnimation.AddAnimation(FadeAnimation, 0.0f);
   TipsAnimation.AddAnimation(SlideAnimation, 0.0f);
@@ -57,18 +63,20 @@ TipsNotification::TipsNotification() {
 void TipsNotification::Update(const float dt) {
   TipsAnimation.Update(dt);
 
+  const auto& tipsNotification = Profile::CHLCC::TipsNotification::Get();
   if (TipsAnimation.State == AnimationState::Stopped &&
       !NotificationQueue.empty()) {
     // Start display animation
     const auto tipNameAdr = NotificationQueue.front();
     const auto [buffers, tipsScrBufId] = TipsSystem::GetTipsScriptBufferCtx();
-    TipName.SetText(
-        Vm::BufferOffsetContext{.Buffers = buffers,
-                                .BufferId = tipsScrBufId,
-                                .IpOffset = tipNameAdr},
-        TextStartPosition + glm::vec2(TextPartBefore.Bounds.Width, 0.0f),
-        TextFontSize, RendererOutlineMode::BottomRight,
-        static_cast<int>(TipNameColorIndex));
+    TipName.SetText(Vm::BufferOffsetContext{.Buffers = buffers,
+                                            .BufferId = tipsScrBufId,
+                                            .IpOffset = tipNameAdr},
+                    tipsNotification.TextStartPosition +
+                        glm::vec2(TextPartBefore.Bounds.Width, 0.0f),
+                    tipsNotification.TextFontSize,
+                    RendererOutlineMode::BottomRight,
+                    static_cast<int>(tipsNotification.TipNameColorIndex));
     NotificationQueue.pop();
 
     TipsAnimation.StartIn(true);
@@ -81,8 +89,9 @@ void TipsNotification::Update(const float dt) {
     // Update labels
     const float slideProgress =
         std::sin(SlideAnimation.Progress * std::numbers::pi_v<float> / 2.0f);
-    TextPartBefore.MoveTo(TextTargetPosition * slideProgress +
-                          TextStartPosition * (1.0f - slideProgress));
+    TextPartBefore.MoveTo(tipsNotification.TextTargetPosition * slideProgress +
+                          tipsNotification.TextStartPosition *
+                              (1.0f - slideProgress));
     TipName.MoveTo(TextPartBefore.Bounds.TopRight());
     TextPartAfter.MoveTo(TipName.Bounds.TopRight());
 
@@ -111,7 +120,8 @@ void TipsNotification::Render() {
   if (TipsAnimation.State == AnimationState::Stopped) return;
 
   Renderer->EnableScissor();
-  Renderer->SetScissorRect(RenderBounds);
+  Renderer->SetScissorRect(
+      Profile::CHLCC::TipsNotification::Get().RenderBounds);
 
   Header.Render();
   TextPartBefore.Render();
