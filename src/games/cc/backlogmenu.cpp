@@ -108,8 +108,9 @@ void BacklogMenu::Render() {
   if (ScrWork[SW_SYSSUBMENUNO] == 1) {
     CommonMenu::DrawOverlay(OpenedAsDirect ? opacity : 1.0f);
     if (GetFlag(SF_TITLEMODE)) {
-      CommonMenu::DrawSmoke(Profile::CCLCC::SystemMenu::SmokeOpacityNormal *
-                            (1.0f - FadeAnimation.Progress));
+      CommonMenu::DrawSmoke(
+          Profile::CCLCC::SystemMenu::Get().SmokeOpacityNormal *
+          (1.0f - FadeAnimation.Progress));
     }
   }
 

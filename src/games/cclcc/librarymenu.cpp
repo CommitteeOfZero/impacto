@@ -291,8 +291,9 @@ void LibraryMenu::Render() {
   if (ScrWork[SW_SYSSUBMENUNO] == LibraryMenuId) {
     CommonMenu::DrawOverlay();
     if (GetFlag(SF_TITLEMODE)) {
-      CommonMenu::DrawSmoke(Profile::CCLCC::SystemMenu::SmokeOpacityNormal *
-                            (1.0f - FadeAnimation.Progress));
+      CommonMenu::DrawSmoke(
+          Profile::CCLCC::SystemMenu::Get().SmokeOpacityNormal *
+          (1.0f - FadeAnimation.Progress));
     }
   }
 

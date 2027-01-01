@@ -9,9 +9,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace SystemMenu {
 
-void Configure() {
+void SystemMenu::ConfigureImpl() {
   ItemsFadeInDuration = EnsureGetMember<float>("ItemsFadeInDuration");
   ItemsFadeOutDuration = EnsureGetMember<float>("ItemsFadeOutDuration");
   FadeInDirectDuration = EnsureGetMember<float>("FadeInDirectDuration");
@@ -65,7 +64,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::SystemMenuPtr);
 }
 
-}  // namespace SystemMenu
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

@@ -408,8 +408,9 @@ void OptionsMenu::Render() {
   if (ScrWork[SW_SYSSUBMENUNO] == 5) {
     CommonMenu::DrawOverlay();
     if (GetFlag(SF_TITLEMODE)) {
-      CommonMenu::DrawSmoke(Profile::CCLCC::SystemMenu::SmokeOpacityNormal *
-                            (1.0f - FadeAnimation.Progress));
+      CommonMenu::DrawSmoke(
+          Profile::CCLCC::SystemMenu::Get().SmokeOpacityNormal *
+          (1.0f - FadeAnimation.Progress));
     }
   }
 

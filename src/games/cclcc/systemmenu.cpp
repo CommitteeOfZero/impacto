@@ -14,7 +14,6 @@ namespace Impacto {
 namespace UI {
 namespace CCLCC {
 
-using namespace Impacto::Profile::CCLCC::SystemMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Vm::Interface;
 using namespace Impacto::UI::Widgets::CCLCC;
@@ -57,8 +56,9 @@ SystemMenu::SystemMenu() : CommonMenu(FadeAnimation) {
 
   ItemsFade.Direction = AnimationDirection::In;
   ItemsFade.LoopMode = AnimationLoopMode::Stop;
-  ItemsFade.DurationIn = ItemsFadeInDuration;
-  ItemsFade.DurationOut = ItemsFadeOutDuration;
+  const auto& systemMenuProfile = Profile::CCLCC::SystemMenu::Get();
+  ItemsFade.DurationIn = systemMenuProfile.ItemsFadeInDuration;
+  ItemsFade.DurationOut = systemMenuProfile.ItemsFadeOutDuration;
 
   auto onClick = [this](auto* btn) { return MenuButtonOnClick(btn); };
 
@@ -77,7 +77,8 @@ SystemMenu::SystemMenu() : CommonMenu(FadeAnimation) {
     SysMenuButton* menuButton =
         new SysMenuButton(i, systemMenu.MenuEntriesSprites[i], Sprite(),
                           systemMenu.MenuEntriesHSprites[i],
-                          MenuEntriesPositions[i], MenuEntriesButtonBounds[i]);
+                          systemMenuProfile.MenuEntriesPositions[i],
+                          systemMenuProfile.MenuEntriesButtonBounds[i]);
 
     menuButton->OnClickHandler = onClick;
     MainItems->Add(menuButton, FDIR_DOWN);
@@ -190,7 +191,10 @@ void SystemMenu::Update(float dt) {
     const float itemsMoveProgress =
         glm::smoothstep(0.0f, 1.0f, 2.0f - 2.0f * ItemsFade.Progress) *
         (ScrWork[SW_SYSSUBMENUCT] > 0 ? 1.0f : -1.0f);
-    MainItems->MoveTo({MenuEntriesFadeXOffset * itemsMoveProgress, 0.0f});
+    MainItems->MoveTo(
+        {Profile::CCLCC::SystemMenu::Get().MenuEntriesFadeXOffset *
+             itemsMoveProgress,
+         0.0f});
 
     bool savesDisabled = GetFlag(SF_SAVEDISABLE);
     bool noFreeSlots = SaveSystem::MaxSaveEntries ==
@@ -267,7 +271,9 @@ void SystemMenu::Render() {
 }
 
 void SystemMenu::Init() {
-  BGPosition = {CALCrnd((int)BGRandPosRange.x), CALCrnd((int)BGRandPosRange.y)};
+  BGPosition = {
+      CALCrnd((int)Profile::CCLCC::SystemMenu::Get().BGRandPosRange.x),
+      CALCrnd((int)Profile::CCLCC::SystemMenu::Get().BGRandPosRange.y)};
   SetFlag(SF_SYSTEMMENUCAPTURE, true);
 
   CommonMenu::InitSmokePos();

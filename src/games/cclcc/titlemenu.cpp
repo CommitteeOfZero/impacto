@@ -23,7 +23,6 @@ namespace Impacto {
 namespace UI {
 namespace CCLCC {
 
-using namespace Impacto::Profile::CCLCC::SystemMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile;
 
@@ -731,13 +730,14 @@ void TitleMenu::Render() {
       currentActiveMenu == nullptr || currentActiveMenu->State == Hidden;
   auto mode = LookupTitleMenuState(ScrWork[SW_TITLEMODE]);
   const auto& titleMenu = Profile::CCLCC::TitleMenu::Get();
+  const auto& systemMenu = Profile::CCLCC::SystemMenu::Get();
   switch (mode) {
     case PressToStart: {
       Renderer->DrawSprite(titleMenu.BackgroundSprite, glm::vec2(0.0f));
 
       if (renderOverlay) {
         CommonMenu::DrawOverlay();
-        CommonMenu::DrawSmoke(SmokeOpacityNormal);
+        CommonMenu::DrawSmoke(systemMenu.SmokeOpacityNormal);
       }
 
       DrawStartButton();
@@ -765,7 +765,7 @@ void TitleMenu::Render() {
 
       if (renderOverlay) {
         CommonMenu::DrawOverlay();
-        CommonMenu::DrawSmoke(SmokeOpacityNormal);
+        CommonMenu::DrawSmoke(systemMenu.SmokeOpacityNormal);
       }
 
       DrawStartButton(1.0f - TitleAnimation.Progress);
@@ -787,7 +787,7 @@ void TitleMenu::Render() {
 
       if (renderOverlay) {
         CommonMenu::DrawOverlay();
-        CommonMenu::DrawSmoke(SmokeOpacityNormal);
+        CommonMenu::DrawSmoke(systemMenu.SmokeOpacityNormal);
       }
     } break;
 
@@ -805,7 +805,7 @@ void TitleMenu::Render() {
 
       if (renderOverlay) {
         CommonMenu::DrawOverlay();
-        CommonMenu::DrawSmoke(SmokeOpacityNormal *
+        CommonMenu::DrawSmoke(systemMenu.SmokeOpacityNormal *
                               (1.0f - ScrWork[SW_TITLEDISPCT] / 32.0f));
       }
       // FadingIn is used only on switch and it increments CT instead on
@@ -829,7 +829,7 @@ void TitleMenu::Render() {
 
       if (renderOverlay) {
         CommonMenu::DrawOverlay();
-        CommonMenu::DrawSmoke(SmokeOpacityNormal *
+        CommonMenu::DrawSmoke(systemMenu.SmokeOpacityNormal *
                               SlideItemsAnimation.Progress);
       }
     } break;
@@ -841,7 +841,7 @@ void TitleMenu::Render() {
 
       if (renderOverlay) {
         CommonMenu::DrawOverlay();
-        CommonMenu::DrawSmoke(SmokeOpacityNormal * progress);
+        CommonMenu::DrawSmoke(systemMenu.SmokeOpacityNormal * progress);
       }
 
       Renderer->DrawSprite(titleMenu.CopyrightTextSprite,
