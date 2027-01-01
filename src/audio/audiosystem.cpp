@@ -208,14 +208,15 @@ void AudioReinit() {
 }
 
 void AudioSubtitlesStart(AudioChannel* channel) {
-  using Profile::Subtitle::SubtitleMappings;
   std::optional<Subtitle::SubtitlePlayer> player;
 
   if (channel->GetGroup() != AudioChannelGroup::ACG_BGM) return;
   AudioStream const* bgmStream = channel->GetStream();
 
-  auto bgmSubtitleMapItr = SubtitleMappings.find("bgm");
-  if (bgmSubtitleMapItr == SubtitleMappings.end()) return;
+  auto bgmSubtitleMapItr =
+      Profile::Subtitle::Get().SubtitleMappings.find("bgm");
+  if (bgmSubtitleMapItr == Profile::Subtitle::Get().SubtitleMappings.end())
+    return;
   auto mappingsItr =
       bgmSubtitleMapItr->second.find(bgmStream->GetBaseStream()->Meta.FileName);
   if (mappingsItr == bgmSubtitleMapItr->second.end()) {

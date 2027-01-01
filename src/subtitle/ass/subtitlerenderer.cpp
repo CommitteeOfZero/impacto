@@ -12,8 +12,6 @@ namespace Subtitle {
 namespace Ass {
 std::unique_ptr<ASS_Library, AssDeleter> SubtitleRenderer::AssLibrary;
 
-using namespace Profile::Subtitle;
-
 void AssMsgHandler(int level, const char* fmt, va_list va, void* data) {
   LogLevel impLevel = [&level] {
     switch (level) {
@@ -167,7 +165,7 @@ void SubtitleRenderer::InitSystem() {
     ass_set_message_cb(AssLibrary.get(), AssMsgHandler, nullptr);
     ass_set_extract_fonts(AssLibrary.get(), 1);
 
-    for (const auto& dir : SubtitleFontsDir) {
+    for (const auto& dir : Profile::Subtitle::Get().SubtitleFontsDir) {
       ass_set_fonts_dir(AssLibrary.get(), dir.c_str());
     }
   }

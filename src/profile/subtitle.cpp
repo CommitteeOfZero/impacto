@@ -22,8 +22,8 @@ struct TryGetImpl<Subtitle::SubtitleTrackFile> {
   }
 };
 }  // namespace Impacto::Profile
-namespace Impacto::Profile::Subtitle {
-void Configure() {
+namespace Impacto::Profile {
+void Subtitle::ConfigureImpl() {
   if (TryPushMember("Subtitle")) {
     AssertIs(LUA_TTABLE);
     SubtitleMappings =
@@ -36,4 +36,4 @@ void Configure() {
     Pop();
   }
 }
-}  // namespace Impacto::Profile::Subtitle
+}  // namespace Impacto::Profile

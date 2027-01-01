@@ -14,7 +14,6 @@
 #include "../io/physicalfilestream.h"
 
 namespace Impacto::Subtitle {
-using namespace Profile::Subtitle;
 
 void SubtitleInit() {
   switch (UserConfig::AdvancedSettings.SubtitleAssBackend) {
@@ -49,7 +48,7 @@ SubtitlePlayer::SubtitlePlayer(float width, float height) {
   switch (UserConfig::AdvancedSettings.SubtitleAssBackend) {
 #ifndef IMPACTO_DISABLE_LIBASS
     case SubtitleAssBackendType::LibAss:
-      Backends[GetBackendIndex(SubtitleType::Ass)] =
+      Backends[GetBackendIndex(Profile::Subtitle::SubtitleType::Ass)] =
           std::make_unique<Ass::SubtitleRenderer>(*this, width, height);
       break;
 #endif
@@ -67,7 +66,7 @@ SubtitlePlayer::SubtitlePlayer(float width, float height) {
 }
 
 bool SubtitlePlayer::CanAddTrack(
-    int trackId, SubtitleType type,
+    int trackId, Profile::Subtitle::SubtitleType type,
     Profile::Subtitle::SubtitleConfigType config) const {
   using UserConfig::EnhancementsSettings;
   const auto& backend = Backends[GetBackendIndex(type)];
@@ -86,7 +85,7 @@ bool SubtitlePlayer::CanAddTrack(
 }
 
 void SubtitlePlayer::AddTrackFile(
-    int trackId, SubtitleType type, std::string const& path,
+    int trackId, Profile::Subtitle::SubtitleType type, std::string const& path,
     Profile::Subtitle::SubtitleConfigType config) {
   if (!CanAddTrack(trackId, type, config)) return;
   auto& backend = Backends[GetBackendIndex(type)];
@@ -139,15 +138,16 @@ void SubtitlePlayer::Render() {
   }
 }
 
-int8_t SubtitlePlayer::GetBackendIndex(SubtitleType type) const {
+int8_t SubtitlePlayer::GetBackendIndex(
+    Profile::Subtitle::SubtitleType type) const {
   switch (type) {
-    case SubtitleType::Ass:
+    case Profile::Subtitle::SubtitleType::Ass:
       return 0;
-    case SubtitleType::Bitmap:
+    case Profile::Subtitle::SubtitleType::Bitmap:
       return 1;
-    case SubtitleType::Text:
+    case Profile::Subtitle::SubtitleType::Text:
       return 2;
-    case SubtitleType::None:
+    case Profile::Subtitle::SubtitleType::None:
       break;
   }
   throw std::runtime_error(fmt::format("Invalid SubtitleType {}", type));

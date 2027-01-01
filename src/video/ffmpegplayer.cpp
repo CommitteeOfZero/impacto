@@ -390,10 +390,9 @@ void FFmpegPlayer::Play(Io::Stream* stream, bool looping, bool alpha) {
 
 void FFmpegPlayer::InitSubtitles(
     std::vector<std::pair<av::Stream, int>>& embeddedSubStreams) {
-  using Profile::Subtitle::SubtitleConfigType;
-  using Profile::Subtitle::SubtitleMappings;
-  using Profile::Subtitle::SubtitleTrackFile;
-  using Profile::Subtitle::SubtitleType;
+  using SubtitleConfigType = Profile::Subtitle::SubtitleConfigType;
+  using SubtitleTrackFile = Profile::Subtitle::SubtitleTrackFile;
+  using SubtitleType = Profile::Subtitle::SubtitleType;
   using namespace Subtitle;
   auto initSubPlayer = [this] {
     if (SubPlayer) return;
@@ -402,9 +401,10 @@ void FFmpegPlayer::InitSubtitles(
   };
   const auto subtitleMappings =
       [this]() -> std::vector<SubtitleTrackFile> const* {
-    const auto mountMapItr =
-        SubtitleMappings.find(StreamPtr->Meta.ArchiveMountPoint);
-    if (mountMapItr == SubtitleMappings.end()) return nullptr;
+    const auto mountMapItr = Profile::Subtitle::Get().SubtitleMappings.find(
+        StreamPtr->Meta.ArchiveMountPoint);
+    if (mountMapItr == Profile::Subtitle::Get().SubtitleMappings.end())
+      return nullptr;
     auto subMapItr = mountMapItr->second.find(StreamPtr->Meta.FileName);
     if (subMapItr == mountMapItr->second.end())
       subMapItr = mountMapItr->second.find(StreamPtr->Meta.Id);
