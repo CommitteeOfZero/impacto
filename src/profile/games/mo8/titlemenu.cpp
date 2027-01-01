@@ -9,9 +9,8 @@
 namespace Impacto {
 namespace Profile {
 namespace MO8 {
-namespace TitleMenu {
 
-void Configure() {
+void TitleMenu::ConfigureImpl() {
   BackgroundSprite = EnsureGetMember<Sprite>("BackgroundSprite");
   LogoSprite = EnsureGetMember<Sprite>("LogoSprite");
   LogoPositionX = EnsureGetMember<float>("LogoX");
@@ -34,17 +33,17 @@ void Configure() {
   MenuEntriesYPadding = EnsureGetMember<float>("MenuEntriesYPadding");
   HasAdditional = EnsureGetMember<bool>("HasAdditional");
   PressToStartAnimated = EnsureGetMember<bool>("PressToStartAnimated");
-  PressToStartAnimation.DurationIn =
-      Profile::TitleMenu::Get().PressToStartAnimDurationIn;
-  PressToStartAnimation.DurationOut =
-      Profile::TitleMenu::Get().PressToStartAnimDurationOut;
-  PressToStartAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
   PrimaryFadeAnimDuration = EnsureGetMember<float>("PrimaryFadeAnimDuration");
   ItemFadeAnimDuration = EnsureGetMember<float>("ItemFadeAnimDuration");
 
   auto drawType = EnsureGetMember<Game::DrawComponentType>("DrawType");
 
   UI::MO8::TitleMenu* menu = new UI::MO8::TitleMenu();
+  menu->PressToStartAnimation.DurationIn =
+      Profile::TitleMenu::Get().PressToStartAnimDurationIn;
+  menu->PressToStartAnimation.DurationOut =
+      Profile::TitleMenu::Get().PressToStartAnimDurationOut;
+  menu->PressToStartAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
   menu->PrimaryFadeAnimation.DurationIn = PrimaryFadeAnimDuration;
   menu->PrimaryFadeAnimation.DurationOut = PrimaryFadeAnimDuration;
   menu->MainItemsHideAnimation.DurationIn = ItemFadeAnimDuration;
@@ -57,7 +56,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::TitleMenuPtr);
 }
 
-}  // namespace TitleMenu
 }  // namespace MO8
 }  // namespace Profile
 }  // namespace Impacto

@@ -19,7 +19,6 @@ namespace Impacto {
 namespace UI {
 namespace MO8 {
 
-using namespace Impacto::Profile::MO8::TitleMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::UI::Widgets;
@@ -62,37 +61,46 @@ TitleMenu::TitleMenu() {
 
   // New Game menu button
   const auto& titleMenu = Profile::TitleMenu::Get();
-  NewGame = new Button(0, titleMenu.MenuEntriesSprites[NewGameSpriteIndex],
-                       titleMenu.MenuEntriesHSprites[NewGameSpriteIndex],
-                       titleMenu.MenuEntriesHSprites[NewGameSpriteIndex + 1],
-                       glm::vec2(MenuEntriesX, MenuEntriesFirstY));
+  const auto& titleMenuProfile = Profile::MO8::TitleMenu::Get();
+  NewGame = new Button(
+      0, titleMenu.MenuEntriesSprites[titleMenuProfile.NewGameSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.NewGameSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.NewGameSpriteIndex + 1],
+      glm::vec2(titleMenuProfile.MenuEntriesX,
+                titleMenuProfile.MenuEntriesFirstY));
   NewGame->OnClickHandler = onClick;
   NewGame->HighlightOffset = glm::vec2(0.0f);
   MainItems->Add(NewGame, FDIR_DOWN);
   // Continue menu button
   Continue = new Button(
-      0, titleMenu.MenuEntriesSprites[ContinueSpriteIndex],
-      titleMenu.MenuEntriesHSprites[ContinueSpriteIndex],
-      titleMenu.MenuEntriesHSprites[NewGameSpriteIndex + 1],
-      glm::vec2(MenuEntriesX, MenuEntriesFirstY + (1 * MenuEntriesYPadding)));
+      0, titleMenu.MenuEntriesSprites[titleMenuProfile.ContinueSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.ContinueSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.NewGameSpriteIndex + 1],
+      glm::vec2(titleMenuProfile.MenuEntriesX,
+                titleMenuProfile.MenuEntriesFirstY +
+                    (1 * titleMenuProfile.MenuEntriesYPadding)));
   Continue->OnClickHandler = continueOnClick;
   Continue->HighlightOffset = glm::vec2(0.0f);
   MainItems->Add(Continue, FDIR_DOWN);
   // Options menu button
   Options = new Button(
-      20, titleMenu.MenuEntriesSprites[OptionSpriteIndex],
-      titleMenu.MenuEntriesHSprites[OptionSpriteIndex],
-      titleMenu.MenuEntriesHSprites[NewGameSpriteIndex + 1],
-      glm::vec2(MenuEntriesX, MenuEntriesFirstY + (2 * MenuEntriesYPadding)));
+      20, titleMenu.MenuEntriesSprites[titleMenuProfile.OptionSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.OptionSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.NewGameSpriteIndex + 1],
+      glm::vec2(titleMenuProfile.MenuEntriesX,
+                titleMenuProfile.MenuEntriesFirstY +
+                    (2 * titleMenuProfile.MenuEntriesYPadding)));
   Options->OnClickHandler = onClick;
   Options->HighlightOffset = glm::vec2(0.0f);
   MainItems->Add(Options, FDIR_DOWN);
   //  Gallery menu button
   Gallery = new Button(
-      0, titleMenu.MenuEntriesSprites[GallerySpriteIndex],
-      titleMenu.MenuEntriesHSprites[GallerySpriteIndex],
-      titleMenu.MenuEntriesHSprites[NewGameSpriteIndex + 1],
-      glm::vec2(MenuEntriesX, MenuEntriesFirstY + (3 * MenuEntriesYPadding)));
+      0, titleMenu.MenuEntriesSprites[titleMenuProfile.GallerySpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.GallerySpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.NewGameSpriteIndex + 1],
+      glm::vec2(titleMenuProfile.MenuEntriesX,
+                titleMenuProfile.MenuEntriesFirstY +
+                    (3 * titleMenuProfile.MenuEntriesYPadding)));
   Gallery->OnClickHandler = galleryOnClick;
   Gallery->HighlightOffset = glm::vec2(0.0f);
   Gallery->Enabled = false;
@@ -100,19 +108,23 @@ TitleMenu::TitleMenu() {
 
   // Continue buttons
   // Load button
-  Load = new Button(10, titleMenu.MenuEntriesSprites[LoadSpriteIndex],
-                    titleMenu.MenuEntriesHSprites[LoadSpriteIndex],
-                    titleMenu.MenuEntriesHSprites[NewGameSpriteIndex + 1],
-                    glm::vec2(MenuEntriesX, MenuEntriesFirstY));
+  Load = new Button(
+      10, titleMenu.MenuEntriesSprites[titleMenuProfile.LoadSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.LoadSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.NewGameSpriteIndex + 1],
+      glm::vec2(titleMenuProfile.MenuEntriesX,
+                titleMenuProfile.MenuEntriesFirstY));
   Load->OnClickHandler = onClick;
   Load->HighlightOffset = glm::vec2(0.0f);
   ContinueItems->Add(Load, FDIR_DOWN);
   // Quick load button
   QuickLoad = new Button(
-      11, titleMenu.MenuEntriesSprites[QuickLoadSpriteIndex],
-      titleMenu.MenuEntriesHSprites[QuickLoadSpriteIndex],
-      titleMenu.MenuEntriesHSprites[NewGameSpriteIndex + 1],
-      glm::vec2(MenuEntriesX, MenuEntriesFirstY + (1 * MenuEntriesYPadding)));
+      11, titleMenu.MenuEntriesSprites[titleMenuProfile.QuickLoadSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.QuickLoadSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.NewGameSpriteIndex + 1],
+      glm::vec2(titleMenuProfile.MenuEntriesX,
+                titleMenuProfile.MenuEntriesFirstY +
+                    (1 * titleMenuProfile.MenuEntriesYPadding)));
   QuickLoad->OnClickHandler = onClick;
   QuickLoad->HighlightOffset = glm::vec2(0.0f);
   ContinueItems->Add(QuickLoad, FDIR_DOWN);
@@ -120,57 +132,63 @@ TitleMenu::TitleMenu() {
   int index = 0;
   // Gallery buttons
   // Album button
-  AlbumButton =
-      new Button(30, titleMenu.MenuEntriesSprites[AlbumSpriteIndex],
-                 titleMenu.MenuEntriesHSprites[AlbumSpriteIndex],
-                 titleMenu.MenuEntriesHSprites[NewGameSpriteIndex + 1],
-                 glm::vec2(MenuEntriesX, MenuEntriesGalleryFirstY +
-                                             (index * MenuEntriesYPadding)));
+  AlbumButton = new Button(
+      30, titleMenu.MenuEntriesSprites[titleMenuProfile.AlbumSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.AlbumSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.NewGameSpriteIndex + 1],
+      glm::vec2(titleMenuProfile.MenuEntriesX,
+                titleMenuProfile.MenuEntriesGalleryFirstY +
+                    (index * titleMenuProfile.MenuEntriesYPadding)));
   AlbumButton->OnClickHandler = onClick;
   AlbumButton->HighlightOffset = glm::vec2(0.0f);
   GalleryItems->Add(AlbumButton, FDIR_DOWN);
   index++;
   // Music button
-  MusicButton =
-      new Button(31, titleMenu.MenuEntriesSprites[MusicSpriteIndex],
-                 titleMenu.MenuEntriesHSprites[MusicSpriteIndex],
-                 titleMenu.MenuEntriesHSprites[NewGameSpriteIndex + 1],
-                 glm::vec2(MenuEntriesX, MenuEntriesGalleryFirstY +
-                                             (index * MenuEntriesYPadding)));
+  MusicButton = new Button(
+      31, titleMenu.MenuEntriesSprites[titleMenuProfile.MusicSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.MusicSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.NewGameSpriteIndex + 1],
+      glm::vec2(titleMenuProfile.MenuEntriesX,
+                titleMenuProfile.MenuEntriesGalleryFirstY +
+                    (index * titleMenuProfile.MenuEntriesYPadding)));
   MusicButton->OnClickHandler = onClick;
   MusicButton->HighlightOffset = glm::vec2(0.0f);
   GalleryItems->Add(MusicButton, FDIR_DOWN);
   index++;
   // Clear List button
-  ClearListButton =
-      new Button(32, titleMenu.MenuEntriesSprites[ClearListSpriteIndex],
-                 titleMenu.MenuEntriesHSprites[ClearListSpriteIndex],
-                 titleMenu.MenuEntriesHSprites[NewGameSpriteIndex + 1],
-                 glm::vec2(MenuEntriesX, MenuEntriesGalleryFirstY +
-                                             (index * MenuEntriesYPadding)));
+  ClearListButton = new Button(
+      32, titleMenu.MenuEntriesSprites[titleMenuProfile.ClearListSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.ClearListSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.NewGameSpriteIndex + 1],
+      glm::vec2(titleMenuProfile.MenuEntriesX,
+                titleMenuProfile.MenuEntriesGalleryFirstY +
+                    (index * titleMenuProfile.MenuEntriesYPadding)));
   ClearListButton->OnClickHandler = onClick;
   ClearListButton->HighlightOffset = glm::vec2(0.0f);
   GalleryItems->Add(ClearListButton, FDIR_DOWN);
   index++;
   // Warning button
-  WarningButton =
-      new Button(33, titleMenu.MenuEntriesSprites[WarningSpriteIndex],
-                 titleMenu.MenuEntriesHSprites[WarningSpriteIndex],
-                 titleMenu.MenuEntriesHSprites[NewGameSpriteIndex + 1],
-                 glm::vec2(MenuEntriesX, MenuEntriesGalleryFirstY +
-                                             (index * MenuEntriesYPadding)));
+  WarningButton = new Button(
+      33, titleMenu.MenuEntriesSprites[titleMenuProfile.WarningSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.WarningSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.NewGameSpriteIndex + 1],
+      glm::vec2(titleMenuProfile.MenuEntriesX,
+                titleMenuProfile.MenuEntriesGalleryFirstY +
+                    (index * titleMenuProfile.MenuEntriesYPadding)));
   WarningButton->OnClickHandler = onClick;
   WarningButton->HighlightOffset = glm::vec2(0.0f);
   GalleryItems->Add(WarningButton, FDIR_DOWN);
   index++;
-  if (HasAdditional) {
+  if (titleMenuProfile.HasAdditional) {
     // Additional button
-    AdditionalButton =
-        new Button(34, titleMenu.MenuEntriesSprites[AdditionalSpriteIndex],
-                   titleMenu.MenuEntriesHSprites[AdditionalSpriteIndex],
-                   titleMenu.MenuEntriesHSprites[NewGameSpriteIndex + 1],
-                   glm::vec2(MenuEntriesX, MenuEntriesGalleryFirstY +
-                                               (index * MenuEntriesYPadding)));
+    AdditionalButton = new Button(
+        34,
+        titleMenu.MenuEntriesSprites[titleMenuProfile.AdditionalSpriteIndex],
+        titleMenu.MenuEntriesHSprites[titleMenuProfile.AdditionalSpriteIndex],
+        titleMenu.MenuEntriesHSprites[titleMenuProfile.NewGameSpriteIndex + 1],
+        glm::vec2(titleMenuProfile.MenuEntriesX,
+                  titleMenuProfile.MenuEntriesGalleryFirstY +
+                      (index * titleMenuProfile.MenuEntriesYPadding)));
     AdditionalButton->OnClickHandler = onClick;
     AdditionalButton->HighlightOffset = glm::vec2(0.0f);
     GalleryItems->Add(AdditionalButton, FDIR_DOWN);
@@ -178,11 +196,13 @@ TitleMenu::TitleMenu() {
   }
   // DLC button
   DLCButton = new Button(
-      35 - (!HasAdditional), titleMenu.MenuEntriesSprites[DLCSpriteIndex],
-      titleMenu.MenuEntriesHSprites[DLCSpriteIndex],
-      titleMenu.MenuEntriesHSprites[NewGameSpriteIndex + 1],
-      glm::vec2(MenuEntriesX,
-                MenuEntriesGalleryFirstY + (index * MenuEntriesYPadding)));
+      35 - (!titleMenuProfile.HasAdditional),
+      titleMenu.MenuEntriesSprites[titleMenuProfile.DLCSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.DLCSpriteIndex],
+      titleMenu.MenuEntriesHSprites[titleMenuProfile.NewGameSpriteIndex + 1],
+      glm::vec2(titleMenuProfile.MenuEntriesX,
+                titleMenuProfile.MenuEntriesGalleryFirstY +
+                    (index * titleMenuProfile.MenuEntriesYPadding)));
   DLCButton->OnClickHandler = onClick;
   DLCButton->HighlightOffset = glm::vec2(0.0f);
   GalleryItems->Add(DLCButton, FDIR_DOWN);
@@ -197,7 +217,7 @@ void TitleMenu::Show() {
     }
     IsFocused = true;
     UI::FocusedMenu = this;
-    if (PressToStartAnimated &&
+    if (Profile::MO8::TitleMenu::Get().PressToStartAnimated &&
         PressToStartAnimation.State == AnimationState::Stopped) {
       PressToStartAnimation.StartIn();
     }
@@ -223,7 +243,7 @@ void TitleMenu::Update(float dt) {
   MainItemsHideAnimation.Update(dt);
   ContinueItemsShowAnimation.Update(dt);
   GalleryItemsShowAnimation.Update(dt);
-  if (PressToStartAnimated) {
+  if (Profile::MO8::TitleMenu::Get().PressToStartAnimated) {
     PressToStartAnimation.Update(dt);
   }
   if (GetFlag(SF_TITLEMODE)) {
@@ -280,14 +300,17 @@ void TitleMenu::Update(float dt) {
 
 void TitleMenu::Render() {
   if (State != Hidden && GetFlag(SF_TITLEMODE)) {
-    Renderer->DrawSprite(BackgroundSprite, glm::vec2(0.0f));
-    Renderer->DrawSprite(LogoSprite, glm::vec2(LogoPositionX, LogoPositionY));
+    const auto& titleMenuProfile = Profile::MO8::TitleMenu::Get();
+    Renderer->DrawSprite(titleMenuProfile.BackgroundSprite, glm::vec2(0.0f));
+    Renderer->DrawSprite(titleMenuProfile.LogoSprite,
+                         glm::vec2(titleMenuProfile.LogoPositionX,
+                                   titleMenuProfile.LogoPositionY));
     const auto& titleMenu = Profile::TitleMenu::Get();
     switch (ScrWork[SW_TITLEMODE]) {
       case 0:
       case 1: {  // Press to start
         glm::vec4 col = glm::vec4(1.0f);
-        if (PressToStartAnimated) {
+        if (titleMenuProfile.PressToStartAnimated) {
           col.a = glm::smoothstep(0.0f, 1.0f, PressToStartAnimation.Progress);
         }
         Renderer->DrawSprite(titleMenu.PressToStartSprite,
