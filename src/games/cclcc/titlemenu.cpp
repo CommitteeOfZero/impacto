@@ -23,7 +23,6 @@ namespace Impacto {
 namespace UI {
 namespace CCLCC {
 
-using namespace Impacto::Profile::TitleMenu;
 using namespace Impacto::Profile::CCLCC::SystemMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile;
@@ -143,8 +142,11 @@ void TitleMenu::ExitButtonOnClick(Widgets::Button* target) {
 }
 
 TitleMenu::TitleMenu() {
-  PressToStartAnimation.DurationIn = PressToStartAnimDurationIn;
-  PressToStartAnimation.DurationOut = PressToStartAnimDurationOut;
+  const auto& titleMenuProfile = Profile::TitleMenu::Get();
+  PressToStartAnimation.DurationIn =
+      titleMenuProfile.PressToStartAnimDurationIn;
+  PressToStartAnimation.DurationOut =
+      titleMenuProfile.PressToStartAnimDurationOut;
   PressToStartAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
 
   const auto& titleMenu = Profile::CCLCC::TitleMenu::Get();
@@ -194,16 +196,16 @@ TitleMenu::TitleMenu() {
 
   // NewGame menu button
   NewGame = new TitleButton(
-      titleMenu.NewButtonId, MenuEntriesSprites[0], MenuEntriesHSprites[0],
-      titleMenu.ItemHighlightSprite,
+      titleMenu.NewButtonId, titleMenuProfile.MenuEntriesSprites[0],
+      titleMenuProfile.MenuEntriesHSprites[0], titleMenu.ItemHighlightSprite,
       glm::vec2((-1.0f) + titleMenu.ItemHighlightOffset.x,
                 (titleMenu.ItemYBase + (0 * titleMenu.ItemPadding))));
   setupBtn(NewGame, onClick, MainItems, FDIR_DOWN);
 
   // Continue menu button
   Continue = new TitleButton(
-      1, MenuEntriesSprites[1], MenuEntriesHSprites[1],
-      titleMenu.ItemHighlightSprite,
+      1, titleMenuProfile.MenuEntriesSprites[1],
+      titleMenuProfile.MenuEntriesHSprites[1], titleMenu.ItemHighlightSprite,
       glm::vec2(titleMenu.ItemHighlightOffset.x,
                 (titleMenu.ItemYBase + (1 * titleMenu.ItemPadding))));
   setupBtn(
@@ -213,8 +215,8 @@ TitleMenu::TitleMenu() {
 
   // Extra menu button
   Extra = new TitleButton(
-      2, MenuEntriesSprites[2], MenuEntriesHSprites[2],
-      titleMenu.ItemHighlightSprite,
+      2, titleMenuProfile.MenuEntriesSprites[2],
+      titleMenuProfile.MenuEntriesHSprites[2], titleMenu.ItemHighlightSprite,
       glm::vec2(titleMenu.ItemHighlightOffset.x,
                 (titleMenu.ItemYBase + (2 * titleMenu.ItemPadding))));
   setupBtn(
@@ -224,16 +226,16 @@ TitleMenu::TitleMenu() {
 
   // Config menu button
   Config = new TitleButton(
-      titleMenu.ConfigButtonId, MenuEntriesSprites[3], MenuEntriesHSprites[3],
-      titleMenu.ItemHighlightSprite,
+      titleMenu.ConfigButtonId, titleMenuProfile.MenuEntriesSprites[3],
+      titleMenuProfile.MenuEntriesHSprites[3], titleMenu.ItemHighlightSprite,
       glm::vec2(titleMenu.ItemHighlightOffset.x,
                 (titleMenu.ItemYBase + (3 * titleMenu.ItemPadding))));
   setupBtn(Config, onClick, MainItems, FDIR_DOWN);
 
   // Help menu button
   Help = new TitleButton(
-      titleMenu.HelpButtonId, MenuEntriesSprites[4], MenuEntriesHSprites[4],
-      titleMenu.ItemHighlightSprite,
+      titleMenu.HelpButtonId, titleMenuProfile.MenuEntriesSprites[4],
+      titleMenuProfile.MenuEntriesHSprites[4], titleMenu.ItemHighlightSprite,
       glm::vec2(titleMenu.ItemHighlightOffset.x,
                 (titleMenu.ItemYBase + (4 * titleMenu.ItemPadding))));
   setupBtn(Help, onClick, MainItems, FDIR_DOWN);
@@ -298,8 +300,10 @@ TitleMenu::TitleMenu() {
   ContinueItems->Move({-Profile::Game::Get().DesignWidth / 2, 0.0f});
   ExtraItems->Move({-Profile::Game::Get().DesignWidth / 2, 0.0f});
 
-  PressToStartAnimation.DurationIn = PressToStartAnimDurationIn;
-  PressToStartAnimation.DurationOut = PressToStartAnimDurationOut;
+  PressToStartAnimation.DurationIn =
+      titleMenuProfile.PressToStartAnimDurationIn;
+  PressToStartAnimation.DurationOut =
+      titleMenuProfile.PressToStartAnimDurationOut;
   PrimaryFadeAnimation.DurationIn = titleMenu.PrimaryFadeInDuration;
   PrimaryFadeAnimation.DurationOut = titleMenu.PrimaryFadeOutDuration;
   SecondaryFadeAnimation.DurationIn = titleMenu.SecondaryFadeInDuration;
@@ -862,7 +866,8 @@ void TitleMenu::DrawStartButton(const float alpha) {
   const float animationAlpha =
       glm::smoothstep(0.0f, 1.0f, PressToStartAnimation.Progress);
   const float clampedAlpha = std::max(0.0f, animationAlpha - (1.0f - alpha));
-  Renderer->DrawSprite(PressToStartSprite, PressToStartPos,
+  Renderer->DrawSprite(Profile::TitleMenu::Get().PressToStartSprite,
+                       Profile::TitleMenu::Get().PressToStartPos,
                        {1.0f, 1.0f, 1.0f, clampedAlpha});
 }
 

@@ -40,9 +40,9 @@ void TitleMenu::ConfigureImpl() {
 
   UI::MO6TW::TitleMenu* menu = new UI::MO6TW::TitleMenu();
   menu->PressToStartAnimation.DurationIn =
-      Profile::TitleMenu::PressToStartAnimDurationIn;
+      Profile::TitleMenu::Get().PressToStartAnimDurationIn;
   menu->PressToStartAnimation.DurationOut =
-      Profile::TitleMenu::PressToStartAnimDurationOut;
+      Profile::TitleMenu::Get().PressToStartAnimDurationOut;
   menu->PressToStartAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
   menu->PrimaryFadeAnimation.DurationIn = PrimaryFadeAnimDuration;
   menu->PrimaryFadeAnimation.DurationOut = PrimaryFadeAnimDuration;

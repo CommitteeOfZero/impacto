@@ -35,9 +35,9 @@ void Configure() {
   HasAdditional = EnsureGetMember<bool>("HasAdditional");
   PressToStartAnimated = EnsureGetMember<bool>("PressToStartAnimated");
   PressToStartAnimation.DurationIn =
-      Profile::TitleMenu::PressToStartAnimDurationIn;
+      Profile::TitleMenu::Get().PressToStartAnimDurationIn;
   PressToStartAnimation.DurationOut =
-      Profile::TitleMenu::PressToStartAnimDurationOut;
+      Profile::TitleMenu::Get().PressToStartAnimDurationOut;
   PressToStartAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
   PrimaryFadeAnimDuration = EnsureGetMember<float>("PrimaryFadeAnimDuration");
   ItemFadeAnimDuration = EnsureGetMember<float>("ItemFadeAnimDuration");

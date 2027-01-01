@@ -21,7 +21,6 @@ namespace Impacto {
 namespace UI {
 namespace CHLCC {
 
-using namespace Impacto::Profile::TitleMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile;
 
@@ -121,9 +120,10 @@ TitleMenu::TitleMenu() {
 
   // Start menu button
   const auto& titleMenu = Profile::CHLCC::TitleMenu::Get();
+  const auto& titleMenuProfile = Profile::TitleMenu::Get();
   Start = new TitleButton(
-      0, MenuEntriesSprites[0], MenuEntriesHSprites[0],
-      titleMenu.ItemHighlightSprite,
+      0, titleMenuProfile.MenuEntriesSprites[0],
+      titleMenuProfile.MenuEntriesHSprites[0], titleMenu.ItemHighlightSprite,
       glm::vec2(titleMenu.ItemHighlightOffset.x - 1.0f,
                 titleMenu.ItemYBase - 1.0f + 0 * titleMenu.ItemPadding));
   Start->OnClickHandler = onClick;
@@ -131,8 +131,8 @@ TitleMenu::TitleMenu() {
 
   // Load menu button
   Load = new TitleButton(
-      1, MenuEntriesSprites[1], MenuEntriesHSprites[1],
-      titleMenu.ItemHighlightSprite,
+      1, titleMenuProfile.MenuEntriesSprites[1],
+      titleMenuProfile.MenuEntriesHSprites[1], titleMenu.ItemHighlightSprite,
       glm::vec2(titleMenu.ItemHighlightOffset.x - 1.0f,
                 titleMenu.ItemYBase - 1.0f + 1 * titleMenu.ItemPadding));
   Load->OnClickHandler = onClick;
@@ -140,8 +140,8 @@ TitleMenu::TitleMenu() {
 
   // Extra menu button
   Extra = new TitleButton(
-      2, MenuEntriesSprites[2], MenuEntriesHSprites[2],
-      titleMenu.ItemHighlightSprite,
+      2, titleMenuProfile.MenuEntriesSprites[2],
+      titleMenuProfile.MenuEntriesHSprites[2], titleMenu.ItemHighlightSprite,
       glm::vec2(titleMenu.ItemHighlightOffset.x - 1.0f,
                 titleMenu.ItemYBase - 1.0f + 2 * titleMenu.ItemPadding));
   Extra->OnClickHandler = onClick;
@@ -149,8 +149,8 @@ TitleMenu::TitleMenu() {
 
   // System menu button
   System = new TitleButton(
-      3, MenuEntriesSprites[3], MenuEntriesHSprites[3],
-      titleMenu.ItemHighlightSprite,
+      3, titleMenuProfile.MenuEntriesSprites[3],
+      titleMenuProfile.MenuEntriesHSprites[3], titleMenu.ItemHighlightSprite,
       glm::vec2(titleMenu.ItemHighlightOffset.x - 1.0f,
                 titleMenu.ItemYBase - 1.0f + 3 * titleMenu.ItemPadding));
   System->OnClickHandler = onClick;
@@ -173,7 +173,8 @@ TitleMenu::TitleMenu() {
 
   // Quick Load secondary Load menu button
   QuickLoad = new TitleButton(
-      0, MenuEntriesSprites[4], MenuEntriesHSprites[4],
+      0, titleMenuProfile.MenuEntriesSprites[4],
+      titleMenuProfile.MenuEntriesHSprites[4],
       titleMenu.SecondaryItemHighlightSprite,
       glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemLoadQuickY));
   QuickLoad->OnClickHandler = secondaryOnClick;
@@ -184,7 +185,8 @@ TitleMenu::TitleMenu() {
 
   // Sub Load secondary Load menu button
   SubLoad =
-      new TitleButton(1, MenuEntriesSprites[5], MenuEntriesHSprites[5],
+      new TitleButton(1, titleMenuProfile.MenuEntriesSprites[5],
+                      titleMenuProfile.MenuEntriesHSprites[5],
                       titleMenu.SecondaryItemHighlightSprite,
                       glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemLoadY));
   SubLoad->OnClickHandler = secondaryOnClick;
@@ -197,7 +199,8 @@ TitleMenu::TitleMenu() {
 
   // Clear List secondary Extra menu button
   ClearList = new TitleButton(
-      0, MenuEntriesSprites[6], MenuEntriesHSprites[6],
+      0, titleMenuProfile.MenuEntriesSprites[6],
+      titleMenuProfile.MenuEntriesHSprites[6],
       titleMenu.SecondaryItemHighlightSprite,
       glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemSoundLibraryY));
   ClearList->OnClickHandler = secondaryOnClick;
@@ -208,7 +211,8 @@ TitleMenu::TitleMenu() {
 
   // Tips secondary Extra menu button
   Tips = new TitleButton(
-      1, MenuEntriesSprites[10], MenuEntriesHSprites[10],
+      1, titleMenuProfile.MenuEntriesSprites[10],
+      titleMenuProfile.MenuEntriesHSprites[10],
       titleMenu.SecondaryItemHighlightSprite,
       glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemMovieLibraryY));
   Tips->OnClickHandler = secondaryOnClick;
@@ -220,7 +224,8 @@ TitleMenu::TitleMenu() {
   if (AchievementSystem::Implementation->GetAchievementCount() != 0) {
     // Trophy secondary Extra menu button
     Trophy = new TitleButton(
-        2, MenuEntriesSprites[11], MenuEntriesHSprites[11],
+        2, titleMenuProfile.MenuEntriesSprites[11],
+        titleMenuProfile.MenuEntriesHSprites[11],
         titleMenu.SecondaryItemHighlightSprite,
         glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemTipsY));
     Trophy->OnClickHandler = secondaryOnClick;
@@ -234,7 +239,8 @@ TitleMenu::TitleMenu() {
 
   // Clear List secondary Extra menu button
   ClearList = new TitleButton(
-      0, MenuEntriesSprites[6], MenuEntriesHSprites[6],
+      0, titleMenuProfile.MenuEntriesSprites[6],
+      titleMenuProfile.MenuEntriesHSprites[6],
       titleMenu.SecondaryItemHighlightSprite,
       glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemClearListY));
   ClearList->OnClickHandler = secondaryOnClick;
@@ -245,7 +251,8 @@ TitleMenu::TitleMenu() {
 
   // CG Library secondary Extra menu button
   CGLibrary = new TitleButton(
-      1, MenuEntriesSprites[7], MenuEntriesHSprites[7],
+      1, titleMenuProfile.MenuEntriesSprites[7],
+      titleMenuProfile.MenuEntriesHSprites[7],
       titleMenu.SecondaryItemHighlightSprite,
       glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemCGLibraryY));
   CGLibrary->OnClickHandler = secondaryOnClick;
@@ -256,7 +263,8 @@ TitleMenu::TitleMenu() {
 
   // Sound Library secondary Extra menu button
   SoundLibrary = new TitleButton(
-      2, MenuEntriesSprites[8], MenuEntriesHSprites[8],
+      2, titleMenuProfile.MenuEntriesSprites[8],
+      titleMenuProfile.MenuEntriesHSprites[8],
       titleMenu.SecondaryItemHighlightSprite,
       glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemSoundLibraryY));
   SoundLibrary->OnClickHandler = secondaryOnClick;
@@ -267,7 +275,8 @@ TitleMenu::TitleMenu() {
 
   // Movie Library secondary Extra menu button
   MovieLibrary = new TitleButton(
-      3, MenuEntriesSprites[9], MenuEntriesHSprites[9],
+      3, titleMenuProfile.MenuEntriesSprites[9],
+      titleMenuProfile.MenuEntriesHSprites[9],
       titleMenu.SecondaryItemHighlightSprite,
       glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemMovieLibraryY));
   MovieLibrary->OnClickHandler = secondaryOnClick;
@@ -278,7 +287,8 @@ TitleMenu::TitleMenu() {
 
   // Tips secondary Extra menu button
   Tips =
-      new TitleButton(4, MenuEntriesSprites[10], MenuEntriesHSprites[10],
+      new TitleButton(4, titleMenuProfile.MenuEntriesSprites[10],
+                      titleMenuProfile.MenuEntriesHSprites[10],
                       titleMenu.SecondaryItemHighlightSprite,
                       glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemTipsY));
   Tips->OnClickHandler = secondaryOnClick;
@@ -290,7 +300,8 @@ TitleMenu::TitleMenu() {
   if (AchievementSystem::Implementation->GetAchievementCount() != 0) {
     // Trophy secondary Extra menu button
     Trophy = new TitleButton(
-        5, MenuEntriesSprites[11], MenuEntriesHSprites[11],
+        5, titleMenuProfile.MenuEntriesSprites[11],
+        titleMenuProfile.MenuEntriesHSprites[11],
         titleMenu.SecondaryItemHighlightSprite,
         glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemTrophyY));
     Trophy->OnClickHandler = secondaryOnClick;
@@ -302,7 +313,8 @@ TitleMenu::TitleMenu() {
 
   // Option secondary System menu button
   Config = new TitleButton(
-      0, MenuEntriesSprites[12], MenuEntriesHSprites[12],
+      0, titleMenuProfile.MenuEntriesSprites[12],
+      titleMenuProfile.MenuEntriesHSprites[12],
       titleMenu.SecondaryItemHighlightSprite,
       glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemConfigY));
   Config->OnClickHandler = secondaryOnClick;
@@ -313,7 +325,8 @@ TitleMenu::TitleMenu() {
 
   // System Save secondary System menu button
   SystemSave = new TitleButton(
-      1, MenuEntriesSprites[13], MenuEntriesHSprites[13],
+      1, titleMenuProfile.MenuEntriesSprites[13],
+      titleMenuProfile.MenuEntriesHSprites[13],
       titleMenu.SecondaryItemHighlightSprite,
       glm::vec2(titleMenu.SecondaryItemX, titleMenu.ItemSystemSaveY));
   SystemSave->OnClickHandler = secondaryOnClick;
@@ -579,7 +592,8 @@ void TitleMenu::Render() {
           DrawTitleMenuBackGraphics();
           glm::vec4 col = glm::vec4(1.0f);
           col.a = glm::smoothstep(0.0f, 1.0f, PressToStartAnimation.Progress);
-          Renderer->DrawSprite(PressToStartSprite, PressToStartPos, col);
+          Renderer->DrawSprite(Profile::TitleMenu::Get().PressToStartSprite,
+                               Profile::TitleMenu::Get().PressToStartPos, col);
         } break;
         case TitleDispCtState::EmptyBackground: {
           DrawTitleMenuBackGraphics();

@@ -14,7 +14,6 @@ namespace Impacto {
 namespace UI {
 namespace MO6TW {
 
-using namespace Impacto::Profile::TitleMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::UI::Widgets::MO6TW;
@@ -48,55 +47,61 @@ TitleMenu::TitleMenu() {
 
   // Initial Start menu button
   const auto& titleMenu = Profile::MO6TW::TitleMenu::Get();
+  const auto& titleMenuProfile = Profile::TitleMenu::Get();
   InitialStart = new TitleButton(
-      0, MenuEntriesSprites[0], MenuEntriesHSprites[0], nullSprite,
+      0, titleMenuProfile.MenuEntriesSprites[0],
+      titleMenuProfile.MenuEntriesHSprites[0], nullSprite,
       glm::vec2(titleMenu.MenuEntriesX, titleMenu.MenuEntriesFirstY));
   InitialStart->OnClickHandler = onClick;
   MainItems->Add(InitialStart, FDIR_DOWN);
 
   // Lockable Extra Story menu button
-  ExtraStory = new TitleButton(
-      1, MenuEntriesSprites[1], MenuEntriesHSprites[1], nullSprite,
-      glm::vec2(
-          titleMenu.MenuEntriesX,
-          titleMenu.MenuEntriesFirstY + (1 * titleMenu.MenuEntriesYPadding)));
+  ExtraStory =
+      new TitleButton(1, titleMenuProfile.MenuEntriesSprites[1],
+                      titleMenuProfile.MenuEntriesHSprites[1], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX,
+                                titleMenu.MenuEntriesFirstY +
+                                    (1 * titleMenu.MenuEntriesYPadding)));
   ExtraStory->Enabled = false;
   ExtraStory->OnClickHandler = onClick;
   ExtraStory->DisabledSprite = titleMenu.MenuItemLockedSprite;
   MainItems->Add(ExtraStory, FDIR_DOWN);
 
   // Continue menu button
-  Continue = new TitleButton(
-      2, MenuEntriesSprites[2], MenuEntriesHSprites[2], nullSprite,
-      glm::vec2(
-          titleMenu.MenuEntriesX,
-          titleMenu.MenuEntriesFirstY + (2 * titleMenu.MenuEntriesYPadding)));
+  Continue =
+      new TitleButton(2, titleMenuProfile.MenuEntriesSprites[2],
+                      titleMenuProfile.MenuEntriesHSprites[2], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX,
+                                titleMenu.MenuEntriesFirstY +
+                                    (2 * titleMenu.MenuEntriesYPadding)));
   Continue->OnClickHandler = onClick;
   MainItems->Add(Continue, FDIR_DOWN);
 
   // Lockable Memories menu button
-  Memories = new TitleButton(
-      3, MenuEntriesSprites[3], MenuEntriesHSprites[3], nullSprite,
-      glm::vec2(
-          titleMenu.MenuEntriesX,
-          titleMenu.MenuEntriesFirstY + (3 * titleMenu.MenuEntriesYPadding)));
+  Memories =
+      new TitleButton(3, titleMenuProfile.MenuEntriesSprites[3],
+                      titleMenuProfile.MenuEntriesHSprites[3], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX,
+                                titleMenu.MenuEntriesFirstY +
+                                    (3 * titleMenu.MenuEntriesYPadding)));
   Memories->Enabled = false;
   Memories->OnClickHandler = onClick;
   Memories->DisabledSprite = titleMenu.MenuItemLockedSprite;
   MainItems->Add(Memories, FDIR_DOWN);
 
   // Encyclopedia menu button
-  Encyclopedia = new TitleButton(
-      4, MenuEntriesSprites[4], MenuEntriesHSprites[4], nullSprite,
-      glm::vec2(
-          titleMenu.MenuEntriesX,
-          titleMenu.MenuEntriesFirstY + (4 * titleMenu.MenuEntriesYPadding)));
+  Encyclopedia =
+      new TitleButton(4, titleMenuProfile.MenuEntriesSprites[4],
+                      titleMenuProfile.MenuEntriesHSprites[4], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX,
+                                titleMenu.MenuEntriesFirstY +
+                                    (4 * titleMenu.MenuEntriesYPadding)));
   Encyclopedia->OnClickHandler = onClick;
   MainItems->Add(Encyclopedia, FDIR_DOWN);
 
   // System menu button
-  System = new TitleButton(5, MenuEntriesSprites[5], MenuEntriesHSprites[5],
-                           nullSprite,
+  System = new TitleButton(5, titleMenuProfile.MenuEntriesSprites[5],
+                           titleMenuProfile.MenuEntriesHSprites[5], nullSprite,
                            glm::vec2(titleMenu.MenuEntriesX,
                                      titleMenu.MenuEntriesFirstY +
                                          (5 * titleMenu.MenuEntriesYPadding)));
@@ -104,8 +109,8 @@ TitleMenu::TitleMenu() {
   MainItems->Add(System, FDIR_DOWN);
 
   // Exit menu button
-  Exit = new TitleButton(6, MenuEntriesSprites[6], MenuEntriesHSprites[6],
-                         nullSprite,
+  Exit = new TitleButton(6, titleMenuProfile.MenuEntriesSprites[6],
+                         titleMenuProfile.MenuEntriesHSprites[6], nullSprite,
                          glm::vec2(titleMenu.MenuEntriesX,
                                    titleMenu.MenuEntriesFirstY +
                                        (6 * titleMenu.MenuEntriesYPadding)));
@@ -113,8 +118,8 @@ TitleMenu::TitleMenu() {
   MainItems->Add(Exit, FDIR_DOWN);
 
   // Load secondary Continue menu button
-  Load = new TitleButton(0, MenuEntriesSprites[10], MenuEntriesHSprites[10],
-                         nullSprite,
+  Load = new TitleButton(0, titleMenuProfile.MenuEntriesSprites[10],
+                         titleMenuProfile.MenuEntriesHSprites[10], nullSprite,
                          glm::vec2(titleMenu.MenuEntriesX,
                                    titleMenu.MenuEntriesFirstY +
                                        (3 * titleMenu.MenuEntriesYPadding)));
@@ -122,35 +127,38 @@ TitleMenu::TitleMenu() {
   ContinueItems->Add(Load, FDIR_DOWN);
 
   // Quick Load secondary Continue menu button
-  QuickLoad = new TitleButton(
-      1, MenuEntriesSprites[11], MenuEntriesHSprites[11], nullSprite,
-      glm::vec2(
-          titleMenu.MenuEntriesX - 20.0f,
-          titleMenu.MenuEntriesFirstY + (4 * titleMenu.MenuEntriesYPadding)));
+  QuickLoad =
+      new TitleButton(1, titleMenuProfile.MenuEntriesSprites[11],
+                      titleMenuProfile.MenuEntriesHSprites[11], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX - 20.0f,
+                                titleMenu.MenuEntriesFirstY +
+                                    (4 * titleMenu.MenuEntriesYPadding)));
   QuickLoad->OnClickHandler = secondaryOnClick;
   ContinueItems->Add(QuickLoad, FDIR_DOWN);
 
   // Prologue secondary Extra Story menu button
-  Prologue = new TitleButton(
-      0, MenuEntriesSprites[7], MenuEntriesHSprites[7], nullSprite,
-      glm::vec2(
-          titleMenu.MenuEntriesX,
-          titleMenu.MenuEntriesFirstY + (2 * titleMenu.MenuEntriesYPadding)));
+  Prologue =
+      new TitleButton(0, titleMenuProfile.MenuEntriesSprites[7],
+                      titleMenuProfile.MenuEntriesHSprites[7], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX,
+                                titleMenu.MenuEntriesFirstY +
+                                    (2 * titleMenu.MenuEntriesYPadding)));
   Prologue->OnClickHandler = secondaryOnClick;
   ExtraStoryItems->Add(Prologue, FDIR_DOWN);
 
   // Otome Judge feat.Shin secondary Extra Story menu button
-  OtomeJudgeShin = new TitleButton(
-      1, MenuEntriesSprites[8], MenuEntriesHSprites[8], nullSprite,
-      glm::vec2(
-          titleMenu.MenuEntriesX - 20.0f,
-          titleMenu.MenuEntriesFirstY + (3 * titleMenu.MenuEntriesYPadding)));
+  OtomeJudgeShin =
+      new TitleButton(1, titleMenuProfile.MenuEntriesSprites[8],
+                      titleMenuProfile.MenuEntriesHSprites[8], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX - 20.0f,
+                                titleMenu.MenuEntriesFirstY +
+                                    (3 * titleMenu.MenuEntriesYPadding)));
   OtomeJudgeShin->OnClickHandler = secondaryOnClick;
   ExtraStoryItems->Add(OtomeJudgeShin, FDIR_DOWN);
 
   // Warning secondary Extra Story menu button
-  Warning = new TitleButton(2, MenuEntriesSprites[9], MenuEntriesHSprites[9],
-                            nullSprite,
+  Warning = new TitleButton(2, titleMenuProfile.MenuEntriesSprites[9],
+                            titleMenuProfile.MenuEntriesHSprites[9], nullSprite,
                             glm::vec2(titleMenu.MenuEntriesX - 40.0f,
                                       titleMenu.MenuEntriesFirstY +
                                           (4 * titleMenu.MenuEntriesYPadding)));
@@ -158,17 +166,18 @@ TitleMenu::TitleMenu() {
   ExtraStoryItems->Add(Warning, FDIR_DOWN);
 
   // Warning secondary Extra Story menu button
-  ClearList = new TitleButton(
-      0, MenuEntriesSprites[13], MenuEntriesHSprites[13], nullSprite,
-      glm::vec2(
-          titleMenu.MenuEntriesX,
-          titleMenu.MenuEntriesFirstY + (4 * titleMenu.MenuEntriesYPadding)));
+  ClearList =
+      new TitleButton(0, titleMenuProfile.MenuEntriesSprites[13],
+                      titleMenuProfile.MenuEntriesHSprites[13], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX,
+                                titleMenu.MenuEntriesFirstY +
+                                    (4 * titleMenu.MenuEntriesYPadding)));
   ClearList->OnClickHandler = secondaryOnClick;
   MemoriesItems->Add(ClearList, FDIR_DOWN);
 
   // Warning secondary Extra Story menu button
-  Album = new TitleButton(1, MenuEntriesSprites[14], MenuEntriesHSprites[14],
-                          nullSprite,
+  Album = new TitleButton(1, titleMenuProfile.MenuEntriesSprites[14],
+                          titleMenuProfile.MenuEntriesHSprites[14], nullSprite,
                           glm::vec2(titleMenu.MenuEntriesX - 20.0f,
                                     titleMenu.MenuEntriesFirstY +
                                         (5 * titleMenu.MenuEntriesYPadding)));
@@ -176,8 +185,8 @@ TitleMenu::TitleMenu() {
   MemoriesItems->Add(Album, FDIR_DOWN);
 
   // Warning secondary Extra Story menu button
-  Music = new TitleButton(2, MenuEntriesSprites[15], MenuEntriesHSprites[15],
-                          nullSprite,
+  Music = new TitleButton(2, titleMenuProfile.MenuEntriesSprites[15],
+                          titleMenuProfile.MenuEntriesHSprites[15], nullSprite,
                           glm::vec2(titleMenu.MenuEntriesX - 40.0f,
                                     titleMenu.MenuEntriesFirstY +
                                         (6 * titleMenu.MenuEntriesYPadding)));
@@ -185,8 +194,8 @@ TitleMenu::TitleMenu() {
   MemoriesItems->Add(Music, FDIR_DOWN);
 
   // Warning secondary Extra Story menu button
-  Movie = new TitleButton(3, MenuEntriesSprites[16], MenuEntriesHSprites[16],
-                          nullSprite,
+  Movie = new TitleButton(3, titleMenuProfile.MenuEntriesSprites[16],
+                          titleMenuProfile.MenuEntriesHSprites[16], nullSprite,
                           glm::vec2(titleMenu.MenuEntriesX - 60.0f,
                                     titleMenu.MenuEntriesFirstY +
                                         (7 * titleMenu.MenuEntriesYPadding)));
@@ -194,17 +203,18 @@ TitleMenu::TitleMenu() {
   MemoriesItems->Add(Movie, FDIR_DOWN);
 
   // Warning secondary Extra Story menu button
-  ActorsVoice = new TitleButton(
-      4, MenuEntriesSprites[17], MenuEntriesHSprites[17], nullSprite,
-      glm::vec2(
-          titleMenu.MenuEntriesX - 80.0f,
-          titleMenu.MenuEntriesFirstY + (8 * titleMenu.MenuEntriesYPadding)));
+  ActorsVoice =
+      new TitleButton(4, titleMenuProfile.MenuEntriesSprites[17],
+                      titleMenuProfile.MenuEntriesHSprites[17], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX - 80.0f,
+                                titleMenu.MenuEntriesFirstY +
+                                    (8 * titleMenu.MenuEntriesYPadding)));
   ActorsVoice->OnClickHandler = secondaryOnClick;
   MemoriesItems->Add(ActorsVoice, FDIR_DOWN);
 
   // Option secondary System menu button
-  Option = new TitleButton(0, MenuEntriesSprites[18], MenuEntriesHSprites[18],
-                           nullSprite,
+  Option = new TitleButton(0, titleMenuProfile.MenuEntriesSprites[18],
+                           titleMenuProfile.MenuEntriesHSprites[18], nullSprite,
                            glm::vec2(titleMenu.MenuEntriesX,
                                      titleMenu.MenuEntriesFirstY +
                                          (6 * titleMenu.MenuEntriesYPadding)));
@@ -212,11 +222,12 @@ TitleMenu::TitleMenu() {
   SystemItems->Add(Option, FDIR_DOWN);
 
   // System Save secondary System menu button
-  SystemSave = new TitleButton(
-      1, MenuEntriesSprites[20], MenuEntriesHSprites[20], nullSprite,
-      glm::vec2(
-          titleMenu.MenuEntriesX - 20.0f,
-          titleMenu.MenuEntriesFirstY + (7 * titleMenu.MenuEntriesYPadding)));
+  SystemSave =
+      new TitleButton(1, titleMenuProfile.MenuEntriesSprites[20],
+                      titleMenuProfile.MenuEntriesHSprites[20], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX - 20.0f,
+                                titleMenu.MenuEntriesFirstY +
+                                    (7 * titleMenu.MenuEntriesYPadding)));
   SystemSave->OnClickHandler = secondaryOnClick;
   SystemItems->Add(SystemSave, FDIR_DOWN);
 }
@@ -444,7 +455,8 @@ void TitleMenu::Render() {
               glm::vec2(titleMenu.CopyrightX, titleMenu.CopyrightY));
           glm::vec4 col = glm::vec4(1.0f);
           col.a = glm::smoothstep(0.0f, 1.0f, PressToStartAnimation.Progress);
-          Renderer->DrawSprite(PressToStartSprite, PressToStartPos, col);
+          Renderer->DrawSprite(Profile::TitleMenu::Get().PressToStartSprite,
+                               Profile::TitleMenu::Get().PressToStartPos, col);
         } break;
         case 2: {
           Renderer->DrawMaskedSprite(

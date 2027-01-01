@@ -25,7 +25,6 @@ namespace Impacto {
 namespace UI {
 namespace CC {
 
-using namespace Impacto::Profile::TitleMenu;
 using namespace Impacto::Profile::CC::TitleMenu;
 using namespace Impacto::Profile::ScriptVars;
 
@@ -69,42 +68,48 @@ TitleMenu::TitleMenu() {
   nullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
 
   // NewGame menu button
+  const auto& titleMenu = Profile::TitleMenu::Get();
   NewGame = new TitleButton(
-      0, MenuEntriesSprites[0], MenuEntriesHSprites[0], ItemHighlightSprite,
+      0, titleMenu.MenuEntriesSprites[0], titleMenu.MenuEntriesHSprites[0],
+      ItemHighlightSprite,
       glm::vec2(((ItemHighlightOffsetX)-1.0f) + ItemHighlightOffsetX,
                 (ItemYBase + (0 * ItemPadding))));
   NewGame->OnClickHandler = onClick;
   MainItems->Add(NewGame, FDIR_DOWN);
 
   // Continue menu button
-  Continue = new TitleButton(
-      1, MenuEntriesSprites[1], MenuEntriesHSprites[1], ItemHighlightSprite,
-      glm::vec2(((ItemHighlightOffsetX)) + ItemHighlightOffsetX,
-                (ItemYBase + (1 * ItemPadding))));
+  Continue =
+      new TitleButton(1, titleMenu.MenuEntriesSprites[1],
+                      titleMenu.MenuEntriesHSprites[1], ItemHighlightSprite,
+                      glm::vec2(((ItemHighlightOffsetX)) + ItemHighlightOffsetX,
+                                (ItemYBase + (1 * ItemPadding))));
   Continue->OnClickHandler = continueOnClick;
   MainItems->Add(Continue, FDIR_DOWN);
 
   // Extra menu button
-  Extra = new TitleButton(
-      2, MenuEntriesSprites[2], MenuEntriesHSprites[2], ItemHighlightSprite,
-      glm::vec2(((ItemHighlightOffsetX)) + ItemHighlightOffsetX,
-                (ItemYBase + (2 * ItemPadding))));
+  Extra =
+      new TitleButton(2, titleMenu.MenuEntriesSprites[2],
+                      titleMenu.MenuEntriesHSprites[2], ItemHighlightSprite,
+                      glm::vec2(((ItemHighlightOffsetX)) + ItemHighlightOffsetX,
+                                (ItemYBase + (2 * ItemPadding))));
   Extra->OnClickHandler = extraOnClick;
   MainItems->Add(Extra, FDIR_DOWN);
 
   // Config menu button
-  Config = new TitleButton(
-      20, MenuEntriesSprites[3], MenuEntriesHSprites[3], ItemHighlightSprite,
-      glm::vec2(((ItemHighlightOffsetX)) + ItemHighlightOffsetX,
-                (ItemYBase + (3 * ItemPadding))));
+  Config =
+      new TitleButton(20, titleMenu.MenuEntriesSprites[3],
+                      titleMenu.MenuEntriesHSprites[3], ItemHighlightSprite,
+                      glm::vec2(((ItemHighlightOffsetX)) + ItemHighlightOffsetX,
+                                (ItemYBase + (3 * ItemPadding))));
   Config->OnClickHandler = onClick;
   MainItems->Add(Config, FDIR_DOWN);
 
   // Help menu button
-  Help = new TitleButton(
-      40, MenuEntriesSprites[4], MenuEntriesHSprites[4], ItemHighlightSprite,
-      glm::vec2(((ItemHighlightOffsetX)) + ItemHighlightOffsetX,
-                (ItemYBase + (4 * ItemPadding))));
+  Help =
+      new TitleButton(40, titleMenu.MenuEntriesSprites[4],
+                      titleMenu.MenuEntriesHSprites[4], ItemHighlightSprite,
+                      glm::vec2(((ItemHighlightOffsetX)) + ItemHighlightOffsetX,
+                                (ItemYBase + (4 * ItemPadding))));
   Help->OnClickHandler = onClick;
   MainItems->Add(Help, FDIR_DOWN);
 
@@ -222,8 +227,10 @@ void TitleMenu::Update(float dt) {
     switch (ScrWork[SW_TITLEMODE]) {
       using enum TitleMenuMode::PS4::Mode;
       case PressToStart: {
-        PressToStartAnimation.DurationIn = PressToStartAnimDurationIn;
-        PressToStartAnimation.DurationOut = PressToStartAnimDurationOut;
+        PressToStartAnimation.DurationIn =
+            Profile::TitleMenu::Get().PressToStartAnimDurationIn;
+        PressToStartAnimation.DurationOut =
+            Profile::TitleMenu::Get().PressToStartAnimDurationOut;
       } break;
       case StartTransition: {
         PressToStartAnimation.DurationIn = PressToStartAnimFastDurationIn;
@@ -330,7 +337,8 @@ void TitleMenu::DrawMainBackground(float opacity) {
 void TitleMenu::DrawStartButton() {
   glm::vec4 col = glm::vec4(1.0f);
   col.a = glm::smoothstep(0.0f, 1.0f, PressToStartAnimation.Progress);
-  Renderer->DrawSprite(PressToStartSprite, PressToStartPos, col);
+  Renderer->DrawSprite(Profile::TitleMenu::Get().PressToStartSprite,
+                       Profile::TitleMenu::Get().PressToStartPos, col);
 }
 
 void TitleMenu::DrawSmoke(float opacity) {
