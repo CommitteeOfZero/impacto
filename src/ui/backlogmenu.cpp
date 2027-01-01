@@ -340,7 +340,8 @@ void BacklogMenu<EntryType>::RenderHighlight(const glm::vec2 offset) const {
     default:
     case Profile::BacklogMenu::EntryHighlightLocationType::BottomLeftOfEntry: {
       const float pageWidth =
-          TextModesInfo[Profile::Dialogue::REVMessageModeIdx].MaxLineWidth;
+          TextModesInfo[Profile::Dialogue::Get().REVMessageModeIdx]
+              .MaxLineWidth;
       pos = RectF(el.Bounds.X,
                   el.Bounds.Y + el.Bounds.Height -
                       backlogMenu.EntryHighlight.ScaledHeight(),

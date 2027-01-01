@@ -11,9 +11,7 @@ namespace DialogueBox {
 void Configure() {
   ADVBoxMask = EnsureGetMember<Sprite>("ADVBoxMask");
   ADVBoxEffectDuration = EnsureGetMember<float>("ADVBoxEffectDuration");
-}
 
-void ConfigureNametag() {
   NametagMainSprites =
       EnsureGetMember<std::vector<Sprite>>("NametagMainSprites");
   NametagLabelSprites =
@@ -29,7 +27,6 @@ void ConfigureNametag() {
 
   NametagShowDuration = EnsureGetMember<float>("NametagShowDuration");
 }
-
 }  // namespace DialogueBox
 }  // namespace CC
 }  // namespace Profile

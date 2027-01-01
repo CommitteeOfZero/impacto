@@ -21,7 +21,6 @@
 
 namespace Impacto {
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::Dialogue;
 
 int StringToken::Read(Vm::Sc3VmThread* ctx) {
   int bytesRead = 0;
@@ -65,7 +64,7 @@ int StringToken::Read(Vm::Sc3VmThread* ctx) {
 
     case STT_SetColor: {
       Type = (StringTokenType)c;
-      if (ColorTagIsUint8) {
+      if (Profile::Dialogue::Get().ColorTagIsUint8) {
         Val_Expr = (*(uint8_t*)(ctx->GetStringIp()));
         ctx->IpOffset += 1;
         bytesRead += 1;
@@ -207,7 +206,7 @@ size_t TextLayoutPlainLine(Sc3Type auto&& stream,
           token.Val_Expr = ScrWork[SW_SYSMESCOL1 + (255 - token.Val_Expr)];
         }
 
-        currentColors = ColorTable[token.Val_Expr];
+        currentColors = Profile::Dialogue::Get().ColorTable[token.Val_Expr];
       } break;
 
       case STT_Character: {

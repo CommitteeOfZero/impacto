@@ -12,7 +12,6 @@ namespace Impacto {
 namespace MO6TW {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::Dialogue;
 
 void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
                          glm::vec4 tint) {
@@ -22,7 +21,8 @@ void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
     const auto& dialogueBox = Profile::MO6TW::DialogueBox::Get();
     Renderer->DrawSprite(dialogueBox.ADVBoxPartLeft,
                          dialogueBox.ADVBoxPartLeftPos, tint);
-    Renderer->DrawSprite(ADVBoxSprite, ADVBoxPos, tint);
+    Renderer->DrawSprite(Profile::Dialogue::Get().ADVBoxSprite,
+                         Profile::Dialogue::Get().ADVBoxPos, tint);
     Renderer->DrawSprite(dialogueBox.ADVBoxPartRight,
                          dialogueBox.ADVBoxPartRightPos, tint);
     Renderer->DrawSprite(dialogueBox.ADVBoxDecoration,
@@ -31,7 +31,8 @@ void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
     NametagDisplayInst->Render(nameInfo, tint);
 
   } else if (mode == DPM_NVL) {
-    glm::vec4 nvlBoxTint(0.0f, 0.0f, 0.0f, tint.a * NVLBoxMaxOpacity);
+    glm::vec4 nvlBoxTint(0.0f, 0.0f, 0.0f,
+                         tint.a * Profile::Dialogue::Get().NVLBoxMaxOpacity);
     Renderer->DrawQuad(RectF(0, 0, Profile::Game::Get().DesignWidth,
                              Profile::Game::Get().DesignHeight),
                        nvlBoxTint);

@@ -143,7 +143,7 @@ void TipsMenu::UpdateInput(float dt) {
       int scrollDistance = 10;
       if (Input::CurMousePos != Input::PrevMousePos) {
         const TextModeInfo& textModeInfo =
-            TextModesInfo[Profile::Dialogue::TipsMessageModeIdx];
+            TextModesInfo[Profile::Dialogue::Get().TipsMessageModeIdx];
         RectF pageBounds =
             RectF(textModeInfo.WindowPos.x, textModeInfo.WindowPos.y,
                   textModeInfo.MaxLineWidth,
@@ -274,7 +274,7 @@ void TipsMenu::Render() {
     TipViewItems.Tint.a = fade.a;
     TipViewItems.Render();
 
-    Profile::Dialogue::DialogueFont->DrawProcessedText(
+    Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
         TextPage.Glyphs, FadeAnimation.Progress, FadeAnimation.Progress,
         RendererOutlineMode::None, &tipsMenu.TipsMaskSheet);
 
@@ -375,7 +375,7 @@ void TipsMenu::SwitchToTipId(int id) {
   TipViewItems.HasFocus = true;
 
   const TextModeInfo& textModeInfo =
-      TextModesInfo[Profile::Dialogue::TipsMessageModeIdx];
+      TextModesInfo[Profile::Dialogue::Get().TipsMessageModeIdx];
   const RectF pageBounds =
       RectF(textModeInfo.WindowPos.x, textModeInfo.WindowPos.y,
             textModeInfo.MaxLineWidth, tipsMenu.TipsTextPageHeight);

@@ -11,24 +11,24 @@ static std::optional<SpriteAnimation> SpriteAnim;
 static std::optional<FixedSpriteAnimation> FixedSpriteAnim;
 static Animation SimpleAnimation;
 
-using namespace Impacto::Profile::Dialogue;
-
 void Init() {
-  switch (SkipIconCurrentType) {
+  const auto& dialogue = Profile::Dialogue::Get();
+  switch (dialogue.SkipIconCurrentType) {
     case SkipIconType::SpriteAnim:
-      SpriteAnim.emplace(SkipIconSpriteAnimationDef->Instantiate());
+      SpriteAnim.emplace(dialogue.SkipIconSpriteAnimationDef->Instantiate());
       SpriteAnim->LoopMode = AnimationLoopMode::Stop;
       SpriteAnim->StartIn();
       break;
 
     case SkipIconType::SpriteAnimFixed:
-      FixedSpriteAnim.emplace(SkipIconFixedSpriteAnimationDef->Instantiate());
+      FixedSpriteAnim.emplace(
+          dialogue.SkipIconFixedSpriteAnimationDef->Instantiate());
       FixedSpriteAnim->LoopMode = AnimationLoopMode::Stop;
       FixedSpriteAnim->StartIn();
       break;
 
     case SkipIconType::CHLCC:
-      SimpleAnimation.SetDuration(SkipIconRotationDuration);
+      SimpleAnimation.SetDuration(dialogue.SkipIconRotationDuration);
       SimpleAnimation.LoopMode = AnimationLoopMode::Loop;
       SimpleAnimation.StartIn();
       break;
@@ -40,7 +40,7 @@ void Init() {
 }
 
 void Update(float dt) {
-  switch (SkipIconCurrentType) {
+  switch (Profile::Dialogue::Get().SkipIconCurrentType) {
     case SkipIconType::SpriteAnim:
       if (SkipModeEnabled && SpriteAnim->Direction == AnimationDirection::Out)
         SpriteAnim->StartIn();
@@ -72,13 +72,15 @@ void Update(float dt) {
 }
 
 void Render(glm::vec4 opacityTint) {
-  switch (SkipIconCurrentType) {
+  const auto& dialogue = Profile::Dialogue::Get();
+  switch (dialogue.SkipIconCurrentType) {
     case SkipIconType::SpriteAnim: {
       if (!SpriteAnim->IsOut()) {
         glm::vec4 col = glm::vec4(1.0f, 1.0f, 1.0f, opacityTint.a);
-        Renderer->DrawSprite(SpriteAnim->CurrentSprite(),
-                             glm::vec2(SkipIconOffset.x, SkipIconOffset.y),
-                             col);
+        Renderer->DrawSprite(
+            SpriteAnim->CurrentSprite(),
+            glm::vec2(dialogue.SkipIconOffset.x, dialogue.SkipIconOffset.y),
+            col);
       }
       break;
     }
@@ -88,22 +90,25 @@ void Render(glm::vec4 opacityTint) {
           !(FixedSpriteAnim->Direction == AnimationDirection::Out &&
             FixedSpriteAnim->Progress ==
                 FixedSpriteAnim->GetFixedSpriteProgress())) {
-        Renderer->DrawSprite(FixedSpriteAnim->CurrentSprite(),
-                             glm::vec2(SkipIconOffset.x, SkipIconOffset.y),
-                             opacityTint);
+        Renderer->DrawSprite(
+            FixedSpriteAnim->CurrentSprite(),
+            glm::vec2(dialogue.SkipIconOffset.x, dialogue.SkipIconOffset.y),
+            opacityTint);
       }
       break;
 
     case SkipIconType::CHLCC:
       if (SkipModeEnabled) {
         const CornersQuad arrowsDest =
-            AutoSkipArrowsSprite.ScaledBounds()
+            dialogue.AutoSkipArrowsSprite.ScaledBounds()
                 .RotateAroundCenter(SimpleAnimation.Progress * 2.0f *
                                     std::numbers::pi_v<float>)
-                .Translate(SkipIconOffset);
-        Renderer->DrawSprite(AutoSkipArrowsSprite, arrowsDest, opacityTint);
+                .Translate(dialogue.SkipIconOffset);
+        Renderer->DrawSprite(dialogue.AutoSkipArrowsSprite, arrowsDest,
+                             opacityTint);
 
-        Renderer->DrawSprite(SkipIconSprite, SkipIconOffset, opacityTint);
+        Renderer->DrawSprite(dialogue.SkipIconSprite, dialogue.SkipIconOffset,
+                             opacityTint);
       }
       break;
 

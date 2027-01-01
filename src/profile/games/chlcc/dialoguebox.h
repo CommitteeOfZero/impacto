@@ -8,7 +8,6 @@ namespace CHLCC {
 namespace DialogueBox {
 
 void Configure();
-void ConfigureNametag();
 
 inline Sprite SecondaryADVBoxSprite;
 inline Sprite SecondaryNametagSprite;

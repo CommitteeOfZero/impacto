@@ -5,7 +5,6 @@
 #include <numeric>
 
 namespace Impacto {
-using namespace Impacto::Profile::Dialogue;
 
 void TextPage::Clear() {
   Glyphs.clear();
@@ -36,9 +35,11 @@ void TextPage::MoveTo(const glm::vec2 pos) {
 
 void TextPage::Render(const float alpha,
                       const RendererOutlineMode outlineMode) {
-  DialogueFont->DrawProcessedText(Glyphs, alpha, outlineMode);
+  Profile::Dialogue::Get().DialogueFont->DrawProcessedText(Glyphs, alpha,
+                                                           outlineMode);
   for (RubyChunk& chunk : RubyChunks) {
-    DialogueFont->DrawProcessedText(chunk.Text, alpha, outlineMode);
+    Profile::Dialogue::Get().DialogueFont->DrawProcessedText(chunk.Text, alpha,
+                                                             outlineMode);
   }
 }
 

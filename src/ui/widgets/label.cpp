@@ -20,11 +20,11 @@ Label::Label(Sprite const& label, glm::vec2 pos)
 void Label::Render() {
   if (IsText) {
     if (OutlineAlphaEnabled) {
-      Profile::Dialogue::DialogueFont->DrawProcessedText(
+      Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
           Text, Tint.a, OutlineAlpha, OutlineMode);
     } else {
-      Profile::Dialogue::DialogueFont->DrawProcessedText(Text, Tint.a,
-                                                         OutlineMode);
+      Profile::Dialogue::Get().DialogueFont->DrawProcessedText(Text, Tint.a,
+                                                               OutlineMode);
     }
   } else {
     Renderer->DrawSprite(LabelSprite, Bounds, Tint);
@@ -91,17 +91,17 @@ void Label::SetText(LabelStringType auto str, glm::vec2 pos, float fontSize,
     dummy.IpOffset = str.IpOffset;
     dummy.ScriptBufferId = str.BufferId;
     dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
-    text = TextLayoutPlainLine(&dummy, 255, *Profile::Dialogue::DialogueFont,
-                               fontSize, colorPair, 1.0f, glm::vec2(0.0f),
-                               TextAlignment::Left);
+    text = TextLayoutPlainLine(
+        &dummy, 255, *Profile::Dialogue::Get().DialogueFont, fontSize,
+        colorPair, 1.0f, glm::vec2(0.0f), TextAlignment::Left);
   } else if constexpr (std::is_convertible_v<decltype(str),
                                              const std::string_view>) {
-    text = TextLayoutPlainString(str, *Profile::Dialogue::DialogueFont,
+    text = TextLayoutPlainString(str, *Profile::Dialogue::Get().DialogueFont,
                                  fontSize, colorPair, 1.0f, glm::vec2(0.0f),
                                  TextAlignment::Left);
   } else {
     static_assert(std::is_same_v<std::decay_t<decltype(str)>, Vm::Sc3Stream>);
-    text = TextLayoutPlainLine(str, 255, *Profile::Dialogue::DialogueFont,
+    text = TextLayoutPlainLine(str, 255, *Profile::Dialogue::Get().DialogueFont,
                                fontSize, colorPair, 1.0f, glm::vec2(0.0f),
                                TextAlignment::Left);
   }

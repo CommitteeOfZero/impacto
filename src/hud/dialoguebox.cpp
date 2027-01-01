@@ -18,15 +18,14 @@
 namespace Impacto {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::Dialogue;
 
 std::unique_ptr<DialogueBox> DialogueBox::Create(const DialoguePage& page) {
-  switch (DialogueBoxCurrentType) {
+  switch (Profile::Dialogue::Get().DialogueBoxCurrentType) {
     default:
       ImpLog(LogLevel::Warning, LogChannel::General,
              "Attempting to create unexpected DialogueBox type {:d}; "
              "defaulting to Void",
-             static_cast<int>(DialogueBoxCurrentType));
+             static_cast<int>(Profile::Dialogue::Get().DialogueBoxCurrentType));
       [[fallthrough]];
     case DialogueBoxType::None:
       return std::make_unique<VoidDialogueBox>(page);
@@ -58,25 +57,29 @@ PlainDialogueBox::PlainDialogueBox(const DialoguePage& page)
   Sprite nullSprite = Sprite();
   nullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
 
-  if (HasAutoButton) {
+  const auto& dialogue = Profile::Dialogue::Get();
+  if (dialogue.HasAutoButton) {
     ControlButtons.emplace_back(std::make_unique<Button>(
-        0, AutoButtonSprite, AutoButtonSprite, nullSprite, AutoButtonPosition));
+        0, dialogue.AutoButtonSprite, dialogue.AutoButtonSprite, nullSprite,
+        dialogue.AutoButtonPosition));
   }
 
-  if (HasSkipButton) {
+  if (dialogue.HasSkipButton) {
     ControlButtons.emplace_back(std::make_unique<Button>(
-        0, SkipButtonSprite, SkipButtonSprite, nullSprite, SkipButtonPosition));
+        0, dialogue.SkipButtonSprite, dialogue.SkipButtonSprite, nullSprite,
+        dialogue.SkipButtonPosition));
   }
 
-  if (HasBacklogButton) {
-    ControlButtons.emplace_back(
-        std::make_unique<Button>(0, BacklogButtonSprite, BacklogButtonSprite,
-                                 nullSprite, BacklogButtonPosition));
+  if (dialogue.HasBacklogButton) {
+    ControlButtons.emplace_back(std::make_unique<Button>(
+        0, dialogue.BacklogButtonSprite, dialogue.BacklogButtonSprite,
+        nullSprite, dialogue.BacklogButtonPosition));
   }
 
-  if (HasMenuButton) {
+  if (dialogue.HasMenuButton) {
     ControlButtons.emplace_back(std::make_unique<Button>(
-        0, MenuButtonSprite, MenuButtonSprite, nullSprite, MenuButtonPosition));
+        0, dialogue.MenuButtonSprite, dialogue.MenuButtonSprite, nullSprite,
+        dialogue.MenuButtonPosition));
   }
 }
 
@@ -99,12 +102,13 @@ void PlainDialogueBox::Render(const DialoguePageMode mode,
                               const NameInfo& nameInfo, glm::vec4 tint) {
   tint = glm::vec4(glm::vec3(ScrWorkGetColor(SW_MESWINDOW_COLOR)), tint.a);
 
+  const auto& dialogue = Profile::Dialogue::Get();
   if (mode == DPM_ADV) {
-    Renderer->DrawSprite(ADVBoxSprite, ADVBoxPos, tint);
+    Renderer->DrawSprite(dialogue.ADVBoxSprite, dialogue.ADVBoxPos, tint);
     RenderControlButtons(tint);
 
     if (!nameInfo.Name.empty()) {
-      if (HasSpeakerPortraits) {
+      if (dialogue.HasSpeakerPortraits) {
         // Draw Face
         for (int i = 0; i < std::ssize(SpeakerPortraits); i++) {
           int bufId = ScrWork[SW_FACE1SURF + i];
@@ -112,7 +116,8 @@ void PlainDialogueBox::Render(const DialoguePageMode mode,
 
           SpeakerPortraits[bufId].Tint = tint;
           SpeakerPortraits[bufId].Position +=
-              glm::vec2(SpeakerPortraitBaseOffsetX, SpeakerPortraitBaseOffsetY);
+              glm::vec2(dialogue.SpeakerPortraitBaseOffsetX,
+                        dialogue.SpeakerPortraitBaseOffsetY);
 
           SpeakerPortraits[bufId].Render(-1);
         }
@@ -124,7 +129,7 @@ void PlainDialogueBox::Render(const DialoguePageMode mode,
   } else {
     assert(mode == DPM_REV);
 
-    glm::vec4 nvlBoxTint(0.0f, 0.0f, 0.0f, tint.a * NVLBoxMaxOpacity);
+    glm::vec4 nvlBoxTint(0.0f, 0.0f, 0.0f, tint.a * dialogue.NVLBoxMaxOpacity);
     Renderer->DrawQuad(RectF(0, 0, Profile::Game::Get().DesignWidth,
                              Profile::Game::Get().DesignHeight),
                        nvlBoxTint);

@@ -84,7 +84,7 @@ void BacklogEntry::Render() {
         Tint);
   }
 
-  Page.Render(Tint.a, Profile::Dialogue::REVNameOutlineMode);
+  Page.Render(Tint.a, Profile::Dialogue::Get().REVNameOutlineMode);
 }
 
 }  // namespace Widgets

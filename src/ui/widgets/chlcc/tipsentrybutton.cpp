@@ -28,8 +28,8 @@ TipsEntryButton::TipsEntryButton(int id, TipsDataRecord* tipRecord,
   const auto& tipsMenu = Profile::CHLCC::TipsMenu::Get();
   TextLayoutPlainString(
       fmt::format("{:3d}.", id + 1), TipNumber,
-      *Profile::Dialogue::DialogueFont, tipsMenu.TipListEntryFontSize,
-      Profile::Dialogue::ColorTable[tipsMenu.DefaultColorIndex], 1.0f,
+      *Profile::Dialogue::Get().DialogueFont, tipsMenu.TipListEntryFontSize,
+      Profile::Dialogue::Get().ColorTable[tipsMenu.DefaultColorIndex], 1.0f,
       glm::vec2(Bounds.X + tipsMenu.TipListEntryNameXOffset - 5.0f +
                     tipsMenu.TipListEntryTextOffsetX,
                 Bounds.Y),
@@ -42,9 +42,9 @@ TipsEntryButton::TipsEntryButton(int id, TipsDataRecord* tipRecord,
   auto textColorIndex = (tipRecord->IsUnread) ? tipsMenu.UnreadColorIndex
                                               : tipsMenu.DefaultColorIndex;
   Text = TextLayoutPlainLine(
-      &dummy, 255, *Profile::Dialogue::DialogueFont,
+      &dummy, 255, *Profile::Dialogue::Get().DialogueFont,
       tipsMenu.TipListEntryFontSize,
-      Profile::Dialogue::ColorTable[textColorIndex], 1.0f,
+      Profile::Dialogue::Get().ColorTable[textColorIndex], 1.0f,
       glm::vec2(Bounds.X + tipsMenu.TipListEntryNameXOffset +
                     tipsMenu.TipListEntryTextOffsetX,
                 Bounds.Y),
@@ -55,9 +55,9 @@ TipsEntryButton::TipsEntryButton(int id, TipsDataRecord* tipRecord,
   Vm::Sc3Stream lockedStrStream(
       &lockedScrPos.Buffers[lockedScrPos.BufferId][lockedScrPos.IpOffset]);
   TextLayoutPlainLine(
-      lockedStrStream, TipLockedText, *Profile::Dialogue::DialogueFont,
+      lockedStrStream, TipLockedText, *Profile::Dialogue::Get().DialogueFont,
       tipsMenu.TipListEntryFontSize,
-      Profile::Dialogue::ColorTable[tipsMenu.UnreadColorIndex], 1.0f,
+      Profile::Dialogue::Get().ColorTable[tipsMenu.UnreadColorIndex], 1.0f,
       glm::vec2(Bounds.X + tipsMenu.TipListEntryNameXOffset +
                     tipsMenu.TipListEntryTextOffsetX,
                 Bounds.Y),
@@ -82,7 +82,7 @@ void TipsEntryButton::Update(float dt) {
       colorIndex = Profile::CHLCC::TipsMenu::Get().UnreadColorIndex;
     }
     for (ProcessedTextGlyph& glyph : Text) {
-      glyph.Colors = Profile::Dialogue::ColorTable[colorIndex];
+      glyph.Colors = Profile::Dialogue::Get().ColorTable[colorIndex];
     }
     PrevUnreadState = TipEntryRecord->IsUnread;
   }
@@ -99,13 +99,13 @@ void TipsEntryButton::Render() {
         Tint);
   }
 
-  Profile::Dialogue::DialogueFont->DrawProcessedText(
+  Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
       TipNumber, Tint.a, RendererOutlineMode::BottomRight);
   if (TipEntryRecord->IsLocked) {
-    Profile::Dialogue::DialogueFont->DrawProcessedText(
+    Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
         TipLockedText, Tint.a, RendererOutlineMode::BottomRight);
   } else {
-    Profile::Dialogue::DialogueFont->DrawProcessedText(
+    Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
         Text, Tint.a, RendererOutlineMode::BottomRight);
     if (TipEntryRecord->IsNew) {
       Renderer->DrawSprite(tipsMenu.TipsEntryNewDot,

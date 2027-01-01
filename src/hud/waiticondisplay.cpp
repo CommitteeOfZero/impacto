@@ -7,34 +7,35 @@
 
 namespace Impacto {
 
-using namespace Impacto::Profile::Dialogue;
 using namespace Impacto::Profile::ScriptVars;
 
 std::unique_ptr<WaitIcon> WaitIcon::Create(
     const DialoguePage* const parentPage) {
-  switch (WaitIconCurrentType) {
+  const auto& dialogue = Profile::Dialogue::Get();
+  switch (dialogue.WaitIconCurrentType) {
     using enum WaitIconType;
     case None:
       return std::make_unique<VoidWaitIcon>(parentPage);
 
     case Sprite:
-      return std::make_unique<SpriteWaitIcon>(parentPage, WaitIconSprite);
+      return std::make_unique<SpriteWaitIcon>(parentPage,
+                                              dialogue.WaitIconSprite);
 
     case SpriteAnimation:
       return std::make_unique<SpriteAnimationWaitIcon>(
-          parentPage, *WaitIconSpriteAnimationDef);
+          parentPage, *dialogue.WaitIconSpriteAnimationDef);
 
     case FixedSpriteAnimation:
       return std::make_unique<FixedSpriteAnimationWaitIcon>(
-          parentPage, *WaitIconFixedSpriteAnimationDef);
+          parentPage, *dialogue.WaitIconFixedSpriteAnimationDef);
 
     case Rotating:
-      return std::make_unique<RotatingWaitIcon>(parentPage,
-                                                WaitIconAnimationDuration);
+      return std::make_unique<RotatingWaitIcon>(
+          parentPage, dialogue.WaitIconAnimationDuration);
 
     case Rotating3D:
-      return std::make_unique<Rotating3DWaitIcon>(parentPage,
-                                                  WaitIconAnimationDuration);
+      return std::make_unique<Rotating3DWaitIcon>(
+          parentPage, dialogue.WaitIconAnimationDuration);
   }
 
   assert(false);
@@ -67,7 +68,7 @@ bool WaitIcon::IsVisible() const {
 
 void WaitIcon::Render(const glm::vec2 afterLastGlyphPos, const glm::vec4 tint) {
   const glm::vec2 pos = [&]() -> glm::vec2 {
-    if (IsKeyIcon()) return KeyWaitIconPos;
+    if (IsKeyIcon()) return Profile::Dialogue::Get().KeyWaitIconPos;
 
     const TextModeInfo& pageInfo = ParentPage->GetTextModeInfo();
     switch (pageInfo.WaitIconDispMode) {
@@ -75,7 +76,7 @@ void WaitIcon::Render(const glm::vec2 afterLastGlyphPos, const glm::vec4 tint) {
       case FixedPos:
         return pageInfo.WaitIconPos;
       case AfterLastGlyph:
-        return afterLastGlyphPos + WaitIconOffset;
+        return afterLastGlyphPos + Profile::Dialogue::Get().WaitIconOffset;
       case FixedXLineY:
         return {pageInfo.WaitIconPos.x, afterLastGlyphPos.y};
 
@@ -104,11 +105,12 @@ void RotatingWaitIcon::RenderImpl(const glm::vec2 pos, const glm::vec4 tint) {
   if (!IsVisible()) return;
 
   const CornersQuad dest =
-      WaitIconSprite.ScaledBounds()
+      Profile::Dialogue::Get()
+          .WaitIconSprite.ScaledBounds()
           .RotateAroundCenter(RotationAnimation.Progress * 2.0f *
                               std::numbers::pi_v<float>)
           .Translate(pos);
-  Renderer->DrawSprite(WaitIconSprite, dest, tint);
+  Renderer->DrawSprite(Profile::Dialogue::Get().WaitIconSprite, dest, tint);
 }
 
 void Rotating3DWaitIcon::RenderImpl(const glm::vec2 pos, const glm::vec4 tint) {
@@ -120,11 +122,13 @@ void Rotating3DWaitIcon::RenderImpl(const glm::vec2 pos, const glm::vec4 tint) {
   glm::quat quat;
   eulerZYXToQuat(&euler, &quat);
 
-  const glm::vec2 vanishingPoint = pos + WaitIconSprite.Center();
+  const glm::vec2 vanishingPoint =
+      pos + Profile::Dialogue::Get().WaitIconSprite.Center();
 
-  CornersQuad dest = WaitIconSprite.ScaledBounds().Translate(pos);
+  CornersQuad dest =
+      Profile::Dialogue::Get().WaitIconSprite.ScaledBounds().Translate(pos);
   dest.Rotate(quat, {dest.Center(), 0.0f}, 1.0f, vanishingPoint, true);
-  Renderer->DrawSprite(WaitIconSprite, dest, tint);
+  Renderer->DrawSprite(Profile::Dialogue::Get().WaitIconSprite, dest, tint);
 }
 
 }  // namespace Impacto

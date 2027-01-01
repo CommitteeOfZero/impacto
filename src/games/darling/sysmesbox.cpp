@@ -77,7 +77,7 @@ void SysMesBox::AddChoiceItems() {
                    SelectionHighlight, Choices[i].Bounds.GetPos());
 
     choice->SetText(Choices[i].Glyphs, Choices[i].Bounds.Width,
-                    Profile::Dialogue::DefaultFontSize,
+                    Profile::Dialogue::Get().DefaultFontSize,
                     RendererOutlineMode::Full);
     choice->OnClickHandler = onClick;
 

@@ -44,7 +44,8 @@ MusicTrackButton::MusicTrackButton(int id, int position, glm::vec2 pos)
   dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
   dummy.IpOffset = lockedSc3Text.IpOffset;
   dummy.ScriptBufferId = lockedSc3Text.BufferId;
-  TextLayoutPlainLine(&dummy, LockedText, *Profile::Dialogue::DialogueFont,
+  TextLayoutPlainLine(&dummy, LockedText,
+                      *Profile::Dialogue::Get().DialogueFont,
                       MusicTrackNameSize,
                       {MusicButtonTextColor, MusicButtonTextOutlineColor}, 1.0f,
                       glm::vec2(Bounds.X + MusicTrackNameOffsetX,
@@ -58,8 +59,8 @@ MusicTrackButton::MusicTrackButton(int id, int position, glm::vec2 pos)
       {MusicButtonTextColor, MusicButtonTextOutlineColor});
   assert(0 <= position && position <= 99);
   TextLayoutPlainString(fmt::format("{:02}", position), NumberText,
-                        *Profile::Dialogue::DialogueFont, MusicTrackNameSize,
-                        {0xfffffff, 0}, 1.0f,
+                        *Profile::Dialogue::Get().DialogueFont,
+                        MusicTrackNameSize, {0xfffffff, 0}, 1.0f,
                         glm::vec2(Bounds.X + MusicTrackNumberOffsetX,
                                   Bounds.Y + MusicButtonTextYOffset),
                         TextAlignment::Center);
@@ -124,16 +125,18 @@ void MusicTrackButton::Render() {
       Renderer->DrawSprite(FocusedSprite, glm::vec2(Bounds.X + 113, Bounds.Y),
                            Tint);
     } else {
-      Profile::Dialogue::DialogueFont->DrawProcessedText(NumberText, Tint.a);
+      Profile::Dialogue::Get().DialogueFont->DrawProcessedText(NumberText,
+                                                               Tint.a);
     }
     if (HasFocus) {
       Renderer->DrawSprite(HighlightSprite, glm::vec2(Bounds.X + 113, Bounds.Y),
                            Tint);
     }
     if (IsLocked) {
-      Profile::Dialogue::DialogueFont->DrawProcessedText(LockedText, Tint.a);
+      Profile::Dialogue::Get().DialogueFont->DrawProcessedText(LockedText,
+                                                               Tint.a);
     } else {
-      Profile::Dialogue::DialogueFont->DrawProcessedText(Text, Tint.a);
+      Profile::Dialogue::Get().DialogueFont->DrawProcessedText(Text, Tint.a);
       ArtistName.Render();
     }
   }

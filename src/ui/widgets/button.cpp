@@ -66,8 +66,8 @@ void Button::Render() {
   }
 
   if (HasText) {
-    Profile::Dialogue::DialogueFont->DrawProcessedText(Text, Tint.a,
-                                                       OutlineMode);
+    Profile::Dialogue::Get().DialogueFont->DrawProcessedText(Text, Tint.a,
+                                                             OutlineMode);
   }
 }
 
@@ -80,8 +80,8 @@ void Button::SetText(Vm::BufferOffsetContext scrCtx, float fontSize,
   dummy.ScriptBufferId = scrCtx.BufferId;
   dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
   Text = TextLayoutPlainLine(
-      &dummy, 255, *Profile::Dialogue::DialogueFont, fontSize, colorPair, 1.0f,
-      glm::vec2(Bounds.X, Bounds.Y), TextAlignment::Left);
+      &dummy, 255, *Profile::Dialogue::Get().DialogueFont, fontSize, colorPair,
+      1.0f, glm::vec2(Bounds.X, Bounds.Y), TextAlignment::Left);
   OutlineMode = outlineMode;
   Bounds = GetTextBounds(Text);
   HoverBounds = Bounds;
@@ -89,7 +89,7 @@ void Button::SetText(Vm::BufferOffsetContext scrCtx, float fontSize,
 void Button::SetText(Vm::BufferOffsetContext scrCtx, float fontSize,
                      RendererOutlineMode outlineMode, int colorIndex) {
   SetText(scrCtx, fontSize, outlineMode,
-          Profile::Dialogue::ColorTable[colorIndex]);
+          Profile::Dialogue::Get().ColorTable[colorIndex]);
 }
 
 void Button::SetText(Vm::Sc3Stream& stream, float fontSize,
@@ -97,8 +97,8 @@ void Button::SetText(Vm::Sc3Stream& stream, float fontSize,
                      DialogueColorPair colorPair) {
   HasText = true;
   Text = TextLayoutPlainLine(
-      stream, 255, *Profile::Dialogue::DialogueFont, fontSize, colorPair, 1.0f,
-      glm::vec2(Bounds.X, Bounds.Y), TextAlignment::Left);
+      stream, 255, *Profile::Dialogue::Get().DialogueFont, fontSize, colorPair,
+      1.0f, glm::vec2(Bounds.X, Bounds.Y), TextAlignment::Left);
   OutlineMode = outlineMode;
   Bounds = GetTextBounds(Text);
   HoverBounds = Bounds;
@@ -107,7 +107,7 @@ void Button::SetText(Vm::Sc3Stream& stream, float fontSize,
 void Button::SetText(Vm::Sc3Stream& stream, float fontSize,
                      RendererOutlineMode outlineMode, int colorIndex) {
   SetText(stream, fontSize, outlineMode,
-          Profile::Dialogue::ColorTable[colorIndex]);
+          Profile::Dialogue::Get().ColorTable[colorIndex]);
 }
 
 void Button::SetText(std::vector<ProcessedTextGlyph> text, float textWidth,

@@ -13,7 +13,6 @@ namespace Impacto {
 namespace CHLCC {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::Dialogue;
 using namespace Impacto::Profile::CHLCC::DialogueBox;
 
 void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
@@ -27,8 +26,9 @@ void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
       tint = {1.0f, 1.0f, 1.0f, tint.a};
       const Sprite advBoxSprite = ScrWork[SW_MESWINDOW_COLOR] == 1
                                       ? SecondaryADVBoxSprite
-                                      : ADVBoxSprite;
-      Renderer->DrawSprite(advBoxSprite, ADVBoxPos + posOfs, tint);
+                                      : Profile::Dialogue::Get().ADVBoxSprite;
+      Renderer->DrawSprite(advBoxSprite,
+                           Profile::Dialogue::Get().ADVBoxPos + posOfs, tint);
 
       NametagDisplayInst->Render(nameInfo, tint);
     } break;
@@ -46,7 +46,8 @@ void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
     } break;
 
     case DPM_NVL: {
-      glm::vec4 nvlBoxTint(0.0f, 0.0f, 0.0f, tint.a * NVLBoxMaxOpacity);
+      glm::vec4 nvlBoxTint(0.0f, 0.0f, 0.0f,
+                           tint.a * Profile::Dialogue::Get().NVLBoxMaxOpacity);
       Renderer->DrawQuad(RectF(0, 0, Profile::Game::Get().DesignWidth,
                                Profile::Game::Get().DesignHeight),
                          nvlBoxTint);

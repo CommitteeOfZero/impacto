@@ -73,7 +73,7 @@ TipsMenu::TipsMenu()
       TipViewItems(this) {
   TipViewItems.FocusLock = false;
 
-  TextPage.Glyphs.reserve(Profile::Dialogue::MaxPageSize);
+  TextPage.Glyphs.reserve(Profile::Dialogue::Get().MaxPageSize);
   TextPage.Clear();
 
   Name = new Label();
@@ -183,7 +183,7 @@ void TipsMenu::Render() {
     const glm::vec2 renderBoundsOffset =
         tipsMenu.TipsListRenderBounds.GetPos() + animationOffset;
     const glm::vec2 tipsRenderBoundsOffset =
-        TextModesInfo[Profile::Dialogue::TipsMessageModeIdx].WindowPos +
+        TextModesInfo[Profile::Dialogue::Get().TipsMessageModeIdx].WindowPos +
         animationOffset;
 
     currentPage->MoveTo(pgOffset);

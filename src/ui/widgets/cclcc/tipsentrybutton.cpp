@@ -29,7 +29,8 @@ TipsEntryButton::TipsEntryButton(int tipId, int dispId, RectF const& dest,
   const auto& tipsMenu = Profile::CCLCC::TipsMenu::Get();
   TextLayoutPlainString(
       fmt::format("{:03d}.", dispId), TipNumber,
-      *Profile::Dialogue::DialogueFont, (float)tipsMenu.TipsEntryNumberFontSize,
+      *Profile::Dialogue::Get().DialogueFont,
+      (float)tipsMenu.TipsEntryNumberFontSize,
       {tipsMenu.TipsMenuDarkTextColor, 0}, 1.0f,
       glm::vec2(Bounds.X, Bounds.Y) + tipsMenu.TipsEntryNumberOffset,
       TextAlignment::Left);
@@ -43,16 +44,16 @@ TipsEntryButton::TipsEntryButton(int tipId, int dispId, RectF const& dest,
 
   uint32_t initColorName = PrevUnreadState ? tipsMenu.TipsEntryNameUnreadColor
                                            : tipsMenu.TipsMenuDarkTextColor;
-  Text = TextLayoutPlainLine(&dummy, 255, *Profile::Dialogue::DialogueFont,
-                             (float)tipsMenu.TipsEntryNameFontSize,
-                             {initColorName, 0}, 1.0f, nameDest,
-                             TextAlignment::Left);
+  Text = TextLayoutPlainLine(
+      &dummy, 255, *Profile::Dialogue::Get().DialogueFont,
+      (float)tipsMenu.TipsEntryNameFontSize, {initColorName, 0}, 1.0f, nameDest,
+      TextAlignment::Left);
 
   auto [buffers, bufferId, lockedStrAddr] = Vm::ScriptGetTextTableStrAddress(
       tipsMenu.TipsTextTableIndex, tipsMenu.TipsTextEntryLockedIndex);
   Vm::Sc3Stream lockedStrStream(&buffers[bufferId][lockedStrAddr]);
   TipLockedText = TextLayoutPlainLine(
-      lockedStrStream, std::nullopt, *Profile::Dialogue::DialogueFont,
+      lockedStrStream, std::nullopt, *Profile::Dialogue::Get().DialogueFont,
       (float)tipsMenu.TipsEntryNameFontSize, {initColorName, 0}, 1.0f, nameDest,
       TextAlignment::Left);
   HighlightOffset = tipsMenu.TipsEntryHighlightOffset;
@@ -98,13 +99,13 @@ void TipsEntryButton::Render() {
     Renderer->DrawSprite(HighlightSprite, dest, Tint);
   }
 
-  Profile::Dialogue::DialogueFont->DrawProcessedText(TipNumber, Tint.a,
-                                                     RendererOutlineMode::None);
+  Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
+      TipNumber, Tint.a, RendererOutlineMode::None);
   if (TipEntryRecord->IsLocked) {
-    Profile::Dialogue::DialogueFont->DrawProcessedText(
+    Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
         TipLockedText, Tint.a, RendererOutlineMode::None);
   } else {
-    Profile::Dialogue::DialogueFont->DrawProcessedText(
+    Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
         Text, Tint.a, RendererOutlineMode::None);
     if (IsNewState) {
       Renderer->DrawSprite(

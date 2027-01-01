@@ -30,18 +30,18 @@ void BacklogEntry::Render() {
                                       Tint, false, false);
   }
 
-  Profile::Dialogue::DialogueFont->DrawProcessedText(
-      Page.Name, Tint.a, Profile::Dialogue::REVNameOutlineMode,
+  Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
+      Page.Name, Tint.a, Profile::Dialogue::Get().REVNameOutlineMode,
       &Profile::CC::BacklogMenu::Get().BacklogMaskSheet);
 
   for (RubyChunk& chunk : Page.RubyChunks) {
-    Profile::Dialogue::DialogueFont->DrawProcessedText(
-        chunk.Text, Tint.a, Profile::Dialogue::REVOutlineMode,
+    Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
+        chunk.Text, Tint.a, Profile::Dialogue::Get().REVOutlineMode,
         &Profile::CC::BacklogMenu::Get().BacklogMaskSheet);
   }
 
-  Profile::Dialogue::DialogueFont->DrawProcessedText(
-      Page.Glyphs, Tint.a, Profile::Dialogue::REVOutlineMode,
+  Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
+      Page.Glyphs, Tint.a, Profile::Dialogue::Get().REVOutlineMode,
       &Profile::CC::BacklogMenu::Get().BacklogMaskSheet);
 }
 

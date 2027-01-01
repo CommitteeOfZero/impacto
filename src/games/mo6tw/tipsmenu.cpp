@@ -52,7 +52,7 @@ TipsMenu::TipsMenu() : ItemsList(CDIR_HORIZONTAL), TipViewItems(this) {
   Category->Bounds = CategoryInitialBounds;
   TipViewItems.Add(Category);
 
-  TextPage.Glyphs.reserve(Profile::Dialogue::MaxPageSize);
+  TextPage.Glyphs.reserve(Profile::Dialogue::Get().MaxPageSize);
   TextPage.Clear();
 }
 
@@ -253,7 +253,7 @@ void TipsMenu::SwitchToTipId(int id) {
   dummy.ScriptBufferId = tipsScriptBufferId;
   dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
   float categoryWidth = TextGetPlainLineWidth(
-      &dummy, *Profile::Dialogue::DialogueFont, CategoryFontSize);
+      &dummy, *Profile::Dialogue::Get().DialogueFont, CategoryFontSize);
   Category->Bounds.X = CategoryEndX - categoryWidth;
   Category->SetText(
       Vm::BufferOffsetContext{.Buffers = buffers,

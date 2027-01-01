@@ -14,11 +14,7 @@ void Configure() {
 
   ErinBoxSprite = EnsureGetMember<Sprite>("ErinBoxSprite");
   ErinBoxPos = EnsureGetMember<glm::vec2>("ErinBoxPos");
-}
 
-void ConfigureNametag() {
-  Dialogue::NametagPosition = EnsureGetMember<glm::vec2>("NametagPosition");
-  Dialogue::NametagSprite = EnsureGetMember<Sprite>("NametagSprite");
   SecondaryNametagSprite = EnsureGetMember<Sprite>("SecondaryNametagSprite");
 }
 

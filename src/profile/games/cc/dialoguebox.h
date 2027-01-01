@@ -8,7 +8,6 @@ namespace CC {
 namespace DialogueBox {
 
 void Configure();
-void ConfigureNametag();
 
 inline Sprite ADVBoxMask;
 

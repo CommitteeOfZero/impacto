@@ -8,7 +8,6 @@
 
 namespace Impacto {
 using namespace Profile::ConfigSystem;
-using namespace Profile::Dialogue;
 
 void TypewriterEffect::Start(const bool voiced) {
   Voiced = voiced;
@@ -47,8 +46,8 @@ void TypewriterEffect::Update(float dt) {
 
       if (Profile::ConfigSystem::TextSpeed >=
           Profile::ConfigSystem::TextSpeedBounds.y) {
-        if (TextFadeInDuration > 0.0f) {
-          dt = dt / TextFadeInDuration;
+        if (Profile::Dialogue::Get().TextFadeInDuration > 0.0f) {
+          dt = dt / Profile::Dialogue::Get().TextFadeInDuration;
         } else {
           dt = progressLeft;
         }
@@ -117,7 +116,7 @@ void TypewriterEffect::UpdateOpacity(const std::span<ProcessedTextGlyph> glyphs,
 
   // Make it so a glyph fading from 0.0 -> 1.0 opacity takes
   // TextFadeInDuration seconds
-  const float deltaOpacity = dt / TextFadeInDuration;
+  const float deltaOpacity = dt / Profile::Dialogue::Get().TextFadeInDuration;
 
   for (size_t glyphIdx = 0; glyphIdx < glyphs.size(); glyphIdx++) {
     float& opacity = glyphs[glyphIdx].Opacity;

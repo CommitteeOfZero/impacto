@@ -707,8 +707,6 @@ VmInstruction(InstMesMain) {
   ResetInstruction;
 }
 VmInstruction(InstSetMesModeFormat) {
-  using namespace Impacto::Profile::Dialogue;
-
   struct RawMesModeInfo {
     uint16_t DisplayMode;
     uint16_t WindowId;
@@ -747,10 +745,13 @@ VmInstruction(InstSetMesModeFormat) {
       *reinterpret_cast<const uint8_t (*)[sizeof(RawMesModeInfo)]>(
           dummy.GetIp()));
 
-  const auto profileFields = ProfileTextModesInfoFields[id];
+  const auto profileFields =
+      Profile::Dialogue::Get().ProfileTextModesInfoFields[id];
   TextModeInfo& dest = TextModesInfo[id];
-  const auto setVal = [profileFields](auto& member, TextModeInfoFieldFlags flag,
-                                      auto&& value) {
+  const auto setVal = [profileFields](
+                          auto& member,
+                          Profile::Dialogue::TextModeInfoFieldFlags flag,
+                          auto&& value) {
     // Only set the value if it is not already set through the profile
     if (!profileFields.test(flag)) {
       member = std::forward<decltype(value)>(value);
@@ -760,7 +761,7 @@ VmInstruction(InstSetMesModeFormat) {
   const glm::vec2 designScale = {Profile::Game::Get().DesignWidth / 1280.0f,
                                  Profile::Game::Get().DesignHeight / 720.0f};
 
-  using enum TextModeInfoFieldFlags;
+  using enum Profile::Dialogue::TextModeInfoFieldFlags;
   setVal(dest.DisplayMode, DisplayMode, info.DisplayMode);
   setVal(dest.WindowId, WindowId, info.WindowId);
   setVal(dest.WindowPos, WindowPos,

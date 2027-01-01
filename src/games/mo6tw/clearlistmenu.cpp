@@ -200,13 +200,14 @@ void ClearListMenu::InitMainPage() {
       Vm::ScriptGetTextTableStrAddress(SeparatorTable, SeparatorEntry);
   dummy.IpOffset = separator.IpOffset;
   dummy.ScriptBufferId = separator.BufferId;
+  const auto& dialogue = Profile::Dialogue::Get();
   SeparatorWidth =
-      TextGetPlainLineWidth(&dummy, *Profile::Dialogue::DialogueFont, FontSize);
+      TextGetPlainLineWidth(&dummy, *dialogue.DialogueFont, FontSize);
 
   // Ending count
   TextGetSc3String(fmt::to_string(EndingCount), sc3StringBuffer);
-  EndingCountWidth = TextGetPlainLineWidth(
-      sc3StrStream, *Profile::Dialogue::DialogueFont, FontSize);
+  EndingCountWidth =
+      TextGetPlainLineWidth(sc3StrStream, *dialogue.DialogueFont, FontSize);
   sc3StrStream = Vm::Sc3Stream(sc3StringBuffer);
   MainPage->Add(new Label(
       sc3StrStream,
@@ -227,8 +228,8 @@ void ClearListMenu::InitMainPage() {
 
   // Scene count
   TextGetSc3String(fmt::to_string(SceneCount), sc3StringBuffer);
-  SceneCountWidth = TextGetPlainLineWidth(
-      sc3StrStream, *Profile::Dialogue::DialogueFont, FontSize);
+  SceneCountWidth =
+      TextGetPlainLineWidth(sc3StrStream, *dialogue.DialogueFont, FontSize);
   sc3StrStream = Vm::Sc3Stream(sc3StringBuffer);
   MainPage->Add(new Label(sc3StrStream,
                           glm::vec2((ScenesLabelPosition.x - SceneCountWidth) +
@@ -255,8 +256,8 @@ void ClearListMenu::InitMainPage() {
   SaveSystem::GetViewedEVsCount(&totalCount, &unlockedCount);
   TextGetSc3String(fmt::to_string(totalCount), sc3StringBuffer);
   sc3StrStream = Vm::Sc3Stream(sc3StringBuffer);
-  AlbumCountWidth = TextGetPlainLineWidth(
-      sc3StrStream, *Profile::Dialogue::DialogueFont, FontSize);
+  AlbumCountWidth =
+      TextGetPlainLineWidth(sc3StrStream, *dialogue.DialogueFont, FontSize);
   sc3StrStream = Vm::Sc3Stream(sc3StringBuffer);
   MainPage->Add(new Label(
       sc3StrStream,
@@ -279,7 +280,7 @@ void ClearListMenu::InitMainPage() {
                                                       PlayTimeSecondsTextEntry);
   dummy.SetIp(secondsText);
   SecondsTextWidth =
-      TextGetPlainLineWidth(&dummy, *Profile::Dialogue::DialogueFont, FontSize);
+      TextGetPlainLineWidth(&dummy, *dialogue.DialogueFont, FontSize);
   MainPage->Add(new Label(secondsText,
                           glm::vec2(PlayTimeLabelPosition.x - SecondsTextWidth +
                                         PlayTimeSecondsTextPosition.x,
@@ -291,7 +292,7 @@ void ClearListMenu::InitMainPage() {
                                                       PlayTimeMinutesTextEntry);
   dummy.SetIp(minutesText);
   MinutesTextWidth =
-      TextGetPlainLineWidth(&dummy, *Profile::Dialogue::DialogueFont, FontSize);
+      TextGetPlainLineWidth(&dummy, *dialogue.DialogueFont, FontSize);
   MainPage->Add(
       new Label(minutesText,
                 glm::vec2(PlayTimeLabelPosition.x - SecondsTextWidth -
@@ -303,7 +304,7 @@ void ClearListMenu::InitMainPage() {
                                                     PlayTimeHoursTextEntry);
   dummy.SetIp(hoursText);
   HoursTextWidth =
-      TextGetPlainLineWidth(&dummy, *Profile::Dialogue::DialogueFont, FontSize);
+      TextGetPlainLineWidth(&dummy, *dialogue.DialogueFont, FontSize);
   HoursText = new Label(
       hoursText,
       glm::vec2(PlayTimeLabelPosition.x - SecondsTextWidth - MinutesTextWidth -
@@ -336,8 +337,8 @@ void ClearListMenu::UpdateEndingCount() {
     unlockedEndingCount += GetFlag(SF_CLR_END1 + i);
   }
   TextGetSc3String(fmt::format("{:2}", unlockedEndingCount), sc3StringBuffer);
-  float unlockedEndingCountWidth =
-      TextGetPlainLineWidth(stream, *Profile::Dialogue::DialogueFont, FontSize);
+  float unlockedEndingCountWidth = TextGetPlainLineWidth(
+      stream, *Profile::Dialogue::Get().DialogueFont, FontSize);
   stream = Vm::Sc3Stream(sc3StringBuffer);
   const glm::vec2 unlockedEndingCountPos = {
       (EndingsLabelPosition.x -
@@ -356,8 +357,8 @@ void ClearListMenu::UpdateSceneCount() {
     unlockedSceneCount += GetFlag(SF_SCN_CLR1 + i);
   }
   TextGetSc3String(fmt::to_string(unlockedSceneCount), sc3StringBuffer);
-  float unlockedSceneCountWidth =
-      TextGetPlainLineWidth(stream, *Profile::Dialogue::DialogueFont, FontSize);
+  float unlockedSceneCountWidth = TextGetPlainLineWidth(
+      stream, *Profile::Dialogue::Get().DialogueFont, FontSize);
   stream = Vm::Sc3Stream(sc3StringBuffer);
   const glm::vec2 unlockedSceneCountPos = {
       (ScenesLabelPosition.x -
@@ -375,8 +376,8 @@ void ClearListMenu::UpdateAlbumCount() {
   int totalCount = 0, unlockedCount = 0;
   SaveSystem::GetViewedEVsCount(&totalCount, &unlockedCount);
   TextGetSc3String(fmt::to_string(unlockedCount), sc3StringBuffer);
-  float unlockedAlbumCountWidth =
-      TextGetPlainLineWidth(stream, *Profile::Dialogue::DialogueFont, FontSize);
+  float unlockedAlbumCountWidth = TextGetPlainLineWidth(
+      stream, *Profile::Dialogue::Get().DialogueFont, FontSize);
   stream = Vm::Sc3Stream(sc3StringBuffer);
   const glm::vec2 unlockedAlbumCountPos = {
       (AlbumLabelPosition.x -
@@ -396,8 +397,8 @@ void ClearListMenu::UpdateCompletionPercentage() {
   SaveSystem::GetReadMessagesCount(&totalMessageCount, &readMessageCount);
   float readPercentage = readMessageCount / (float)totalMessageCount * 100.0f;
   TextGetSc3String(fmt::format("{:.2f}%", readPercentage), sc3StringBuffer);
-  float percentageWidth =
-      TextGetPlainLineWidth(stream, *Profile::Dialogue::DialogueFont, FontSize);
+  float percentageWidth = TextGetPlainLineWidth(
+      stream, *Profile::Dialogue::Get().DialogueFont, FontSize);
   stream = Vm::Sc3Stream(sc3StringBuffer);
 
   const glm::vec2 completionPercentagePos = {
@@ -416,8 +417,8 @@ void ClearListMenu::UpdatePlayTime() {
   Vm::Sc3Stream stream(sc3StringBuffer);
 
   TextGetSc3String(fmt::format("{:2d}", seconds), sc3StringBuffer);
-  float secondsWidth =
-      TextGetPlainLineWidth(stream, *Profile::Dialogue::DialogueFont, FontSize);
+  float secondsWidth = TextGetPlainLineWidth(
+      stream, *Profile::Dialogue::Get().DialogueFont, FontSize);
   stream = Vm::Sc3Stream(sc3StringBuffer);
   const glm::vec2 playSecondsPos = {PlayTimeLabelPosition.x -
                                         (SecondsTextWidth + secondsWidth) +
@@ -427,8 +428,8 @@ void ClearListMenu::UpdatePlayTime() {
                        RendererOutlineMode::None, ClearListColorIndex);
   TextGetSc3String(fmt::format("{:2d}", minutes), sc3StringBuffer);
   stream = Vm::Sc3Stream(sc3StringBuffer);
-  float minutesWidth =
-      TextGetPlainLineWidth(stream, *Profile::Dialogue::DialogueFont, FontSize);
+  float minutesWidth = TextGetPlainLineWidth(
+      stream, *Profile::Dialogue::Get().DialogueFont, FontSize);
   stream = Vm::Sc3Stream(sc3StringBuffer);
   const glm::vec2 playMinutesPos = {
       PlayTimeLabelPosition.x -
@@ -444,7 +445,7 @@ void ClearListMenu::UpdatePlayTime() {
     TextGetSc3String(fmt::format("{:2d}", hours), sc3StringBuffer);
     stream = Vm::Sc3Stream(sc3StringBuffer);
     float hoursWidth = TextGetPlainLineWidth(
-        stream, *Profile::Dialogue::DialogueFont, FontSize);
+        stream, *Profile::Dialogue::Get().DialogueFont, FontSize);
     stream = Vm::Sc3Stream(sc3StringBuffer);
     const glm::vec2 playHoursPos = {
         PlayTimeLabelPosition.x - SecondsTextWidth - MinutesTextWidth -

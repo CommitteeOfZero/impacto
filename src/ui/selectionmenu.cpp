@@ -35,10 +35,11 @@ void SelectionMenu::AddChoice(Vm::BufferOffsetContext ctx) {
   Impacto::Vm::Sc3VmThread dummy;
   dummy.IpOffset = ctx.IpOffset;
   dummy.ScriptBufferId = ctx.BufferId;
-  Choices[ChoiceCount] = TextLayoutPlainLine(
-      &dummy, 255, *Profile::Dialogue::DialogueFont,
-      Profile::Dialogue::DefaultFontSize, Profile::Dialogue::ColorTable[0],
-      1.0f, glm::vec2(0.0f, 0.0f), TextAlignment::Left);
+  Choices[ChoiceCount] =
+      TextLayoutPlainLine(&dummy, 255, *Profile::Dialogue::Get().DialogueFont,
+                          Profile::Dialogue::Get().DefaultFontSize,
+                          Profile::Dialogue::Get().ColorTable[0], 1.0f,
+                          glm::vec2(0.0f, 0.0f), TextAlignment::Left);
 
   ChoiceWidths[ChoiceCount] = GetTextWidth(Choices[ChoiceCount]);
   ChoiceCount++;
@@ -56,7 +57,7 @@ void SelectionMenu::Show() {
   if (IsPlain) {
     float diff = 0.0f;
     float choiceY = (Profile::Game::Get().DesignHeight -
-                     (ChoiceCount * (Profile::Dialogue::DefaultFontSize +
+                     (ChoiceCount * (Profile::Dialogue::Get().DefaultFontSize +
                                      selectionMenu.PlainSelectionYSpacing))) /
                     2.0f;
 
@@ -71,9 +72,9 @@ void SelectionMenu::Show() {
       if (Choices[i][0].DestRect.X < ChoiceXMin)
         ChoiceXMin = Choices[i][0].DestRect.X;
 
-      ChoiceHeight += Profile::Dialogue::DefaultFontSize +
+      ChoiceHeight += Profile::Dialogue::Get().DefaultFontSize +
                       selectionMenu.PlainSelectionYSpacing;
-      choiceY += Profile::Dialogue::DefaultFontSize +
+      choiceY += Profile::Dialogue::Get().DefaultFontSize +
                  selectionMenu.PlainSelectionYSpacing;
 
       Button* choice = new Button(
@@ -81,7 +82,7 @@ void SelectionMenu::Show() {
           glm::vec2(Choices[i][0].DestRect.X, Choices[i][0].DestRect.Y));
 
       choice->SetText(Choices[i], ChoiceWidths[i],
-                      Profile::Dialogue::DefaultFontSize,
+                      Profile::Dialogue::Get().DefaultFontSize,
                       RendererOutlineMode::Full);
       choice->OnClickHandler = onClick;
 
@@ -95,7 +96,7 @@ void SelectionMenu::Show() {
     CurrentSelBackgroundY = selectionMenu.SelectionBackgroundY[ChoiceCount - 1];
     choiceY = selectionMenu.SelectionBackgroundY[ChoiceCount - 1] +
               (selectionMenu.SelectionBackground.Bounds.Height -
-               Profile::Dialogue::DefaultFontSize) /
+               Profile::Dialogue::Get().DefaultFontSize) /
                   2.0f;
 
     for (int i = 0; i < ChoiceCount; i++) {
@@ -111,7 +112,7 @@ void SelectionMenu::Show() {
           glm::vec2(Choices[i][0].DestRect.X, Choices[i][0].DestRect.Y));
 
       choice->SetText(Choices[i], ChoiceWidths[i],
-                      Profile::Dialogue::DefaultFontSize,
+                      Profile::Dialogue::Get().DefaultFontSize,
                       RendererOutlineMode::Full);
       choice->OnClickHandler = onClick;
       if (!selectionMenu.HighlightTextOnly) {

@@ -1118,7 +1118,7 @@ VmInstruction(InstMSinit) {
     ScrWork[SW_CHA1ALPHA + Profile::Vm::ScrWorkChaStructSize * i] = 256;
   }
 
-  if (Profile::Dialogue::HasSpeakerPortraits) {
+  if (Profile::Dialogue::Get().HasSpeakerPortraits) {
     for (int i = 0; i < std::ssize(SpeakerPortraits); i++) {
       ScrWork[SW_FACE1SURF + i] = i;
     }
