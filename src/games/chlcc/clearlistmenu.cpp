@@ -14,7 +14,6 @@ namespace UI {
 namespace CHLCC {
 
 using namespace Impacto::Profile::CHLCC::CommonMenu;
-using namespace Impacto::Profile::CHLCC::ClearListMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile::GameSpecific;
 using namespace Impacto::UI::Widgets;
@@ -56,20 +55,24 @@ void ClearListMenu::Hide() {
 
 void ClearListMenu::Render() {
   if (State == Hidden) return;
-  CommonMenu::DrawSubmenu(BackgroundColor, CircleSprite, MenuTitleText,
-                          MenuTitleTextAngle, true);
+  const auto& clearListMenu = Profile::CHLCC::ClearListMenu::Get();
+  CommonMenu::DrawSubmenu(
+      clearListMenu.BackgroundColor, clearListMenu.CircleSprite,
+      clearListMenu.MenuTitleText, clearListMenu.MenuTitleTextAngle, true);
 
   if (MenuTransition.Progress < 0.22f) return;
   float yOffset = MenuTransition.GetPageOffset().y;
 
-  Renderer->DrawSprite(ClearListLabel,
-                       glm::vec2(LabelPosition.x, LabelPosition.y + yOffset));
+  Renderer->DrawSprite(clearListMenu.ClearListLabel,
+                       glm::vec2(clearListMenu.LabelPosition.x,
+                                 clearListMenu.LabelPosition.y + yOffset));
   DrawPlayTime(yOffset);
   DrawEndingCount(yOffset);
   DrawTIPSCount(yOffset);
   DrawAlbumCompletion(yOffset);
   DrawEndingTree(yOffset);
-  CommonMenu::DrawButtonPrompt(ButtonPromptSprite, ButtonPromptPosition);
+  CommonMenu::DrawButtonPrompt(clearListMenu.ButtonPromptSprite,
+                               clearListMenu.ButtonPromptPosition);
 }
 
 void ClearListMenu::Update(float dt) {
@@ -99,7 +102,9 @@ void ClearListMenu::Update(float dt) {
       TitleFade.StartIn();
     }
     TitleFade.Update(dt);
-    UpdateTitles(MenuTitleTextRightPosition, MenuTitleTextLeftPosition);
+    UpdateTitles(
+        Profile::CHLCC::ClearListMenu::Get().MenuTitleTextRightPosition,
+        Profile::CHLCC::ClearListMenu::Get().MenuTitleTextLeftPosition);
   }
 }
 
@@ -119,19 +124,26 @@ inline void ClearListMenu::DrawPlayTime(float yOffset) {
 
   for (int idx = 0; idx < 6; idx++) {
     if (!(idx == 0 && time[idx] == 0)) {
-      glm::vec2 position(TimePositions[idx].x, TimePositions[idx].y + yOffset);
-      Renderer->DrawSprite(Digits[time[idx]], position);
+      glm::vec2 position(
+          Profile::CHLCC::ClearListMenu::Get().TimePositions[idx].x,
+          Profile::CHLCC::ClearListMenu::Get().TimePositions[idx].y + yOffset);
+      Renderer->DrawSprite(
+          Profile::CHLCC::ClearListMenu::Get().Digits[time[idx]], position);
     }
   }
 }
 
 inline void ClearListMenu::DrawEndingCount(float yOffset) {
   int unlockedEndingCount = 0;
-  for (int i = 0; i < Endings; i++) {
+  for (int i = 0; i < Profile::CHLCC::ClearListMenu::Endings; i++) {
     unlockedEndingCount += GetFlag(SF_CLR_END1 + i);
   }
-  glm::vec2 position(EndingCountPosition.x, EndingCountPosition.y + yOffset);
-  Renderer->DrawSprite(Digits[unlockedEndingCount], position);
+  glm::vec2 position(
+      Profile::CHLCC::ClearListMenu::Get().EndingCountPosition.x,
+      Profile::CHLCC::ClearListMenu::Get().EndingCountPosition.y + yOffset);
+  Renderer->DrawSprite(
+      Profile::CHLCC::ClearListMenu::Get().Digits[unlockedEndingCount],
+      position);
 }
 
 inline void ClearListMenu::DrawTIPSCount(float yOffset) {
@@ -146,19 +158,23 @@ inline void ClearListMenu::DrawTIPSCount(float yOffset) {
   const int tens = (unlockedTipsCount / 10) % 10;
   const int ones = unlockedTipsCount % 10;
 
+  const auto& clearListMenu = Profile::CHLCC::ClearListMenu::Get();
   if (hundreds > 0) {
     Renderer->DrawSprite(
-        Digits[hundreds],
-        glm::vec2(TIPSCountPositions[0].x, TIPSCountPositions[0].y + yOffset));
+        clearListMenu.Digits[hundreds],
+        glm::vec2(clearListMenu.TIPSCountPositions[0].x,
+                  clearListMenu.TIPSCountPositions[0].y + yOffset));
   }
   if (hundreds > 0 || tens > 0) {
     Renderer->DrawSprite(
-        Digits[tens],
-        glm::vec2(TIPSCountPositions[1].x, TIPSCountPositions[1].y + yOffset));
+        clearListMenu.Digits[tens],
+        glm::vec2(clearListMenu.TIPSCountPositions[1].x,
+                  clearListMenu.TIPSCountPositions[1].y + yOffset));
   }
   Renderer->DrawSprite(
-      Digits[ones],
-      glm::vec2(TIPSCountPositions[2].x, TIPSCountPositions[2].y + yOffset));
+      clearListMenu.Digits[ones],
+      glm::vec2(clearListMenu.TIPSCountPositions[2].x,
+                clearListMenu.TIPSCountPositions[2].y + yOffset));
 }
 
 inline void ClearListMenu::DrawAlbumCompletion(float yOffset) {
@@ -171,38 +187,47 @@ inline void ClearListMenu::DrawAlbumCompletion(float yOffset) {
   if (percentage == 0 && (unlockedCount) != 0) {
     percentage = 1;
   }
+  const auto& clearListMenu = Profile::CHLCC::ClearListMenu::Get();
   if (percentage / 100 != 0) {
     Renderer->DrawSprite(
-        Digits[percentage / 100],
-        glm::vec2(AlbumPositions[0].x, AlbumPositions[0].y + yOffset));
+        clearListMenu.Digits[percentage / 100],
+        glm::vec2(clearListMenu.AlbumPositions[0].x,
+                  clearListMenu.AlbumPositions[0].y + yOffset));
     Renderer->DrawSprite(
-        Digits[(percentage / 10) % 10],
-        glm::vec2(AlbumPositions[1].x, AlbumPositions[1].y + yOffset));
+        clearListMenu.Digits[(percentage / 10) % 10],
+        glm::vec2(clearListMenu.AlbumPositions[1].x,
+                  clearListMenu.AlbumPositions[1].y + yOffset));
   } else if (percentage / 10 != 0) {
     Renderer->DrawSprite(
-        Digits[(percentage / 10) % 10],
-        glm::vec2(AlbumPositions[1].x, AlbumPositions[1].y + yOffset));
+        clearListMenu.Digits[(percentage / 10) % 10],
+        glm::vec2(clearListMenu.AlbumPositions[1].x,
+                  clearListMenu.AlbumPositions[1].y + yOffset));
   }
-  Renderer->DrawSprite(
-      Digits[percentage % 10],
-      glm::vec2(AlbumPositions[2].x, AlbumPositions[2].y + yOffset));
+  Renderer->DrawSprite(clearListMenu.Digits[percentage % 10],
+                       glm::vec2(clearListMenu.AlbumPositions[2].x,
+                                 clearListMenu.AlbumPositions[2].y + yOffset));
 }
 
 inline void ClearListMenu::DrawEndingTree(float yOffset) {
-  for (int i = 0; i < Endings; i++) {
-    glm::vec2 boxPosition(BoxPositions[i].x, BoxPositions[i].y + yOffset);
-    glm::vec2 thumbnailPosition(ThumbnailPositions[i].x,
-                                ThumbnailPositions[i].y + yOffset);
-    Renderer->DrawSprite(EndingBox, boxPosition);
+  const auto& clearListMenu = Profile::CHLCC::ClearListMenu::Get();
+  for (int i = 0; i < Profile::CHLCC::ClearListMenu::Endings; i++) {
+    glm::vec2 boxPosition(clearListMenu.BoxPositions[i].x,
+                          clearListMenu.BoxPositions[i].y + yOffset);
+    glm::vec2 thumbnailPosition(
+        clearListMenu.ThumbnailPositions[i].x,
+        clearListMenu.ThumbnailPositions[i].y + yOffset);
+    Renderer->DrawSprite(clearListMenu.EndingBox, boxPosition);
     // Flag for the 1st ending, they are contiguous
     if (GetFlag(SF_CLR_END1 + i)) {
-      Renderer->DrawSprite(EndingThumbnails[i], thumbnailPosition);
+      Renderer->DrawSprite(clearListMenu.EndingThumbnails[i],
+                           thumbnailPosition);
     } else {
-      Renderer->DrawSprite(LockedThumbnail, thumbnailPosition);
+      Renderer->DrawSprite(clearListMenu.LockedThumbnail, thumbnailPosition);
     }
   }
-  glm::vec2 listPosition(ListPosition.x, ListPosition.y + yOffset);
-  Renderer->DrawSprite(EndingList, listPosition);
+  glm::vec2 listPosition(clearListMenu.ListPosition.x,
+                         clearListMenu.ListPosition.y + yOffset);
+  Renderer->DrawSprite(clearListMenu.EndingList, listPosition);
 }
 
 }  // namespace CHLCC

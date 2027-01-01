@@ -7,9 +7,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace ClearListMenu {
 
-void Configure() {
+void ClearListMenu::ConfigureImpl() {
   BackgroundColor = EnsureGetMember<uint32_t>("BackgroundColor");
   CircleSprite = EnsureGetMember<Sprite>("CircleSprite");
   MenuTitleTextRightPosition =
@@ -45,7 +44,6 @@ void Configure() {
   UI::Menus[drawType].push_back(clearList);
 }
 
-}  // namespace ClearListMenu
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

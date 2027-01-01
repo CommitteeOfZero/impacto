@@ -2,41 +2,41 @@
 
 #include "../../../spritesheet.h"
 #include "../../../ui/buttonprompt.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace ClearListMenu {
+class ClearListMenu : public ProfileBase<ClearListMenu, ProfileId::CHLCC> {
+ public:
+  static int constexpr Endings = 8;
 
-int constexpr Endings = 8;
+  uint32_t BackgroundColor{};
+  Sprite CircleSprite;
+  glm::vec2 MenuTitleTextRightPosition{};
+  glm::vec2 MenuTitleTextLeftPosition{};
+  float MenuTitleTextAngle{};
+  Sprite MenuTitleText;
 
-inline uint32_t BackgroundColor;
-inline Sprite CircleSprite;
-inline glm::vec2 MenuTitleTextRightPosition;
-inline glm::vec2 MenuTitleTextLeftPosition;
-inline float MenuTitleTextAngle;
-inline Sprite MenuTitleText;
+  glm::vec2 LabelPosition{};
+  Sprite ClearListLabel;
+  glm::vec2 TimePositions[6]{};
+  glm::vec2 EndingCountPosition{};
+  glm::vec2 TIPSCountPositions[3]{};
+  glm::vec2 AlbumPositions[3]{};
+  Sprite Digits[10];
+  glm::vec2 ListPosition{};
+  Sprite EndingList;
+  glm::vec2 BoxPositions[Endings]{};
+  Sprite EndingBox;
+  glm::vec2 ThumbnailPositions[Endings]{};
+  Sprite EndingThumbnails[Endings];
+  Sprite LockedThumbnail;
+  glm::vec2 ButtonPromptPosition{};
+  UI::ButtonPrompt ButtonPromptSprite;
 
-inline glm::vec2 LabelPosition;
-inline Sprite ClearListLabel;
-inline glm::vec2 TimePositions[6];
-inline glm::vec2 EndingCountPosition;
-inline glm::vec2 TIPSCountPositions[3];
-inline glm::vec2 AlbumPositions[3];
-inline Sprite Digits[10];
-inline glm::vec2 ListPosition;
-inline Sprite EndingList;
-inline glm::vec2 BoxPositions[Endings];
-inline Sprite EndingBox;
-inline glm::vec2 ThumbnailPositions[Endings];
-inline Sprite EndingThumbnails[Endings];
-inline Sprite LockedThumbnail;
-inline glm::vec2 ButtonPromptPosition;
-inline UI::ButtonPrompt ButtonPromptSprite;
-
-void Configure();
-
-}  // namespace ClearListMenu
+  void ConfigureImpl();
+};
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto
