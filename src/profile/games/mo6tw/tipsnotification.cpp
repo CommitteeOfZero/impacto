@@ -5,9 +5,8 @@
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace TipsNotification {
 
-void Configure() {
+void TipsNotification::ConfigureImpl() {
   AlertPosition = EnsureGetMember<glm::vec2>("AlertPosition");
   NotificationAlertMessageId =
       EnsureGetMember<int>("NotificationAlertMessageId");
@@ -25,7 +24,6 @@ void Configure() {
   FontSize = EnsureGetMember<float>("FontSize");
 }
 
-}  // namespace TipsNotification
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto
