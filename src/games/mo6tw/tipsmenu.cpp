@@ -192,7 +192,7 @@ void TipsMenu::Init() {
     TipListEntryBounds.Y = currentY;
     TipsEntryButton* button =
         new TipsEntryButton(record->Id, record, TipListEntryBounds,
-                            Profile::BacklogMenu::EntryHighlight);
+                            Profile::BacklogMenu::Get().EntryHighlight);
     button->OnClickHandler = onClick;
 
     pageItems->Add(button, FDIR_DOWN);

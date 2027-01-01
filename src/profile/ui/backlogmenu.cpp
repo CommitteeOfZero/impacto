@@ -12,11 +12,10 @@
 
 namespace Impacto {
 namespace Profile {
-namespace BacklogMenu {
 
 using namespace Impacto::UI;
 
-void Configure() {
+void BacklogMenu::ConfigureImpl() {
   if (TryPushMember("BacklogMenu")) {
     AssertIs(LUA_TTABLE);
 
@@ -78,6 +77,5 @@ void Configure() {
   }
 }
 
-}  // namespace BacklogMenu
 }  // namespace Profile
 }  // namespace Impacto

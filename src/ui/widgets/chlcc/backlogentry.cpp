@@ -10,8 +10,6 @@ namespace UI {
 namespace Widgets {
 namespace CHLCC {
 
-using namespace Impacto::Profile::BacklogMenu;
-
 constexpr std::array<std::string_view, 2> NametagCommonStrings = {
     "【　",
     "　】",
@@ -38,7 +36,9 @@ BacklogEntry::BacklogEntry(Vm::BufferOffsetContext scrCtx,
 void BacklogEntry::Render() {
   if (AudioId.has_value()) {
     Renderer->DrawSprite(
-        VoiceIcon, glm::vec2(RenderingBounds.X, Bounds.Y + VoiceIconOffset.y),
+        Profile::BacklogMenu::Get().VoiceIcon,
+        glm::vec2(Profile::BacklogMenu::Get().RenderingBounds.X,
+                  Bounds.Y + Profile::BacklogMenu::Get().VoiceIconOffset.y),
         Tint);
   }
 

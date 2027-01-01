@@ -63,7 +63,7 @@ MusicMenu::MusicMenu() {
   auto pos = musicMenu.MusicListInitialPosition;
   for (int i = 0; i < Profile::MO6TW::MusicMenu::MusicTrackCount; i++) {
     auto button = new Button(i, musicMenu.ItemNames[i], musicMenu.ItemNames[i],
-                             Profile::BacklogMenu::EntryHighlight, pos);
+                             Profile::BacklogMenu::Get().EntryHighlight, pos);
     button->HighlightOffset = musicMenu.ItemNameHighlightOffset;
     button->LockedSprite = musicMenu.LockedItem;
     button->OnClickHandler = onClick;

@@ -13,7 +13,6 @@ namespace Impacto {
 namespace UI {
 namespace Widgets {
 
-using namespace Impacto::Profile::BacklogMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 BacklogEntry::BacklogEntry(Vm::BufferOffsetContext scrCtx,
@@ -47,17 +46,17 @@ void BacklogEntry::UpdateInput(float dt) {
 
   if (!Enabled) return;
   const RectF entryHoverBounds =
-      RectF(Profile::BacklogMenu::HoverBounds.X, Bounds.Y,
-            Profile::BacklogMenu::HoverBounds.Width, Bounds.Height);
+      RectF(Profile::BacklogMenu::Get().HoverBounds.X, Bounds.Y,
+            Profile::BacklogMenu::Get().HoverBounds.Width, Bounds.Height);
   const bool useCursor = (Input::CurrentInputDevice == Input::Device::Mouse ||
                           Input::CurrentInputDevice == Input::Device::Touch);
 
   if (useCursor && Input::PrevMousePos != Input::CurMousePos) {
     Hovered = entryHoverBounds.ContainsPoint(Input::CurMousePos) &&
-              Profile::BacklogMenu::HoverBounds.Y <= Bounds.Y &&
+              Profile::BacklogMenu::Get().HoverBounds.Y <= Bounds.Y &&
               (Bounds.Y + Bounds.Height) <=
-                  (Profile::BacklogMenu::HoverBounds.Y +
-                   Profile::BacklogMenu::HoverBounds.Height);
+                  (Profile::BacklogMenu::Get().HoverBounds.Y +
+                   Profile::BacklogMenu::Get().HoverBounds.Height);
   }
   const bool isClicked =
       GetControlState(ControlType::OK, InputDownType::WentDown);
@@ -77,9 +76,11 @@ void BacklogEntry::Move(glm::vec2 relativePosition) {
 void BacklogEntry::Render() {
   if (AudioId.has_value()) {
     Renderer->DrawSprite(
-        VoiceIcon,
-        glm::vec2(Bounds.X - VoiceIcon.ScaledWidth(), Bounds.Y) +
-            VoiceIconOffset,
+        Profile::BacklogMenu::Get().VoiceIcon,
+        glm::vec2(
+            Bounds.X - Profile::BacklogMenu::Get().VoiceIcon.ScaledWidth(),
+            Bounds.Y) +
+            Profile::BacklogMenu::Get().VoiceIconOffset,
         Tint);
   }
 

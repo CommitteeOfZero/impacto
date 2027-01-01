@@ -547,7 +547,7 @@ void ClearListMenu::InitSceneTitlePage() {
     textLabelPos += SceneListTextMargin;
     SceneTitleItems->Add(new Widgets::MO6TW::SceneListEntry(
                              i, numberLabel, lockedLabel, unlockedLabel,
-                             Profile::BacklogMenu::EntryHighlight, true),
+                             Profile::BacklogMenu::Get().EntryHighlight, true),
                          FDIR_DOWN);
   }
 
