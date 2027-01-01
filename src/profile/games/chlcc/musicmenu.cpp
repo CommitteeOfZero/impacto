@@ -7,9 +7,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace MusicMenu {
 
-void Configure() {
+void MusicMenu::ConfigureImpl() {
   BackgroundColor = EnsureGetMember<uint32_t>("BackgroundColor");
   CircleSprite = EnsureGetMember<Sprite>("CircleSprite");
   TrackTree = EnsureGetMember<Sprite>("TrackTreeSprite");
@@ -73,7 +72,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::MusicMenuPtr);
 }
 
-}  // namespace MusicMenu
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

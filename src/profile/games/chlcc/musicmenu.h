@@ -2,62 +2,62 @@
 
 #include "../../../spritesheet.h"
 #include "../../../ui/buttonprompt.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace MusicMenu {
+class MusicMenu : public ProfileBase<MusicMenu, ProfileId::CHLCC> {
+ public:
+  static int constexpr Endings = 8;
+  static int constexpr MusicTrackCount = 45;
+  static int constexpr VisibleItemsPerPage = 16;
+  static int constexpr SelectableItemsPerPage = 15;
 
-int inline constexpr Endings = 8;
-int inline constexpr MusicTrackCount = 45;
-int inline constexpr VisibleItemsPerPage = 16;
-int inline constexpr SelectableItemsPerPage = 15;
+  uint32_t BackgroundColor{};
+  Sprite CircleSprite;
+  Sprite TrackTree;
+  glm::vec2 TrackTreePos{};
+  glm::vec2 TrackButtonPosTemplate{};
+  glm::vec2 TrackNameOffset{};
+  glm::vec2 ArtistOffset{};
+  glm::vec2 TrackOffset{};
+  Sprite TrackHighlight;
+  glm::vec2 TrackNumRelativePos{};
+  glm::vec2 PlaymodeRepeatPos{};
+  glm::vec2 PlaymodeAllPos{};
+  Sprite PlaymodeRepeat;
+  Sprite PlaymodeAll;
+  Sprite PlaymodeRepeatHighlight;
+  Sprite PlaymodeAllHighlight;
+  Sprite NowPlaying;
+  glm::vec2 NowPlayingPos{};
+  float NowPlayingAnimationDuration{};
+  glm::vec2 PlayingTrackOffset{};
+  glm::vec2 PlayingTrackArtistOffset{};
+  Sprite SoundLibraryTitle;
+  glm::vec2 SoundLibraryTitleLeftPos{};
+  glm::vec2 SoundLibraryTitleRightPos{};
+  float SoundLibraryTitleAngle{};
+  Sprite HighlightStar;
+  glm::vec2 HighlightStarRelativePos{};
+  std::array<int, MusicTrackCount> Playlist{};
+  std::vector<Sprite> SelectSoundSprites;
+  std::vector<glm::vec2> SelectSoundPos;
+  glm::vec2 ButtonPromptPosition{};
+  UI::ButtonPrompt ButtonPromptSprite;
+  Sprite ScrollThumbSprite;
+  glm::vec2 ScrollbarPosition{};
+  glm::vec2 ScrollTrackBounds{};
+  RectF TrackListBounds;
+  int AyaseEndingBgmId{};
+  int NormalEndingBgmId{};
+  std::vector<int> PresetBgmFlags;
+  std::vector<int> DstBgmPairedFlag;
+  std::vector<int> SrcBgmPairedFlag;
 
-inline uint32_t BackgroundColor;
-inline Sprite CircleSprite;
-inline Sprite TrackTree;
-inline glm::vec2 TrackTreePos;
-inline glm::vec2 TrackButtonPosTemplate;
-inline glm::vec2 TrackNameOffset;
-inline glm::vec2 ArtistOffset;
-inline glm::vec2 TrackOffset;
-inline Sprite TrackHighlight;
-inline glm::vec2 TrackNumRelativePos;
-inline glm::vec2 PlaymodeRepeatPos;
-inline glm::vec2 PlaymodeAllPos;
-inline Sprite PlaymodeRepeat;
-inline Sprite PlaymodeAll;
-inline Sprite PlaymodeRepeatHighlight;
-inline Sprite PlaymodeAllHighlight;
-inline Sprite NowPlaying;
-inline glm::vec2 NowPlayingPos;
-inline float NowPlayingAnimationDuration;
-inline glm::vec2 PlayingTrackOffset;
-inline glm::vec2 PlayingTrackArtistOffset;
-inline Sprite SoundLibraryTitle;
-inline glm::vec2 SoundLibraryTitleLeftPos;
-inline glm::vec2 SoundLibraryTitleRightPos;
-inline float SoundLibraryTitleAngle;
-inline Sprite HighlightStar;
-inline glm::vec2 HighlightStarRelativePos;
-inline std::array<int, MusicTrackCount> Playlist;
-inline std::vector<Sprite> SelectSoundSprites;
-inline std::vector<glm::vec2> SelectSoundPos;
-inline glm::vec2 ButtonPromptPosition;
-inline UI::ButtonPrompt ButtonPromptSprite;
-inline Sprite ScrollThumbSprite;
-inline glm::vec2 ScrollbarPosition;
-inline glm::vec2 ScrollTrackBounds;
-inline RectF TrackListBounds;
-inline int AyaseEndingBgmId;
-inline int NormalEndingBgmId;
-inline std::vector<int> PresetBgmFlags;
-inline std::vector<int> DstBgmPairedFlag;
-inline std::vector<int> SrcBgmPairedFlag;
-
-void Configure();
-
-}  // namespace MusicMenu
+  void ConfigureImpl();
+};
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

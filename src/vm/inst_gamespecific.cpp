@@ -25,7 +25,6 @@ namespace Impacto {
 namespace Vm {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::CHLCC::MusicMenu;
 
 VmInstruction(InstUnk0041) {
   StartInstruction;
