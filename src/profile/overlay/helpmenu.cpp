@@ -49,9 +49,9 @@ struct TryGetImpl<Overlay::HelpMenu::HelpSection> {
   }
 };
 
-namespace Overlay::HelpMenu {
+namespace Overlay {
 
-void Configure() {
+void HelpMenu::ConfigureImpl() {
   if (TryPushMember("HelpMenu")) {
     AssertIs(LUA_TTABLE);
 
@@ -63,6 +63,6 @@ void Configure() {
   }
 }
 
-}  // namespace Overlay::HelpMenu
+}  // namespace Overlay
 
 }  // namespace Impacto::Profile

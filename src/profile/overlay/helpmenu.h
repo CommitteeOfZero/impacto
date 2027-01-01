@@ -6,29 +6,31 @@
 #include <vector>
 
 #include "../../spritesheet.h"
+#include "../profilebase.h"
 
 namespace Impacto::Profile {
 
-namespace Overlay::HelpMenu {
+namespace Overlay {
+class HelpMenu : public ProfileBase<HelpMenu> {
+ public:
+  bool UseOverlayHelp = false;
+  std::optional<uint8_t> OverlayHelpKbCustomId;
 
-inline bool UseOverlayHelp = false;
-inline std::optional<uint8_t> OverlayHelpKbCustomId;
+  struct HelpAction {
+    std::string Action;
+    std::string KeyboardMouse;
+    std::string Controller;
+    std::string Touch;
+  };
 
-struct HelpAction {
-  std::string Action;
-  std::string KeyboardMouse;
-  std::string Controller;
-  std::string Touch;
+  struct HelpSection {
+    std::string Name;
+    std::vector<HelpAction> Actions;
+  };
+  std::vector<HelpSection> Sections;
+
+  void ConfigureImpl();
 };
-
-struct HelpSection {
-  std::string Name;
-  std::vector<HelpAction> Actions;
-};
-inline std::vector<HelpSection> Sections;
-
-void Configure();
-
-}  // namespace Overlay::HelpMenu
+}  // namespace Overlay
 
 }  // namespace Impacto::Profile

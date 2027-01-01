@@ -8,8 +8,6 @@
 namespace Impacto::Overlay {
 
 void ShowHelpPage() {
-  using Impacto::Profile::Overlay::HelpMenu::Sections;
-
   if (ImGui::BeginChild("##HelpContent", ImVec2(0, 0),
                         ImGuiChildFlags_NavFlattened)) {
     constexpr ImGuiTableFlags flags =
@@ -17,7 +15,7 @@ void ShowHelpPage() {
         ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_Hideable;
 
     int sectionIndex = 0;
-    for (auto const& section : Sections) {
+    for (auto const& section : Profile::Overlay::HelpMenu::Get().Sections) {
       ImGui::SeparatorText(section.Name.c_str());
 
       std::string tableId = "##HelpTable" + std::to_string(sectionIndex++);

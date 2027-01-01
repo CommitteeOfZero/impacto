@@ -74,7 +74,7 @@ void HelpMenu::Update(float dt) {
     Hide();
   } else if (ScrWork[SW_SYSSUBMENUCT] > 0 && State == Hidden &&
              (ScrWork[SW_SYSSUBMENUNO] == 11)) {
-    if (Profile::Overlay::HelpMenu::UseOverlayHelp) {
+    if (Profile::Overlay::HelpMenu::Get().UseOverlayHelp) {
       SignalSubmenuExit();
       State = Shown;
       Overlay::OverlayShown = true;

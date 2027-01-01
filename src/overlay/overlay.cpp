@@ -405,7 +405,8 @@ static bool AchievementsTabSelectable() {
 static bool HasGameInit() { return Profile::Game::IsConfigured(); }
 
 static bool HelpTabSelectable() {
-  return HasGameInit() && !Profile::Overlay::HelpMenu::Sections.empty();
+  return HasGameInit() && Profile::Overlay::HelpMenu::IsConfigured() &&
+         !Profile::Overlay::HelpMenu::Get().Sections.empty();
 }
 
 void ShowOverlay() {
@@ -656,9 +657,11 @@ void CheckShowInputs() {
 
   if (Input::TouchTapCount == 3) {
     OverlayShown = true;
-  } else if (Profile::Overlay::HelpMenu::OverlayHelpKbCustomId.has_value() &&
+  } else if (Profile::Overlay::HelpMenu::IsConfigured() &&
+             Profile::Overlay::HelpMenu::Get()
+                 .OverlayHelpKbCustomId.has_value() &&
              Vm::Interface::GetKbCustom(
-                 *Profile::Overlay::HelpMenu::OverlayHelpKbCustomId,
+                 *Profile::Overlay::HelpMenu::Get().OverlayHelpKbCustomId,
                  [](Input::KeyboardScanCode sc) {
                    return Input::KeyboardButtonWentDown[sc];
                  })) {
