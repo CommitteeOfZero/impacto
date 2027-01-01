@@ -9,23 +9,22 @@
 namespace Impacto {
 namespace Profile {
 namespace Dash {
-namespace TitleMenu {
 
-void Configure() {
+void TitleMenu::ConfigureImpl() {
   BackgroundSprite = EnsureGetMember<Sprite>("BackgroundSprite");
-  PressToStartAnimation.DurationIn =
-      Profile::TitleMenu::Get().PressToStartAnimDurationIn;
-  PressToStartAnimation.DurationOut =
-      Profile::TitleMenu::Get().PressToStartAnimDurationOut;
-  PressToStartAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
 
   auto drawType = EnsureGetMember<Game::DrawComponentType>("DrawType");
 
-  UI::TitleMenuPtr = new UI::Dash::TitleMenu();
+  UI::Dash::TitleMenu* menu = new UI::Dash::TitleMenu();
+  menu->PressToStartAnimation.DurationIn =
+      Profile::TitleMenu::Get().PressToStartAnimDurationIn;
+  menu->PressToStartAnimation.DurationOut =
+      Profile::TitleMenu::Get().PressToStartAnimDurationOut;
+  menu->PressToStartAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
+  UI::TitleMenuPtr = menu;
   UI::Menus[drawType].push_back(UI::TitleMenuPtr);
 }
 
-}  // namespace TitleMenu
 }  // namespace Dash
 }  // namespace Profile
 }  // namespace Impacto
