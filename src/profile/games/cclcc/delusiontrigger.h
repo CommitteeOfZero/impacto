@@ -1,26 +1,26 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace DelusionTrigger {
+class DelusionTrigger : public ProfileBase<DelusionTrigger, ProfileId::CCLCC> {
+ public:
+  float DragDelta{};
 
-inline float DragDelta;
+  size_t DelusionTriggerCount{};
+  size_t PositiveTriggerCount{};
+  size_t NegativeTriggerCount{};
 
-inline size_t DelusionTriggerCount;
-inline size_t PositiveTriggerCount;
-inline size_t NegativeTriggerCount;
+  size_t FirstDelusionTriggerAchievementId{};
+  size_t AllPositiveDelusionTriggersAchievementId{};
+  size_t AllNegativeDelusionTriggersAchievementId{};
+  size_t AllDelusionTriggersAchievementId{};
 
-inline size_t FirstDelusionTriggerAchievementId;
-inline size_t AllPositiveDelusionTriggersAchievementId;
-inline size_t AllNegativeDelusionTriggersAchievementId;
-inline size_t AllDelusionTriggersAchievementId;
-
-void Configure();
-
-}  // namespace DelusionTrigger
+  void ConfigureImpl();
+};
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

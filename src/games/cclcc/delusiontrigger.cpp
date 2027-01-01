@@ -17,7 +17,6 @@
 namespace Impacto {
 namespace UI {
 namespace CCLCC {
-using namespace Impacto::Profile::CCLCC::DelusionTrigger;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Vm::Interface;
 
@@ -81,7 +80,9 @@ void DelusionTrigger::LoadSaveState() {
   const Impacto::CCLCC::SaveSystem& saveSystem =
       static_cast<Impacto::CCLCC::SaveSystem&>(*SaveSystem::Implementation);
 
-  for (size_t triggerId = 0; triggerId < DelusionTriggerCount; triggerId++) {
+  for (size_t triggerId = 0;
+       triggerId < Profile::CCLCC::DelusionTrigger::Get().DelusionTriggerCount;
+       triggerId++) {
     PositiveTriggersAcquired += saveSystem.GetMtrgFlag(triggerId, DS_Positive);
     NegativeTriggersAcquired += saveSystem.GetMtrgFlag(triggerId, DS_Negative);
   }
@@ -110,24 +111,26 @@ void DelusionTrigger::HandleAchievements(const size_t newTriggerId) {
   const size_t totalAcquiredTriggers =
       PositiveTriggersAcquired + NegativeTriggersAcquired;
 
+  const auto& delusionTrigger = Profile::CCLCC::DelusionTrigger::Get();
   if (totalAcquiredTriggers > 0) {
     AchievementSystem::Implementation->UnlockAchievement(
-        FirstDelusionTriggerAchievementId);
+        delusionTrigger.FirstDelusionTriggerAchievementId);
   }
 
   if (delusionState == DS_Positive &&
-      PositiveTriggersAcquired >= PositiveTriggerCount) {
+      PositiveTriggersAcquired >= delusionTrigger.PositiveTriggerCount) {
     AchievementSystem::Implementation->UnlockAchievement(
-        AllPositiveDelusionTriggersAchievementId);
+        delusionTrigger.AllPositiveDelusionTriggersAchievementId);
   } else if (delusionState == DS_Negative &&
-             NegativeTriggersAcquired >= NegativeTriggerCount) {
+             NegativeTriggersAcquired >= delusionTrigger.NegativeTriggerCount) {
     AchievementSystem::Implementation->UnlockAchievement(
-        AllNegativeDelusionTriggersAchievementId);
+        delusionTrigger.AllNegativeDelusionTriggersAchievementId);
   }
 
-  if (totalAcquiredTriggers >= PositiveTriggerCount + NegativeTriggerCount) {
+  if (totalAcquiredTriggers >= delusionTrigger.PositiveTriggerCount +
+                                   delusionTrigger.NegativeTriggerCount) {
     AchievementSystem::Implementation->UnlockAchievement(
-        AllDelusionTriggersAchievementId);
+        delusionTrigger.AllDelusionTriggersAchievementId);
   }
 }
 
@@ -270,22 +273,26 @@ std::pair<bool, bool> DelusionTrigger::UpdateDraggingTriggers(
 
   bool dragLeftTrigger = false;
   bool dragRightTrigger = false;
+  const auto& delusionTrigger = Profile::CCLCC::DelusionTrigger::Get();
   if (ActiveDragHitbox == DragHitbox::Positive) {
     if (DelusionState == DS_Neutral) {
-      dragLeftTrigger = Input::CurMousePos.x >
-                        Input::InitMousePos.x + DragDelta;  // Select positive
+      dragLeftTrigger =
+          Input::CurMousePos.x >
+          Input::InitMousePos.x + delusionTrigger.DragDelta;  // Select positive
     } else if (DelusionState == DS_Positive) {
-      dragRightTrigger =
-          Input::CurMousePos.x <
-          Input::InitMousePos.x - DragDelta;  // Return to neutral
+      dragRightTrigger = Input::CurMousePos.x <
+                         Input::InitMousePos.x -
+                             delusionTrigger.DragDelta;  // Return to neutral
     }
   } else if (ActiveDragHitbox == DragHitbox::Negative) {
     if (DelusionState == DS_Neutral) {
-      dragRightTrigger = Input::CurMousePos.x <
-                         Input::InitMousePos.x - DragDelta;  // Select negative
+      dragRightTrigger =
+          Input::CurMousePos.x <
+          Input::InitMousePos.x - delusionTrigger.DragDelta;  // Select negative
     } else if (DelusionState == DS_Negative) {
       dragLeftTrigger = Input::CurMousePos.x >
-                        Input::InitMousePos.x + DragDelta;  // Return to neutral
+                        Input::InitMousePos.x +
+                            delusionTrigger.DragDelta;  // Return to neutral
     }
   }
 
