@@ -8,9 +8,8 @@
 namespace Impacto {
 namespace Profile {
 namespace RNE {
-namespace SysMesBox {
 
-void Configure() {
+void SysMesBox::ConfigureImpl() {
   BoxDecorationTop = EnsureGetMember<Sprite>("BoxDecorationTop");
   BoxDecorationBottom = EnsureGetMember<Sprite>("BoxDecorationBottom");
   TextDecoration = EnsureGetMember<Sprite>("TextDecoration");
@@ -67,7 +66,6 @@ void Configure() {
   };
 }
 
-}  // namespace SysMesBox
 }  // namespace RNE
 }  // namespace Profile
 }  // namespace Impacto

@@ -2,62 +2,62 @@
 
 #include "../../../spritesheet.h"
 #include "../../../games/rne/sysmesbox.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace RNE {
-namespace SysMesBox {
+class SysMesBox : public ProfileBase<SysMesBox, ProfileId::RNE> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  Sprite BoxDecorationTop;
+  Sprite BoxDecorationBottom;
+  Sprite TextDecoration;
+  Sprite MessageLabel;
+  Sprite Line1;
+  Sprite Line2;
+  Sprite ButtonYes;
+  Sprite ButtonNo;
+  Sprite ButtonOK;
+  Sprite ButtonYesHighlighted;
+  Sprite ButtonNoHighlighted;
+  Sprite ButtonOKHighlighted;
 
-inline Sprite BoxDecorationTop;
-inline Sprite BoxDecorationBottom;
-inline Sprite TextDecoration;
-inline Sprite MessageLabel;
-inline Sprite Line1;
-inline Sprite Line2;
-inline Sprite ButtonYes;
-inline Sprite ButtonNo;
-inline Sprite ButtonOK;
-inline Sprite ButtonYesHighlighted;
-inline Sprite ButtonNoHighlighted;
-inline Sprite ButtonOKHighlighted;
-
-inline float LinePositionXFirst;
-inline float LinePositionX;
-inline float LinePositionMultiplier;
-inline float LineWidthFirst;
-inline float LineWidthBase;
-inline float LineWidthMultiplier;
-inline float Line1SpriteY;
-inline float Line2SpriteY;
-inline float LineSpriteHeight;
-inline float LineDisplayXBase;
-inline float Line1DisplayY;
-inline float Line2DisplayY;
-inline float BoxDisplayStartCount;
-inline float BoxHeightBase;
-inline float BoxHeightMultiplier;
-inline float BoxWidth;
-inline float BoxTextFontSize;
-inline float BoxTopYBase;
-inline float BoxDisplayX;
-inline float MessageLabelSpriteXBase;
-inline float MessageLabelSpriteY;
-inline float MessageLabelSpriteHeight;
-inline float MessageLabelSpriteMultiplier;
-inline float ButtonYesDisplayXBase;
-inline float ButtonRightDisplayXBase;
-inline float ButtonWidth;
-inline float ButtonSelectedSpriteY;
-inline float ButtonYOffset;
-inline float ButtonYWidthBase;
-inline float ButtonRightWidthBase;
-inline float TextDecorationStart;
-inline float TextDecorationTopYOffset;
-inline float TextDecorationBottomYOffset;
-
-}  // namespace SysMesBox
+  float LinePositionXFirst{};
+  float LinePositionX{};
+  float LinePositionMultiplier{};
+  float LineWidthFirst{};
+  float LineWidthBase{};
+  float LineWidthMultiplier{};
+  float Line1SpriteY{};
+  float Line2SpriteY{};
+  float LineSpriteHeight{};
+  float LineDisplayXBase{};
+  float Line1DisplayY{};
+  float Line2DisplayY{};
+  float BoxDisplayStartCount{};
+  float BoxHeightBase{};
+  float BoxHeightMultiplier{};
+  float BoxWidth{};
+  float BoxTextFontSize{};
+  float BoxTopYBase{};
+  float BoxDisplayX{};
+  float MessageLabelSpriteXBase{};
+  float MessageLabelSpriteY{};
+  float MessageLabelSpriteHeight{};
+  float MessageLabelSpriteMultiplier{};
+  float ButtonYesDisplayXBase{};
+  float ButtonRightDisplayXBase{};
+  float ButtonWidth{};
+  float ButtonSelectedSpriteY{};
+  float ButtonYOffset{};
+  float ButtonYWidthBase{};
+  float ButtonRightWidthBase{};
+  float TextDecorationStart{};
+  float TextDecorationTopYOffset{};
+  float TextDecorationBottomYOffset{};
+};
 }  // namespace RNE
 }  // namespace Profile
 }  // namespace Impacto
