@@ -14,7 +14,6 @@ namespace Impacto {
 namespace UI {
 namespace RNE {
 
-using namespace Impacto::Profile::RNE::SystemMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::UI::Widgets;
@@ -108,8 +107,9 @@ void SystemMenu::Update(float dt) {
   HighlightAnimation.Update(dt);
   if (BackgroundAnimation) BackgroundAnimation->Update(dt);
 
+  const auto& systemMenu = Profile::RNE::SystemMenu::Get();
   if (State == Showing) {
-    if (BackgroundAnimation->Progress >= SkyInStartProgress) {
+    if (BackgroundAnimation->Progress >= systemMenu.SkyInStartProgress) {
       if (SkyMoveAnimation.IsOut()) SkyMoveAnimation.StartIn();
       if (EntriesMoveAnimation.IsOut()) EntriesMoveAnimation.StartIn();
     }
@@ -122,22 +122,17 @@ void SystemMenu::Update(float dt) {
       if (BackgroundAnimation && BackgroundAnimation->IsIn())
         BackgroundAnimation->StartOut();
     }
-    if (BackgroundAnimation->Progress <= SkyOutStartProgress) {
+    if (BackgroundAnimation->Progress <= systemMenu.SkyOutStartProgress) {
       if (SkyMoveAnimation.IsIn()) SkyMoveAnimation.StartOut();
       if (EntriesMoveAnimation.IsIn()) EntriesMoveAnimation.StartOut();
     }
     if (BackgroundAnimation->IsOut()) State = Hidden;
   }
-  ButtonBackgroundSprite.Bounds.X =
-      ButtonBackgroundSprStartX -
-      (ButtonBackgroundTargetWidth * SkyMoveAnimation.Progress);
-  ButtonBackgroundSprite.Bounds.Width =
-      ButtonBackgroundTargetWidth * SkyMoveAnimation.Progress;
 
   int idx = 0;
   for (auto& item : MainItems->Children) {
     item->MoveTo(
-        glm::vec2(((idx * MenuEntriesXSkew) +
+        glm::vec2(((idx * systemMenu.MenuEntriesXSkew) +
                    *Profile::SystemMenu::Get().MenuEntriesXOffset) *
                       (1.0f - EntriesMoveAnimation.Progress),
                   *Profile::SystemMenu::Get().MenuEntriesFirstY +
@@ -146,7 +141,7 @@ void SystemMenu::Update(float dt) {
         0.0f, 1.0f, 1.0f - (idx + 1) * (1.0f - EntriesMoveAnimation.Progress));
     Button* button = (Button*)item;
     button->HighlightSprite.Bounds.Width =
-        MenuEntriesTargetWidth * HighlightAnimation.Progress;
+        systemMenu.MenuEntriesTargetWidth * HighlightAnimation.Progress;
     idx++;
   }
 
@@ -166,31 +161,41 @@ void SystemMenu::Render() {
     glm::vec4 colSky(1.0f);
     colSky.a = glm::smoothstep(0.0f, 1.0f, SkyMoveAnimation.Progress);
 
-    glm::vec2 destSky = glm::vec2(
-        SkyBackgroundBeginX +
-            (SkyMoveAnimation.Progress * std::abs(SkyBackgroundBeginX)),
-        SkyBackgroundY);
-    Renderer->DrawSprite(SkyBackgroundSprite, destSky, colSky);
-    Renderer->DrawSprite(SkyArrowSprite, destSky, colSky);
+    const auto& systemMenu = Profile::RNE::SystemMenu::Get();
+    glm::vec2 destSky =
+        glm::vec2(systemMenu.SkyBackgroundBeginX +
+                      (SkyMoveAnimation.Progress *
+                       std::abs(systemMenu.SkyBackgroundBeginX)),
+                  systemMenu.SkyBackgroundY);
+    Renderer->DrawSprite(systemMenu.SkyBackgroundSprite, destSky, colSky);
+    Renderer->DrawSprite(systemMenu.SkyArrowSprite, destSky, colSky);
 
     Renderer->DrawSprite(
-        SkyTextSprite,
-        glm::vec2(SkyTextBeginX + (SkyMoveAnimation.Progress *
-                                   std::abs(SkyBackgroundBeginX)),
-                  SkyTextY),
+        systemMenu.SkyTextSprite,
+        glm::vec2(systemMenu.SkyTextBeginX +
+                      (SkyMoveAnimation.Progress *
+                       std::abs(systemMenu.SkyBackgroundBeginX)),
+                  systemMenu.SkyTextY),
         colSky);
 
-    Renderer->DrawSprite(
-        ButtonBackgroundSprite,
-        glm::vec2(ButtonBackgroundStartX -
-                      (ButtonBackgroundStartX * SkyMoveAnimation.Progress),
-                  ButtonBackgroundY),
-        glm::vec4(1.0f));
+    Sprite buttonBackgroundSprite = systemMenu.ButtonBackgroundSprite;
+    buttonBackgroundSprite.Bounds.X =
+        systemMenu.ButtonBackgroundSprStartX -
+        (systemMenu.ButtonBackgroundTargetWidth * SkyMoveAnimation.Progress);
+    buttonBackgroundSprite.Bounds.Width =
+        systemMenu.ButtonBackgroundTargetWidth * SkyMoveAnimation.Progress;
+    Renderer->DrawSprite(buttonBackgroundSprite,
+                         glm::vec2(systemMenu.ButtonBackgroundStartX -
+                                       (systemMenu.ButtonBackgroundStartX *
+                                        SkyMoveAnimation.Progress),
+                                   systemMenu.ButtonBackgroundY),
+                         glm::vec4(1.0f));
 
     if (SkyMoveAnimation.IsIn()) {
-      UI::DrawButtonPrompt(ButtonPromptsSprite,
-                           glm::vec2(ButtonBackgroundX, ButtonBackgroundY),
-                           glm::vec4(1.0f));
+      UI::DrawButtonPrompt(
+          systemMenu.ButtonPromptsSprite,
+          glm::vec2(systemMenu.ButtonBackgroundX, systemMenu.ButtonBackgroundY),
+          glm::vec4(1.0f));
     }
     MainItems->Render();
   }
