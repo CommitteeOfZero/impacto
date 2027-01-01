@@ -8,9 +8,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace SysMesBox {
 
-void Configure() {
+void SysMesBox::ConfigureImpl() {
   Box = EnsureGetMember<Sprite>("Box");
   BoxDecoration = EnsureGetMember<Sprite>("BoxDecoration");
   SelectionLeftPart = EnsureGetMember<Sprite>("SelectionLeftPart");
@@ -43,7 +42,6 @@ void Configure() {
   };
 }
 
-}  // namespace SysMesBox
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

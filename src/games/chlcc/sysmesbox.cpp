@@ -17,18 +17,18 @@ namespace CHLCC {
 using namespace Impacto::UI::Widgets;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile::SysMesBox;
-using namespace Impacto::Profile::CHLCC::SysMesBox;
 using namespace Impacto::UI::Widgets::CHLCC;
 
 SysMesBox::SysMesBox() {
-  LoadingStarsFadeAnimation.DurationIn = LoadingStarsFadeDuration;
+  LoadingStarsFadeAnimation.DurationIn =
+      Profile::CHLCC::SysMesBox::Get().LoadingStarsFadeDuration;
 }
 
 void SysMesBox::AddMessageItems() {
   if (Messages.empty()) return;
 
   const float maxWidth = std::max(
-      MinHighlightWidth,
+      Profile::CHLCC::SysMesBox::Get().MinHighlightWidth,
       std::ranges::max(Messages, std::less<float>(), [](const auto& el) {
         return el.Bounds.Width;
       }).Bounds.Width);
@@ -53,34 +53,38 @@ void SysMesBox::AddChoiceItems() {
   const Sprite nullSprite;
   const auto onClick = [this](auto* btn) { return ChoiceItemOnClick(btn); };
 
+  const auto& sysMesBox = Profile::CHLCC::SysMesBox::Get();
   float maxWidth =
       Messages.empty()
-          ? MinHighlightWidth
+          ? sysMesBox.MinHighlightWidth
           : std::max(
-                MinHighlightWidth,
+                sysMesBox.MinHighlightWidth,
                 std::ranges::max(Messages, std::less<float>(),
                                  [](const auto& el) { return el.Bounds.Width; })
                     .Bounds.Width);
 
   const float totalChoiceWidth = std::accumulate(
-      Choices.begin(), Choices.end(), ChoicePadding * Choices.size(),
+      Choices.begin(), Choices.end(), sysMesBox.ChoicePadding * Choices.size(),
       [](const float lhs, const TextPage& rhs) {
         return lhs + rhs.Bounds.Width;
       });
 
-  maxWidth = std::max(maxWidth, std::max(totalChoiceWidth, MinMaxMesWidth));
+  maxWidth =
+      std::max(maxWidth, std::max(totalChoiceWidth, sysMesBox.MinMaxMesWidth));
 
-  ChoiceX = (maxWidth / 2.0f) - totalChoiceWidth + ChoiceXBase;
+  ChoiceX = (maxWidth / 2.0f) - totalChoiceWidth + sysMesBox.ChoiceXBase;
 
   float tempChoiceX = ChoiceX;
 
   for (size_t i = 0; i < Choices.size(); i++) {
-    Choices[i].MoveTo({tempChoiceX, ChoiceY});
+    Choices[i].MoveTo({tempChoiceX, sysMesBox.ChoiceY});
 
     Button* choice = new SystemMessageButton(
-        static_cast<int>(i), nullSprite, nullSprite, SelectionLeftPart,
-        SelectionMiddlePart, SelectionRightPart, Choices[i].Bounds.GetPos());
-    choice->HighlightOffset = glm::vec2(HighlightXOffset, HighlightYOffset);
+        static_cast<int>(i), nullSprite, nullSprite,
+        sysMesBox.SelectionLeftPart, sysMesBox.SelectionMiddlePart,
+        sysMesBox.SelectionRightPart, Choices[i].Bounds.GetPos());
+    choice->HighlightOffset =
+        glm::vec2(sysMesBox.HighlightXOffset, sysMesBox.HighlightYOffset);
 
     choice->SetText(Choices[i].Glyphs, Choices[i].Bounds.Width,
                     Profile::Dialogue::DefaultFontSize,
@@ -89,7 +93,7 @@ void SysMesBox::AddChoiceItems() {
 
     ChoiceItems->Add(choice, FDIR_LEFT);
 
-    tempChoiceX += Choices[i].Bounds.Width + ChoicePadding;
+    tempChoiceX += Choices[i].Bounds.Width + sysMesBox.ChoicePadding;
   }
 }
 
@@ -119,7 +123,9 @@ void SysMesBox::Render() {
 
   const glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
 
-  Renderer->DrawSprite(Box, glm::vec2(BoxX, BoxY), col);
+  const auto& sysMesBox = Profile::CHLCC::SysMesBox::Get();
+  Renderer->DrawSprite(sysMesBox.Box, glm::vec2(sysMesBox.BoxX, sysMesBox.BoxY),
+                       col);
 
   MessageItems->Tint.a = FadeAnimation.Progress;
   MessageItems->Render();
@@ -130,14 +136,16 @@ void SysMesBox::Render() {
     for (size_t i = 0; i < LoadingStars.size(); i++) {
       const SysMesBoxStar& star = LoadingStars[i];
       const glm::vec2 position =
-          LoadingStarsPosition + glm::vec2(LoadingStar.ScaledWidth() * i, 0.0f);
+          sysMesBox.LoadingStarsPosition +
+          glm::vec2(sysMesBox.LoadingStar.ScaledWidth() * i, 0.0f);
 
-      const CornersQuad dest = LoadingStar.ScaledBounds()
+      const CornersQuad dest = sysMesBox.LoadingStar.ScaledBounds()
                                    .RotateAroundCenter(star.Angle)
                                    .Translate(position);
 
       const float alpha = LoadingStarsFadeAnimation.Progress;
-      Renderer->DrawSprite(LoadingStar, dest, {1.0f, 1.0f, 1.0f, alpha});
+      Renderer->DrawSprite(sysMesBox.LoadingStar, dest,
+                           {1.0f, 1.0f, 1.0f, alpha});
     }
   }
 }
