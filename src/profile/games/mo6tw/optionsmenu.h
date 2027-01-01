@@ -1,55 +1,55 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace OptionsMenu {
+class OptionsMenu : public ProfileBase<OptionsMenu, ProfileId::MO6TW> {
+ public:
+  static int constexpr VoiceToggleCount = 14;
+  static int constexpr SectionHeaderSpriteCount = 13 * 2;
+  static int constexpr CheckboxLabelCount = 14;
+  static int constexpr AutoSaveTriggerXPosCount = 4;
 
-int constexpr VoiceToggleCount = 14;
-int constexpr SectionHeaderSpriteCount = 13 * 2;
-int constexpr CheckboxLabelCount = 14;
-int constexpr AutoSaveTriggerXPosCount = 4;
+  Sprite BackgroundSprite;
 
-inline Sprite BackgroundSprite;
+  Sprite VoiceToggleEnabledSprites[VoiceToggleCount];
+  Sprite VoiceToggleDisabledSprites[VoiceToggleCount];
+  Sprite VoiceToggleHighlightSprite;
 
-inline Sprite VoiceToggleEnabledSprites[VoiceToggleCount];
-inline Sprite VoiceToggleDisabledSprites[VoiceToggleCount];
-inline Sprite VoiceToggleHighlightSprite;
+  glm::vec2 VoiceToggleStart{};
+  glm::vec2 VoiceTogglePadding{};
+  int VoiceTogglePerLine{};
 
-inline glm::vec2 VoiceToggleStart;
-inline glm::vec2 VoiceTogglePadding;
-inline int VoiceTogglePerLine;
+  Sprite SectionHeaderSprites[SectionHeaderSpriteCount];
 
-inline Sprite SectionHeaderSprites[SectionHeaderSpriteCount];
+  Sprite SliderTrackSprite;
+  Sprite SliderFillSprite;
+  Sprite SliderThumbSprite;
 
-inline Sprite SliderTrackSprite;
-inline Sprite SliderFillSprite;
-inline Sprite SliderThumbSprite;
+  Sprite CheckboxBoxSprite;
+  Sprite CheckboxTickSprite;
+  Sprite CheckboxLabelSprites[CheckboxLabelCount];
 
-inline Sprite CheckboxBoxSprite;
-inline Sprite CheckboxTickSprite;
-inline Sprite CheckboxLabelSprites[CheckboxLabelCount];
+  glm::vec2 FirstPageSliderPos{};
+  float FirstPageSliderMargin{};
+  glm::vec2 SliderThumbOffset{};
+  glm::vec2 CheckboxLabelOffset{};
+  glm::vec2 CheckboxFirstPos{};
+  float CheckboxFirstSectionPaddingX{};
+  glm::vec2 CheckboxMargin{};
+  glm::vec2 CheckboxSecondPos{};
+  float CheckboxSecondSectionFirstPaddingX{};
+  float AutoSaveTriggerXPos[AutoSaveTriggerXPosCount]{};
+  glm::vec2 ScreenSizeSliderPos{};
+  glm::vec2 TipsPos{};
+  glm::vec2 FirstPageSectionHeaderPos{};
+  glm::vec2 SecondPageSectionHeaderPos{};
 
-inline glm::vec2 FirstPageSliderPos;
-inline float FirstPageSliderMargin;
-inline glm::vec2 SliderThumbOffset;
-inline glm::vec2 CheckboxLabelOffset;
-inline glm::vec2 CheckboxFirstPos;
-inline float CheckboxFirstSectionPaddingX;
-inline glm::vec2 CheckboxMargin;
-inline glm::vec2 CheckboxSecondPos;
-inline float CheckboxSecondSectionFirstPaddingX;
-inline float AutoSaveTriggerXPos[AutoSaveTriggerXPosCount];
-inline glm::vec2 ScreenSizeSliderPos;
-inline glm::vec2 TipsPos;
-inline glm::vec2 FirstPageSectionHeaderPos;
-inline glm::vec2 SecondPageSectionHeaderPos;
-
-void Configure();
-
-}  // namespace OptionsMenu
+  void ConfigureImpl();
+};
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

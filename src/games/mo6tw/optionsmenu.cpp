@@ -12,7 +12,6 @@ namespace Impacto {
 namespace UI {
 namespace MO6TW {
 
-using namespace Impacto::Profile::MO6TW::OptionsMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Vm::Interface;
 
@@ -87,59 +86,70 @@ OptionsMenu::OptionsMenu() : UI::OptionsMenu() {
   CharacterVoiceToggles->FocusLock = false;
   CharacterVoiceToggles->WrapFocus = false;
 
+  const auto& optionsMenu = Profile::MO6TW::OptionsMenu::Get();
+  glm::vec2 sliderPos = optionsMenu.FirstPageSliderPos;
   VoiceVolumeSlider = new Widgets::Scrollbar(
-      0, FirstPageSliderPos, 0.0f, 1.0f, &Audio::GroupVolumes[Audio::ACG_Voice],
-      Widgets::SBDIR_HORIZONTAL, SliderTrackSprite, SliderThumbSprite,
-      SliderFillSprite, SliderThumbOffset);
+      0, sliderPos, 0.0f, 1.0f, &Audio::GroupVolumes[Audio::ACG_Voice],
+      Widgets::SBDIR_HORIZONTAL, optionsMenu.SliderTrackSprite,
+      optionsMenu.SliderThumbSprite, optionsMenu.SliderFillSprite,
+      optionsMenu.SliderThumbOffset);
   firstPage->Add(VoiceVolumeSlider, FDIR_DOWN);
-  FirstPageSliderPos.y += FirstPageSliderMargin;
+  sliderPos.y += optionsMenu.FirstPageSliderMargin;
 
   BGMVolumeSlider = new Widgets::Scrollbar(
-      0, FirstPageSliderPos, 0.0f, 1.0f, &Audio::GroupVolumes[Audio::ACG_BGM],
-      Widgets::SBDIR_HORIZONTAL, SliderTrackSprite, SliderThumbSprite,
-      SliderFillSprite, SliderThumbOffset);
+      0, sliderPos, 0.0f, 1.0f, &Audio::GroupVolumes[Audio::ACG_BGM],
+      Widgets::SBDIR_HORIZONTAL, optionsMenu.SliderTrackSprite,
+      optionsMenu.SliderThumbSprite, optionsMenu.SliderFillSprite,
+      optionsMenu.SliderThumbOffset);
   firstPage->Add(BGMVolumeSlider, FDIR_DOWN);
-  FirstPageSliderPos.y += FirstPageSliderMargin;
+  sliderPos.y += optionsMenu.FirstPageSliderMargin;
 
   SEVolumeSlider = new Widgets::Scrollbar(
-      0, FirstPageSliderPos, 0.0f, 1.0f, &Audio::GroupVolumes[Audio::ACG_SE],
-      Widgets::SBDIR_HORIZONTAL, SliderTrackSprite, SliderThumbSprite,
-      SliderFillSprite, SliderThumbOffset);
+      0, sliderPos, 0.0f, 1.0f, &Audio::GroupVolumes[Audio::ACG_SE],
+      Widgets::SBDIR_HORIZONTAL, optionsMenu.SliderTrackSprite,
+      optionsMenu.SliderThumbSprite, optionsMenu.SliderFillSprite,
+      optionsMenu.SliderThumbOffset);
   firstPage->Add(SEVolumeSlider, FDIR_DOWN);
-  FirstPageSliderPos.y += FirstPageSliderMargin;
+  sliderPos.y += optionsMenu.FirstPageSliderMargin;
 
   MovieVolumeSlider = new Widgets::Scrollbar(
-      0, FirstPageSliderPos, 0.0f, 1.0f, &Audio::GroupVolumes[Audio::ACG_Movie],
-      Widgets::SBDIR_HORIZONTAL, SliderTrackSprite, SliderThumbSprite,
-      SliderFillSprite, SliderThumbOffset);
+      0, sliderPos, 0.0f, 1.0f, &Audio::GroupVolumes[Audio::ACG_Movie],
+      Widgets::SBDIR_HORIZONTAL, optionsMenu.SliderTrackSprite,
+      optionsMenu.SliderThumbSprite, optionsMenu.SliderFillSprite,
+      optionsMenu.SliderThumbOffset);
   firstPage->Add(MovieVolumeSlider, FDIR_DOWN);
 
-  auto pos = VoiceToggleStart;
+  auto pos = optionsMenu.VoiceToggleStart;
   int row = 1;
-  int totalRows = VoiceToggleCount / VoiceTogglePerLine +
-                  (VoiceToggleCount % VoiceTogglePerLine != 0);
-  for (int i = 0; i < VoiceToggleCount - 1; i++) {
+  int totalRows = Profile::MO6TW::OptionsMenu::VoiceToggleCount /
+                      optionsMenu.VoiceTogglePerLine +
+                  (Profile::MO6TW::OptionsMenu::VoiceToggleCount %
+                       optionsMenu.VoiceTogglePerLine !=
+                   0);
+  for (int i = 0; i < Profile::MO6TW::OptionsMenu::VoiceToggleCount - 1; i++) {
     auto toggle = new Widgets::Toggle(
-        1, &VoiceTest[i], VoiceToggleEnabledSprites[i],
-        VoiceToggleDisabledSprites[i], VoiceToggleHighlightSprite, pos, false);
+        1, &VoiceTest[i], optionsMenu.VoiceToggleEnabledSprites[i],
+        optionsMenu.VoiceToggleDisabledSprites[i],
+        optionsMenu.VoiceToggleHighlightSprite, pos, false);
     toggle->Enabled = true;
     CharacterVoiceToggles->Add(toggle, FDIR_RIGHT);
     if (row == 1) {
       toggle->SetFocus(MovieVolumeSlider, FDIR_UP);
     } else {
-      toggle->SetFocus(
-          CharacterVoiceToggles->Children.at(i - VoiceTogglePerLine), FDIR_UP);
+      toggle->SetFocus(CharacterVoiceToggles->Children.at(
+                           i - optionsMenu.VoiceTogglePerLine),
+                       FDIR_UP);
       if (row == totalRows) {
         toggle->SetFocus(VoiceVolumeSlider, FDIR_DOWN);
       }
     }
 
-    if ((i + 1) % VoiceTogglePerLine == 0) {
-      pos.x = VoiceToggleStart.x;
-      pos.y += VoiceTogglePadding.y;
+    if ((i + 1) % optionsMenu.VoiceTogglePerLine == 0) {
+      pos.x = optionsMenu.VoiceToggleStart.x;
+      pos.y += optionsMenu.VoiceTogglePadding.y;
       row += 1;
     } else {
-      pos.x += VoiceTogglePadding.x;
+      pos.x += optionsMenu.VoiceTogglePadding.x;
     }
   }
   row = 1;
@@ -147,17 +157,17 @@ OptionsMenu::OptionsMenu() : UI::OptionsMenu() {
   for (const auto& el : CharacterVoiceToggles->Children) {
     if (row != totalRows) {
       Widget* focusTarget;
-      if ((idx + VoiceTogglePerLine) >
+      if ((idx + optionsMenu.VoiceTogglePerLine) >
           CharacterVoiceToggles->Children.size() - 1)
         focusTarget = CharacterVoiceToggles->Children.back();
       else
-        focusTarget =
-            CharacterVoiceToggles->Children.at(idx + VoiceTogglePerLine);
+        focusTarget = CharacterVoiceToggles->Children.at(
+            idx + optionsMenu.VoiceTogglePerLine);
       el->SetFocus(focusTarget, FDIR_DOWN);
     }
 
     idx += 1;
-    if (idx % VoiceTogglePerLine == 0) {
+    if (idx % optionsMenu.VoiceTogglePerLine == 0) {
       row += 1;
     }
   }
@@ -184,16 +194,19 @@ OptionsMenu::OptionsMenu() : UI::OptionsMenu() {
   TipsNotificationsToggles = new Widgets::Group(this);
   TipsNotificationsToggles->FocusLock = false;
 
+  glm::vec2 checkboxFirstPos = optionsMenu.CheckboxFirstPos;
   auto messageSpeedOnClick = [this](auto* btn) {
     return MessageSpeedToggleOnClick(btn);
   };
   for (int i = 0; i < 4; i++) {
     auto toggle = new Widgets::Toggle(
-        i, &MessageSpeedValues[i], CheckboxTickSprite, CheckboxBoxSprite,
-        CheckboxTickSprite,
-        glm::vec2(CheckboxFirstPos.x + (i * CheckboxFirstSectionPaddingX),
-                  CheckboxFirstPos.y),
-        true, CheckboxLabelSprites[checkboxLabelIdx++], CheckboxLabelOffset);
+        i, &MessageSpeedValues[i], optionsMenu.CheckboxTickSprite,
+        optionsMenu.CheckboxBoxSprite, optionsMenu.CheckboxTickSprite,
+        glm::vec2(
+            checkboxFirstPos.x + (i * optionsMenu.CheckboxFirstSectionPaddingX),
+            checkboxFirstPos.y),
+        true, optionsMenu.CheckboxLabelSprites[checkboxLabelIdx++],
+        optionsMenu.CheckboxLabelOffset);
     toggle->Enabled = true;
     toggle->OnClickHandler = messageSpeedOnClick;
     toggle->SetFocus(AutoModeWaitTimeToggles, FDIR_DOWN);
@@ -202,17 +215,19 @@ OptionsMenu::OptionsMenu() : UI::OptionsMenu() {
   }
   secondPage->Add(MessageSpeedToggles, FDIR_DOWN);
 
-  CheckboxFirstPos += CheckboxMargin;
+  checkboxFirstPos += optionsMenu.CheckboxMargin;
   auto autoModeWaitTimeOnClick = [this](auto* btn) {
     return AutoModeWaitTimeOnClick(btn);
   };
   for (int i = 0; i < 3; i++) {
     auto toggle = new Widgets::Toggle(
-        i, &AutoModeWaitTimeValues[i], CheckboxTickSprite, CheckboxBoxSprite,
-        CheckboxTickSprite,
-        glm::vec2(CheckboxFirstPos.x + (i * CheckboxFirstSectionPaddingX),
-                  CheckboxFirstPos.y),
-        true, CheckboxLabelSprites[checkboxLabelIdx++], CheckboxLabelOffset);
+        i, &AutoModeWaitTimeValues[i], optionsMenu.CheckboxTickSprite,
+        optionsMenu.CheckboxBoxSprite, optionsMenu.CheckboxTickSprite,
+        glm::vec2(
+            checkboxFirstPos.x + (i * optionsMenu.CheckboxFirstSectionPaddingX),
+            checkboxFirstPos.y),
+        true, optionsMenu.CheckboxLabelSprites[checkboxLabelIdx++],
+        optionsMenu.CheckboxLabelOffset);
     toggle->Enabled = true;
     toggle->OnClickHandler = autoModeWaitTimeOnClick;
     toggle->SetFocus(SyncTextSpeedToVoiceToggles, FDIR_DOWN);
@@ -221,17 +236,19 @@ OptionsMenu::OptionsMenu() : UI::OptionsMenu() {
   }
   secondPage->Add(AutoModeWaitTimeToggles, FDIR_DOWN);
 
-  CheckboxFirstPos += CheckboxMargin;
+  checkboxFirstPos += optionsMenu.CheckboxMargin;
   auto syncTextSpeedToVoiceOnClick = [this](auto* btn) {
     return SyncTextSpeedToVoiceOnClick(btn);
   };
   for (int i = 0; i < 2; i++) {
     auto toggle = new Widgets::Toggle(
-        i, &SyncTextSpeedToVoiceValues[i], CheckboxTickSprite,
-        CheckboxBoxSprite, CheckboxTickSprite,
-        glm::vec2(CheckboxFirstPos.x + (i * CheckboxFirstSectionPaddingX),
-                  CheckboxFirstPos.y),
-        true, CheckboxLabelSprites[checkboxLabelIdx++], CheckboxLabelOffset);
+        i, &SyncTextSpeedToVoiceValues[i], optionsMenu.CheckboxTickSprite,
+        optionsMenu.CheckboxBoxSprite, optionsMenu.CheckboxTickSprite,
+        glm::vec2(
+            checkboxFirstPos.x + (i * optionsMenu.CheckboxFirstSectionPaddingX),
+            checkboxFirstPos.y),
+        true, optionsMenu.CheckboxLabelSprites[checkboxLabelIdx++],
+        optionsMenu.CheckboxLabelOffset);
     toggle->Enabled = true;
     toggle->OnClickHandler = syncTextSpeedToVoiceOnClick;
     toggle->SetFocus(SkipVoiceAtNextLineToggles, FDIR_DOWN);
@@ -241,17 +258,19 @@ OptionsMenu::OptionsMenu() : UI::OptionsMenu() {
   checkboxLabelIdx -= 2;
   secondPage->Add(SyncTextSpeedToVoiceToggles, FDIR_DOWN);
 
-  CheckboxFirstPos += CheckboxMargin;
+  checkboxFirstPos += optionsMenu.CheckboxMargin;
   auto skipVoiceAtNextLineOnClick = [this](auto* btn) {
     return SkipVoiceAtNextLineOnClick(btn);
   };
   for (int i = 0; i < 2; i++) {
     auto toggle = new Widgets::Toggle(
-        i, &SkipVoiceAtNextLineValues[i], CheckboxTickSprite, CheckboxBoxSprite,
-        CheckboxTickSprite,
-        glm::vec2(CheckboxFirstPos.x + (i * CheckboxFirstSectionPaddingX),
-                  CheckboxFirstPos.y),
-        true, CheckboxLabelSprites[checkboxLabelIdx++], CheckboxLabelOffset);
+        i, &SkipVoiceAtNextLineValues[i], optionsMenu.CheckboxTickSprite,
+        optionsMenu.CheckboxBoxSprite, optionsMenu.CheckboxTickSprite,
+        glm::vec2(
+            checkboxFirstPos.x + (i * optionsMenu.CheckboxFirstSectionPaddingX),
+            checkboxFirstPos.y),
+        true, optionsMenu.CheckboxLabelSprites[checkboxLabelIdx++],
+        optionsMenu.CheckboxLabelOffset);
     toggle->Enabled = true;
     toggle->OnClickHandler = skipVoiceAtNextLineOnClick;
     toggle->SetFocus(SkipModeToggles, FDIR_DOWN);
@@ -260,15 +279,17 @@ OptionsMenu::OptionsMenu() : UI::OptionsMenu() {
   }
   secondPage->Add(SkipVoiceAtNextLineToggles, FDIR_DOWN);
 
+  glm::vec2 checkboxSecondPos = optionsMenu.CheckboxSecondPos;
   auto skipModeOnClick = [this](auto* btn) { return SkipModeOnClick(btn); };
   for (int i = 0; i < 2; i++) {
     auto toggle = new Widgets::Toggle(
-        i, &SkipModeValues[i], CheckboxTickSprite, CheckboxBoxSprite,
-        CheckboxTickSprite,
-        glm::vec2(
-            CheckboxSecondPos.x + (i * CheckboxSecondSectionFirstPaddingX),
-            CheckboxSecondPos.y),
-        true, CheckboxLabelSprites[checkboxLabelIdx++], CheckboxLabelOffset);
+        i, &SkipModeValues[i], optionsMenu.CheckboxTickSprite,
+        optionsMenu.CheckboxBoxSprite, optionsMenu.CheckboxTickSprite,
+        glm::vec2(checkboxSecondPos.x +
+                      (i * optionsMenu.CheckboxSecondSectionFirstPaddingX),
+                  checkboxSecondPos.y),
+        true, optionsMenu.CheckboxLabelSprites[checkboxLabelIdx++],
+        optionsMenu.CheckboxLabelOffset);
     toggle->Enabled = true;
     toggle->OnClickHandler = skipModeOnClick;
     toggle->SetFocus(AutoSaveTriggerToggles, FDIR_DOWN);
@@ -279,21 +300,22 @@ OptionsMenu::OptionsMenu() : UI::OptionsMenu() {
 
   float dummy = 0.0f;
   ScreenSizeSlider = new Widgets::Scrollbar(
-      0, ScreenSizeSliderPos, 0.0f, 1.0f, &dummy, Widgets::SBDIR_HORIZONTAL,
-      SliderTrackSprite, SliderThumbSprite, SliderFillSprite,
-      SliderThumbOffset);
+      0, optionsMenu.ScreenSizeSliderPos, 0.0f, 1.0f, &dummy,
+      Widgets::SBDIR_HORIZONTAL, optionsMenu.SliderTrackSprite,
+      optionsMenu.SliderThumbSprite, optionsMenu.SliderFillSprite,
+      optionsMenu.SliderThumbOffset);
 
-  CheckboxSecondPos += CheckboxMargin;
+  checkboxSecondPos += optionsMenu.CheckboxMargin;
   auto autoSaveTriggerOnClick = [this](auto* btn) {
     return AutoSaveTriggerOnClick(btn);
   };
   for (int i = 0; i < 4; i++) {
     auto toggle = new Widgets::Toggle(
-        i, &AutoSaveTriggerValues[i], CheckboxTickSprite, CheckboxBoxSprite,
-        CheckboxTickSprite,
-        glm::vec2(AutoSaveTriggerXPos[i], CheckboxSecondPos.y), true,
-        CheckboxLabelSprites[i == 3 ? 8 : checkboxLabelIdx++],
-        CheckboxLabelOffset);
+        i, &AutoSaveTriggerValues[i], optionsMenu.CheckboxTickSprite,
+        optionsMenu.CheckboxBoxSprite, optionsMenu.CheckboxTickSprite,
+        glm::vec2(optionsMenu.AutoSaveTriggerXPos[i], checkboxSecondPos.y),
+        true, optionsMenu.CheckboxLabelSprites[i == 3 ? 8 : checkboxLabelIdx++],
+        optionsMenu.CheckboxLabelOffset);
     toggle->Enabled = true;
     toggle->OnClickHandler = autoSaveTriggerOnClick;
     toggle->SetFocus(ScreenSizeSlider, FDIR_DOWN);
@@ -311,10 +333,13 @@ OptionsMenu::OptionsMenu() : UI::OptionsMenu() {
   checkboxLabelIdx = 7;
   for (int i = 0; i < 2; i++) {
     auto toggle = new Widgets::Toggle(
-        i, &TipsNotificationsValues[i], CheckboxTickSprite, CheckboxBoxSprite,
-        CheckboxTickSprite,
-        glm::vec2(TipsPos.x + (i * CheckboxFirstSectionPaddingX), TipsPos.y),
-        true, CheckboxLabelSprites[checkboxLabelIdx++], CheckboxLabelOffset);
+        i, &TipsNotificationsValues[i], optionsMenu.CheckboxTickSprite,
+        optionsMenu.CheckboxBoxSprite, optionsMenu.CheckboxTickSprite,
+        glm::vec2(optionsMenu.TipsPos.x +
+                      (i * optionsMenu.CheckboxFirstSectionPaddingX),
+                  optionsMenu.TipsPos.y),
+        true, optionsMenu.CheckboxLabelSprites[checkboxLabelIdx++],
+        optionsMenu.CheckboxLabelOffset);
     toggle->Enabled = true;
     toggle->OnClickHandler = tipsNotificationsOnClick;
     toggle->SetFocus(MessageSpeedToggles, FDIR_DOWN);
@@ -357,59 +382,74 @@ void OptionsMenu::Render() {
 
   glm::vec4 col(1.0f, 1.0f, 1.0f,
                 glm::smoothstep(0.0f, 1.0f, FadeAnimation.Progress));
-  Renderer->DrawSprite(BackgroundSprite, glm::vec2(0.0f, 0.0f), col);
+  const auto& optionsMenu = Profile::MO6TW::OptionsMenu::Get();
+  Renderer->DrawSprite(optionsMenu.BackgroundSprite, glm::vec2(0.0f, 0.0f),
+                       col);
 
   switch (CurrentPage) {
     case 0: {
-      auto pos = FirstPageSectionHeaderPos;
+      auto pos = optionsMenu.FirstPageSectionHeaderPos;
       Renderer->DrawSprite(
-          SectionHeaderSprites[0 + VoiceVolumeSlider->HasFocus], pos, col);
-      pos.y += FirstPageSliderMargin;
-      Renderer->DrawSprite(SectionHeaderSprites[2 + BGMVolumeSlider->HasFocus],
-                           pos, col);
-      pos.y += FirstPageSliderMargin;
-      Renderer->DrawSprite(SectionHeaderSprites[4 + SEVolumeSlider->HasFocus],
-                           pos, col);
-      pos.y += FirstPageSliderMargin;
+          optionsMenu.SectionHeaderSprites[0 + VoiceVolumeSlider->HasFocus],
+          pos, col);
+      pos.y += optionsMenu.FirstPageSliderMargin;
       Renderer->DrawSprite(
-          SectionHeaderSprites[6 + MovieVolumeSlider->HasFocus], pos, col);
-      pos.y += FirstPageSliderMargin;
+          optionsMenu.SectionHeaderSprites[2 + BGMVolumeSlider->HasFocus], pos,
+          col);
+      pos.y += optionsMenu.FirstPageSliderMargin;
       Renderer->DrawSprite(
-          SectionHeaderSprites[8 + CharacterVoiceToggles->HasFocus], pos, col);
+          optionsMenu.SectionHeaderSprites[4 + SEVolumeSlider->HasFocus], pos,
+          col);
+      pos.y += optionsMenu.FirstPageSliderMargin;
+      Renderer->DrawSprite(
+          optionsMenu.SectionHeaderSprites[6 + MovieVolumeSlider->HasFocus],
+          pos, col);
+      pos.y += optionsMenu.FirstPageSliderMargin;
+      Renderer->DrawSprite(
+          optionsMenu.SectionHeaderSprites[8 + CharacterVoiceToggles->HasFocus],
+          pos, col);
 
       break;
     }
     case 1: {
-      auto pos = SecondPageSectionHeaderPos;
+      auto pos = optionsMenu.SecondPageSectionHeaderPos;
       Renderer->DrawSprite(
-          SectionHeaderSprites[10 + MessageSpeedToggles->HasFocus], pos, col);
-      pos += CheckboxMargin;
+          optionsMenu.SectionHeaderSprites[10 + MessageSpeedToggles->HasFocus],
+          pos, col);
+      pos += optionsMenu.CheckboxMargin;
       Renderer->DrawSprite(
-          SectionHeaderSprites[12 + AutoModeWaitTimeToggles->HasFocus], pos,
+          optionsMenu
+              .SectionHeaderSprites[12 + AutoModeWaitTimeToggles->HasFocus],
+          pos, col);
+      pos += optionsMenu.CheckboxMargin;
+      Renderer->DrawSprite(
+          optionsMenu
+              .SectionHeaderSprites[14 + SyncTextSpeedToVoiceToggles->HasFocus],
+          pos, col);
+      pos += optionsMenu.CheckboxMargin;
+      Renderer->DrawSprite(
+          optionsMenu
+              .SectionHeaderSprites[16 + SkipVoiceAtNextLineToggles->HasFocus],
+          pos, col);
+      pos += optionsMenu.CheckboxMargin;
+      pos.x = optionsMenu.SecondPageSectionHeaderPos.x;
+      Renderer->DrawSprite(
+          optionsMenu.SectionHeaderSprites[18 + SkipModeToggles->HasFocus], pos,
           col);
-      pos += CheckboxMargin;
+      pos += optionsMenu.CheckboxMargin;
       Renderer->DrawSprite(
-          SectionHeaderSprites[14 + SyncTextSpeedToVoiceToggles->HasFocus], pos,
-          col);
-      pos += CheckboxMargin;
+          optionsMenu
+              .SectionHeaderSprites[20 + AutoSaveTriggerToggles->HasFocus],
+          pos, col);
+      pos += optionsMenu.CheckboxMargin;
       Renderer->DrawSprite(
-          SectionHeaderSprites[16 + SkipVoiceAtNextLineToggles->HasFocus], pos,
-          col);
-      pos += CheckboxMargin;
-      pos.x = SecondPageSectionHeaderPos.x;
-      Renderer->DrawSprite(SectionHeaderSprites[18 + SkipModeToggles->HasFocus],
-                           pos, col);
-      pos += CheckboxMargin;
+          optionsMenu.SectionHeaderSprites[22 + ScreenSizeSlider->HasFocus],
+          pos, col);
+      pos += optionsMenu.CheckboxMargin;
       Renderer->DrawSprite(
-          SectionHeaderSprites[20 + AutoSaveTriggerToggles->HasFocus], pos,
-          col);
-      pos += CheckboxMargin;
-      Renderer->DrawSprite(
-          SectionHeaderSprites[22 + ScreenSizeSlider->HasFocus], pos, col);
-      pos += CheckboxMargin;
-      Renderer->DrawSprite(
-          SectionHeaderSprites[24 + TipsNotificationsToggles->HasFocus], pos,
-          col);
+          optionsMenu
+              .SectionHeaderSprites[24 + TipsNotificationsToggles->HasFocus],
+          pos, col);
 
       break;
     }
