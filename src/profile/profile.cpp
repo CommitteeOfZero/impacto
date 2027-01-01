@@ -4,6 +4,7 @@
 #include <ranges>
 #include <ankerl/unordered_dense.h>
 #include "profile_internal.h"
+#include "profilebase.h"
 #include "../io/physicalfilestream.h"
 #include "../log.h"
 
@@ -209,6 +210,7 @@ static void DefineEnums() {
   DefineEnum<TextModeInfo::WaitIconDispModeType>(LuaState);
   DefineEnum<BgEff::BgEffTypeEnum>(LuaState);
   DefineEnum<Vm::StringUnitEncoding>(LuaState);
+  DefineEnum<ProfileId>(LuaState);
 }
 
 void Init() {
@@ -309,6 +311,9 @@ void ConfigureGameProfile() {
 
   // Push the global onto the stack to load all the values later
   lua_getglobal(LuaState, "root");
+
+  Profile::Init(
+      TryGetMember<ProfileId>("ProfileId").value_or(ProfileId::Common));
 }
 
 void ClearProfile() { ClearProfileInternal(); }

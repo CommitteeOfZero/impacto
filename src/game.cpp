@@ -44,6 +44,7 @@
 #include "userconfig.h"
 
 #include "profile/profile.h"
+#include "profile/profilebase.h"
 #include "profile/game.h"
 
 #include "games/chlcc/delusiontrigger.h"
@@ -249,6 +250,7 @@ void Shutdown() {
   }
   WorkQueue::StopWorkQueue();
   Window->Shutdown();
+  Profile::Shutdown();
 }
 
 void LauncherUpdate(float dt) {

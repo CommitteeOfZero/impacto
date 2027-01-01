@@ -1,5 +1,6 @@
 
 
+root.ProfileId = ProfileId.Darling;
 root.LayerCount = 100;
 root.GameFeatures = GameFeature.Sc3VirtualMachine | GameFeature.Renderer2D | GameFeature.Input | GameFeature.Audio;
 root.DesignWidth = 1280;
