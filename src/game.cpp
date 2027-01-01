@@ -540,7 +540,7 @@ static void RenderMain() {
     }
 
     // Games with <= 2 don't render their captures separately
-    if (Profile::Vm::ScrWorkCaptureStructSize > 0) {
+    if (Profile::Vm::Get().ScrWorkCaptureStructSize > 0) {
       for (int capId = 0; capId < static_cast<int>(game.ScreenCaptureCount);
            capId++) {
         Screencaptures[capId].UpdateState(capId);
@@ -561,7 +561,7 @@ static void RenderMain() {
       }
     }
 
-    if (Profile::Vm::ScrWorkBgEffStructSize > 0) {
+    if (Profile::Vm::Get().ScrWorkBgEffStructSize > 0) {
       for (int bgId = 0; bgId < std::ssize(Backgrounds); bgId++) {
         Framebuffers[0].UpdateState(bgId);
         Framebuffers[0].Render(layer);
@@ -593,7 +593,7 @@ static void RenderMain() {
 
     if (game.UseMoviePriority && (+game.GameFeatures & +GameFeature::Video)) {
       int videoAlpha = 0;
-      if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::CHLCC) {
+      if (Profile::Vm::Get().GameInstructionSet == Vm::InstructionSet::CHLCC) {
         if (ScrWork[SW_MOVIEALPHA] > 0 &&
             ScrWork[SW_MOVIEPRI] == static_cast<int>(layer)) {
           videoAlpha = ScrWork[SW_MOVIEALPHA];
@@ -654,7 +654,7 @@ static void RenderMain() {
 
     for (size_t capId = 0; capId < game.ScreenCaptureCount; capId++) {
       const size_t capOffset =
-          capId * Profile::Vm::ScrWorkCaptureEffectInfoStructSize;
+          capId * Profile::Vm::Get().ScrWorkCaptureEffectInfoStructSize;
       if (ScrWork[SW_EFF_CAP_BUF + capOffset] == 0 ||
           static_cast<uint32_t>(ScrWork[SW_EFF_CAP_PRI + capOffset]) != layer) {
         continue;
@@ -684,7 +684,7 @@ static void RenderMain() {
   // actually have 4000 layers
   if ((+game.GameFeatures & +GameFeature::Video) &&
       (!game.UseMoviePriority ||
-       (Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO8 &&
+       (Profile::Vm::Get().GameInstructionSet == Vm::InstructionSet::MO8 &&
         (ScrWork[SW_MOVIEPRI] == 3000 || ScrWork[SW_MOVIEPRI] == 4000)))) {
     Video::VideoRender(ScrWork[SW_MOVIEALPHA] / 256.0f);
   }

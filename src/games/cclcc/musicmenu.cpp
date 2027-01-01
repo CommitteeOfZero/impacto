@@ -41,7 +41,7 @@ MusicTrackButton::MusicTrackButton(int id, int position, glm::vec2 pos)
   auto const lockedSc3Text = Vm::ScriptGetTextTableStrAddress(
       MusicStringTableId, MusicStringLockedIndex);
   Vm::Sc3VmThread dummy;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+  dummy.UseMSBBuffers = Profile::Vm::Get().UseMsbStrings;
   dummy.IpOffset = lockedSc3Text.IpOffset;
   dummy.ScriptBufferId = lockedSc3Text.BufferId;
   TextLayoutPlainLine(&dummy, LockedText,
@@ -171,7 +171,7 @@ void MusicMenu::Show() {
 }
 
 void MusicMenu::Init() {
-  switch (Profile::Vm::GameInstructionSet) {
+  switch (Profile::Vm::Get().GameInstructionSet) {
     case Vm::InstructionSet::LCCSwitch: {
       ScrWork[SW_SYSSUBMENUCTMAX] = 32;
     } break;

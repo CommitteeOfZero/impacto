@@ -81,7 +81,7 @@ void DialoguePage::Clear() {
 void DialoguePage::AddString(Vm::Sc3VmThread* ctx, std::optional<int> voiceId,
                              bool acted, int animId, int charId) {
   CurrentStringAddress = {
-      Profile::Vm::UseMsbStrings ? Vm::MsbBuffers : Vm::ScriptBuffers,
+      Profile::Vm::Get().UseMsbStrings ? Vm::MsbBuffers : Vm::ScriptBuffers,
       ctx->ScriptBufferId, ctx->IpOffset};
   AudioId = voiceId;
 
@@ -189,7 +189,7 @@ void DialoguePage::Render(const float alpha,
   opacityTint.a = glm::smoothstep(0.0f, 1.0f, FadeAnimation.Progress) * alpha;
 
   const int winType =
-      ScrWork[SW_MESWIN0TYPE + Profile::Vm::ScrWorkMesStructSize * Id];
+      ScrWork[SW_MESWIN0TYPE + Profile::Vm::Get().ScrWorkMesStructSize * Id];
   const bool windowIsVisible = (winType & +MesWinTypeBit::DontDrawWindow) == 0;
   if (windowIsVisible) {
     const NameInfo nameInfo{
@@ -209,7 +209,7 @@ void DialoguePage::Render(const float alpha,
 
   glm::vec2 pos = glm::vec2(ScrWork[SW_MESWIN0POSX_OFS + 2 * Id],
                             ScrWork[SW_MESWIN0POSY_OFS + 2 * Id]);
-  if (ScrWork[SW_MESWIN0TYPE + Profile::Vm::ScrWorkMesStructSize * Id] &
+  if (ScrWork[SW_MESWIN0TYPE + Profile::Vm::Get().ScrWorkMesStructSize * Id] &
       +MesWinTypeBit::UseScrWorkPos) {
     pos += DialogueBoxInst.get()->GetScrWorkPos() - GetTextModeInfo().WindowPos;
   }
@@ -247,7 +247,7 @@ void DialoguePage::Show() { FadeAnimation.StartIn(true); }
 
 void DialoguePage::PushBacklogEntry() {
   if (!CurrentStringAddress.has_value() || GetFlag(SF_REVADDDISABLE) ||
-      (ScrWork[SW_MESWIN0TYPE + Profile::Vm::ScrWorkMesStructSize * Id] &
+      (ScrWork[SW_MESWIN0TYPE + Profile::Vm::Get().ScrWorkMesStructSize * Id] &
        +MesWinTypeBit::DontAddToBacklog)) {
     return;
   }

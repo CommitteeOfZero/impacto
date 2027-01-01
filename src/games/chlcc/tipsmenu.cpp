@@ -668,7 +668,7 @@ void TipsMenu::SwitchToTipId(int id) {
   TextPage.Clear();
   Vm::Sc3VmThread dummy;
   dummy.ScriptBufferId = tipsScriptBufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+  dummy.UseMSBBuffers = Profile::Vm::Get().UseMsbStrings;
   dummy.IpOffset = tipRecord->StringAdr[3];
   TextPage.AddString(&dummy);
 }
@@ -698,7 +698,7 @@ void TipsMenu::AdvanceTipPage(TipAdvanceMode mode) {
   auto [buffers, tipsScriptBufferId] = TipsSystem::GetTipsScriptBufferCtx();
   Vm::Sc3VmThread dummy;
   dummy.ScriptBufferId = tipsScriptBufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+  dummy.UseMSBBuffers = Profile::Vm::Get().UseMsbStrings;
   dummy.IpOffset = currentRecord->StringAdr[3 + CurrentTipPage - 1];
   TextPage.AddString(&dummy);
   CurrentPage->SetSprite(

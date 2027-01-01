@@ -36,7 +36,8 @@ void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
     case DPM_REV: {
       const glm::vec2 pos =
           (ScrWork[SW_MESWIN0TYPE +
-                   ParentPage.get().Id * Profile::Vm::ScrWorkMesStructSize] &
+                   ParentPage.get().Id *
+                       Profile::Vm::Get().ScrWorkMesStructSize] &
                    +MesWinTypeBit::UseScrWorkPos
                ? GetScrWorkPos()
                : ParentPage.get().GetTextModeInfo().WindowPos) +

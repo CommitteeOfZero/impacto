@@ -36,7 +36,7 @@ TipsEntryButton::TipsEntryButton(int tipId, int dispId, RectF const& dest,
       TextAlignment::Left);
   Vm::Sc3VmThread dummy;
   dummy.ScriptBufferId = TipsSystem::GetTipsScriptBufferCtx().BufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+  dummy.UseMSBBuffers = Profile::Vm::Get().UseMsbStrings;
   glm::vec2 nameDest =
       glm::vec2(Bounds.X, Bounds.Y) + tipsMenu.TipsEntryNameOffset;
   dummy.IpOffset = TipEntryRecord->StringAdr[1];

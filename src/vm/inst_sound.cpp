@@ -85,12 +85,12 @@ VmInstruction(InstSEstop) {
 }
 VmInstruction(InstSSEplay) {
   StartInstruction;
-  if (Profile::Vm::GameInstructionSet == InstructionSet::CHN) {
+  if (Profile::Vm::Get().GameInstructionSet == InstructionSet::CHN) {
     PopUint8(channel);
   }
   PopExpression(sysSeId);
 
-  if (Profile::Vm::GameInstructionSet == InstructionSet::CHLCC) {
+  if (Profile::Vm::Get().GameInstructionSet == InstructionSet::CHLCC) {
     return;
   }
   Audio::PlayInGroup(Audio::ACG_SE, "sysse", sysSeId, false, 0.0f);
@@ -98,7 +98,7 @@ VmInstruction(InstSSEplay) {
 VmInstruction(InstSSEstop) {
   StartInstruction;
 
-  if (Profile::Vm::GameInstructionSet == InstructionSet::CHLCC) {
+  if (Profile::Vm::Get().GameInstructionSet == InstructionSet::CHLCC) {
     return;
   }
   Audio::StopChannelGroup(Audio::ACG_SE, 1.0f);
@@ -219,9 +219,9 @@ VmInstruction(InstSysVoicePlay) {
 }
 VmInstruction(InstSysSeload) {
   StartInstruction;
-  if (Profile::Vm::GameInstructionSet == InstructionSet::MO8 ||
-      Profile::Vm::GameInstructionSet == InstructionSet::CHN ||
-      Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) {
+  if (Profile::Vm::Get().GameInstructionSet == InstructionSet::MO8 ||
+      Profile::Vm::Get().GameInstructionSet == InstructionSet::CHN ||
+      Profile::Vm::Get().GameInstructionSet == InstructionSet::LCCSwitch) {
     PopUint8(arg1);
   }
   ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,

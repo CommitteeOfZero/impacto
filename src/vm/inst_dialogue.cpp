@@ -285,7 +285,7 @@ VmInstruction(InstMesSetID) {
   uint8_t kind = type & 0x7F;
   switch (kind) {
     case 0: {  // SetSavePointPage0
-      if (Profile::Vm::UseReturnIds) {
+      if (Profile::Vm::Get().UseReturnIds) {
         PopUint16(savePointId);
         if (!GetFlag(SF_MESSAVEPOINT_SSP)) {
           SaveSystem::SetCheckpointId(savePointId);
@@ -554,7 +554,8 @@ VmInstruction(InstMes) {
     line = ScriptGetStrAddress(thread->ScriptBufferId, lineId);
   }
 
-  if (!(ScrWork[Profile::Vm::ScrWorkMesStructSize * thread->DialoguePageId +
+  if (!(ScrWork[Profile::Vm::Get().ScrWorkMesStructSize *
+                    thread->DialoguePageId +
                 SW_MESWIN0TYPE] &
         +MesWinTypeBit::DontSkipIfRead)) {
     SetFlag(SF_MESREAD, SaveSystem::IsLineRead(scriptId, lineId));
@@ -581,7 +582,8 @@ VmInstruction(InstMes) {
 
   ResetInstruction;
   if (!GetFlag(SF_MESSAVEPOINT_SSP + thread->DialoguePageId)) {
-    if (!(ScrWork[thread->DialoguePageId * Profile::Vm::ScrWorkMesStructSize +
+    if (!(ScrWork[thread->DialoguePageId *
+                      Profile::Vm::Get().ScrWorkMesStructSize +
                   SW_MESWIN0TYPE] &
           +MesWinTypeBit::DisableAutoSave) &&
         ScrWork[SW_TITLE] != 0xffff) {
@@ -812,7 +814,7 @@ VmInstruction(InstMesRev) {
   PopUint8(type);
   switch (type) {
     case 0:  // DispInit
-      if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TW)
+      if (Profile::Vm::Get().GameInstructionSet == InstructionSet::MO6TW)
         UI::BacklogMenuPtr->Show();
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction SetMesModeFormat(type: DispInit)\n");
@@ -822,7 +824,7 @@ VmInstruction(InstMesRev) {
                  "STUB instruction SetMesModeFormat(type: Main)\n");
       break;
     case 2:  // AllCls
-      if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TW)
+      if (Profile::Vm::Get().GameInstructionSet == InstructionSet::MO6TW)
         UI::BacklogMenuPtr->Hide();
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction SetMesModeFormat(type: AllCls)\n");
@@ -950,10 +952,10 @@ VmInstruction(InstSel) {
   PopUint8(type);
   switch (type) {
     case 0: {  // SelInit
-      if (Profile::Vm::GameInstructionSet == InstructionSet::Dash ||
-          Profile::Vm::GameInstructionSet == InstructionSet::CC ||
-          Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch ||
-          Profile::Vm::GameInstructionSet == InstructionSet::MO8) {
+      if (Profile::Vm::Get().GameInstructionSet == InstructionSet::Dash ||
+          Profile::Vm::Get().GameInstructionSet == InstructionSet::CC ||
+          Profile::Vm::Get().GameInstructionSet == InstructionSet::LCCSwitch ||
+          Profile::Vm::Get().GameInstructionSet == InstructionSet::MO8) {
         PopUint16(savepointid);
         // SF_MESSAVEPOINT_SSP + dialog page's field 5 in decompile?
         // if (GetFlag(SF_MESSAVEPOINT_SSP + thread->DialoguePageId) == 0) {
@@ -1132,17 +1134,18 @@ VmInstruction(InstEncyclopedia) {
 VmInstruction(InstNameID) {
   StartInstruction;
   PopUint8(type);
+  const auto& vm = Profile::Vm::Get();
   switch (type) {
     case 0:
-      if (Profile::Vm::GameInstructionSet == InstructionSet::CC ||
-          Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch ||
-          Profile::Vm::GameInstructionSet == InstructionSet::MO8 ||
-          Profile::Vm::GameInstructionSet == InstructionSet::CHN) {
+      if (vm.GameInstructionSet == InstructionSet::CC ||
+          vm.GameInstructionSet == InstructionSet::LCCSwitch ||
+          vm.GameInstructionSet == InstructionSet::MO8 ||
+          vm.GameInstructionSet == InstructionSet::CHN) {
         PopLocalLabel(namePlateDataBlock);
         Sc3Stream namePlateData(
             &ScriptBuffers[thread->ScriptBufferId][namePlateDataBlock]);
         InitNamePlateData(namePlateData);
-      } else if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TW) {
+      } else if (vm.GameInstructionSet == InstructionSet::MO6TW) {
         PopExpression(arg1);
         PopExpression(arg2);
         PopExpression(arg3);
@@ -1165,13 +1168,14 @@ VmInstruction(InstNameID) {
 VmInstruction(InstTips) {
   StartInstruction;
   PopUint8(type);
+  const auto& vm = Profile::Vm::Get();
   switch (type) {
     case 0: {  // TipsDataInit
       PopUint16(tipsLabelNum);
       uint32_t tipsDataAdr =
           ScriptGetLabelAddress(thread->ScriptBufferId, tipsLabelNum);
-      if (Profile::Vm::GameInstructionSet == InstructionSet::MO8 ||
-          Profile::Vm::GameInstructionSet == InstructionSet::CHN) {
+      if (vm.GameInstructionSet == InstructionSet::MO8 ||
+          vm.GameInstructionSet == InstructionSet::CHN) {
         PopLocalLabel(tipsDataAdr1);
         (void)tipsDataAdr1;
       }
@@ -1185,8 +1189,8 @@ VmInstruction(InstTips) {
     } break;
     case 1:  // TipsInit
       TipsSystem::UpdateTipRecords();
-      if ((Profile::Vm::GameInstructionSet != InstructionSet::CC ||
-           Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) &&
+      if ((vm.GameInstructionSet != InstructionSet::CC ||
+           vm.GameInstructionSet == InstructionSet::LCCSwitch) &&
           UI::TipsMenuPtr) {
         UI::TipsMenuPtr->Init();
       }
@@ -1205,8 +1209,8 @@ VmInstruction(InstTips) {
       break;
     case 5:
       TipsSystem::UpdateTipRecords();
-      if ((Profile::Vm::GameInstructionSet != InstructionSet::CC ||
-           Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) &&
+      if ((vm.GameInstructionSet != InstructionSet::CC ||
+           vm.GameInstructionSet == InstructionSet::LCCSwitch) &&
           UI::TipsMenuPtr) {
         UI::TipsMenuPtr->Init();
       }
@@ -1277,7 +1281,7 @@ void ChkMesSkip(float dt) {
   bool mesSkip = false;
   bool mesAllSkip = false;
 
-  if (Profile::Vm::GameInstructionSet != InstructionSet::CHLCC &&
+  if (Profile::Vm::Get().GameInstructionSet != InstructionSet::CHLCC &&
       ScrWork[SW_SYSMESALPHA] != 255) {
     SkipModeEnabled = false;
     AutoModeEnabled = false;

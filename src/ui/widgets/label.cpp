@@ -90,7 +90,7 @@ void Label::SetText(LabelStringType auto str, glm::vec2 pos, float fontSize,
     Impacto::Vm::Sc3VmThread dummy;
     dummy.IpOffset = str.IpOffset;
     dummy.ScriptBufferId = str.BufferId;
-    dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+    dummy.UseMSBBuffers = Profile::Vm::Get().UseMsbStrings;
     text = TextLayoutPlainLine(
         &dummy, 255, *Profile::Dialogue::Get().DialogueFont, fontSize,
         colorPair, 1.0f, glm::vec2(0.0f), TextAlignment::Left);

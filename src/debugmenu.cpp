@@ -723,7 +723,7 @@ void ShowScriptDebugger() {
       ImGui::PushID(i);
       auto& thd = Vm::ThreadPool[ScriptDebuggerSelectedThreadId];
       uint32_t returnAddress =
-          (Profile::Vm::UseReturnIds)
+          (Profile::Vm::Get().UseReturnIds)
               ? Vm::ScriptGetRetAddress(thd.ReturnScriptBufferIds[i],
                                         thd.ReturnIds[i])
               : thd.ReturnAddresses[i];

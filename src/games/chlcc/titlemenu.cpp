@@ -43,7 +43,7 @@ enum class TitleDispCtState : uint8_t {
 };
 
 static TitleDispCtState ResolveTitleDispCtState() {
-  if (Profile::Vm::GameInstructionSet ==
+  if (Profile::Vm::Get().GameInstructionSet ==
       Impacto::Vm::InstructionSet::LCCSwitch) {
     using namespace TitleMenuMode::Switch;
     switch (ScrWork[SW_TITLEMODE]) {
@@ -79,11 +79,11 @@ static TitleDispCtState ResolveTitleDispCtState() {
         return TitleDispCtState::SystemSubEntriesControl;
     }
   }
-  ImpLog(
-      LogLevel::Error, LogChannel::General, "Unknown title menu state: {}\n",
-      Profile::Vm::GameInstructionSet == Impacto::Vm::InstructionSet::LCCSwitch
-          ? ScrWork[SW_TITLEMODE]
-          : ScrWork[SW_TITLEDISPCT]);
+  ImpLog(LogLevel::Error, LogChannel::General, "Unknown title menu state: {}\n",
+         Profile::Vm::Get().GameInstructionSet ==
+                 Impacto::Vm::InstructionSet::LCCSwitch
+             ? ScrWork[SW_TITLEMODE]
+             : ScrWork[SW_TITLEDISPCT]);
   return TitleDispCtState::EmptyBackground;
 }
 

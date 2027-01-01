@@ -72,7 +72,8 @@ void Init() {
   Profile::ScriptInput::Configure();
   Profile::ScriptVars::Configure();
 
-  switch (Profile::Vm::GameInstructionSet) {
+  const auto& vm = Profile::Vm::Get();
+  switch (vm.GameInstructionSet) {
     case InstructionSet::RNE: {
       OpcodeTableSystem = OpcodeTableSystem_RNE;
       OpcodeTableGraph = OpcodeTableGraph_RNE;
@@ -168,20 +169,17 @@ void Init() {
 
   memset(&ThreadGroupCount, 0, MaxThreadGroups * 4);
 
-  bool res =
-      LoadScript(Profile::Vm::StartScriptBuffer, Profile::Vm::StartScript);
-  if (Profile::Vm::UseMsbStrings) {
-    res = LoadMsb(Profile::Vm::StartScriptBuffer,
-                  Profile::Vm::UseSeparateMsbArchive
-                      ? Profile::Vm::StartScript
-                      : Profile::Vm::StartScript - 1);
+  bool res = LoadScript(vm.StartScriptBuffer, vm.StartScript);
+  if (vm.UseMsbStrings) {
+    res =
+        LoadMsb(vm.StartScriptBuffer,
+                vm.UseSeparateMsbArchive ? vm.StartScript : vm.StartScript - 1);
   }
   if (res) {
     Sc3VmThread* startupThd = CreateThread(0);
     startupThd->GroupId = 0;
-    startupThd->ScriptBufferId = Profile::Vm::StartScriptBuffer;
-    startupThd->IpOffset =
-        ScriptGetLabelAddress(Profile::Vm::StartScriptBuffer, 0);
+    startupThd->ScriptBufferId = vm.StartScriptBuffer;
+    startupThd->IpOffset = ScriptGetLabelAddress(vm.StartScriptBuffer, 0);
   }
 
   ScrWork[2200] = 1;  // Global animation multiplier maybe?... Set in GameInit()
@@ -210,7 +208,7 @@ bool LoadScript(uint32_t bufferId, uint32_t scriptId) {
 bool LoadMsb(uint32_t bufferId, uint32_t fileId) {
   Io::FileMeta meta;
   std::string mountPoint =
-      Profile::Vm::UseSeparateMsbArchive ? "mes" : "script";
+      Profile::Vm::Get().UseSeparateMsbArchive ? "mes" : "script";
   Io::VfsGetMeta(mountPoint, fileId, &meta);
   ImpLogSlow(LogLevel::Debug, LogChannel::VM, "Loading msb file \"{:s}\"\n",
              meta.FileName);
@@ -370,7 +368,7 @@ static void DrawAllThreads() {
       }
       Game::DrawComponents[cnt] =
           Game::DrawComponentType(ThreadTable[cnt]->DrawType);
-      if (Profile::Vm::RestartMaskUsesThreadAlpha &&
+      if (Profile::Vm::Get().RestartMaskUsesThreadAlpha &&
           ThreadTable[cnt]->DrawType == +Game::DrawComponentType::Mask) {
         ScrWork[SW_RESTARTMASK] = ThreadTable[cnt]->Alpha;
       }
@@ -587,16 +585,16 @@ BufferOffsetContext ScriptGetTextTableStrAddress(uint32_t textTableId,
   auto [textScrBufId, labelOffset] = TextTable[textTableId];
   uint8_t* textTable = &ScriptBuffers[textScrBufId][labelOffset];
   uint32_t mesNum;
-  if (Profile::Vm::StringIdSize == 4) {
+  if (Profile::Vm::Get().StringIdSize == 4) {
     mesNum = UnalignedRead<uint32_t>(&textTable[strNum * sizeof(uint32_t)]);
   } else {
     mesNum = UnalignedRead<uint16_t>(&textTable[strNum * sizeof(uint16_t)]);
   }
-  uint32_t stringAdrRel = Profile::Vm::UseMsbStrings
+  uint32_t stringAdrRel = Profile::Vm::Get().UseMsbStrings
                               ? MsbGetStrAddress(scriptBufferId, mesNum)
                               : ScriptGetStrAddress(scriptBufferId, mesNum);
 
-  return {Profile::Vm::UseMsbStrings ? MsbBuffers : ScriptBuffers,
+  return {Profile::Vm::Get().UseMsbStrings ? MsbBuffers : ScriptBuffers,
           scriptBufferId, stringAdrRel};
 }
 

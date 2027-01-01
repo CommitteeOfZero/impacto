@@ -614,7 +614,7 @@ void DelusionTrigger::Reset() {
 
 void DelusionTrigger::UpdateBgFadeCT() {
   auto bufId = GetBufferId(ScrWork[SW_EFF_CAP_BUF2]);
-  ScrWork[SW_CAP1FADECT + bufId * Profile::Vm::ScrWorkBgStructSize] =
+  ScrWork[SW_CAP1FADECT + bufId * Profile::Vm::Get().ScrWorkBgStructSize] =
       BackgroundAlpha;
 }
 

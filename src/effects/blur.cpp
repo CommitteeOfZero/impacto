@@ -30,7 +30,7 @@ void BlurEffect::Init() {
 void BlurEffect::Shutdown() { Renderer->FreeTexture(BlurSprite.Sheet.Texture); }
 
 void BlurEffect::Render(int iterations) {
-  if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::CHLCC) {
+  if (Profile::Vm::Get().GameInstructionSet == Vm::InstructionSet::CHLCC) {
     iterations = std::min(iterations / 2, 8);
   } else {
     iterations = std::min(iterations, 32);

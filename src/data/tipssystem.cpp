@@ -131,8 +131,8 @@ size_t GetTipCount() {
 
 TipsBufferCtx GetTipsScriptBufferCtx() {
   if (Implementation)
-    return {.Buffers =
-                Profile::Vm::UseMsbStrings ? Vm::MsbBuffers : Vm::ScriptBuffers,
+    return {.Buffers = Profile::Vm::Get().UseMsbStrings ? Vm::MsbBuffers
+                                                        : Vm::ScriptBuffers,
             .BufferId = Implementation->ScriptBufferId};
   ImpLog(LogLevel::Warning, LogChannel::VMStub,
          "{:s}: tips system not implemented, returning empty ctx\n", __func__);

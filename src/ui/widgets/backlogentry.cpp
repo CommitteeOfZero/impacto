@@ -24,7 +24,7 @@ BacklogEntry::BacklogEntry(Vm::BufferOffsetContext scrCtx,
   Impacto::Vm::Sc3VmThread dummy;
   dummy.IpOffset = scrCtx.IpOffset;
   dummy.ScriptBufferId = scrCtx.BufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+  dummy.UseMSBBuffers = Profile::Vm::Get().UseMsbStrings;
   Page.AddString(&dummy);
 
   Bounds = GetTextBounds(Page.Glyphs);

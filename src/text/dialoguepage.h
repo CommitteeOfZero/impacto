@@ -63,7 +63,7 @@ struct DialoguePage : public TextPage {
   DialoguePageMode GetMode() const {
     using namespace Profile::ScriptVars;
     const uint8_t mode = static_cast<uint8_t>(
-        ScrWork[SW_MESMODE0 + Profile::Vm::ScrWorkMesStructSize * Id]);
+        ScrWork[SW_MESMODE0 + Profile::Vm::Get().ScrWorkMesStructSize * Id]);
     return *magic_enum::enum_cast<DialoguePageMode>(mode);
   }
 

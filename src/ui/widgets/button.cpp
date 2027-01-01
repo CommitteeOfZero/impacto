@@ -78,7 +78,7 @@ void Button::SetText(Vm::BufferOffsetContext scrCtx, float fontSize,
   Impacto::Vm::Sc3VmThread dummy;
   dummy.IpOffset = scrCtx.IpOffset;
   dummy.ScriptBufferId = scrCtx.BufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+  dummy.UseMSBBuffers = Profile::Vm::Get().UseMsbStrings;
   Text = TextLayoutPlainLine(
       &dummy, 255, *Profile::Dialogue::Get().DialogueFont, fontSize, colorPair,
       1.0f, glm::vec2(Bounds.X, Bounds.Y), TextAlignment::Left);

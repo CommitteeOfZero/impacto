@@ -56,7 +56,7 @@ VmInstruction(InstCall) {
   PopLocalLabel(labelAdr);
 
   if (thread->CallStackDepth != MaxCallStackDepth) {
-    if (Profile::Vm::UseReturnIds) {
+    if (Profile::Vm::Get().UseReturnIds) {
       PopUint16(retNum);
       thread->ReturnIds[thread->CallStackDepth] = retNum;
     } else {
@@ -84,7 +84,7 @@ VmInstruction(InstCallFar) {
   PopFarLabel(labelAdr, scriptBufferId);
 
   if (thread->CallStackDepth != MaxCallStackDepth) {
-    if (Profile::Vm::UseReturnIds) {
+    if (Profile::Vm::Get().UseReturnIds) {
       PopUint16(retNum);
       thread->ReturnIds[thread->CallStackDepth] = retNum;
     } else {
@@ -105,7 +105,7 @@ VmInstruction(InstReturn) {
     thread->CallStackDepth--;
     uint32_t retBufferId =
         thread->ReturnScriptBufferIds[thread->CallStackDepth];
-    if (Profile::Vm::UseReturnIds) {
+    if (Profile::Vm::Get().UseReturnIds) {
       thread->IpOffset = ScriptGetRetAddress(
           retBufferId, thread->ReturnIds[thread->CallStackDepth]);
     } else {
@@ -126,7 +126,7 @@ VmInstruction(InstReturnIfFlag) {
       thread->CallStackDepth--;
       uint32_t retBufferId =
           thread->ReturnScriptBufferIds[thread->CallStackDepth];
-      if (Profile::Vm::UseReturnIds) {
+      if (Profile::Vm::Get().UseReturnIds) {
         thread->IpOffset = ScriptGetRetAddress(
             retBufferId, thread->ReturnIds[thread->CallStackDepth]);
       } else {
@@ -316,9 +316,9 @@ VmInstruction(InstLoadJump) {
   StartInstruction;
   PopExpression(scriptId);
   PopUint16(labelNum);
-  if (Profile::Vm::UseMsbStrings) {
+  if (Profile::Vm::Get().UseMsbStrings) {
     LoadMsb(thread->ScriptBufferId, scriptId);
-    if (!Profile::Vm::UseSeparateMsbArchive) scriptId += 1;
+    if (!Profile::Vm::Get().UseSeparateMsbArchive) scriptId += 1;
   }
   LoadScript(thread->ScriptBufferId, scriptId);
   uint32_t labelAdr = ScriptGetLabelAddress(thread->ScriptBufferId, labelNum);
@@ -348,7 +348,7 @@ VmInstruction(InstFlagOffReturn) {
       thread->CallStackDepth--;
       uint32_t retBufferId =
           thread->ReturnScriptBufferIds[thread->CallStackDepth];
-      if (Profile::Vm::UseReturnIds) {
+      if (Profile::Vm::Get().UseReturnIds) {
         thread->IpOffset = ScriptGetRetAddress(
             retBufferId, thread->ReturnIds[thread->CallStackDepth]);
       } else {

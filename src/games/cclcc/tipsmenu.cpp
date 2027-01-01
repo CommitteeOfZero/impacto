@@ -104,7 +104,8 @@ void TipsMenu::Hide() {
     State = Hiding;
     FadeAnimation.StartOut();
     // Switch has this sfx played in the script
-    if (Profile::Vm::GameInstructionSet != Vm::InstructionSet::LCCSwitch) {
+    if (Profile::Vm::Get().GameInstructionSet !=
+        Vm::InstructionSet::LCCSwitch) {
       Audio::PlayInGroup(Audio::ACG_SE, "sysse", 3, false, 0);
     }
     if (ScrWork[SW_SYSSUBMENUCT] != 0) {
@@ -346,7 +347,7 @@ void TipsMenu::SwitchToTipId(int id) {
         std::variant<std::array<uint16_t, 4>, std::array<uint32_t, 4>>;
 
     Buffer sc3StringBuffer =
-        Profile::Vm::StringEncodingType ==
+        Profile::Vm::Get().StringEncodingType ==
                 Profile::Vm::StringUnitEncoding::Uint32
             ? Buffer(std::in_place_type<std::array<uint32_t, 4>>)
             : Buffer(std::in_place_type<std::array<uint16_t, 4>>);
@@ -357,7 +358,7 @@ void TipsMenu::SwitchToTipId(int id) {
       return Vm::Sc3Stream(buf.data());
     };
 
-    auto stream = Profile::Vm::StringEncodingType ==
+    auto stream = Profile::Vm::Get().StringEncodingType ==
                           Profile::Vm::StringUnitEncoding::Uint32
                       ? lambda.template operator()<uint32_t>()
                       : lambda.template operator()<uint16_t>();
@@ -368,7 +369,7 @@ void TipsMenu::SwitchToTipId(int id) {
 
   Vm::Sc3VmThread dummy;
   dummy.ScriptBufferId = tipsScrBufId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+  dummy.UseMSBBuffers = Profile::Vm::Get().UseMsbStrings;
   dummy.SetStringIp(TipsSystem::GetTextStringStream(actualId, 4).Data());
   TextPage.Clear();
   TextPage.AddString(&dummy);

@@ -20,7 +20,6 @@ namespace Impacto {
 
 using namespace Impacto::Profile::BgEff;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::Vm;
 
 void Background2D::InitFrameBuffers() {
   RectF viewPort = Window->GetViewport();
@@ -225,7 +224,7 @@ void Background2D::LinkBuffers(const int linkCode, const int currentBgId) {
 
   const LinkDirection dir = static_cast<LinkDirection>((linkCode >> 16) & 0xFF);
 
-  for (int i = 0; i < MaxLinkedBgBuffers; i++) {
+  for (int i = 0; i < Profile::Vm::Get().MaxLinkedBgBuffers; i++) {
     int childBufId = (linkCode >> (i * 24)) & 0xFF;
     if (childBufId == 0) continue;
     childBufId = GetBufferId(childBufId);
@@ -291,17 +290,19 @@ void Background2D::LinkBuffers(const int linkCode, const int currentBgId) {
 
 Background2D::BgTransformState
 Background2D::BgTransformState::GetBgTransformState(int bgId) {
-  assert(ScrWorkBgStructSize >= 20);
-  assert(ScrWorkBgOffsetStructSize >= 10);
+  assert(Profile::Vm::Get().ScrWorkBgStructSize >= 20);
+  assert(Profile::Vm::Get().ScrWorkBgOffsetStructSize >= 10);
 
   const glm::vec2 resolutionScale = {
       Profile::Game::Get().DesignWidth / 1280.0f,
       Profile::Game::Get().DesignHeight / 720.0f};
 
   const std::span<const int> bgStruct =
-      std::span(ScrWork.begin() + ScrWorkBgStructSize * bgId, ScrWork.end());
+      std::span(ScrWork.begin() + Profile::Vm::Get().ScrWorkBgStructSize * bgId,
+                ScrWork.end());
   const std::span<const int> bgOfsStruct = std::span(
-      ScrWork.begin() + ScrWorkBgOffsetStructSize * bgId, ScrWork.end());
+      ScrWork.begin() + Profile::Vm::Get().ScrWorkBgOffsetStructSize * bgId,
+      ScrWork.end());
 
   BgTransformState state;
 
@@ -315,7 +316,7 @@ Background2D::BgTransformState::GetBgTransformState(int bgId) {
                 1000.0f;
 
   state.Rotation = ScrWorkAngleZToQuaternion(
-      Profile::Vm::ScrWorkBgStructSize >= 40
+      Profile::Vm::Get().ScrWorkBgStructSize >= 40
           ? bgStruct[SW_BG1ROTZ] + bgOfsStruct[SW_BG1ROTZ_OFS]
           : bgStruct[SW_BG1ROTZ]);
 
@@ -331,17 +332,20 @@ Background2D::BgTransformState::GetBgTransformState(int bgId) {
 
 Background2D::BgTransformState
 Background2D::BgTransformState::GetCapTransformState(int capId) {
-  assert(ScrWorkCaptureStructSize >= 20);
-  assert(ScrWorkCaptureOffsetStructSize >= 10);
+  assert(Profile::Vm::Get().ScrWorkCaptureStructSize >= 20);
+  assert(Profile::Vm::Get().ScrWorkCaptureOffsetStructSize >= 10);
 
   const glm::vec2 resolutionScale = {
       Profile::Game::Get().DesignWidth / 1280.0f,
       Profile::Game::Get().DesignHeight / 720.0f};
 
   const std::span<const int> capStruct = std::span(
-      ScrWork.begin() + ScrWorkCaptureStructSize * capId, ScrWork.end());
-  const std::span<const int> capOfsStruct = std::span(
-      ScrWork.begin() + ScrWorkCaptureOffsetStructSize * capId, ScrWork.end());
+      ScrWork.begin() + Profile::Vm::Get().ScrWorkCaptureStructSize * capId,
+      ScrWork.end());
+  const std::span<const int> capOfsStruct =
+      std::span(ScrWork.begin() +
+                    Profile::Vm::Get().ScrWorkCaptureOffsetStructSize * capId,
+                ScrWork.end());
 
   BgTransformState state;
 
@@ -355,7 +359,7 @@ Background2D::BgTransformState::GetCapTransformState(int capId) {
                 1000.0f;
 
   state.Rotation = ScrWorkAngleZToQuaternion(
-      Profile::Vm::ScrWorkBgEffOffsetStructSize >= 20
+      Profile::Vm::Get().ScrWorkBgEffOffsetStructSize >= 20
           ? capStruct[SW_CAP1ROTZ] + capOfsStruct[SW_CAP1ROTZ_OFS]
           : capStruct[SW_CAP1ROTZ]);
 
@@ -375,7 +379,7 @@ Background2D::BgTransformState::GetCapTransformState(int capId) {
 void Background2D::SetTransformState(int dispMode, BgTransformState state) {
   TransformState = BgTransformState();
 
-  const bool newEngine = ScrWorkBgStructSize >= 40;
+  const bool newEngine = Profile::Vm::Get().ScrWorkBgStructSize >= 40;
 
   const auto scaleToFullscreen = [&]() {
     TransformState.Scale = glm::vec2(Profile::Game::Get().DesignWidth,
@@ -442,8 +446,9 @@ void Background2D::SetTransformState(int dispMode, BgTransformState state) {
 }
 
 void Background2D::UpdateState(const int bgId) {
-  const size_t structOffset = ScrWorkBgStructSize * bgId;
-  const size_t structOfsOffset = ScrWorkBgOffsetStructSize * bgId;
+  const auto& vm = Profile::Vm::Get();
+  const size_t structOffset = vm.ScrWorkBgStructSize * bgId;
+  const size_t structOfsOffset = vm.ScrWorkBgOffsetStructSize * bgId;
 
   Layers = {ScrWork[SW_BG1PRI + structOffset],
             ScrWork[SW_BG1PRI2 + structOffset]};
@@ -457,7 +462,7 @@ void Background2D::UpdateState(const int bgId) {
   RenderSprite = BgSprite;
   for (int i = static_cast<int>(Profile::Game::Get().ScreenCaptureCount) - 1;
        i >= 0; i--) {
-    const int capOffset = i * Profile::Vm::ScrWorkCaptureEffectInfoStructSize;
+    const int capOffset = i * vm.ScrWorkCaptureEffectInfoStructSize;
     if (ScrWork[SW_EFF_CAP_BUF + capOffset] == GetScriptBufferId(bgId + 1)) {
       RenderSprite = Screencaptures[i].BgSprite;
     }
@@ -466,7 +471,7 @@ void Background2D::UpdateState(const int bgId) {
   SetTransformState(ScrWork[SW_BG1DISPMODE + structOffset],
                     BgTransformState::GetBgTransformState(bgId));
 
-  switch (GameInstructionSet) {
+  switch (vm.GameInstructionSet) {
     case Vm::InstructionSet::CC:
     case Vm::InstructionSet::LCCSwitch:
       Tint = ScrWorkGetColor(SW_BG1FILTER + structOffset);
@@ -494,7 +499,7 @@ void Background2D::UpdateState(const int bgId) {
       Links[1].LinkedBuffer = nullptr;
     }
   } else {
-    for (int i = 0; i < MaxLinkedBgBuffers; i++) {
+    for (int i = 0; i < vm.MaxLinkedBgBuffers; i++) {
       Links[i].Direction = LinkDirection::Off;
       Links[i].LinkedBuffer = nullptr;
     }
@@ -619,8 +624,10 @@ void Background2D::RenderBgEff(const int layer) {
 }
 
 void Capture2D::UpdateState(const int capId) {
-  const size_t structOffset = ScrWorkCaptureStructSize * capId;
-  const size_t structOfsOffset = ScrWorkCaptureOffsetStructSize * capId;
+  const size_t structOffset =
+      Profile::Vm::Get().ScrWorkCaptureStructSize * capId;
+  const size_t structOfsOffset =
+      Profile::Vm::Get().ScrWorkCaptureOffsetStructSize * capId;
 
   Layers = {ScrWork[SW_CAP1PRI + structOffset],
             ScrWork[SW_CAP1PRI2 + structOffset]};
@@ -634,7 +641,7 @@ void Capture2D::UpdateState(const int capId) {
   SetTransformState(ScrWork[SW_CAP1DISPMODE + structOffset],
                     BgTransformState::GetCapTransformState(capId));
 
-  switch (GameInstructionSet) {
+  switch (Profile::Vm::Get().GameInstructionSet) {
     case Vm::InstructionSet::CC:
     case Vm::InstructionSet::LCCSwitch:
       Tint = ScrWorkGetColor(SW_CAP1FILTER + structOffset);
@@ -659,17 +666,20 @@ void Capture2D::Render(const int layer) {
 
 Background2D::BgTransformState
 Background2D::BgTransformState::GetBgEffTransformState(int bgEffId) {
-  assert(ScrWorkBgEffStructSize >= 30);
-  assert(ScrWorkBgEffOffsetStructSize >= 18);
+  assert(Profile::Vm::Get().ScrWorkBgEffStructSize >= 30);
+  assert(Profile::Vm::Get().ScrWorkBgEffOffsetStructSize >= 18);
 
   const auto& game = Profile::Game::Get();
   const glm::vec2 resolutionScale = {game.DesignWidth / 1280.0f,
                                      game.DesignHeight / 720.0f};
 
   const std::span<const int> bgEffStruct = std::span(
-      ScrWork.begin() + ScrWorkBgEffStructSize * bgEffId, ScrWork.end());
-  const std::span<const int> bgEffOfsStruct = std::span(
-      ScrWork.begin() + ScrWorkBgEffOffsetStructSize * bgEffId, ScrWork.end());
+      ScrWork.begin() + Profile::Vm::Get().ScrWorkBgEffStructSize * bgEffId,
+      ScrWork.end());
+  const std::span<const int> bgEffOfsStruct =
+      std::span(ScrWork.begin() +
+                    Profile::Vm::Get().ScrWorkBgEffOffsetStructSize * bgEffId,
+                ScrWork.end());
 
   BgTransformState state;
 
@@ -721,8 +731,9 @@ void BackgroundEffect2D::SetTransformState(const int dispMode,
 }
 
 void BackgroundEffect2D::UpdateState(const int bgId) {
-  const int structOffset = ScrWorkBgEffStructSize * bgId;
-  const int structOfsOffset = ScrWorkBgEffOffsetStructSize * bgId;
+  const int structOffset = Profile::Vm::Get().ScrWorkBgEffStructSize * bgId;
+  const int structOfsOffset =
+      Profile::Vm::Get().ScrWorkBgEffOffsetStructSize * bgId;
 
   Show = GetFlag(SF_BGEFF1DISP + bgId);
   Layers = {ScrWork[SW_BGEFF1_PRI + structOffset],
@@ -734,7 +745,7 @@ void BackgroundEffect2D::UpdateState(const int bgId) {
   FadeCount = ScrWork[SW_BGEFF1_FADECT + structOffset];
 
   // Set tint
-  switch (GameInstructionSet) {
+  switch (Profile::Vm::Get().GameInstructionSet) {
     case Vm::InstructionSet::CC:
     case Vm::InstructionSet::LCCSwitch:
       Tint = ScrWorkGetColor(SW_BGEFF1_FILTER + structOffset);
@@ -815,7 +826,7 @@ void Background2D::RenderBgWave() {
 void Background2D::RenderRegular() {
   Renderer->DrawSprite(RenderSprite, TransformState.ToMatrix(), Tint);
 
-  for (int i = 0; i < MaxLinkedBgBuffers; i++) {
+  for (int i = 0; i < Profile::Vm::Get().MaxLinkedBgBuffers; i++) {
     if (Links[i].Direction != LinkDirection::Off &&
         Links[i].LinkedBuffer != nullptr) {
       const glm::mat4 linkTransformation =
@@ -850,7 +861,7 @@ void Background2D::RenderCaptureMasked() {
   Renderer->DrawMaskedBinarySprite(RenderSprite, MaskCapture.BgSprite,
                                    TransformState.ToMatrix(), std::nullopt,
                                    Tint, false);
-  for (int i = 0; i < MaxLinkedBgBuffers; i++) {
+  for (int i = 0; i < Profile::Vm::Get().MaxLinkedBgBuffers; i++) {
     if (Links[i].Direction != LinkDirection::Off &&
         Links[i].LinkedBuffer != nullptr) {
       const glm::mat4 linkTransformation =

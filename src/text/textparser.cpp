@@ -178,7 +178,7 @@ void TextParser::ParseStringToken<STT_Character>(const StringToken& token) {
   switch (ParsingState) {
     case TextParsingState::Name: {
       uint32_t val{};
-      if (Profile::Vm::StringEncodingType ==
+      if (Profile::Vm::Get().StringEncodingType ==
           Profile::Vm::StringUnitEncoding::Uint32) {
         val = SDL_Swap32(token.Val_Int | 0x80000000);
       } else {
@@ -191,7 +191,7 @@ void TextParser::ParseStringToken<STT_Character>(const StringToken& token) {
 
     case TextParsingState::RubyAnnotation: {
       uint32_t val{};
-      if (Profile::Vm::StringEncodingType ==
+      if (Profile::Vm::Get().StringEncodingType ==
           Profile::Vm::StringUnitEncoding::Uint32) {
         val = SDL_Swap32(token.Val_Int | 0x80000000);
       } else {
@@ -285,7 +285,7 @@ void TextParser::FinishLine(const size_t nextLineStart, const bool force) {
     Vm::Sc3Stream rubyText(nullptr);
     std::vector<uint16_t> chunk16bit;
 
-    if (Profile::Vm::StringEncodingType ==
+    if (Profile::Vm::Get().StringEncodingType ==
         Profile::Vm::StringUnitEncoding::Uint16) {
       chunk16bit.reserve(chunk.RawText.size());
       std::transform(chunk.RawText.begin(), chunk.RawText.end(),
@@ -420,7 +420,7 @@ void TextParser::FinishName() {
   Vm::Sc3Stream nameStream(nullptr);
   std::vector<uint16_t> name16bit;
 
-  if (Profile::Vm::StringEncodingType ==
+  if (Profile::Vm::Get().StringEncodingType ==
       Profile::Vm::StringUnitEncoding::Uint16) {
     name16bit.reserve(NameCode.size());
     std::transform(NameCode.begin(), NameCode.end(),
@@ -506,7 +506,7 @@ void TextParser::FinishName() {
       break;
   }
 
-  if (Profile::Vm::StringEncodingType ==
+  if (Profile::Vm::Get().StringEncodingType ==
       Profile::Vm::StringUnitEncoding::Uint16) {
     nameStream = Vm::Sc3Stream(name16bit.data());
   } else {

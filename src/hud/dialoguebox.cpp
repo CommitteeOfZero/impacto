@@ -46,7 +46,8 @@ std::unique_ptr<DialogueBox> DialogueBox::Create(const DialoguePage& page) {
 
 glm::vec2 DialogueBox::GetScrWorkPos() const {
   using namespace Impacto::Profile::ScriptVars;
-  const int offset = ParentPage.get().Id * Profile::Vm::ScrWorkMesStructSize;
+  const int offset =
+      ParentPage.get().Id * Profile::Vm::Get().ScrWorkMesStructSize;
   return {ScrWork[SW_MESWIN0POSX + offset], ScrWork[SW_MESWIN0POSY + offset]};
 }
 

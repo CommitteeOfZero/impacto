@@ -4,9 +4,8 @@
 
 namespace Impacto {
 namespace Profile {
-namespace Vm {
 
-void Configure() {
+void Vm::ConfigureImpl() {
   EnsurePushMemberOfType("Vm", LUA_TTABLE);
 
   StartScript = EnsureGetMember<uint32_t>("StartScript");
@@ -52,6 +51,5 @@ void Configure() {
   Pop();
 }
 
-}  // namespace Vm
 }  // namespace Profile
 }  // namespace Impacto

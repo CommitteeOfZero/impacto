@@ -60,7 +60,7 @@ void SysMesBox::AddChoiceItems() {
 void SysMesBox::Show() {
   UI::SysMesBox::Show();
 
-  if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::RNE) {
+  if (Profile::Vm::Get().GameInstructionSet == Vm::InstructionSet::RNE) {
     if (!ScrWork[SW_SYSMESANIMCTCUR]) {
       Audio::PlayInGroup(Audio::ACG_SE, "sysse", 16, false, 0.0f);
     }
@@ -68,7 +68,7 @@ void SysMesBox::Show() {
 }
 
 void SysMesBox::Hide() {
-  if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::RNE) {
+  if (Profile::Vm::Get().GameInstructionSet == Vm::InstructionSet::RNE) {
     Audio::PlayInGroup(Audio::ACG_SE, "sysse", 29, false, 0.0f);
   }
   UI::SysMesBox::Hide();

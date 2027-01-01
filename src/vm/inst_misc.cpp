@@ -102,11 +102,12 @@ VmInstruction(InstSystemMenu) {
   PopUint8(mode);
   ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
              "STUB instruction SystemMenu(mode: {:d})\n", mode);
+  const auto& vm = Profile::Vm::Get();
   switch (mode) {
     case 0:
-      if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TW) {
-      } else if (Profile::Vm::GameInstructionSet == InstructionSet::CC ||
-                 Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) {
+      if (vm.GameInstructionSet == InstructionSet::MO6TW) {
+      } else if (vm.GameInstructionSet == InstructionSet::CC ||
+                 vm.GameInstructionSet == InstructionSet::LCCSwitch) {
         auto* sysMenuPtr =
             static_cast<UI::CCLCC::SystemMenu*>(UI::SystemMenuPtr);
         sysMenuPtr->Init();
@@ -117,7 +118,7 @@ VmInstruction(InstSystemMenu) {
           BlockThread;
         }
       }
-      if (Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) {
+      if (vm.GameInstructionSet == InstructionSet::LCCSwitch) {
         ScrWork[SW_SYSMENUCTMAX] = 32;
       }
 
@@ -141,7 +142,7 @@ VmInstruction(InstPressStart) {
           LogLevel::Warning, LogChannel::VMStub,
           "STUB instruction PressStart(type: {:d}, arg1: {:d}, arg2: {:d})\n",
           type, arg1, arg2);
-      switch (Profile::Vm::GameInstructionSet) {
+      switch (Profile::Vm::Get().GameInstructionSet) {
         case InstructionSet::Dash: {
           SaveIconDisplay::ShowAt(glm::vec2(arg1 * 1.5f, arg2 * 1.5f));
         } break;
@@ -255,7 +256,7 @@ VmInstruction(InstOption) {
                  "STUB instruction Option(type: V2toV1vol)\n");
       break;
     case 4:
-      if (Profile::Vm::GameInstructionSet == InstructionSet::CHLCC) {
+      if (Profile::Vm::Get().GameInstructionSet == InstructionSet::CHLCC) {
         PopExpression(unusedPageNo);
       }
 
@@ -506,7 +507,7 @@ VmInstruction(InstTitleMenu) {
       break;
     case 1:  // Main
       // Hack to kickstart into "New Game"
-      switch (Profile::Vm::GameInstructionSet) {
+      switch (Profile::Vm::Get().GameInstructionSet) {
         default:
           break;
         case InstructionSet::RNE:
@@ -531,11 +532,12 @@ VmInstruction(InstTitleMenu) {
 VmInstruction(InstTitleMenuNew) {
   StartInstruction;
   PopUint8(type);
+  const auto& vm = Profile::Vm::Get();
   switch (type) {
     case 0:  // Init
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
                  "STUB instruction TitleMenu(type: Init)\n");
-      switch (Profile::Vm::GameInstructionSet) {
+      switch (vm.GameInstructionSet) {
         case InstructionSet::LCCSwitch: {
           ScrWork[SW_SYSSUBMENUCTMAX] = 32;
         } break;
@@ -544,7 +546,7 @@ VmInstruction(InstTitleMenuNew) {
       }
       break;
     case 1:  // Main
-      switch (Profile::Vm::GameInstructionSet) {
+      switch (vm.GameInstructionSet) {
         default:
           break;
         case InstructionSet::LCCSwitch:
@@ -554,7 +556,7 @@ VmInstruction(InstTitleMenuNew) {
           int startTransitionState;
           int pressToStartState;
 
-          if (Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) {
+          if (vm.GameInstructionSet == InstructionSet::LCCSwitch) {
             using enum UI::CC::TitleMenuMode::Switch::Mode;
             mainState = Main;
             pressToStartState = PressToStart;
@@ -573,9 +575,8 @@ VmInstruction(InstTitleMenuNew) {
             }
           } else if (ScrWork[SW_TITLEMODE] == pressToStartState &&
                      ScrWork[SW_TITLEDISPCT] ==
-                         (Profile::Vm::GameInstructionSet == InstructionSet::CHN
-                              ? 400
-                              : 60)) {
+                         (vm.GameInstructionSet == InstructionSet::CHN ? 400
+                                                                       : 60)) {
             // Check "PRESS TO START" here
             if (((Interface::PADinputButtonWentDown & Interface::PAD1A) ||
                  (Interface::PADinputMouseWentDown & Interface::PAD1A))) {
@@ -647,9 +648,9 @@ VmInstruction(InstSetPlayMode) {
 }
 VmInstruction(InstSetEVflag) {
   StartInstruction;
-  if (Profile::Vm::GameInstructionSet == InstructionSet::MO8 ||
-      Profile::Vm::GameInstructionSet == InstructionSet::CHN ||
-      Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) {
+  if (Profile::Vm::Get().GameInstructionSet == InstructionSet::MO8 ||
+      Profile::Vm::Get().GameInstructionSet == InstructionSet::CHN ||
+      Profile::Vm::Get().GameInstructionSet == InstructionSet::LCCSwitch) {
     PopUint8(unk01);
   }
   PopExpression(arg1);

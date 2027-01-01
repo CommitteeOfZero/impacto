@@ -38,7 +38,7 @@ TipsEntryButton::TipsEntryButton(int id, TipsDataRecord* tipRecord,
   Vm::Sc3VmThread dummy;
   dummy.IpOffset = tipRecord->StringAdr[0];
   dummy.ScriptBufferId = TipsSystem::GetTipsScriptBufferCtx().BufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+  dummy.UseMSBBuffers = Profile::Vm::Get().UseMsbStrings;
   auto textColorIndex = (tipRecord->IsUnread) ? tipsMenu.UnreadColorIndex
                                               : tipsMenu.DefaultColorIndex;
   Text = TextLayoutPlainLine(

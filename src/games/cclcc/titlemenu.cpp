@@ -47,7 +47,7 @@ enum TitleMenuState : uint8_t {
 static TitleMenuState LookupTitleMenuState(int scriptState) {
   ImpLogSlow(LogLevel::Trace, LogChannel::General, "title menu state: {}\n",
              scriptState);
-  if (Profile::Vm::GameInstructionSet ==
+  if (Profile::Vm::Get().GameInstructionSet ==
       Impacto::Vm::InstructionSet::LCCSwitch) {
     using namespace UI::CC::TitleMenuMode::Switch;
     switch (scriptState) {

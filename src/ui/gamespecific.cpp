@@ -253,11 +253,16 @@ static void UpdateCCAtChanScrollbar() {
     static int dragOffset = 0;
     bool mouseHover = false;
 
-    using Profile::Vm::ScrWorkBgStructSize;
     // From decompile
     const RectF thumbBounds{
-        (float)-ScrWork[SW_BG1POSX + ScrWorkBgStructSize * 2] * 1.5f - 2.0f,
-        (float)-ScrWork[SW_BG1POSY + ScrWorkBgStructSize * 2] * 1.5f - 2.0f,
+        (float)-ScrWork[SW_BG1POSX +
+                        Profile::Vm::Get().ScrWorkBgStructSize * 2] *
+                1.5f -
+            2.0f,
+        (float)-ScrWork[SW_BG1POSY +
+                        Profile::Vm::Get().ScrWorkBgStructSize * 2] *
+                1.5f -
+            2.0f,
         22.0f,
         112.0f,
     };

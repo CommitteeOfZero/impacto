@@ -18,7 +18,6 @@ namespace Impacto {
 
 using namespace Impacto::Profile::BgEff;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::Vm;
 
 bool Character2D::LoadSync(uint32_t charaId) {
   int fileId = charaId & 0xFFFF;
@@ -280,14 +279,15 @@ static uint8_t GetSoundLevel(Audio::AudioChannelId channelId) {
 void Character2D::UpdateState(const int chaId) {
   using namespace Impacto::Audio;
 
-  const size_t structOffset = ScrWorkChaStructSize * chaId;
-  const size_t structOfsOffset = ScrWorkChaOffsetStructSize * chaId;
+  const auto& vm = Profile::Vm::Get();
+  const size_t structOffset = vm.ScrWorkChaStructSize * chaId;
+  const size_t structOfsOffset = vm.ScrWorkChaOffsetStructSize * chaId;
 
   const glm::vec2 resolutionScale = {
       Profile::Game::Get().DesignWidth / 1280.0f,
       Profile::Game::Get().DesignHeight / 720.0f};
 
-  if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO6TW) {
+  if (vm.GameInstructionSet == Vm::InstructionSet::MO6TW) {
     // If I don't do this it tries to access a label with an index of 65535,
     // which is... not good. I have no idea why this happens, the script code
     // does actually seem to do this on purpose, so... HACK (for now)
@@ -307,7 +307,7 @@ void Character2D::UpdateState(const int chaId) {
                            ScrWork[SW_CHA1POSY_OFS + structOfsOffset]) *
              resolutionScale;
 
-  if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO8) {
+  if (vm.GameInstructionSet == Vm::InstructionSet::MO8) {
     constexpr std::array<float, 7> BaseScaleValues = {
         1.3f, 1.0f, 0.6f, 0.4f, 0.13f, 0.8f, 0.7f,
     };

@@ -45,8 +45,9 @@ void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
   MemoryStream stream =
       MemoryStream(&scriptBuffer[tipsDataAdr], tipsDataSize, false);
   uint16_t numberOfContentStrings = ReadLE<uint16_t>(&stream);
-  auto& buffers = Profile::Vm::UseMsbStrings ? Impacto::Vm::MsbBuffers
-                                             : Impacto::Vm::ScriptBuffers;
+  const auto& vm = Profile::Vm::Get();
+  auto& buffers =
+      vm.UseMsbStrings ? Impacto::Vm::MsbBuffers : Impacto::Vm::ScriptBuffers;
   while (numberOfContentStrings != 255) {
     if (TipEntryCount >= Profile::TipsSystem::Get().MaxTipsCount) {
       ImpLog(LogLevel::Error, LogChannel::VM, "Too many tips in tips data\n");
@@ -60,20 +61,17 @@ void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
         .IsUnread = true,
         .IsNew = true,
     };
-    if (Profile::Vm::GameInstructionSet != InstructionSet::LCCSwitch) {
+    if (vm.GameInstructionSet != InstructionSet::LCCSwitch) {
       ReadLE<uint16_t>(&stream);  // Reads in a padding space string
     }
     for (uint16_t i = 0;
          i < record.NumberOfContentStrings +
-                 (Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch
-                      ? 4
-                      : 3);
+                 (vm.GameInstructionSet == InstructionSet::LCCSwitch ? 4 : 3);
          i++) {
-      uint32_t stringId = Profile::Vm::StringIdSize == 4
-                              ? ReadLE<uint32_t>(&stream)
-                              : ReadLE<uint16_t>(&stream);
+      uint32_t stringId = vm.StringIdSize == 4 ? ReadLE<uint32_t>(&stream)
+                                               : ReadLE<uint16_t>(&stream);
 
-      record.StringAdr[i] = Profile::Vm::UseMsbStrings
+      record.StringAdr[i] = vm.UseMsbStrings
                                 ? MsbGetStrAddress(scriptBufferId, stringId)
                                 : ScriptGetStrAddress(scriptBufferId, stringId);
     }

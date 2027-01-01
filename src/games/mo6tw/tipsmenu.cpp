@@ -251,7 +251,7 @@ void TipsMenu::SwitchToTipId(int id) {
   Vm::Sc3VmThread dummy;
   dummy.IpOffset = tipRecord->StringAdr[2];
   dummy.ScriptBufferId = tipsScriptBufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+  dummy.UseMSBBuffers = Profile::Vm::Get().UseMsbStrings;
   float categoryWidth = TextGetPlainLineWidth(
       &dummy, *Profile::Dialogue::Get().DialogueFont, CategoryFontSize);
   Category->Bounds.X = CategoryEndX - categoryWidth;
