@@ -11,7 +11,6 @@
 namespace Impacto {
 namespace UI {
 namespace CCLCC {
-using namespace Profile::CCLCC::YesNoTrigger;
 using namespace Vm::Interface;
 using namespace Impacto::Profile::ScriptVars;
 
@@ -78,24 +77,24 @@ int YesNoTrigger::Load(uint8_t* data) {
   if (State != YesNoState::None && State != YesNoState::Complete) {
     switch (BgType) {
       case BGType::BG0:
-        ActiveBackground = YesNoBackground0;
-        DispPosArr = YesNoData1;
-        ActiveBlur = YNChipBlurBg0;
+        ActiveBackground = Profile::CCLCC::YesNoTrigger::Get().YesNoBackground0;
+        DispPosArr = Profile::CCLCC::YesNoTrigger::Get().YesNoData1;
+        ActiveBlur = Profile::CCLCC::YesNoTrigger::Get().YNChipBlurBg0;
         break;
       case BGType::BG1:
-        ActiveBackground = YesNoBackground1;
-        DispPosArr = YesNoData1;
-        ActiveBlur = YNChipBlurBg1;
+        ActiveBackground = Profile::CCLCC::YesNoTrigger::Get().YesNoBackground1;
+        DispPosArr = Profile::CCLCC::YesNoTrigger::Get().YesNoData1;
+        ActiveBlur = Profile::CCLCC::YesNoTrigger::Get().YNChipBlurBg1;
         break;
       case BGType::BG2:
-        ActiveBackground = YesNoBackground2;
-        DispPosArr = YesNoData2;
-        ActiveBlur = YNChipBlurBg2;
+        ActiveBackground = Profile::CCLCC::YesNoTrigger::Get().YesNoBackground2;
+        DispPosArr = Profile::CCLCC::YesNoTrigger::Get().YesNoData2;
+        ActiveBlur = Profile::CCLCC::YesNoTrigger::Get().YNChipBlurBg2;
         break;
       case BGType::BG3:
-        ActiveBackground = YesNoBackground3;
-        DispPosArr = YesNoData2;
-        ActiveBlur = YNChipBlurBg2;
+        ActiveBackground = Profile::CCLCC::YesNoTrigger::Get().YesNoBackground3;
+        DispPosArr = Profile::CCLCC::YesNoTrigger::Get().YesNoData2;
+        ActiveBlur = Profile::CCLCC::YesNoTrigger::Get().YNChipBlurBg2;
         break;
     }
   }
@@ -179,7 +178,10 @@ void YesNoTrigger::Update(float dt) {
   NoClickArea.UpdateInput(dt);
   NoClickArea.Update(dt);
 
-  StarAngle = std::fmod(StarAngle + StarRotationDegPerSec * dt, 360.0f);
+  StarAngle = std::fmod(
+      StarAngle +
+          Profile::CCLCC::YesNoTrigger::Get().StarRotationDegPerSec * dt,
+      360.0f);
 
   switch (State) {
     case YesNoState::Init:
@@ -316,11 +318,12 @@ void YesNoTrigger::Render() {
   // Can't simply use ActiveBlur.Bounds due to some sprites having a
   // non-zero Y coordinate, so you don't want to additionally correct for it
   // via matrix
+  const auto& yesNoTrigger = Profile::CCLCC::YesNoTrigger::Get();
   Renderer->DrawMaskedSpriteOverlay(
-      ActiveBlur, YesNoBlurMask,
+      ActiveBlur, yesNoTrigger.YesNoBlurMask,
       RectF(0.0f, 0.0f, ActiveBlur.Bounds.Width, ActiveBlur.Bounds.Height),
-      YesNoBlurMask.Bounds, static_cast<int>(alpha), 255, blurTransform,
-      maskTransform, glm::vec4(1.0f), true, true);
+      yesNoTrigger.YesNoBlurMask.Bounds, static_cast<int>(alpha), 255,
+      blurTransform, maskTransform, glm::vec4(1.0f), true, true);
 
   if (DispSel) {
     glm::vec2 yesChipPos = (DispPosArr[TargetArrIndex].ChipYesPos -
@@ -329,26 +332,32 @@ void YesNoTrigger::Render() {
     glm::vec2 noChipPos = (DispPosArr[TargetArrIndex].ChipNoPos -
                            ActiveBackground.Bounds.GetPos()) *
                           0.5f * BgSpriteScale;
-    Sprite* activeYesChip;
-    Sprite* activeNoChip;
+    const Sprite* activeYesChip;
+    const Sprite* activeNoChip;
     glm::vec2 selectedChipSmallSize;
     const glm::vec4 chipTint = glm::vec4(1.0f, 1.0f, 1.0f, alpha / 255.0f);
 
     if (BgType == BGType::BG0 || BgType == BGType::BG1) {
-      activeYesChip =
-          (Selection == YesNoSelect::YES) ? &YN1YesChipLarge : &YN1YesChipSmall;
-      activeNoChip =
-          (Selection == YesNoSelect::NO) ? &YN1NoChipLarge : &YN1NoChipSmall;
+      activeYesChip = (Selection == YesNoSelect::YES)
+                          ? &yesNoTrigger.YN1YesChipLarge
+                          : &yesNoTrigger.YN1YesChipSmall;
+      activeNoChip = (Selection == YesNoSelect::NO)
+                         ? &yesNoTrigger.YN1NoChipLarge
+                         : &yesNoTrigger.YN1NoChipSmall;
       selectedChipSmallSize =
-          ((Selection == YesNoSelect::YES) ? YN1YesChipSmall : YN1NoChipSmall)
+          ((Selection == YesNoSelect::YES) ? yesNoTrigger.YN1YesChipSmall
+                                           : yesNoTrigger.YN1NoChipSmall)
               .Bounds.GetSize();
     } else /* if (BgType == BGType::BG2 || BgType == BGType::BG3) */ {
-      activeYesChip =
-          (Selection == YesNoSelect::YES) ? &YN2YesChipLarge : &YN2YesChipSmall;
-      activeNoChip =
-          (Selection == YesNoSelect::NO) ? &YN2NoChipLarge : &YN2NoChipSmall;
+      activeYesChip = (Selection == YesNoSelect::YES)
+                          ? &yesNoTrigger.YN2YesChipLarge
+                          : &yesNoTrigger.YN2YesChipSmall;
+      activeNoChip = (Selection == YesNoSelect::NO)
+                         ? &yesNoTrigger.YN2NoChipLarge
+                         : &yesNoTrigger.YN2NoChipSmall;
       selectedChipSmallSize =
-          ((Selection == YesNoSelect::YES) ? YN2YesChipSmall : YN2NoChipSmall)
+          ((Selection == YesNoSelect::YES) ? yesNoTrigger.YN2YesChipSmall
+                                           : yesNoTrigger.YN2NoChipSmall)
               .Bounds.GetSize();
     }
     const glm::vec2 yesChipSize =
@@ -373,11 +382,11 @@ void YesNoTrigger::Render() {
       }
 
       const glm::vec2 starTopLeft =
-          activeSmallChipCenter - StarChip.Bounds.GetSize() * 0.5f;
-      const CornersQuad starDest = StarChip.ScaledBounds()
+          activeSmallChipCenter - yesNoTrigger.StarChip.Bounds.GetSize() * 0.5f;
+      const CornersQuad starDest = yesNoTrigger.StarChip.ScaledBounds()
                                        .RotateAroundCenter(DegToRad(StarAngle))
                                        .Translate(starTopLeft);
-      Renderer->DrawSprite(StarChip, starDest, chipTint);
+      Renderer->DrawSprite(yesNoTrigger.StarChip, starDest, chipTint);
     }
 
     YesClickArea.Bounds = yesChipDest;
@@ -395,31 +404,31 @@ void YesNoTrigger::Start(int type, int bgBufId, int chipsBufId) {
   Display = false;
   State = YesNoState::Init;
   if (type == 0 || type == 1) {
-    DispPosArr = YesNoData1;
+    DispPosArr = Profile::CCLCC::YesNoTrigger::Get().YesNoData1;
   } else if (type == 2 || type == 3) {
-    DispPosArr = YesNoData2;
+    DispPosArr = Profile::CCLCC::YesNoTrigger::Get().YesNoData2;
   }
 
   BgType = static_cast<BGType>(type);
   switch (BgType) {
     case BGType::BG0: {
-      ActiveBackground = YesNoBackground0;
-      ActiveBlur = YNChipBlurBg0;
+      ActiveBackground = Profile::CCLCC::YesNoTrigger::Get().YesNoBackground0;
+      ActiveBlur = Profile::CCLCC::YesNoTrigger::Get().YNChipBlurBg0;
       break;
     }
     case BGType::BG1: {
-      ActiveBackground = YesNoBackground1;
-      ActiveBlur = YNChipBlurBg1;
+      ActiveBackground = Profile::CCLCC::YesNoTrigger::Get().YesNoBackground1;
+      ActiveBlur = Profile::CCLCC::YesNoTrigger::Get().YNChipBlurBg1;
       break;
     }
     case BGType::BG2: {
-      ActiveBackground = YesNoBackground2;
-      ActiveBlur = YNChipBlurBg2;
+      ActiveBackground = Profile::CCLCC::YesNoTrigger::Get().YesNoBackground2;
+      ActiveBlur = Profile::CCLCC::YesNoTrigger::Get().YNChipBlurBg2;
       break;
     }
     case BGType::BG3: {
-      ActiveBackground = YesNoBackground3;
-      ActiveBlur = YNChipBlurBg2;
+      ActiveBackground = Profile::CCLCC::YesNoTrigger::Get().YesNoBackground3;
+      ActiveBlur = Profile::CCLCC::YesNoTrigger::Get().YNChipBlurBg2;
       break;
     }
   }

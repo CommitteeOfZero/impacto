@@ -44,7 +44,7 @@ class YesNoTrigger {
   Widgets::ClickArea NoClickArea;
   Sprite ActiveBackground;
   Sprite ActiveBlur;
-  std::span<YesNoPositions> DispPosArr;
+  std::span<const YesNoPositions> DispPosArr;
   glm::vec2 BgSpritePos;
   float BgSpriteScale = 1.0f;
   float BgTransition = 0.0f;
