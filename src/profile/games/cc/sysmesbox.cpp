@@ -8,9 +8,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CC {
-namespace SysMesBox {
 
-void Configure() {
+void SysMesBox::ConfigureImpl() {
   GetMemberArray<Sprite>(std::span(SumoSealSprites, SealSpriteCount),
                          "SumoSealSprites");
 
@@ -56,7 +55,6 @@ void Configure() {
   };
 }
 
-}  // namespace SysMesBox
 }  // namespace CC
 }  // namespace Profile
 }  // namespace Impacto

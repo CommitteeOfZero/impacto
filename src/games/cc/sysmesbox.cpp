@@ -18,7 +18,6 @@ namespace CC {
 using namespace Impacto::UI::Widgets;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile::SysMesBox;
-using namespace Impacto::Profile::CC::SysMesBox;
 using namespace Impacto::Vm::Interface;
 
 void SysMesBox::ChoiceItemOnClick(Button* target) {
@@ -55,28 +54,35 @@ void SysMesBox::AddChoiceItems() {
   const Sprite nullSprite;
   const auto onClick = [this](auto* btn) { return ChoiceItemOnClick(btn); };
 
+  const auto& sysMesBox = Profile::CC::SysMesBox::Get();
   if (Choices.size() == 1) {
-    WidgetOK =
-        new Button(0, ButtonOK, ButtonOKHighlighted, nullSprite,
-                   glm::vec2(ButtonOKCenterPosX - (ButtonOK.Bounds.Width / 2),
-                             ButtonOKCenterPosY - (ButtonOK.Bounds.Height / 2)),
-                   ButtonOkHoverBounds);
+    WidgetOK = new Button(0, sysMesBox.ButtonOK, sysMesBox.ButtonOKHighlighted,
+                          nullSprite,
+                          glm::vec2(sysMesBox.ButtonOKCenterPosX -
+                                        (sysMesBox.ButtonOK.Bounds.Width / 2),
+                                    sysMesBox.ButtonOKCenterPosY -
+                                        (sysMesBox.ButtonOK.Bounds.Height / 2)),
+                          sysMesBox.ButtonOkHoverBounds);
     WidgetOK->OnClickHandler = onClick;
     ChoiceItems->Add(WidgetOK, FDIR_RIGHT);
 
   } else if (Choices.size() == 2) {
     WidgetYes = new Button(
-        0, ButtonYes, ButtonYesHighlighted, nullSprite,
-        glm::vec2(ButtonYesCenterPosX - (ButtonYes.Bounds.Width / 2),
-                  ButtonYesCenterPosY - (ButtonYes.Bounds.Height / 2)),
-        ButtonYesHoverBounds);
+        0, sysMesBox.ButtonYes, sysMesBox.ButtonYesHighlighted, nullSprite,
+        glm::vec2(sysMesBox.ButtonYesCenterPosX -
+                      (sysMesBox.ButtonYes.Bounds.Width / 2),
+                  sysMesBox.ButtonYesCenterPosY -
+                      (sysMesBox.ButtonYes.Bounds.Height / 2)),
+        sysMesBox.ButtonYesHoverBounds);
     WidgetYes->OnClickHandler = onClick;
     ChoiceItems->Add(WidgetYes, FDIR_RIGHT);
-    WidgetNo =
-        new Button(1, ButtonNo, ButtonNoHighlighted, nullSprite,
-                   glm::vec2(ButtonNoCenterPosX - (ButtonNo.Bounds.Width / 2),
-                             ButtonNoCenterPosY - (ButtonNo.Bounds.Height / 2)),
-                   ButtonNoHoverBounds);
+    WidgetNo = new Button(1, sysMesBox.ButtonNo, sysMesBox.ButtonNoHighlighted,
+                          nullSprite,
+                          glm::vec2(sysMesBox.ButtonNoCenterPosX -
+                                        (sysMesBox.ButtonNo.Bounds.Width / 2),
+                                    sysMesBox.ButtonNoCenterPosY -
+                                        (sysMesBox.ButtonNo.Bounds.Height / 2)),
+                          sysMesBox.ButtonNoHoverBounds);
     WidgetNo->OnClickHandler = onClick;
     ChoiceItems->Add(WidgetNo, FDIR_LEFT);
   }
@@ -111,50 +117,57 @@ void SysMesBox::Update(float dt) {
 
   const float animationProgress = FadeAnimation.Progress * AnimationSpeed;
 
-  if (animationProgress > SealSpriteCount) {
+  if (animationProgress > Profile::CC::SysMesBox::SealSpriteCount) {
+    const auto& sysMesBox = Profile::CC::SysMesBox::Get();
     if (Choices.size() == 2) {
-      float offsetProgress =
-          std::min(animationProgress - AnimationProgressWidgetsStartOffset,
-                   ButtonYesAnimationProgressEnd);
-      float scaleYes =
-          ButtonScaleMax - (offsetProgress * ButtonYesNoScaleMultiplier);
+      float offsetProgress = std::min(
+          animationProgress - sysMesBox.AnimationProgressWidgetsStartOffset,
+          sysMesBox.ButtonYesAnimationProgressEnd);
+      float scaleYes = sysMesBox.ButtonScaleMax -
+                       (offsetProgress * sysMesBox.ButtonYesNoScaleMultiplier);
       WidgetYes->NormalSprite.BaseScale = glm::vec2(scaleYes);
       WidgetYes->FocusedSprite.BaseScale = glm::vec2(scaleYes);
-      WidgetYes->MoveTo(glm::vec2(
-          ButtonYesCenterPosX - (WidgetYes->NormalSprite.ScaledWidth() * 0.5f),
-          ButtonYesCenterPosY -
-              (WidgetYes->NormalSprite.ScaledHeight() * 0.5f)));
-      WidgetYes->Tint =
-          glm::vec4(1.0f, 1.0f, 1.0f, offsetProgress / ButtonYesNoAlphaDivider);
+      WidgetYes->MoveTo(
+          glm::vec2(sysMesBox.ButtonYesCenterPosX -
+                        (WidgetYes->NormalSprite.ScaledWidth() * 0.5f),
+                    sysMesBox.ButtonYesCenterPosY -
+                        (WidgetYes->NormalSprite.ScaledHeight() * 0.5f)));
+      WidgetYes->Tint = glm::vec4(
+          1.0f, 1.0f, 1.0f, offsetProgress / sysMesBox.ButtonYesNoAlphaDivider);
 
-      if (animationProgress - AnimationProgressWidgetsStartOffset >
-          ButtonNoDisplayStart) {
-        offsetProgress = animationProgress - ButtonNoAnimationProgressOffset;
-        float scaleNo =
-            ButtonScaleMax - (offsetProgress * ButtonYesNoScaleMultiplier);
+      if (animationProgress - sysMesBox.AnimationProgressWidgetsStartOffset >
+          sysMesBox.ButtonNoDisplayStart) {
+        offsetProgress =
+            animationProgress - sysMesBox.ButtonNoAnimationProgressOffset;
+        float scaleNo = sysMesBox.ButtonScaleMax -
+                        (offsetProgress * sysMesBox.ButtonYesNoScaleMultiplier);
         WidgetNo->NormalSprite.BaseScale = glm::vec2(scaleNo);
         WidgetNo->FocusedSprite.BaseScale = glm::vec2(scaleNo);
-        WidgetNo->MoveTo(glm::vec2(
-            ButtonNoCenterPosX - (WidgetNo->NormalSprite.ScaledWidth() * 0.5f),
-            ButtonNoCenterPosY -
-                (WidgetNo->NormalSprite.ScaledHeight() * 0.5f)));
-        WidgetNo->Tint = glm::vec4(1.0f, 1.0f, 1.0f,
-                                   offsetProgress / ButtonYesNoAlphaDivider);
+        WidgetNo->MoveTo(
+            glm::vec2(sysMesBox.ButtonNoCenterPosX -
+                          (WidgetNo->NormalSprite.ScaledWidth() * 0.5f),
+                      sysMesBox.ButtonNoCenterPosY -
+                          (WidgetNo->NormalSprite.ScaledHeight() * 0.5f)));
+        WidgetNo->Tint =
+            glm::vec4(1.0f, 1.0f, 1.0f,
+                      offsetProgress / sysMesBox.ButtonYesNoAlphaDivider);
       } else {
         WidgetNo->Tint = glm::vec4(1.0f, 1.0f, 1.0f, 0.0f);
       }
     } else if (Choices.size() == 1) {
       float offsetProgress =
-          (animationProgress - AnimationProgressWidgetsStartOffset);
-      float scaleOk =
-          ButtonScaleMax - (offsetProgress * ButtonOKScaleMultiplier);
+          (animationProgress - sysMesBox.AnimationProgressWidgetsStartOffset);
+      float scaleOk = sysMesBox.ButtonScaleMax -
+                      (offsetProgress * sysMesBox.ButtonOKScaleMultiplier);
       WidgetOK->NormalSprite.BaseScale = glm::vec2(scaleOk);
       WidgetOK->FocusedSprite.BaseScale = glm::vec2(scaleOk);
-      WidgetOK->MoveTo(glm::vec2(
-          ButtonOKCenterPosX - (WidgetOK->NormalSprite.ScaledWidth() * 0.5f),
-          ButtonOKCenterPosY - (WidgetOK->NormalSprite.ScaledHeight() * 0.5f)));
-      WidgetOK->Tint =
-          glm::vec4(1.0f, 1.0f, 1.0f, WidgetsAlphaMultiplier * offsetProgress);
+      WidgetOK->MoveTo(
+          glm::vec2(sysMesBox.ButtonOKCenterPosX -
+                        (WidgetOK->NormalSprite.ScaledWidth() * 0.5f),
+                    sysMesBox.ButtonOKCenterPosY -
+                        (WidgetOK->NormalSprite.ScaledHeight() * 0.5f)));
+      WidgetOK->Tint = glm::vec4(
+          1.0f, 1.0f, 1.0f, sysMesBox.WidgetsAlphaMultiplier * offsetProgress);
     }
   }
 }
@@ -164,27 +177,29 @@ void SysMesBox::Render() {
 
   const size_t animationFrame =
       static_cast<size_t>(std::ceil(FadeAnimation.Progress * AnimationSpeed));
-  const size_t totalSeals = animationFrame > SealSpriteCount
-                                ? static_cast<size_t>(SealSpriteCount)
-                                : animationFrame;
+  const size_t totalSeals =
+      animationFrame > Profile::CC::SysMesBox::SealSpriteCount
+          ? static_cast<size_t>(Profile::CC::SysMesBox::SealSpriteCount)
+          : animationFrame;
+  const auto& sysMesBox = Profile::CC::SysMesBox::Get();
   for (size_t i = 0; i < totalSeals; i++) {
     const float alpha = glm::clamp(
         0.125f * (FadeAnimation.Progress * AnimationSpeed - i), 0.0f, 1.0f);
     const glm::vec4 col(1.0f, 1.0f, 1.0f, alpha);
     const float scale = (1.0f - alpha) + 1.0f;
-    const float width = SumoSealSprites[i].Bounds.Width * scale;
-    const float height = SumoSealSprites[i].Bounds.Height * scale;
+    const float width = sysMesBox.SumoSealSprites[i].Bounds.Width * scale;
+    const float height = sysMesBox.SumoSealSprites[i].Bounds.Height * scale;
     Renderer->DrawSprite(
-        SumoSealSprites[i],
-        RectF(SumoSealCenterPosX[i] - (width * 0.5f),
-              SumoSealCenterPosY[i] - (height * 0.5f), width, height),
+        sysMesBox.SumoSealSprites[i],
+        RectF(sysMesBox.SumoSealCenterPosX[i] - (width * 0.5f),
+              sysMesBox.SumoSealCenterPosY[i] - (height * 0.5f), width, height),
         col);
   }
 
-  if (animationFrame > SealSpriteCount) {
-    MessageItems->Tint.a =
-        WidgetsAlphaMultiplier * ((FadeAnimation.Progress * AnimationSpeed) -
-                                  AnimationProgressWidgetsStartOffset);
+  if (animationFrame > Profile::CC::SysMesBox::SealSpriteCount) {
+    MessageItems->Tint.a = sysMesBox.WidgetsAlphaMultiplier *
+                           ((FadeAnimation.Progress * AnimationSpeed) -
+                            sysMesBox.AnimationProgressWidgetsStartOffset);
     MessageItems->Render();
 
     ChoiceItems->Render();
