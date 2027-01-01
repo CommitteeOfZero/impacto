@@ -157,7 +157,7 @@ TitleMenu::TitleMenu() {
   MainItems->Add(System, FDIR_DOWN);
 
   // Exit menu button (Configuration/Patch driven)
-  if (Patch::HasScriptedExitLogic) {
+  if (Profile::Patch::Get().HasScriptedExitLogic) {
     auto* const exitPtr = new TitleButton(
         4, titleMenu.ExitSprite, titleMenu.ExitHighlightSprite,
         titleMenu.ItemHighlightSprite,

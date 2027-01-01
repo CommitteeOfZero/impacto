@@ -30,7 +30,7 @@ void TitleMenu::ConfigureImpl() {
   EndingListSprite = EnsureGetMember<Sprite>("EndingListSprite");
   EndingListHighlightSprite =
       EnsureGetMember<Sprite>("EndingListHighlightSprite");
-  if (Patch::HasScriptedExitLogic) {
+  if (Profile::Patch::Get().HasScriptedExitLogic) {
     ExitSprite = EnsureGetMember<Sprite>("ExitSprite");
   }
 

@@ -240,7 +240,7 @@ TitleMenu::TitleMenu() {
                 (titleMenu.ItemYBase + (4 * titleMenu.ItemPadding))));
   setupBtn(Help, onClick, MainItems, FDIR_DOWN);
 
-  if (Patch::HasScriptedExitLogic) {
+  if (Profile::Patch::Get().HasScriptedExitLogic) {
     // Exit menu button (Configuration/Patch driven)
     auto* const exitPtr = new TitleButton(
         5, titleMenu.ExitSprite, titleMenu.ExitSprite,

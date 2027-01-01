@@ -352,7 +352,7 @@ void UpdateSystem(float dt) {
 
     while (SDL_PollEvent(&e)) {
       if (e.type == SDL_EVENT_QUIT) {
-        if (Profile::Patch::HasScriptedExitLogic) {
+        if (Profile::Patch::Get().HasScriptedExitLogic) {
           Input::KeyboardButtonWentDown[SDL_SCANCODE_ESCAPE] = true;
         } else {
           ShouldQuit = true;

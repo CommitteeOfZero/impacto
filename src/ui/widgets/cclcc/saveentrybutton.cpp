@@ -158,8 +158,9 @@ void SaveEntryButton::RefreshSaveDateText() {
   float fontSize = 32;
   RendererOutlineMode outlineMode = RendererOutlineMode::None;
   SaveDateLabel.SetText(
-      fmt::format(fmt::runtime(Profile::Patch::DateFormat.FormattedString()),
-                  date) +
+      fmt::format(
+          fmt::runtime(Profile::Patch::Get().DateFormat.FormattedString()),
+          date) +
           fmt::format(" {:%H:%M:%S}", date),
       Bounds.GetPos() + glm::vec2(315.0f, 147.0f), fontSize, outlineMode,
       {Profile::CCLCC::SaveMenu::Get().SaveEntrySecondaryColor,

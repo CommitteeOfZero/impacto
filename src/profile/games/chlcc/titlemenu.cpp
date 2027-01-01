@@ -13,7 +13,7 @@ namespace Profile {
 namespace CHLCC {
 
 void TitleMenu::ConfigureImpl() {
-  if (Patch::HasScriptedExitLogic) {
+  if (Profile::Patch::Get().HasScriptedExitLogic) {
     ExitSprite = EnsureGetMember<Sprite>("ExitSprite");
     ExitHighlightSprite = EnsureGetMember<Sprite>("ExitHighlightSprite");
   }

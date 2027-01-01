@@ -266,7 +266,8 @@ void SaveEntryButton::RefreshInfo(const SaveSystem::SaveType entryType) {
       const tm& date = SaveSystem::GetSaveDate(entryType, Id);
       AddSaveDateText(
           fmt::format(
-              fmt::runtime(Profile::Patch::DateFormat.FormattedString()), date),
+              fmt::runtime(Profile::Patch::Get().DateFormat.FormattedString()),
+              date),
           18, RendererOutlineMode::BottomRight, SaveDateTextRelativePos);
       AddSaveHourText(fmt::format("{:%H:%M:%S}", date), 18,
                       RendererOutlineMode::BottomRight,

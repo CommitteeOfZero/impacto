@@ -6,7 +6,7 @@ namespace Impacto {
 namespace Profile {
 
 void ButtonPromptIcons::ConfigureImpl() {
-  if (!Patch::UniversalButtonIcons) return;
+  if (!Profile::Patch::Get().UniversalButtonIcons) return;
 
   EnsurePushMemberOfType("ButtonPromptIcons", LUA_TTABLE);
 

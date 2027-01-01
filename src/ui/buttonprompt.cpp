@@ -89,7 +89,7 @@ static const Sprite* GetKeyboardIcon(ButtonPromptIcon::KeyType key) {
 
 void DrawButtonPromptIcons(const ButtonPrompt& prompt, glm::vec2 pos,
                            glm::vec4 tint, float maxWidth) {
-  if (!Profile::Patch::UniversalButtonIcons) return;
+  if (!Profile::Patch::Get().UniversalButtonIcons) return;
 
   const bool useControllerIcons =
       Input::CurrentInputDevice == Input::Device::Controller;

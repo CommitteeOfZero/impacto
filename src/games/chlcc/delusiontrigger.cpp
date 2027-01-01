@@ -261,7 +261,7 @@ void DelusionTrigger::TriggerRight() {
 }
 
 void DelusionTrigger::UpdateHeartButtons() {
-  if (!Profile::Patch::HasDelusionMouseSupport ||
+  if (!Profile::Patch::Get().HasDelusionMouseSupport ||
       !UserConfig::EnhancementsSettings.CHLCC.DelusionMousePatch) {
     return;
   }
@@ -405,7 +405,7 @@ void DelusionTrigger::UpdateShown(float dt) {
 }
 
 void DelusionTrigger::Update(float dt) {
-  if (Profile::Patch::HasDelusionMouseSupport &&
+  if (Profile::Patch::Get().HasDelusionMouseSupport &&
       UserConfig::EnhancementsSettings.CHLCC.DelusionMousePatch &&
       State != Hidden) {
     if (Profile::CHLCC::DelusionTrigger::Get().DelusionHeartPulseDuration >
@@ -532,7 +532,7 @@ void DelusionTrigger::Render() {
   Renderer->DrawMaskedSpriteOverlay(
       delusionTrigger.BackgroundSprite, ScaledMask, spriteDest, maskDest,
       (BackgroundAlpha * 160) >> 8, 20, glm::mat4(1.0f), glm::vec4(1.0f), true);
-  if (Profile::Patch::HasDelusionMouseSupport &&
+  if (Profile::Patch::Get().HasDelusionMouseSupport &&
       UserConfig::EnhancementsSettings.CHLCC.DelusionMousePatch &&
       HeartButtonFade.Progress > 0.0f) {
     RenderHeartButton(delusionTrigger.LeftDelusionHeartSprite,

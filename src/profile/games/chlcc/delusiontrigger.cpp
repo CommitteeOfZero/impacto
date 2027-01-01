@@ -22,7 +22,7 @@ void DelusionTrigger::ConfigureImpl() {
   BackgroundSpriteMask.Bounds.Y = BackgroundSprite.Bounds.Center().y -
                                   BackgroundSpriteMask.Bounds.Center().y;
 
-  if (Patch::HasDelusionMouseSupport) {
+  if (Profile::Patch::Get().HasDelusionMouseSupport) {
     LeftDelusionHeartSprite =
         EnsureGetMember<Sprite>("LeftDelusionHeartSprite");
     RightDelusionHeartSprite =
