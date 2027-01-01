@@ -8,7 +8,6 @@
 #include "../../profile/scriptvars.h"
 #include "../../profile/vm.h"
 #include "../../renderer/renderer.h"
-#include "../../profile/configsystem.h"
 #include "../../effects/wave.h"
 #include "../../audio/audiosystem.h"
 
@@ -26,7 +25,6 @@ namespace CCLCC_PS4 {
 using namespace Impacto::Vm;
 using namespace Impacto::Effects;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::ConfigSystem;
 
 static constexpr CCLCC::SaveLayout Ps4Layout{
     .ConfigOffset = 0x8AC,

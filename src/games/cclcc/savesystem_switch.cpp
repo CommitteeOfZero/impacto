@@ -9,7 +9,6 @@
 #include "../../profile/scriptvars.h"
 #include "../../profile/vm.h"
 #include "../../renderer/renderer.h"
-#include "../../profile/configsystem.h"
 #include "../../effects/wave.h"
 #include "../../audio/audiosystem.h"
 
@@ -29,7 +28,6 @@ using namespace Impacto::Vm;
 using namespace Impacto::Effects;
 using namespace Impacto::SaveSystem;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::ConfigSystem;
 
 static constexpr CCLCC::SaveLayout SwitchLayout{
     .ConfigOffset = 0x58C,

@@ -56,7 +56,7 @@
 #include "profile/animations.h"
 #include "profile/vm.h"
 #include "profile/scriptvars.h"
-#include "profile/configsystem.h"
+#include "data/configsystem.h"
 #include "profile/hud/saveicon.h"
 #include "profile/ui/commonmenu.h"
 #include "profile/ui/selectionmenu.h"
@@ -146,7 +146,7 @@ void InitGameProfile() {
   }
 #endif
 
-  Profile::ConfigSystem::Configure();
+  ConfigSystem::Init();
 
   if (+Profile::Game::Get().GameFeatures & +GameFeature::Audio) {
     Audio::AudioInit();

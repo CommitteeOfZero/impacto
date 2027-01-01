@@ -7,7 +7,7 @@
 #include "profile/data/bgeff.h"
 #include "profile/scriptvars.h"
 #include "profile/vm.h"
-#include "profile/configsystem.h"
+#include "data/configsystem.h"
 #include "voicetable.h"
 #include "background2d.h"
 #include "text/dialoguepage.h"
@@ -371,8 +371,7 @@ void Character2D::UpdateState(const int chaId) {
     const uint32_t chaIndexMask = 1 << (chaId & 0x1F);
 
     const bool skipping =
-        SkipModeEnabled &&
-        (!Profile::ConfigSystem::SkipRead || GetFlag(SF_MESREAD));
+        SkipModeEnabled && (!ConfigSystem::SkipRead || GetFlag(SF_MESREAD));
     if (!skipping) {
       for (uint8_t i = 0; i < 3; i++) {
         if (!GetFlag(SF_CHAANIME + i) ||

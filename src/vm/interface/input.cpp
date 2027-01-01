@@ -3,7 +3,7 @@
 #include "../../impacto.h"
 #include "../../mem.h"
 #include "../../inputsystem.h"
-#include "../../profile/configsystem.h"
+#include "../../data/configsystem.h"
 #include "../../animation.h"
 #include "../../profile/vm.h"
 #include "../../profile/scriptinput.h"
@@ -252,7 +252,7 @@ void UpdatePADInput() {
 // I have no idea why they have a million things for controls...
 bool GetControlState(ControlType::ControlTypeEnum controlId,
                      InputDownType downType) {
-  using namespace Impacto::Profile::ConfigSystem;
+  using namespace Impacto::ConfigSystem;
 
   uint32_t padInputDown = GetPadInputButtonDown(downType);
   if (downType == InputDownType::IsDown) {

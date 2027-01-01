@@ -69,6 +69,7 @@ set(Impacto_Src
     src/renderer/renderer.cpp
     src/renderer/window.cpp
 
+    src/data/configsystem.cpp
     src/data/savesystem.cpp
     src/data/tipssystem.cpp
     src/data/achievementsystem.cpp
@@ -452,6 +453,7 @@ set(Impacto_Header
     src/renderer/yuvframe.h
     src/renderer/nv12frame.h
 
+    src/data/configsystem.h
     src/data/savesystem.h
     src/data/tipssystem.h
     src/data/achievementsystem.h

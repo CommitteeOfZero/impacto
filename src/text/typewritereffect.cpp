@@ -1,5 +1,6 @@
 #include "typewritereffect.h"
 
+#include "../data/configsystem.h"
 #include "../profile/configsystem.h"
 #include "../profile/dialogue.h"
 
@@ -7,7 +8,6 @@
 #include "../audio/audiosystem.h"
 
 namespace Impacto {
-using namespace Profile::ConfigSystem;
 
 void TypewriterEffect::Start(const bool voiced) {
   Voiced = voiced;
@@ -28,7 +28,7 @@ void TypewriterEffect::Update(float dt) {
   }
 
   if (Direction == AnimationDirection::In && !IsCancelled) {
-    if (Voiced && Profile::ConfigSystem::SyncVoice) {
+    if (Voiced && ConfigSystem::SyncVoice) {
       // Effectively progress at the constant pace such that the line ends
       // the moment the voice line ends
       const float remainingAudioDuration =
@@ -44,8 +44,8 @@ void TypewriterEffect::Update(float dt) {
       // Progress at the characters-per-second speed defined by TextSpeed
       const float progressLeft = 1.0f - Progress;
 
-      if (Profile::ConfigSystem::TextSpeed >=
-          Profile::ConfigSystem::TextSpeedBounds.y) {
+      if (ConfigSystem::TextSpeed >=
+          Profile::ConfigSystem::Get().TextSpeedBounds.y) {
         if (Profile::Dialogue::Get().TextFadeInDuration > 0.0f) {
           dt = dt / Profile::Dialogue::Get().TextFadeInDuration;
         } else {
@@ -53,10 +53,9 @@ void TypewriterEffect::Update(float dt) {
         }
       } else {
         const float glyphsLeft = static_cast<float>(GlyphCount) * progressLeft;
-        const float secondsLeft =
-            Profile::ConfigSystem::TextSpeed > 0.0f
-                ? glyphsLeft / Profile::ConfigSystem::TextSpeed
-                : 0.0f;
+        const float secondsLeft = ConfigSystem::TextSpeed > 0.0f
+                                      ? glyphsLeft / ConfigSystem::TextSpeed
+                                      : 0.0f;
         const float secondsLeftFractionCompleted =
             secondsLeft > 0.0f ? dt / secondsLeft : 1.0f;
         const float progressAdded = progressLeft * secondsLeftFractionCompleted;
@@ -109,9 +108,9 @@ void TypewriterEffect::UpdateOpacity(const std::span<ProcessedTextGlyph> glyphs,
   // If the typewriter is cancelled, or the text speed is set to instant
   // (without it being a voiced line and SyncVoice being enabled), then all
   // glyphs should start appearing immediately
-  const bool instantTextSpeed = Profile::ConfigSystem::TextSpeed >=
-                                Profile::ConfigSystem::TextSpeedBounds.y;
-  const bool syncVoice = Voiced && Profile::ConfigSystem::SyncVoice;
+  const bool instantTextSpeed =
+      ConfigSystem::TextSpeed >= Profile::ConfigSystem::Get().TextSpeedBounds.y;
+  const bool syncVoice = Voiced && ConfigSystem::SyncVoice;
   const bool showInstant = IsCancelled || (instantTextSpeed && !syncVoice);
 
   // Make it so a glyph fading from 0.0 -> 1.0 opacity takes

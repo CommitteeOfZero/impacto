@@ -7,6 +7,7 @@
 #include "../../profile/data/savesystem.h"
 #include "../../profile/scriptvars.h"
 #include "../../renderer/renderer.h"
+#include "../../data/configsystem.h"
 #include "../../profile/configsystem.h"
 #include "../../data/tipssystem.h"
 #include "../../effects/wave.h"
@@ -21,7 +22,7 @@ namespace CHLCC {
 using namespace Impacto::Vm;
 using namespace Impacto::Effects;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::ConfigSystem;
+using namespace Impacto::ConfigSystem;
 
 SaveFileEntry* WorkingSaveEntry = nullptr;
 
@@ -132,40 +133,43 @@ void SaveSystem::InitializeSystemData() {
   Io::MemoryStream stream =
       Io::MemoryStream(SystemData.data(), SystemData.size(), false);
 
+  const auto& defaults = Profile::ConfigSystem::Get();
   // Config settings
   stream.Seek(0x76c, SEEK_SET);
-  Io::WriteLE(&stream, (Uint8)(Default::GroupVolumes[Audio::ACG_Voice] *
+  Io::WriteLE(&stream, (Uint8)(defaults.GroupVolumes[Audio::ACG_Voice] *
                                128));  // VOICE2vol
-  Io::WriteLE(&stream, (Uint8)(Default::GroupVolumes[Audio::ACG_Voice] *
+  Io::WriteLE(&stream, (Uint8)(defaults.GroupVolumes[Audio::ACG_Voice] *
                                128));  // VOICEvol
-  Io::WriteLE(&stream, (Uint8)(Default::GroupVolumes[Audio::ACG_BGM] * 256));
+  Io::WriteLE(&stream, (Uint8)(defaults.GroupVolumes[Audio::ACG_BGM] * 256));
   Io::WriteLE(&stream,
-              (Uint8)(Default::GroupVolumes[Audio::ACG_SE] * 128));  // SEvol
-  Io::WriteLE(&stream, (Uint8)(Default::GroupVolumes[Audio::ACG_SE] * 0.75f *
+              (Uint8)(defaults.GroupVolumes[Audio::ACG_SE] * 128));  // SEvol
+  Io::WriteLE(&stream, (Uint8)(defaults.GroupVolumes[Audio::ACG_SE] * 0.75f *
                                128));  // SYSSEvol
-  Io::WriteLE(&stream, (Uint8)(Default::GroupVolumes[Audio::ACG_Movie] * 128));
-  Io::WriteLE(&stream, TextSpeedToSettingIndex(Default::TextSpeed));
-  Io::WriteLE(&stream, AutoSpeedToSettingIndex(Default::AutoSpeed));
-  Io::WriteLE(&stream, Default::SyncVoice);
-  Io::WriteLE(&stream, !Default::SkipRead);
-  Io::WriteLE(&stream, AutoQuickSaveSettingToIndex(Default::AutoQuickSave));
+  Io::WriteLE(&stream, (Uint8)(defaults.GroupVolumes[Audio::ACG_Movie] * 128));
+  Io::WriteLE(&stream, TextSpeedToSettingIndex(defaults.TextSpeed));
+  Io::WriteLE(&stream, AutoSpeedToSettingIndex(defaults.AutoSpeed));
+  Io::WriteLE(&stream, defaults.SyncVoice);
+  Io::WriteLE(&stream, !defaults.SkipRead);
+  Io::WriteLE(&stream, AutoQuickSaveSettingToIndex(defaults.AutoQuickSave));
 
   stream.Seek(0x77c, SEEK_SET);
-  Io::WriteLE(&stream, Default::SkipVoice);
-  Io::WriteLE(&stream, Default::ShowTipsNotification);
-  Io::WriteLE(&stream, Default::ControllerType);
-  Io::WriteLE(&stream, Default::TriggerStopSkip);
-  Io::WriteLE(&stream, (Uint8)(Default::ImageSize * 128));
+  Io::WriteLE(&stream, defaults.SkipVoice);
+  Io::WriteLE(&stream, defaults.ShowTipsNotification);
+  Io::WriteLE(&stream, defaults.ControllerType);
+  Io::WriteLE(&stream, defaults.TriggerStopSkip);
+  Io::WriteLE(&stream, (Uint8)(defaults.ImageSize * 128));
 
   stream.Seek(0x794, SEEK_SET);
-  static_assert(Default::VoiceMuted.size() >= 32);
+  static_assert(
+      std::tuple_size_v<decltype(Profile::ConfigSystem::VoiceMuted)> >= 32);
   for (size_t i = 0; i < 32; i++) {
-    Io::WriteLE(&stream, !Default::VoiceMuted[i]);
+    Io::WriteLE(&stream, !defaults.VoiceMuted[i]);
   }
 
-  static_assert(Default::VoiceVolume.size() >= 20);
+  static_assert(
+      std::tuple_size_v<decltype(Profile::ConfigSystem::VoiceVolume)> >= 20);
   for (size_t i = 0; i < 20; i++) {
-    Io::WriteLE(&stream, (Uint8)(Default::VoiceVolume[i] * 128));
+    Io::WriteLE(&stream, (Uint8)(defaults.VoiceVolume[i] * 128));
   }
 
   std::for_each_n(QuickSaveEntries, MaxSaveEntries,

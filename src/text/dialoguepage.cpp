@@ -2,7 +2,7 @@
 
 #include "textparser.h"
 
-#include "../profile/configsystem.h"
+#include "../data/configsystem.h"
 #include "../profile/dialogue.h"
 #include "../profile/games/chlcc/dialoguebox.h"
 #include "../profile/vm.h"
@@ -143,14 +143,14 @@ void DialoguePage::Update(float dt) {
     if (!SyncAutoModeEnabled || SyncAutoTime <= 0.0f) {
       if (AdvanceMethod == AdvanceMethodType::AutoForwardSyncVoice) {
         const float speed = AutoWaitTime > Typewriter.GetGlyphCount()
-                                ? Profile::ConfigSystem::TextSpeed
-                                : Profile::ConfigSystem::AutoSpeed;
+                                ? ConfigSystem::TextSpeed
+                                : ConfigSystem::AutoSpeed;
         AutoWaitTime = std::max(0.0f, AutoWaitTime - speed * dt);
       } else if (TextIsFullyOpaque() &&
                  (AdvanceMethod == AdvanceMethodType::AutoForward ||
                   AutoModeEnabled)) {
-        AutoWaitTime = std::max(
-            0.0f, AutoWaitTime - Profile::ConfigSystem::AutoSpeed * dt);
+        AutoWaitTime =
+            std::max(0.0f, AutoWaitTime - ConfigSystem::AutoSpeed * dt);
       }
     } else {
       SyncAutoTime = std::max(0.0f, SyncAutoTime - dt);
