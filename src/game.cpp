@@ -171,10 +171,10 @@ void InitGameProfile() {
     Profile::LoadAnimations();
     DialoguePage::Init();
 
+    Profile::BgEff::Configure();
+
     Background2D::Init();
     Mask2D::Init();
-
-    Profile::BgEff::Load();
 
     if (Profile::Game::Get().UseWaveEffects) {
       Profile::WaveEffects::Load();

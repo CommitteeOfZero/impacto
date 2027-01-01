@@ -1,20 +1,20 @@
 #pragma once
+#include "../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace BgEff {
+class BgEff : public ProfileBase<BgEff> {
+ public:
+  enum class BgEffTypeEnum : uint8_t {
+    Disabled,
+    FullscreenMask,
+    TopRightQuadrantMask,
+  };
 
-enum class BgEffTypeEnum : uint8_t {
-  Disabled,
-  FullscreenMask,
-  TopRightQuadrantMask,
+  BgEffTypeEnum BgFrameEffectType = BgEffTypeEnum::Disabled;
+  BgEffTypeEnum BgChaEffectType = BgEffTypeEnum::Disabled;
+
+  void ConfigureImpl();
 };
-
-inline BgEffTypeEnum BgFrameEffectType = BgEffTypeEnum::Disabled;
-inline BgEffTypeEnum BgChaEffectType = BgEffTypeEnum::Disabled;
-
-void Load();
-
-}  // namespace BgEff
 }  // namespace Profile
 }  // namespace Impacto

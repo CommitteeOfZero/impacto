@@ -18,7 +18,6 @@
 
 namespace Impacto {
 
-using namespace Impacto::Profile::BgEff;
 using namespace Impacto::Profile::ScriptVars;
 
 void Background2D::InitFrameBuffers() {
@@ -86,7 +85,8 @@ bool Background2D::LoadSync(uint32_t bgId) {
       delete stream;
     }
 
-    if (BgFrameEffectType != BgEffTypeEnum::Disabled &&
+    if (Profile::BgEff::Get().BgFrameEffectType !=
+            Profile::BgEff::BgEffTypeEnum::Disabled &&
         BgEffTextureIdMap.contains(bgId)) {
       std::for_each(FrameBgEffs.begin(), FrameBgEffs.end(),
                     [](auto& bgEff) { bgEff.Loaded = false; });
@@ -110,7 +110,8 @@ bool Background2D::LoadSync(uint32_t bgId) {
       }
     }
 
-    if (BgChaEffectType != BgEffTypeEnum::Disabled &&
+    if (Profile::BgEff::Get().BgChaEffectType !=
+            Profile::BgEff::BgEffTypeEnum::Disabled &&
         BgEffTextureIdMap.contains(bgId)) {
       ChaBgEff.Loaded = false;
 
@@ -146,7 +147,8 @@ void Background2D::UnloadSync() {
   BgSprite.Sheet.Texture = 0;
   BgSprite.Sheet.IsScreenCap = false;
 
-  if (BgFrameEffectType != BgEffTypeEnum::Disabled) {
+  if (Profile::BgEff::Get().BgFrameEffectType !=
+      Profile::BgEff::BgEffTypeEnum::Disabled) {
     for (BgEff& bgEff : FrameBgEffs) {
       bgEff.Loaded = false;
 
@@ -157,7 +159,8 @@ void Background2D::UnloadSync() {
     }
   }
 
-  if (BgChaEffectType != BgEffTypeEnum::Disabled) {
+  if (Profile::BgEff::Get().BgChaEffectType !=
+      Profile::BgEff::BgEffTypeEnum::Disabled) {
     ChaBgEff.Loaded = false;
 
     Renderer->FreeTexture(ChaBgEff.BgEffSprite.Sheet.Texture);
@@ -186,7 +189,8 @@ void Background2D::MainThreadOnLoad(bool result) {
   BgSprite.Bounds = RectF(0.0f, 0.0f, BgSprite.Sheet.DesignWidth,
                           BgSprite.Sheet.DesignHeight);
 
-  if (BgFrameEffectType != BgEffTypeEnum::Disabled) {
+  if (Profile::BgEff::Get().BgFrameEffectType !=
+      Profile::BgEff::BgEffTypeEnum::Disabled) {
     for (BgEff& bgEff : FrameBgEffs) {
       if (!bgEff.Loaded) continue;
 
@@ -201,7 +205,9 @@ void Background2D::MainThreadOnLoad(bool result) {
     }
   }
 
-  if (BgChaEffectType != BgEffTypeEnum::Disabled && ChaBgEff.Loaded) {
+  if (Profile::BgEff::Get().BgChaEffectType !=
+          Profile::BgEff::BgEffTypeEnum::Disabled &&
+      ChaBgEff.Loaded) {
     ChaBgEff.BgEffSprite.Sheet.Texture = ChaBgEff.BgEffTexture.Submit();
 
     ChaBgEff.BgEffSprite.Sheet.DesignWidth = (float)ChaBgEff.BgEffTexture.Width;
@@ -505,20 +511,24 @@ void Background2D::UpdateState(const int bgId) {
     }
   }
 
-  if (BgFrameEffectType != BgEffTypeEnum::Disabled ||
-      BgChaEffectType != BgEffTypeEnum::Disabled) {
+  if (Profile::BgEff::Get().BgFrameEffectType !=
+          Profile::BgEff::BgEffTypeEnum::Disabled ||
+      Profile::BgEff::Get().BgChaEffectType !=
+          Profile::BgEff::BgEffTypeEnum::Disabled) {
     BgEffsLayers = {ScrWork[SW_BG1EFFPRI + structOffset],
                     ScrWork[SW_BG1EFFPRI2 + structOffset]};
   }
 
-  if (BgFrameEffectType != BgEffTypeEnum::Disabled) {
+  if (Profile::BgEff::Get().BgFrameEffectType !=
+      Profile::BgEff::BgEffTypeEnum::Disabled) {
     const int bgNo = ScrWork[SW_BG1NO + structOffset];
     for (size_t bgEffId = 0; bgEffId < FrameBgEffs.size(); bgEffId++) {
       FrameBgEffs[bgEffId].Shader = GetBgEffShader(bgNo, bgEffId);
     }
   }
 
-  if (BgChaEffectType != BgEffTypeEnum::Disabled) {
+  if (Profile::BgEff::Get().BgChaEffectType !=
+      Profile::BgEff::BgEffTypeEnum::Disabled) {
     ChaBgEff.Shader = GetBgEffShader(ScrWork[SW_BG1NO + structOffset], 3);
   }
 }
@@ -530,8 +540,10 @@ void Background2D::Render(const int layer) {
     return;
   }
 
-  if (BgFrameEffectType != BgEffTypeEnum::Disabled ||
-      BgChaEffectType != BgEffTypeEnum::Disabled) {
+  if (Profile::BgEff::Get().BgFrameEffectType !=
+          Profile::BgEff::BgEffTypeEnum::Disabled ||
+      Profile::BgEff::Get().BgChaEffectType !=
+          Profile::BgEff::BgEffTypeEnum::Disabled) {
     bool renderBgEffs = false;
 
     for (size_t i = 0; i < BgEffsLayers.size(); i++) {
@@ -541,14 +553,16 @@ void Background2D::Render(const int layer) {
     if (renderBgEffs) {
       bool nonSpriteShader = false;
 
-      if (BgFrameEffectType != BgEffTypeEnum::Disabled) {
+      if (Profile::BgEff::Get().BgFrameEffectType !=
+          Profile::BgEff::BgEffTypeEnum::Disabled) {
         nonSpriteShader |= std::any_of(
             FrameBgEffs.begin(), FrameBgEffs.end() - 1, [](const auto bgEff) {
               return bgEff.Shader != ShaderProgramType::Sprite;
             });
       }
 
-      if (BgChaEffectType != BgEffTypeEnum::Disabled) {
+      if (Profile::BgEff::Get().BgChaEffectType !=
+          Profile::BgEff::BgEffTypeEnum::Disabled) {
         nonSpriteShader |= ChaBgEff.Shader != ShaderProgramType::Sprite;
       }
 
@@ -562,7 +576,10 @@ void Background2D::Render(const int layer) {
 }
 
 void Background2D::RenderBgEff(const int layer) {
-  if (BgFrameEffectType == BgEffTypeEnum::Disabled || layer == 0 ||
+  const auto& bgEffProfile = Profile::BgEff::Get();
+  if (bgEffProfile.BgFrameEffectType ==
+          Profile::BgEff::BgEffTypeEnum::Disabled ||
+      layer == 0 ||
       std::find(BgEffsLayers.begin(), BgEffsLayers.end(), layer) ==
           BgEffsLayers.end()) {
     return;
@@ -582,25 +599,28 @@ void Background2D::RenderBgEff(const int layer) {
     // I am aware this leaks a texture at shutdown
   }
 
-  using enum BgEffTypeEnum;
+  using enum Profile::BgEff::BgEffTypeEnum;
   const std::array<VertexBufferSprites, 4> vertices{
       VertexBufferSprites{
           .Position = {0.0f, game.DesignHeight},
           .UV = {0.0f, 1.0f},
-          .MaskUV = BgFrameEffectType == FullscreenMask ? glm::vec2{0.0f, 0.0f}
-                                                        : glm::vec2{0.5f, 0.0f},
+          .MaskUV = bgEffProfile.BgFrameEffectType == FullscreenMask
+                        ? glm::vec2{0.0f, 0.0f}
+                        : glm::vec2{0.5f, 0.0f},
       },
       VertexBufferSprites{
           .Position = {0.0f, 0.0f},
           .UV = {0.0f, 0.0f},
-          .MaskUV = BgFrameEffectType == FullscreenMask ? glm::vec2{0.0f, 1.0f}
-                                                        : glm::vec2{0.5f, 0.5f},
+          .MaskUV = bgEffProfile.BgFrameEffectType == FullscreenMask
+                        ? glm::vec2{0.0f, 1.0f}
+                        : glm::vec2{0.5f, 0.5f},
       },
       VertexBufferSprites{
           .Position = {game.DesignWidth, 0.0f},
           .UV = {1.0f, 0.0f},
-          .MaskUV = BgFrameEffectType == FullscreenMask ? glm::vec2{1.0f, 1.0f}
-                                                        : glm::vec2{1.0f, 0.5f},
+          .MaskUV = bgEffProfile.BgFrameEffectType == FullscreenMask
+                        ? glm::vec2{1.0f, 1.0f}
+                        : glm::vec2{1.0f, 0.5f},
       },
       VertexBufferSprites{
           .Position = {game.DesignWidth, game.DesignHeight},

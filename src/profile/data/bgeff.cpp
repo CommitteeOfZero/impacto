@@ -6,9 +6,8 @@
 
 namespace Impacto {
 namespace Profile {
-namespace BgEff {
 
-void Load() {
+void BgEff::ConfigureImpl() {
   if (!TryPushMember("BgEffData")) return;
   AssertIs(LUA_TTABLE);
 
@@ -90,6 +89,5 @@ void Load() {
   Pop();
 }
 
-}  // namespace BgEff
 }  // namespace Profile
 }  // namespace Impacto

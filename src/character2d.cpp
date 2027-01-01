@@ -16,7 +16,6 @@
 
 namespace Impacto {
 
-using namespace Impacto::Profile::BgEff;
 using namespace Impacto::Profile::ScriptVars;
 
 bool Character2D::LoadSync(uint32_t charaId) {
@@ -422,7 +421,8 @@ void Character2D::Render(const int layer) {
         {0.0f, 0.0f}, Scale, glm::vec3(0.0f), Rotation, Position);
 
     const bool renderWithBgEffect =
-        BgChaEffectType != BgEffTypeEnum::Disabled &&
+        Profile::BgEff::Get().BgChaEffectType !=
+            Profile::BgEff::BgEffTypeEnum::Disabled &&
         Background2D::LastRenderedBackground &&
         Background2D::LastRenderedBackground->ChaBgEff.Loaded && UseBgEffect;
     if (!renderWithBgEffect) {
@@ -432,8 +432,8 @@ void Character2D::Render(const int layer) {
     } else {
       const BgEff& bgEff = Background2D::LastRenderedBackground->ChaBgEff;
       const static glm::mat4 maskTransformation = []() {
-        switch (BgChaEffectType) {
-          using enum BgEffTypeEnum;
+        switch (Profile::BgEff::Get().BgChaEffectType) {
+          using enum Profile::BgEff::BgEffTypeEnum;
           case Disabled:
             break;
           case FullscreenMask:
