@@ -76,6 +76,7 @@ set(Impacto_Src
 
     src/profile/profile.cpp
     src/profile/profile_internal.cpp
+    src/profile/profilebase.cpp
     src/profile/basepaths.cpp
     src/profile/gamedefinitions.cpp
     src/userconfig.cpp
@@ -458,6 +459,7 @@ set(Impacto_Header
 
     src/profile/profile.h
     src/profile/profile_internal.h
+    src/profile/profilebase.h
     src/profile/basepaths.h
     src/profile/gamedefinitions.h
     src/userconfig.h
