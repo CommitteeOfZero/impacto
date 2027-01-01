@@ -2,36 +2,36 @@
 
 #include "../sprites.h"
 #include "../../hud/datedisplay.h"
+#include "../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace DateDisplay {
+class DateDisplay : public ProfileBase<DateDisplay> {
+ public:
+  static int constexpr NumSpriteCount = 10;
+  static int constexpr WeekSpriteCount = 7;
 
-int constexpr NumSpriteCount = 10;
-int constexpr WeekSpriteCount = 7;
+  Sprite MonthNumSprites[NumSpriteCount];
+  Sprite DayNumSprites[NumSpriteCount];
+  Sprite YearNumSprites[NumSpriteCount];
+  Sprite WeekSprites[WeekSpriteCount];
 
-inline Sprite MonthNumSprites[NumSpriteCount];
-inline Sprite DayNumSprites[NumSpriteCount];
-inline Sprite YearNumSprites[NumSpriteCount];
-inline Sprite WeekSprites[WeekSpriteCount];
+  Sprite MDSeparatorSprite;
+  Sprite DYSeparatorSprite;
+  Sprite OpenBracketSprite;
+  Sprite CloseBracketSprite;
+  Sprite BackgroundSprite;
 
-inline Sprite MDSeparatorSprite;
-inline Sprite DYSeparatorSprite;
-inline Sprite OpenBracketSprite;
-inline Sprite CloseBracketSprite;
-inline Sprite BackgroundSprite;
+  glm::vec2 BackgroundStartPos{};
+  glm::vec2 BackgroundEndPos{};
+  float DateStartX{};
+  float YearWeekY{};
+  float MonthDayY{};
+  float Spacing{};
+  float FadeInDuration{};
+  float FadeOutDuration{};
 
-inline glm::vec2 BackgroundStartPos;
-inline glm::vec2 BackgroundEndPos;
-inline float DateStartX;
-inline float YearWeekY;
-inline float MonthDayY;
-inline float Spacing;
-inline float FadeInDuration;
-inline float FadeOutDuration;
-
-void Configure();
-
-}  // namespace DateDisplay
+  void ConfigureImpl();
+};
 }  // namespace Profile
 }  // namespace Impacto
