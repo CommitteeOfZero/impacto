@@ -9,8 +9,6 @@ namespace UI {
 namespace Widgets {
 namespace MO6TW {
 
-using namespace Impacto::Profile::MO6TW::AlbumMenu;
-
 AlbumThumbnailButton::AlbumThumbnailButton(
     int id, Sprite const& norm, Sprite const& disabled,
     Sprite const& focusedTopLeft, Sprite const& focusedTopRight,
@@ -30,24 +28,28 @@ AlbumThumbnailButton::AlbumThumbnailButton(
   TextGetSc3String(variationsCount, sc3StringBuffer);
   Vm::Sc3Stream stream(sc3StringBuffer);
 
+  const auto& albumMenu = Profile::MO6TW::AlbumMenu::Get();
   InfoTextWidth =
       TextGetPlainLineWidth(stream, *Profile::Dialogue::Get().DialogueFont,
-                            ThumbnailButtonTextFontSize);
+                            albumMenu.ThumbnailButtonTextFontSize);
   stream = Vm::Sc3Stream(sc3StringBuffer);
   InfoText = new Label(
       stream,
       pos +
-          glm::vec2(norm.Bounds.Width - InfoTextWidth,
-                    norm.Bounds.Height - ThumbnailButtonTextFontSize) +
-          ThumbnailButtonTextOffset,
-      ThumbnailButtonTextFontSize, RendererOutlineMode::Full,
-      ThumbnailButtonTextColorIndex);
+          glm::vec2(
+              norm.Bounds.Width - InfoTextWidth,
+              norm.Bounds.Height - albumMenu.ThumbnailButtonTextFontSize) +
+          albumMenu.ThumbnailButtonTextOffset,
+      albumMenu.ThumbnailButtonTextFontSize, RendererOutlineMode::Full,
+      albumMenu.ThumbnailButtonTextColorIndex);
   Border = border;
 }
 
 void AlbumThumbnailButton::Render() {
   Renderer->DrawSprite(
-      Border, glm::vec2(Bounds.X, Bounds.Y) + ThumbnailButtonBorderOffset,
+      Border,
+      glm::vec2(Bounds.X, Bounds.Y) +
+          Profile::MO6TW::AlbumMenu::Get().ThumbnailButtonBorderOffset,
       Tint);
   ImageThumbnailButton::Render();
   InfoText->Render();

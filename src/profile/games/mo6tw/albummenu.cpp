@@ -9,9 +9,8 @@
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace AlbumMenu {
 
-void Configure() {
+void AlbumMenu::ConfigureImpl() {
   BackgroundSprite = EnsureGetMember<Sprite>("BackgroundSprite");
 
   GetMemberArray<Sprite>(
@@ -76,7 +75,6 @@ void Configure() {
   UI::Menus[drawType].push_back(new UI::MO6TW::AlbumMenu());
 }
 
-}  // namespace AlbumMenu
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto
