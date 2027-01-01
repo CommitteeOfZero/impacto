@@ -20,7 +20,6 @@
 namespace Impacto {
 namespace AchievementSystem {
 
-using namespace Impacto::Profile::AchievementSystem;
 using namespace Impacto::Profile::ScriptVars;
 
 static void LoadUnlockState();
@@ -62,12 +61,13 @@ static AchievementFileLoader Loader;
 LoadStatus GetLoadStatus() { return Loader.Status; }
 
 void AchievementSystemBase::UpdateCGAchievements() {
-  if (CGAchievements.empty()) return;
+  if (Profile::AchievementSystem::Get().CGAchievements.empty()) return;
 
   int totalCount = 0, unlockedCount = 0;
   SaveSystem::GetViewedEVsCount(&totalCount, &unlockedCount);
 
-  for (CGAchievement cgAchievement : CGAchievements) {
+  for (Profile::AchievementSystem::CGAchievement cgAchievement :
+       Profile::AchievementSystem::Get().CGAchievements) {
     if (static_cast<size_t>(unlockedCount) >= cgAchievement.CGsRequired) {
       UnlockAchievement(cgAchievement.AchievementId);
     }
@@ -75,7 +75,7 @@ void AchievementSystemBase::UpdateCGAchievements() {
 }
 
 void AchievementSystemBase::UpdateTipsAchievements() {
-  if (!AllTipsId.has_value()) return;
+  if (!Profile::AchievementSystem::Get().AllTipsId.has_value()) return;
 
   size_t readTipsCount = 0;
   size_t totalTips = TipsSystem::GetTipCount();
@@ -88,7 +88,7 @@ void AchievementSystemBase::UpdateTipsAchievements() {
   }
 
   if (totalTips == readTipsCount) {
-    UnlockAchievement(*AllTipsId);
+    UnlockAchievement(*Profile::AchievementSystem::Get().AllTipsId);
   }
 }
 
@@ -142,11 +142,12 @@ static bool UnlockStateLoaded = false;
 static void LoadUnlockState() {
   UnlockState.clear();
   UnlockStateLoaded = true;
-  if (AchievementDataPath.empty()) return;
+  const auto& achievementSystem = Profile::AchievementSystem::Get();
+  if (achievementSystem.AchievementDataPath.empty()) return;
 
   Io::Stream* stream;
-  if (Io::PhysicalFileStream::Create(AchievementDataPath, &stream) !=
-      IoError_OK) {
+  if (Io::PhysicalFileStream::Create(achievementSystem.AchievementDataPath,
+                                     &stream) != IoError_OK) {
     return;
   }
 
@@ -164,7 +165,7 @@ static void LoadUnlockState() {
     ImpLog(LogLevel::Warning, LogChannel::IO,
            "Achievement unlock data {:s} has an unrecognized format, "
            "ignoring\n",
-           AchievementDataPath);
+           achievementSystem.AchievementDataPath);
     delete stream;
     return;
   }
@@ -172,7 +173,7 @@ static void LoadUnlockState() {
     ImpLog(LogLevel::Warning, LogChannel::IO,
            "Achievement unlock data {:s} has an incompatible version {:d}, "
            "ignoring\n",
-           AchievementDataPath, version);
+           achievementSystem.AchievementDataPath, version);
     delete stream;
     return;
   }
@@ -210,17 +211,17 @@ static void LoadUnlockState() {
 }
 
 static void SaveUnlockState() {
-  if (AchievementDataPath.empty()) return;
+  if (Profile::AchievementSystem::Get().AchievementDataPath.empty()) return;
 
   using CF = Io::PhysicalFileStream::CreateFlagsMode;
   Io::Stream* stream;
   IoError err = Io::PhysicalFileStream::Create(
-      AchievementDataPath, &stream,
+      Profile::AchievementSystem::Get().AchievementDataPath, &stream,
       CF::CREATE | CF::CREATE_DIRS | CF::WRITE | CF::TRUNCATE);
   if (err != IoError_OK) {
     ImpLog(LogLevel::Error, LogChannel::IO,
            "Couldn't write achievement unlock data {:s}\n",
-           AchievementDataPath);
+           Profile::AchievementSystem::Get().AchievementDataPath);
     return;
   }
 
@@ -283,20 +284,23 @@ bool AchievementSystemBase::UnlockAchievement(size_t id) {
 }
 
 void AchievementSystemBase::UpdatePlatinumAchievement() {
-  if (!PlatinumId.has_value() || IsAchievementUnlocked(*PlatinumId)) return;
+  const auto& achievementSystem = Profile::AchievementSystem::Get();
+  if (!achievementSystem.PlatinumId.has_value() ||
+      IsAchievementUnlocked(*achievementSystem.PlatinumId))
+    return;
 
   const size_t totalAchievements = GetAchievementCount();
   size_t unlockedAchievements = 0;
 
   for (size_t i = 0; i < totalAchievements; i++) {
     // early return if has locked non-platinum trophy
-    if (i != PlatinumId && !IsAchievementUnlocked(i)) return;
+    if (i != achievementSystem.PlatinumId && !IsAchievementUnlocked(i)) return;
     unlockedAchievements++;
   }
 
   // platinum also counted, so no -1
   if (unlockedAchievements == totalAchievements) {
-    UnlockAchievement(*PlatinumId);
+    UnlockAchievement(*achievementSystem.PlatinumId);
   }
 }
 

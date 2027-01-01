@@ -398,7 +398,8 @@ static void ShowCloseButtons() {
 
 static bool AchievementsTabSelectable() {
   return !UserConfig::GetActiveGame().empty() &&
-         Profile::AchievementSystem::Type !=
+         Profile::AchievementSystem::IsConfigured() &&
+         Profile::AchievementSystem::Get().Type !=
              AchievementSystem::AchievementDataType::None;
 }
 

@@ -52,11 +52,10 @@ struct TryGetImpl<AchievementSystem::CGAchievement> {
 }  // namespace Profile
 
 namespace Profile {
-namespace AchievementSystem {
 
 using namespace Impacto::AchievementSystem;
 
-void Configure() {
+void AchievementSystem::ConfigureImpl() {
   if (TryPushMember("AchievementData")) {
     AssertIs(LUA_TTABLE);
     Type = EnsureGetMember<AchievementDataType>("Type");
@@ -85,13 +84,13 @@ void Configure() {
       case CHLCC: {
         SpeedKingId = EnsureGetMember<size_t>("SpeedKingId");
 
-        Implementation =
-            std::make_unique<AchievementSystem::CHLCC::AchievementSystem>();
+        Implementation = std::make_unique<
+            Impacto::AchievementSystem::CHLCC::AchievementSystem>();
       } break;
 
       case CCLCC: {
-        Implementation =
-            std::make_unique<AchievementSystem::CCLCC::AchievementSystem>();
+        Implementation = std::make_unique<
+            Impacto::AchievementSystem::CCLCC::AchievementSystem>();
       } break;
 
       case None: {
@@ -102,6 +101,5 @@ void Configure() {
     Pop();
   }
 }
-}  // namespace AchievementSystem
 }  // namespace Profile
 }  // namespace Impacto

@@ -55,7 +55,7 @@ void TrophyMenu::UpdateRarityCounts() {
   const size_t totalCount =
       AchievementSystem::Implementation->GetAchievementCount();
 
-  switch (Profile::AchievementSystem::Type) {
+  switch (Profile::AchievementSystem::Get().Type) {
     case AchievementDataType::Common:
     case AchievementDataType::CHLCC:
     case AchievementDataType::CCLCC: {
