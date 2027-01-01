@@ -17,7 +17,6 @@ namespace RNE {
 
 using namespace Impacto::UI::Widgets;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::SysMesBox;
 using namespace Impacto::Profile::RNE::SysMesBox;
 
 void SysMesBox::AddMessageItems() {
@@ -25,7 +24,8 @@ void SysMesBox::AddMessageItems() {
   const float lineHeight =
       textModeInfo.LineSpacing + textModeInfo.TextGlyphSize.y;
 
-  const float textBeginY = TextMiddleY - (lineHeight * (4 + Messages.size()));
+  const float textBeginY = Profile::SysMesBox::Get().TextMiddleY -
+                           (lineHeight * (4 + Messages.size()));
   for (size_t i = 0; i < Messages.size(); i++) {
     Label* const message =
         new Label(Messages[i].Glyphs, {0.0f, textBeginY + i * lineHeight},
@@ -78,12 +78,12 @@ void SysMesBox::Update(float dt) {
   UI::SysMesBox::Update(dt);
 
   if (State == Hiding) {
-    BoxAnimCount -= AnimationSpeed * dt;
+    BoxAnimCount -= Profile::SysMesBox::Get().AnimationSpeed * dt;
     if (BoxAnimCount <= 0.0f) {
       BoxAnimCount = 0.0f;
     }
   } else if (State == Showing) {
-    BoxAnimCount += AnimationSpeed * dt;
+    BoxAnimCount += Profile::SysMesBox::Get().AnimationSpeed * dt;
     if (BoxAnimCount >= ScrWork[SW_SYSMESANIMCTF]) {
       BoxAnimCount = static_cast<float>(ScrWork[SW_SYSMESANIMCTF]);
     }
@@ -192,7 +192,7 @@ void SysMesBox::Render() {
         glm::vec4(1.0f, 1.0f, 1.0f, 0.75f));
     Renderer->DrawSprite(BoxDecorationTop,
                          glm::vec2(BoxDisplayX, BoxTopY - 3.0f), col);
-    if (Type == SysMesBoxType::Dash) {
+    if (Profile::SysMesBox::Get().Type == SysMesBoxType::Dash) {
       Renderer->DrawSprite(
           BoxDecorationBottom,
           glm::vec2(BoxDisplayX,

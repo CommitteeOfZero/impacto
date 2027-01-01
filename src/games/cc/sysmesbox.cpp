@@ -17,7 +17,6 @@ namespace CC {
 
 using namespace Impacto::UI::Widgets;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::SysMesBox;
 using namespace Impacto::Vm::Interface;
 
 void SysMesBox::ChoiceItemOnClick(Button* target) {
@@ -30,7 +29,9 @@ void SysMesBox::AddMessageItems() {
   const float lineHeight =
       textModeInfo.LineSpacing + textModeInfo.TextGlyphSize.y;
 
-  const float textBeginY = (TextMiddleY - lineHeight * Messages.size()) / 2.0f;
+  const float textBeginY =
+      (Profile::SysMesBox::Get().TextMiddleY - lineHeight * Messages.size()) /
+      2.0f;
   const float maxWidth =
       Messages.empty()
           ? 0.0f
@@ -43,7 +44,8 @@ void SysMesBox::AddMessageItems() {
 
     Label* const message =
         new Label(Messages[i].Glyphs,
-                  {(TextX - maxWidth) / 2.0f, textBeginY + lineHeight * i},
+                  {(Profile::SysMesBox::Get().TextX - maxWidth) / 2.0f,
+                   textBeginY + lineHeight * i},
                   RendererOutlineMode::Full);
 
     MessageItems->Add(message, FDIR_DOWN);
@@ -115,7 +117,8 @@ void SysMesBox::Update(float dt) {
 
   ScrWork[SW_SYSMESANIMCTCUR] = static_cast<int>(BoxAnimCount);
 
-  const float animationProgress = FadeAnimation.Progress * AnimationSpeed;
+  const float animationProgress =
+      FadeAnimation.Progress * Profile::SysMesBox::Get().AnimationSpeed;
 
   if (animationProgress > Profile::CC::SysMesBox::SealSpriteCount) {
     const auto& sysMesBox = Profile::CC::SysMesBox::Get();
@@ -175,8 +178,8 @@ void SysMesBox::Update(float dt) {
 void SysMesBox::Render() {
   if (State == Hidden) return;
 
-  const size_t animationFrame =
-      static_cast<size_t>(std::ceil(FadeAnimation.Progress * AnimationSpeed));
+  const size_t animationFrame = static_cast<size_t>(std::ceil(
+      FadeAnimation.Progress * Profile::SysMesBox::Get().AnimationSpeed));
   const size_t totalSeals =
       animationFrame > Profile::CC::SysMesBox::SealSpriteCount
           ? static_cast<size_t>(Profile::CC::SysMesBox::SealSpriteCount)
@@ -184,7 +187,10 @@ void SysMesBox::Render() {
   const auto& sysMesBox = Profile::CC::SysMesBox::Get();
   for (size_t i = 0; i < totalSeals; i++) {
     const float alpha = glm::clamp(
-        0.125f * (FadeAnimation.Progress * AnimationSpeed - i), 0.0f, 1.0f);
+        0.125f *
+            (FadeAnimation.Progress * Profile::SysMesBox::Get().AnimationSpeed -
+             i),
+        0.0f, 1.0f);
     const glm::vec4 col(1.0f, 1.0f, 1.0f, alpha);
     const float scale = (1.0f - alpha) + 1.0f;
     const float width = sysMesBox.SumoSealSprites[i].Bounds.Width * scale;
@@ -197,9 +203,10 @@ void SysMesBox::Render() {
   }
 
   if (animationFrame > Profile::CC::SysMesBox::SealSpriteCount) {
-    MessageItems->Tint.a = sysMesBox.WidgetsAlphaMultiplier *
-                           ((FadeAnimation.Progress * AnimationSpeed) -
-                            sysMesBox.AnimationProgressWidgetsStartOffset);
+    MessageItems->Tint.a =
+        sysMesBox.WidgetsAlphaMultiplier *
+        ((FadeAnimation.Progress * Profile::SysMesBox::Get().AnimationSpeed) -
+         sysMesBox.AnimationProgressWidgetsStartOffset);
     MessageItems->Render();
 
     ChoiceItems->Render();

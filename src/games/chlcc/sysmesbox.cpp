@@ -16,7 +16,6 @@ namespace CHLCC {
 
 using namespace Impacto::UI::Widgets;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::SysMesBox;
 using namespace Impacto::UI::Widgets::CHLCC;
 
 SysMesBox::SysMesBox() {
@@ -42,7 +41,8 @@ void SysMesBox::AddMessageItems() {
 
     Label* const message =
         new Label(Messages[i].Glyphs,
-                  {TextX - maxWidth / 2.0f, TextMiddleY + i * lineHeight},
+                  {Profile::SysMesBox::Get().TextX - maxWidth / 2.0f,
+                   Profile::SysMesBox::Get().TextMiddleY + i * lineHeight},
                   RendererOutlineMode::Full);
 
     MessageItems->Add(message, FDIR_DOWN);

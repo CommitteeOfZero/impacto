@@ -8,13 +8,12 @@
 namespace Impacto {
 namespace UI {
 
-using namespace Impacto::Profile::SysMesBox;
 using namespace Impacto::UI::Widgets;
 using namespace Impacto::Profile::ScriptVars;
 
 SysMesBox::SysMesBox() {
-  FadeAnimation.DurationIn = Profile::SysMesBox::FadeInDuration;
-  FadeAnimation.DurationOut = Profile::SysMesBox::FadeOutDuration;
+  FadeAnimation.DurationIn = Profile::SysMesBox::Get().FadeInDuration;
+  FadeAnimation.DurationOut = Profile::SysMesBox::Get().FadeOutDuration;
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
 }
