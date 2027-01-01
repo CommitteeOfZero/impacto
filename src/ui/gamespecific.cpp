@@ -121,7 +121,7 @@ void RenderMain() {
       /////////// DaSH hack kind of? ///////
       if (GetFlag(SF_Pokecon_Disable) || GetFlag(SF_Pokecon_Open) ||
           Renderer->Scene->MainCamera.CameraTransform.Position !=
-              Profile::Scene3D::DefaultCameraPosition)
+              Profile::Scene3D::Get().DefaultCameraPosition)
         SetFlag(SF_DATEDISPLAY, 0);
       else
         SetFlag(SF_DATEDISPLAY, 1);

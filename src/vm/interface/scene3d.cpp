@@ -42,7 +42,7 @@ static void UpdateRenderableRot(int charId) {
       if (pose >= 0) {
         glm::vec3 target = ScrWorkGetVec3(20 * pose + 5500, 20 * pose + 5501,
                                           20 * pose + 5502);
-        target.y += Profile::Scene3D::DefaultCameraPosition.y;
+        target.y += Profile::Scene3D::Get().DefaultCameraPosition.y;
 
         glm::vec3 object =
             ScrWorkGetVec3(30 * charId + SW_MDL1POSX, 30 * charId + SW_MDL1POSY,
@@ -79,7 +79,7 @@ static void UpdateRenderablePos(int charId) {
 }
 
 static void UpdateRenderables() {
-  for (int i = 0; i < Profile::Scene3D::MaxRenderables; i++) {
+  for (int i = 0; i < Profile::Scene3D::Get().MaxRenderables; i++) {
     if (Renderer->Scene->Renderables[i]->Status == LoadStatus::Loaded) {
       UpdateRenderableRot(i);
       UpdateRenderablePos(i);
@@ -119,7 +119,7 @@ static void UpdateCamera() {
       lookatCam.z = -lookatCam.z;
     } break;
     case InstructionSet::RNE: {
-      posCam += Profile::Scene3D::DefaultCameraPosition;
+      posCam += Profile::Scene3D::Get().DefaultCameraPosition;
       // Camera zoom
       if (ScrWork[SW_IRUOCAMERAHFOVDELTA + 20 * camera] == 0) {
         ScrWork[SW_IRUOCAMERAHFOVCUR] = ScrWork[SW_IRUOCAMERAHFOV];

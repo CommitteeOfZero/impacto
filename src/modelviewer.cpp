@@ -41,8 +41,8 @@ void Init() {
   Model::EnumerateModels();
   EnumerateBgm();
 
-  CameraPosition = Profile::Scene3D::DefaultCameraPosition;
-  CameraTarget = Profile::Scene3D::DefaultCameraTarget;
+  CameraPosition = Profile::Scene3D::Get().DefaultCameraPosition;
+  CameraTarget = Profile::Scene3D::Get().DefaultCameraTarget;
 
   CurrentModel = 0;
   CurrentAnim = 0;
@@ -122,8 +122,8 @@ void Update(float dt) {
     if (ImGui::CollapsingHeader("Camera")) {
       ImGui::Spacing();
       if (ImGui::Button("Reset")) {
-        CameraPosition = Profile::Scene3D::DefaultCameraPosition;
-        CameraTarget = Profile::Scene3D::DefaultCameraTarget;
+        CameraPosition = Profile::Scene3D::Get().DefaultCameraPosition;
+        CameraTarget = Profile::Scene3D::Get().DefaultCameraTarget;
       }
       ImGui::Spacing();
       ImGui::Text("Camera X");
@@ -251,7 +251,7 @@ void Update(float dt) {
           Renderer->Scene->Renderables[1]->ModelTransform.SetRotationFromEuler(
               LookAtEulerZYX(
                   Renderer->Scene->Renderables[1]->ModelTransform.Position +
-                      Profile::Scene3D::DefaultCameraTarget,
+                      Profile::Scene3D::Get().DefaultCameraTarget,
                   CameraPosition));
         } else {
           Renderer->Scene->Renderables[1]->ModelTransform.Rotation =

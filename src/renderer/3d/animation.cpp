@@ -49,7 +49,7 @@ Target GetTarget(Stream* stream, Model* model) {
   Target result;
   result.Type = TargetType_NotFound;
 
-  if (Profile::Scene3D::Version == LKMVersion::DaSH) {
+  if (Profile::Scene3D::Get().Version == LKMVersion::DaSH) {
     stream->Read(result.Name, 32);
 
     stream->Seek(2 * sizeof(uint16_t), IoSeek::Cur);
@@ -77,7 +77,8 @@ Target GetTarget(Stream* stream, Model* model) {
 ModelAnimation* ModelAnimation::Load(Stream* stream, Model* model,
                                      int16_t animId) {
   int trackSize, trackCountsOffset, trackOffsetsOffset;
-  if (Profile::Scene3D::Version == LKMVersion::DaSH) {
+  const auto& scene3D = Profile::Scene3D::Get();
+  if (scene3D.Version == LKMVersion::DaSH) {
     trackSize = TrackSize_DaSH;
     trackCountsOffset = TrackCountsOffset_DaSH;
     trackOffsetsOffset = TrackOffsetsOffset_DaSH;
@@ -96,8 +97,7 @@ ModelAnimation* ModelAnimation::Load(Stream* stream, Model* model,
              result->Name, model->Id);
 
   stream->Seek(HeaderDurationOffset, IoSeek::Set);
-  result->Duration =
-      ReadLE<float>(stream) / Profile::Scene3D::AnimationDesignFrameRate;
+  result->Duration = ReadLE<float>(stream) / scene3D.AnimationDesignFrameRate;
   uint32_t trackCount = ReadLE<uint32_t>(stream);
   uint32_t tracksOffset = ReadLE<uint32_t>(stream);
 
@@ -143,7 +143,7 @@ ModelAnimation* ModelAnimation::Load(Stream* stream, Model* model,
 
       uint32_t seekPos = tracksOffset + trackSize * i;
       // Skip name
-      if (Profile::Scene3D::Version == LKMVersion::DaSH) seekPos += 32;
+      if (scene3D.Version == LKMVersion::DaSH) seekPos += 32;
       // Skip id, targetType, unknown ushort and visibility
       seekPos += (4 * sizeof(uint16_t));
       stream->Seek(seekPos, IoSeek::Set);
@@ -187,7 +187,7 @@ ModelAnimation* ModelAnimation::Load(Stream* stream, Model* model,
 
       uint32_t seekPos = tracksOffset + trackSize * i;
       // Skip name
-      if (Profile::Scene3D::Version == LKMVersion::DaSH) seekPos += 32;
+      if (scene3D.Version == LKMVersion::DaSH) seekPos += 32;
       // Skip id, targetType, unknown ushort
       seekPos += 3 * sizeof(uint16_t);
       stream->Seek(seekPos, IoSeek::Set);
@@ -209,7 +209,7 @@ ModelAnimation* ModelAnimation::Load(Stream* stream, Model* model,
 
       seekPos = tracksOffset + trackSize * i;
       // Skip name
-      if (Profile::Scene3D::Version == LKMVersion::DaSH) seekPos += 32;
+      if (scene3D.Version == LKMVersion::DaSH) seekPos += 32;
       seekPos += 0x48;
       stream->Seek(seekPos, IoSeek::Set);
 
@@ -377,7 +377,7 @@ ModelAnimation* ModelAnimation::Load(Stream* stream, Model* model,
 
         currentTime = nextTime;
         QuatKeyframe key;
-        key.Time = currentTime / Profile::Scene3D::AnimationDesignFrameRate;
+        key.Time = currentTime / scene3D.AnimationDesignFrameRate;
         eulerZYXToQuat(&currentEuler, &key.Value);
         rotationTrack.push_back(key);
 
@@ -451,7 +451,7 @@ ModelAnimation* ModelAnimation::Load(Stream* stream, Model* model,
              time < (float*)(result->CoordKeyframes + currentCoordOffset +
                              currentKeyframeCount);
              time += 2) {
-          *time /= Profile::Scene3D::AnimationDesignFrameRate;
+          *time /= scene3D.AnimationDesignFrameRate;
         }
         currentCoordOffset += currentKeyframeCount;
       }
@@ -493,7 +493,7 @@ ModelAnimation* ModelAnimation::Load(Stream* stream, Model* model,
 
       seekPos = tracksOffset + trackSize * i;
       // Skip name
-      if (Profile::Scene3D::Version == LKMVersion::DaSH) seekPos += 32;
+      if (scene3D.Version == LKMVersion::DaSH) seekPos += 32;
       seekPos += 0x48;
       stream->Seek(seekPos, IoSeek::Set);
 
@@ -513,14 +513,14 @@ ModelAnimation* ModelAnimation::Load(Stream* stream, Model* model,
            time < (float*)(result->CoordKeyframes + currentCoordOffset +
                            visibilityCount);
            time += 2) {
-        *time /= Profile::Scene3D::AnimationDesignFrameRate;
+        *time /= scene3D.AnimationDesignFrameRate;
       }
       currentCoordOffset += visibilityCount;
 
       // Morph influence data
       seekPos = tracksOffset + trackSize * i;
       // Skip name
-      if (Profile::Scene3D::Version == LKMVersion::DaSH) seekPos += 32;
+      if (scene3D.Version == LKMVersion::DaSH) seekPos += 32;
       seekPos += 0xA8;
       stream->Seek(seekPos, IoSeek::Set);
       int rawInfluenceOffsets[16];
@@ -533,7 +533,7 @@ ModelAnimation* ModelAnimation::Load(Stream* stream, Model* model,
              key < (result->CoordKeyframes + currentCoordOffset +
                     morphInfluenceCounts[j]);
              key++) {
-          key->Time /= Profile::Scene3D::AnimationDesignFrameRate;
+          key->Time /= scene3D.AnimationDesignFrameRate;
           key->Value /= 100.0f;
         }
         currentCoordOffset += morphInfluenceCounts[j];
@@ -545,9 +545,9 @@ ModelAnimation* ModelAnimation::Load(Stream* stream, Model* model,
 
   result->LoopEnd = result->Duration;
 
-  auto charId = Profile::Scene3D::ModelsToCharacters.find(model->Id);
-  if (charId != Profile::Scene3D::ModelsToCharacters.end()) {
-    auto const& character = Profile::Scene3D::Characters[charId->second];
+  auto charId = scene3D.ModelsToCharacters.find(model->Id);
+  if (charId != scene3D.ModelsToCharacters.end()) {
+    auto const& character = scene3D.Characters.at(charId->second);
     auto animDef = character.Animations.find(animId);
     if (animDef != character.Animations.end()) {
       if (animDef->second.OneShot) {
@@ -556,11 +556,11 @@ ModelAnimation* ModelAnimation::Load(Stream* stream, Model* model,
           result->OneShot = true;
         }
       } else {
-        result->LoopStart = animDef->second.LoopStart /
-                            Profile::Scene3D::AnimationDesignFrameRate;
+        result->LoopStart =
+            animDef->second.LoopStart / scene3D.AnimationDesignFrameRate;
         if (animDef->second.LoopEnd > 0) {
-          result->LoopEnd = animDef->second.LoopEnd /
-                            Profile::Scene3D::AnimationDesignFrameRate;
+          result->LoopEnd =
+              animDef->second.LoopEnd / scene3D.AnimationDesignFrameRate;
         }
       }
     }

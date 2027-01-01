@@ -3,9 +3,8 @@
 
 namespace Impacto {
 namespace Profile {
-namespace Scene3D {
 
-void Configure() {
+void Scene3D::ConfigureImpl() {
   EnsurePushMemberOfType("Scene3D", LUA_TTABLE);
 
   Version = EnsureGetMember<LKMVersion>("MaxRenderables");
@@ -99,6 +98,5 @@ void Configure() {
   Pop();
 }
 
-}  // namespace Scene3D
 }  // namespace Profile
 }  // namespace Impacto
