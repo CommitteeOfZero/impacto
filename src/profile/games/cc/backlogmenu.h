@@ -2,26 +2,26 @@
 
 #include "../../../spritesheet.h"
 #include "../../../ui/buttonprompt.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CC {
-namespace BacklogMenu {
+class BacklogMenu : public ProfileBase<BacklogMenu, ProfileId::CC> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  Sprite BacklogHeaderSprite;
+  glm::vec2 BacklogHeaderPosition{};
 
-inline Sprite BacklogHeaderSprite;
-inline glm::vec2 BacklogHeaderPosition;
+  UI::ButtonPrompt BacklogControlsSprite;
+  glm::vec2 BacklogControlsPosition{};
 
-inline UI::ButtonPrompt BacklogControlsSprite;
-inline glm::vec2 BacklogControlsPosition;
+  SpriteSheet BacklogMaskSheet;
 
-inline SpriteSheet BacklogMaskSheet;
-
-inline float FadeInDirectDuration;
-inline float FadeOutDirectDuration;
-
-}  // namespace BacklogMenu
+  float FadeInDirectDuration{};
+  float FadeOutDirectDuration{};
+};
 }  // namespace CC
 }  // namespace Profile
 }  // namespace Impacto

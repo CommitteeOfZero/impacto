@@ -15,7 +15,6 @@ namespace UI {
 namespace CC {
 
 using namespace Impacto::Profile::BacklogMenu;
-using namespace Impacto::Profile::CC::BacklogMenu;
 using namespace Impacto::UI::Widgets::CC;
 using namespace Impacto::Profile::ScriptVars;
 
@@ -90,7 +89,9 @@ void BacklogMenu::Render() {
   }
 
   RenderHighlight();
-  Renderer->DrawSprite(BacklogHeaderSprite, BacklogHeaderPosition, transition);
+  const auto& backlogMenu = Profile::CC::BacklogMenu::Get();
+  Renderer->DrawSprite(backlogMenu.BacklogHeaderSprite,
+                       backlogMenu.BacklogHeaderPosition, transition);
 
   for (auto& entry : Entries) {
     if (!entry.Bounds.Intersects(RenderingBounds)) continue;
@@ -109,8 +110,8 @@ void BacklogMenu::Render() {
     }
   }
 
-  UI::DrawButtonPrompt(BacklogControlsSprite, BacklogControlsPosition,
-                       transition);
+  UI::DrawButtonPrompt(backlogMenu.BacklogControlsSprite,
+                       backlogMenu.BacklogControlsPosition, transition);
 }
 
 }  // namespace CC

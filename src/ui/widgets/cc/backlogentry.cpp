@@ -10,7 +10,6 @@ namespace Widgets {
 namespace CC {
 
 using namespace Impacto::Profile::BacklogMenu;
-using namespace Impacto::Profile::CC::BacklogMenu;
 
 void BacklogEntry::Render() {
   if (AudioId.has_value()) {
@@ -23,7 +22,7 @@ void BacklogEntry::Render() {
               textPos.y + VoiceIconOffset.y, VoiceIcon.ScaledWidth(),
               VoiceIcon.ScaledHeight());
     Sprite mask;
-    mask.Sheet = BacklogMaskSheet;
+    mask.Sheet = Profile::CC::BacklogMenu::Get().BacklogMaskSheet;
     mask.Bounds = bounds;
 
     Renderer->DrawMaskedSpriteOverlay(VoiceIcon, mask, bounds,
@@ -33,17 +32,17 @@ void BacklogEntry::Render() {
 
   Profile::Dialogue::DialogueFont->DrawProcessedText(
       Page.Name, Tint.a, Profile::Dialogue::REVNameOutlineMode,
-      &BacklogMaskSheet);
+      &Profile::CC::BacklogMenu::Get().BacklogMaskSheet);
 
   for (RubyChunk& chunk : Page.RubyChunks) {
     Profile::Dialogue::DialogueFont->DrawProcessedText(
         chunk.Text, Tint.a, Profile::Dialogue::REVOutlineMode,
-        &BacklogMaskSheet);
+        &Profile::CC::BacklogMenu::Get().BacklogMaskSheet);
   }
 
   Profile::Dialogue::DialogueFont->DrawProcessedText(
       Page.Glyphs, Tint.a, Profile::Dialogue::REVOutlineMode,
-      &BacklogMaskSheet);
+      &Profile::CC::BacklogMenu::Get().BacklogMaskSheet);
 }
 
 }  // namespace CC
