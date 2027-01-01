@@ -22,7 +22,6 @@ namespace Impacto {
 namespace UI {
 namespace CHLCC {
 
-using namespace Impacto::Profile::CHLCC::CommonMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile::ConfigSystem;
 

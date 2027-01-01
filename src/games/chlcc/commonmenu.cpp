@@ -11,27 +11,24 @@ namespace Impacto {
 namespace UI {
 namespace CHLCC {
 
-using namespace Impacto::Profile::CHLCC::CommonMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Vm::Interface;
 
 CommonMenu::CommonMenu(bool canGoFromSysMenu) {
   TitleFade.Direction = AnimationDirection::In;
   TitleFade.LoopMode = AnimationLoopMode::Stop;
-  TitleFade.DurationIn = TitleFadeInDuration;
-  TitleFade.DurationOut = TitleFadeOutDuration;
+  const auto& commonMenu = Profile::CHLCC::CommonMenu::Get();
+  TitleFade.DurationIn = commonMenu.TitleFadeInDuration;
+  TitleFade.DurationOut = commonMenu.TitleFadeOutDuration;
 
   // FromSystemMenuTransition if nullopt if canGoFromSysMenu == false
   if (canGoFromSysMenu) {
     FromSystemMenuTransition = Animation();
     FromSystemMenuTransition->Direction = AnimationDirection::In;
     FromSystemMenuTransition->LoopMode = AnimationLoopMode::Stop;
-    FromSystemMenuTransition->DurationIn = TitleFadeInDuration;
-    FromSystemMenuTransition->DurationOut = TitleFadeOutDuration;
+    FromSystemMenuTransition->DurationIn = commonMenu.TitleFadeInDuration;
+    FromSystemMenuTransition->DurationOut = commonMenu.TitleFadeOutDuration;
   }
-
-  RedBarSprite = InitialRedBarSprite;
-  RedBarPosition = InitialRedBarPosition;
 }
 
 bool CommonMenu::ShouldHide(int menuFlag, MenuState state,
@@ -113,15 +110,17 @@ void CommonMenu::DrawSysMenu(glm::vec4 backgroundColor,
 }
 
 void CommonMenu::DrawCircles(const Sprite& currentCircleSprite) const {
-  float y = CircleStartPosition.y;
+  const auto& commonMenu = Profile::CHLCC::CommonMenu::Get();
+  float y = commonMenu.CircleStartPosition.y;
   int resetCounter = 0;
   // Give the whole range that mimics ScrWork[SW_SYSMENUCT] given that the
   // duration is totalframes/60
-  float progress = MenuTransition.Progress * MenuTransitionDuration * 60.0f;
+  float progress =
+      MenuTransition.Progress * commonMenu.MenuTransitionDuration * 60.0f;
   const float scaleMultiplier = currentCircleSprite.ScaledHeight() / 106.0f;
   for (int line = 0; line < 4; line++) {
     int counter = resetCounter;
-    float x = CircleStartPosition.x;
+    float x = commonMenu.CircleStartPosition.x;
     for (int col = 0; col < 7; col++) {
       if (counter + 1 <= progress) {
         float scale = (progress - (counter + 1.0f)) * 16.0f;
@@ -131,33 +130,38 @@ void CommonMenu::DrawCircles(const Sprite& currentCircleSprite) const {
             RectF(x + (currentCircleSprite.ScaledWidth() - scale) / 2.0f,
                   y + (currentCircleSprite.ScaledHeight() - scale) / 2.0f,
                   scale, scale));
-        x += CircleOffset;
+        x += commonMenu.CircleOffset;
       }
       counter += 2;
     }
-    y += CircleOffset;
+    y += commonMenu.CircleOffset;
     resetCounter += 2;
   }
 }
 
 void CommonMenu::DrawRedBar() const {
+  const auto& commonMenu = Profile::CHLCC::CommonMenu::Get();
   if (MenuTransition.IsIn()) {
-    Renderer->DrawSprite(InitialRedBarSprite, InitialRedBarPosition);
+    Renderer->DrawSprite(commonMenu.InitialRedBarSprite,
+                         commonMenu.InitialRedBarPosition);
   } else if (MenuTransition.Progress > 0.70f) {
     // Give the whole range that mimics ScrWork[SW_SYSMENUCT] given that the
     // duration is totalframes/60
     const float progress =
-        MenuTransition.Progress * MenuTransitionDuration * 60.0f;
-    const float pixelPerAdvanceLeft = RedBarBaseX * (progress - 47.0f) / 17.0f;
-    RedBarSprite.Bounds.X = RedBarDivision - pixelPerAdvanceLeft;
-    RedBarSprite.Bounds.Width = pixelPerAdvanceLeft;
-    RedBarPosition.x = RedBarBaseX - pixelPerAdvanceLeft;
-    Renderer->DrawSprite(RedBarSprite, RedBarPosition);
+        MenuTransition.Progress * commonMenu.MenuTransitionDuration * 60.0f;
+    const float pixelPerAdvanceLeft =
+        commonMenu.RedBarBaseX * (progress - 47.0f) / 17.0f;
+    Sprite redBarSprite = commonMenu.InitialRedBarSprite;
+    glm::vec2 redBarPosition = commonMenu.InitialRedBarPosition;
+    redBarSprite.Bounds.X = commonMenu.RedBarDivision - pixelPerAdvanceLeft;
+    redBarSprite.Bounds.Width = pixelPerAdvanceLeft;
+    redBarPosition.x = commonMenu.RedBarBaseX - pixelPerAdvanceLeft;
+    Renderer->DrawSprite(redBarSprite, redBarPosition);
     const float pixelPerAdvanceRight = 13.0f * (progress - 47.0f);
-    RedBarSprite.Bounds.X = RedBarDivision;
-    RedBarSprite.Bounds.Width = pixelPerAdvanceRight;
-    RedBarPosition = RightRedBarPosition;
-    Renderer->DrawSprite(RedBarSprite, RedBarPosition);
+    redBarSprite.Bounds.X = commonMenu.RedBarDivision;
+    redBarSprite.Bounds.Width = pixelPerAdvanceRight;
+    redBarPosition = commonMenu.RightRedBarPosition;
+    Renderer->DrawSprite(redBarSprite, redBarPosition);
   }
 }
 
@@ -165,40 +169,45 @@ void CommonMenu::DrawButtonPrompt(const ButtonPrompt& buttonPrompt,
                                   glm::vec2 buttonPromptPos,
                                   std::optional<Animation> animation) {
   const Animation promptAnimation = animation.value_or(MenuTransition);
-  const float startProgress =
-      ButtonPromptAnimationStartTime / MenuTransitionDuration;
-  const float progressDuration =
-      ButtonPromptAnimationDuration / MenuTransitionDuration;
+  const auto& commonMenu = Profile::CHLCC::CommonMenu::Get();
+  const float startProgress = commonMenu.ButtonPromptAnimationStartTime /
+                              commonMenu.MenuTransitionDuration;
+  const float progressDuration = commonMenu.ButtonPromptAnimationDuration /
+                                 commonMenu.MenuTransitionDuration;
   const float endProgress = startProgress + progressDuration;
   if (promptAnimation.Progress >= endProgress) {
     UI::DrawButtonPrompt(buttonPrompt, buttonPromptPos);
   } else if (promptAnimation.Progress >= startProgress) {
     const float progress =
         (promptAnimation.Progress - startProgress) / progressDuration;
-    UI::DrawButtonPrompt(buttonPrompt, glm::mix(ButtonPromptStartPosition,
-                                                buttonPromptPos, progress));
+    UI::DrawButtonPrompt(buttonPrompt,
+                         glm::mix(commonMenu.ButtonPromptStartPosition,
+                                  buttonPromptPos, progress));
   }
 }
 
 void CommonMenu::DrawErin() const {
-  float y = ErinPosition.y;
+  const auto& commonMenu = Profile::CHLCC::CommonMenu::Get();
+  float y = commonMenu.ErinPosition.y;
   if (MenuTransition.Progress < 0.78f) {
-    y = ErinSprite.Bounds.Height;
+    y = commonMenu.ErinSprite.Bounds.Height;
     if (MenuTransition.Progress > 0.22f) {
       // Approximation from the original function, which was a bigger mess
       y = glm::mix(
-          -19.0f, Profile::Game::Get().DesignHeight + ErinPosition.y,
+          -19.0f, Profile::Game::Get().DesignHeight + commonMenu.ErinPosition.y,
           0.998938f -
               0.998267f * sin(3.97835f - 3.27549f * MenuTransition.Progress));
     }
   }
-  Renderer->DrawSprite(ErinSprite, glm::vec2(ErinPosition.x, y));
+  Renderer->DrawSprite(commonMenu.ErinSprite,
+                       glm::vec2(commonMenu.ErinPosition.x, y));
 }
 
 void CommonMenu::DrawRightTitle(const Sprite& titleSprite,
                                 float titleAngle) const {
   if (MenuTransition.Progress > 0.34f) {
-    Renderer->DrawSprite(RedBarLabel, RedTitleLabelPos);
+    Renderer->DrawSprite(Profile::CHLCC::CommonMenu::Get().RedBarLabel,
+                         RedTitleLabelPos);
 
     const CornersQuad titleDest = titleSprite.ScaledBounds()
                                       .RotateAroundCenter(titleAngle)
@@ -218,7 +227,7 @@ void CommonMenu::UpdateTitles(glm::vec2 rightTitlepos, glm::vec2 leftTitlePos,
                               bool vertical) {
   if (MenuTransition.Progress <= 0.34f) return;
 
-  RedTitleLabelPos = RedBarLabelPosition;
+  RedTitleLabelPos = Profile::CHLCC::CommonMenu::Get().RedBarLabelPosition;
   RightTitlePos = rightTitlepos;
   LeftTitlePos = leftTitlePos;
 
@@ -239,8 +248,10 @@ void CommonMenu::UpdateTitles(glm::vec2 rightTitlepos, glm::vec2 leftTitlePos,
 
   if (MenuTransition.Progress >= 0.73f) return;
 
-  const auto delta = glm::mix(DiagonalTitlesOffsetStart,
-                              DiagonalTitlesOffsetEnd, MenuTransition.Progress);
+  const auto delta =
+      glm::mix(Profile::CHLCC::CommonMenu::Get().DiagonalTitlesOffsetStart,
+               Profile::CHLCC::CommonMenu::Get().DiagonalTitlesOffsetEnd,
+               MenuTransition.Progress);
   // RedTitleLabelPos should not update when submenu is open from sys menu
   if (!GetFlag(SF_SYSTEMMENU)) {
     RedTitleLabelPos += delta;
@@ -251,7 +262,8 @@ void CommonMenu::UpdateTitles(glm::vec2 rightTitlepos, glm::vec2 leftTitlePos,
 void CommonMenu::DrawBackgroundFilter() {
   Renderer->CaptureScreencap(ShaderScreencapture.BgSprite);
   Renderer->DrawCHLCCMenuBackground(
-      ShaderScreencapture.BgSprite, BackgroundFilter,
+      ShaderScreencapture.BgSprite,
+      Profile::CHLCC::CommonMenu::Get().BackgroundFilter,
       RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
             Profile::Game::Get().DesignHeight),
       std::clamp(MenuTransition.Progress * 2.0f, 0.0f, 1.0f));

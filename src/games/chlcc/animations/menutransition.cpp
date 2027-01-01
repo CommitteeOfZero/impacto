@@ -7,10 +7,8 @@ namespace Impacto {
 namespace UI {
 namespace CHLCC {
 
-using namespace Impacto::Profile::CHLCC::CommonMenu;
-
 MenuTransitionAnimation::MenuTransitionAnimation() {
-  SetDuration(MenuTransitionDuration);
+  SetDuration(Profile::CHLCC::CommonMenu::Get().MenuTransitionDuration);
 }
 
 glm::vec2 MenuTransitionAnimation::GetPageOffset() const {
@@ -18,10 +16,12 @@ glm::vec2 MenuTransitionAnimation::GetPageOffset() const {
 
   if (IsIn()) return position;
 
+  const auto& commonMenu = Profile::CHLCC::CommonMenu::Get();
   const float startProgress =
-      ShowPageAnimationStartTime / MenuTransitionDuration;
+      commonMenu.ShowPageAnimationStartTime / commonMenu.MenuTransitionDuration;
   const float endProgress =
-      startProgress + ShowPageAnimationDuration / MenuTransitionDuration;
+      startProgress +
+      commonMenu.ShowPageAnimationDuration / commonMenu.MenuTransitionDuration;
 
   if (startProgress < Progress && Progress < endProgress) {
     const float progress =

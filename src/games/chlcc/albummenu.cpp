@@ -16,7 +16,6 @@
 namespace Impacto {
 namespace UI {
 namespace CHLCC {
-using namespace Impacto::Profile::CHLCC::CommonMenu;
 
 using namespace Impacto::Profile::ScriptVars;
 
@@ -46,9 +45,6 @@ void AlbumMenu::CgOnClick(Widgets::Button* target) {
 AlbumMenu::AlbumMenu() : CommonMenu(false) {
   CurrentPage = 0;
   MaxReachablePage = 0;
-
-  RedBarSprite = InitialRedBarSprite;
-  RedBarPosition = InitialRedBarPosition;
 
   const auto& albumMenu = Profile::CHLCC::AlbumMenu::Get();
   ButtonGuideFade.SetDuration(albumMenu.CgFadeDuration);

@@ -1,48 +1,47 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace CommonMenu {
-inline glm::vec2 CircleStartPosition;
-inline float CircleOffset;
+class CommonMenu : public ProfileBase<CommonMenu, ProfileId::CHLCC> {
+ public:
+  glm::vec2 CircleStartPosition{};
+  float CircleOffset{};
 
-inline glm::vec2 ErinPosition;
-inline Sprite ErinSprite;
+  glm::vec2 ErinPosition{};
+  Sprite ErinSprite;
 
-inline Sprite BackgroundFilter;
+  Sprite BackgroundFilter;
 
-inline float TitleFadeInDuration;
-inline float TitleFadeOutDuration;
+  float TitleFadeInDuration{};
+  float TitleFadeOutDuration{};
 
-inline Sprite InitialRedBarSprite;
-inline Sprite RedBarSprite;
+  Sprite InitialRedBarSprite;
 
-inline glm::vec2 InitialRedBarPosition;
-inline glm::vec2 RedBarPosition;
+  glm::vec2 InitialRedBarPosition{};
 
-inline glm::vec2 RightRedBarPosition;
-inline float RedBarDivision;
-inline float RedBarBaseX;
-inline glm::vec2 RedBarLabelPosition;
-inline Sprite RedBarLabel;
-inline glm::vec2 DiagonalTitlesOffsetStart;
-inline glm::vec2 DiagonalTitlesOffsetEnd;
+  glm::vec2 RightRedBarPosition{};
+  float RedBarDivision{};
+  float RedBarBaseX{};
+  glm::vec2 RedBarLabelPosition{};
+  Sprite RedBarLabel;
+  glm::vec2 DiagonalTitlesOffsetStart{};
+  glm::vec2 DiagonalTitlesOffsetEnd{};
 
-inline float MenuSelectPromptDuration;
-inline float MenuSelectPromptInterval;
-inline float MenuTransitionDuration;
-inline float ShowPageAnimationStartTime;
-inline float ShowPageAnimationDuration;
-inline float ButtonPromptAnimationStartTime;
-inline float ButtonPromptAnimationDuration;
-inline glm::vec2 ButtonPromptStartPosition;
+  float MenuSelectPromptDuration{};
+  float MenuSelectPromptInterval{};
+  float MenuTransitionDuration{};
+  float ShowPageAnimationStartTime{};
+  float ShowPageAnimationDuration{};
+  float ButtonPromptAnimationStartTime{};
+  float ButtonPromptAnimationDuration{};
+  glm::vec2 ButtonPromptStartPosition{};
 
-void Configure();
-
-}  // namespace CommonMenu
+  void ConfigureImpl();
+};
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto
