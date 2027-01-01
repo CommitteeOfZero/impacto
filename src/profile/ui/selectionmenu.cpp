@@ -7,9 +7,8 @@
 
 namespace Impacto {
 namespace Profile {
-namespace SelectionMenu {
 
-void Configure() {
+void SelectionMenu::ConfigureImpl() {
   EnsurePushMemberOfType("SelectionDisplay", LUA_TTABLE);
 
   SelectionBackground = EnsureGetMember<Sprite>("SelectionBackgroundSprite");
@@ -58,6 +57,5 @@ void Configure() {
   Pop();
 }
 
-}  // namespace SelectionMenu
 }  // namespace Profile
 }  // namespace Impacto

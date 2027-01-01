@@ -1,40 +1,40 @@
 #pragma once
 
 #include "../../spritesheet.h"
+#include "../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace SelectionMenu {
+class SelectionMenu : public ProfileBase<SelectionMenu> {
+ public:
+  Sprite SelectionBackground;
+  Sprite PlainSelectionFrameTopLeft;
+  Sprite PlainSelectionFrameTopSide;
+  Sprite PlainSelectionFrameTopRight;
+  Sprite PlainSelectionFrameLeftSide;
+  Sprite PlainSelectionFrameBottomLeft;
+  Sprite PlainSelectionFrameRightSide;
+  Sprite PlainSelectionFrameBottomRight;
+  Sprite PlainSelectionFrameBottomSide;
+  Sprite PlainSelectionFrameMiddle;
+  Sprite SelectionHighlight;
+  Sprite SelectionFocused;
 
-inline Sprite SelectionBackground;
-inline Sprite PlainSelectionFrameTopLeft;
-inline Sprite PlainSelectionFrameTopSide;
-inline Sprite PlainSelectionFrameTopRight;
-inline Sprite PlainSelectionFrameLeftSide;
-inline Sprite PlainSelectionFrameBottomLeft;
-inline Sprite PlainSelectionFrameRightSide;
-inline Sprite PlainSelectionFrameBottomRight;
-inline Sprite PlainSelectionFrameBottomSide;
-inline Sprite PlainSelectionFrameMiddle;
-inline Sprite SelectionHighlight;
-inline Sprite SelectionFocused;
+  int SelectionMaxCount{};
+  float SelectionBackgroundX{};
+  float SelectionBackgroundY[15]{};
+  float SelectionBackgroundY1{};
+  float SelectionBackgroundY2{};
+  float SelectionBackgroundY3{};
+  float SelectionBackgroundY4{};
+  float SelectionBackgroundY5{};
+  float SelectionYSpacing{};
+  float PlainSelectionYSpacing{};
+  float FadeAnimationDurationInOut{};
 
-inline int SelectionMaxCount;
-inline float SelectionBackgroundX;
-inline float SelectionBackgroundY[15];
-inline float SelectionBackgroundY1;
-inline float SelectionBackgroundY2;
-inline float SelectionBackgroundY3;
-inline float SelectionBackgroundY4;
-inline float SelectionBackgroundY5;
-inline float SelectionYSpacing;
-inline float PlainSelectionYSpacing;
-inline float FadeAnimationDurationInOut;
+  bool HighlightTextOnly = true;
 
-inline bool HighlightTextOnly = true;
-
-void Configure();
-
-}  // namespace SelectionMenu
+  void ConfigureImpl();
+};
 }  // namespace Profile
 }  // namespace Impacto
