@@ -15,7 +15,6 @@ namespace Impacto {
 namespace UI {
 namespace CCLCC {
 
-using namespace Impacto::Profile::CCLCC::ClearListMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::Vm::Interface;
@@ -25,8 +24,10 @@ using namespace Impacto::UI::Widgets;
 ClearListMenu::ClearListMenu() {
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  FadeAnimation.DurationIn =
+      Profile::CCLCC::ClearListMenu::Get().FadeInDuration;
+  FadeAnimation.DurationOut =
+      Profile::CCLCC::ClearListMenu::Get().FadeOutDuration;
 }
 
 void ClearListMenu::Show() {
@@ -87,8 +88,9 @@ void ClearListMenu::Render() {
   if (State == Hidden) return;
 
   glm::vec4 transition(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
-  Renderer->DrawSprite(ClearListBookLayerSprite, glm::vec2(0.0f, MenuOffsetY),
-                       transition);
+  const auto& clearListMenu = Profile::CCLCC::ClearListMenu::Get();
+  Renderer->DrawSprite(clearListMenu.ClearListBookLayerSprite,
+                       glm::vec2(0.0f, clearListMenu.MenuOffsetY), transition);
   DrawEndingSprites(transition);
 
   if (ScrWork[SW_SYSSUBMENUNO] == 7) {
@@ -99,8 +101,8 @@ void ClearListMenu::Render() {
     }
   }
 
-  UI::DrawButtonPrompt(ClearListGuideSprite, ClearListGuidePosition,
-                       transition);
+  UI::DrawButtonPrompt(clearListMenu.ClearListGuideSprite,
+                       clearListMenu.ClearListGuidePosition, transition);
 }
 
 int mappedAlphas[] = {
@@ -119,18 +121,20 @@ int mappedAlphas[] = {
 void ClearListMenu::DrawEndingSprites(const glm::vec4& transition) {
   int alphas[10]{};
   int tmp = ScrWork[SW_CLRALPHA] << 3;
-  for (int i = 0; i < Endings; i++) {
+  for (int i = 0; i < Profile::CCLCC::ClearListMenu::Endings; i++) {
     alphas[i] = std::clamp(tmp, 0, 256) * ScrWork[SW_SYSSUBMENUALPHA] >> 8;
     tmp -= 32;
   }
 
-  for (int i = 0; i < Endings; i++) {
+  for (int i = 0; i < Profile::CCLCC::ClearListMenu::Endings; i++) {
     if (GetFlag(SF_CLR_END1 + i)) {
+      const auto& clearListMenu = Profile::CCLCC::ClearListMenu::Get();
       Renderer->DrawSprite(
-          EndingSprites[i],
-          glm::vec2(
-              EndingSprites[i].Bounds.X,
-              EndingSprites[i].Bounds.Y - EndingSpriteOffsetY + MenuOffsetY),
+          clearListMenu.EndingSprites[i],
+          glm::vec2(clearListMenu.EndingSprites[i].Bounds.X,
+                    clearListMenu.EndingSprites[i].Bounds.Y -
+                        clearListMenu.EndingSpriteOffsetY +
+                        clearListMenu.MenuOffsetY),
           glm::vec4{
               glm::vec3{transition},
               transition.a *

@@ -2,30 +2,30 @@
 
 #include "../../../spritesheet.h"
 #include "../../../ui/buttonprompt.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace ClearListMenu {
+class ClearListMenu : public ProfileBase<ClearListMenu, ProfileId::CCLCC> {
+ public:
+  static int constexpr Endings = 10;
 
-int constexpr Endings = 10;
+  Sprite ClearListBookLayerSprite;
+  Sprite ClearListCompleteBookLayerSprite;
+  UI::ButtonPrompt ClearListGuideSprite;
+  Sprite ClearListMaskSprite;
 
-inline Sprite ClearListBookLayerSprite;
-inline Sprite ClearListCompleteBookLayerSprite;
-inline UI::ButtonPrompt ClearListGuideSprite;
-inline Sprite ClearListMaskSprite;
+  Sprite EndingSprites[Endings];
+  float EndingSpriteOffsetY{};
+  float MenuOffsetY{};
 
-inline Sprite EndingSprites[Endings];
-inline float EndingSpriteOffsetY;
-inline float MenuOffsetY;
+  float FadeInDuration{};
+  float FadeOutDuration{};
+  glm::vec2 ClearListGuidePosition{};
 
-inline float FadeInDuration;
-inline float FadeOutDuration;
-inline glm::vec2 ClearListGuidePosition;
-
-void Configure();
-
-}  // namespace ClearListMenu
+  void ConfigureImpl();
+};
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto
