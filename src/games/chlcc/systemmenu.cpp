@@ -1,4 +1,5 @@
 #include "systemmenu.h"
+#include "savemenu.h"
 
 #include "../../profile/game.h"
 #include "../../renderer/renderer.h"
@@ -393,7 +394,7 @@ glm::vec4 SystemMenu::GetCurrentBgColor() {
     if (GetFlag(SF_BACKLOGMENU)) {
       CurrentColor = Profile::CHLCC::BacklogMenu::Get().BackgroundColor;
     } else if (GetFlag(SF_SAVEMENU)) {
-      CurrentColor = Profile::CHLCC::SaveMenu::BackgroundColor;
+      CurrentColor = static_cast<SaveMenu*>(UI::SaveMenuPtr)->BackgroundColor;
     } else if (GetFlag(SF_OPTIONMENU)) {
       CurrentColor = Profile::CHLCC::OptionsMenu::Get().BackgroundColor;
     } else if (GetFlag(SF_TIPSMENU)) {

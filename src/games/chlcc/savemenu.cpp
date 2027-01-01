@@ -19,12 +19,11 @@ namespace Impacto {
 namespace UI {
 namespace CHLCC {
 
-using namespace Impacto::Profile::CHLCC::SaveMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::UI::Widgets::CHLCC;
 
-Widget* EntryGrid[EntriesPerPage];
+Widget* EntryGrid[Profile::CHLCC::SaveMenu::EntriesPerPage];
 
 void SaveMenu::MenuButtonOnClick(Widgets::Button* target) {
   if ((SaveSystem::GetSaveStatus(EntryType, target->Id) == 1) ||
@@ -45,24 +44,27 @@ SaveMenu::SaveMenu() : UI::SaveMenu(), CommonMenu(true) {
 
   // Quick Save Pages initialization
 
-  for (int i = 0; i < Pages; i++) {
+  const auto& saveMenu = Profile::CHLCC::SaveMenu::Get();
+  for (int i = 0; i < Profile::CHLCC::SaveMenu::Pages; i++) {
     Widgets::Group* mainItems = new Widgets::Group(this);
     mainItems->WrapFocus = false;
 
-    for (int j = 0; j < EntriesPerPage; j++) {
-      SaveEntryButton* saveEntryButton =
-          new SaveEntryButton(i * EntriesPerPage + j, QuickLoadEntrySprite,
-                              EntryHighlightedSprite, QuickLoadEntrySprite,
-                              EntryPositions[j], i, false, LockedSymbolSprite);
+    for (int j = 0; j < Profile::CHLCC::SaveMenu::EntriesPerPage; j++) {
+      SaveEntryButton* saveEntryButton = new SaveEntryButton(
+          i * Profile::CHLCC::SaveMenu::EntriesPerPage + j,
+          saveMenu.QuickLoadEntrySprite, saveMenu.EntryHighlightedSprite,
+          saveMenu.QuickLoadEntrySprite, saveMenu.EntryPositions[j], i, false,
+          saveMenu.LockedSymbolSprite);
       saveEntryButton->OnClickHandler = onClick;
       saveEntryButton->AddThumbnail(
-          Profile::SaveMenu::Get().EmptyThumbnailSprite, ThumbnailRelativePos);
+          Profile::SaveMenu::Get().EmptyThumbnailSprite,
+          saveMenu.ThumbnailRelativePos);
       mainItems->Add(saveEntryButton);
       EntryGrid[j] = saveEntryButton;
     }
 
     // Yes I know this is bad...
-    for (int k = 0; k < EntriesPerPage - 2; k++) {
+    for (int k = 0; k < Profile::CHLCC::SaveMenu::EntriesPerPage - 2; k++) {
       if (k % 3 == 0) {
         EntryGrid[k]->SetFocus(EntryGrid[(k % 2) + 4], FDIR_RIGHT);
         EntryGrid[k + 1]->SetFocus(EntryGrid[(k % 2) + 4], FDIR_RIGHT);
@@ -97,7 +99,7 @@ SaveMenu::SaveMenu() : UI::SaveMenu(), CommonMenu(true) {
     Widgets::Group* curr = *pageItr;
     Widgets::Group* prev = *prevItr;
     Widgets::Group* next = *nextItr;
-    for (int k = 0; k < EntriesPerPage - 2; k++) {
+    for (int k = 0; k < Profile::CHLCC::SaveMenu::EntriesPerPage - 2; k++) {
       curr->Children[k]->SetFocus(prev->Children[4 + k / 2], FDIR_LEFT);
     }
     curr->Children[4]->SetFocus(next->Children[0], FDIR_RIGHT);
@@ -106,21 +108,23 @@ SaveMenu::SaveMenu() : UI::SaveMenu(), CommonMenu(true) {
 
   // Full Save Pages initialization
 
-  for (int i = 0; i < Pages; i++) {
+  for (int i = 0; i < Profile::CHLCC::SaveMenu::Pages; i++) {
     Widgets::Group* mainItems = new Widgets::Group(this);
     mainItems->WrapFocus = false;
 
-    for (int j = 0; j < EntriesPerPage; j++) {
+    for (int j = 0; j < Profile::CHLCC::SaveMenu::EntriesPerPage; j++) {
       SaveEntryButton* saveEntryButton = new SaveEntryButton(
-          i * EntriesPerPage + j, SaveEntrySprite, EntryHighlightedSprite,
-          SaveEntrySprite, EntryPositions[j], i, true, LockedSymbolSprite);
+          i * Profile::CHLCC::SaveMenu::EntriesPerPage + j,
+          saveMenu.SaveEntrySprite, saveMenu.EntryHighlightedSprite,
+          saveMenu.SaveEntrySprite, saveMenu.EntryPositions[j], i, true,
+          saveMenu.LockedSymbolSprite);
       saveEntryButton->OnClickHandler = onClick;
       mainItems->Add(saveEntryButton);
       EntryGrid[j] = saveEntryButton;
     }
 
     // Yes I know this is bad...
-    for (int k = 0; k < EntriesPerPage - 2; k++) {
+    for (int k = 0; k < Profile::CHLCC::SaveMenu::EntriesPerPage - 2; k++) {
       if (k % 3 == 0) {
         EntryGrid[k]->SetFocus(EntryGrid[(k % 2) + 4], FDIR_RIGHT);
         EntryGrid[k + 1]->SetFocus(EntryGrid[(k % 2) + 4], FDIR_RIGHT);
@@ -156,7 +160,7 @@ SaveMenu::SaveMenu() : UI::SaveMenu(), CommonMenu(true) {
     Widgets::Group* curr = *pageItr;
     Widgets::Group* prev = *prevItr;
     Widgets::Group* next = *nextItr;
-    for (int k = 0; k < EntriesPerPage - 2; k++) {
+    for (int k = 0; k < Profile::CHLCC::SaveMenu::EntriesPerPage - 2; k++) {
       curr->Children[k]->SetFocus(prev->Children[4 + k / 2], FDIR_LEFT);
     }
     curr->Children[4]->SetFocus(next->Children[0], FDIR_RIGHT);
@@ -167,29 +171,30 @@ SaveMenu::SaveMenu() : UI::SaveMenu(), CommonMenu(true) {
 void SaveMenu::Init() {
   SetFlag(SF_SAVEPROTECTCHANGED, 0);
 
+  const auto& saveMenu = Profile::CHLCC::SaveMenu::Get();
   switch (*ActiveMenuType) {
     case SaveMenuPageType::QuickLoad:
       EntryType = SaveSystem::SaveType::Quick;
       SavePages = &QuickSavePages;
-      BackgroundColor = QuickLoadBackgroundColor;
-      CircleSprite = QuickLoadCircle;
-      MenuTitleTextSprite = QuickLoadTextSprite;
+      BackgroundColor = saveMenu.QuickLoadBackgroundColor;
+      CircleSprite = saveMenu.QuickLoadCircle;
+      MenuTitleTextSprite = saveMenu.QuickLoadTextSprite;
       CurrentPage = &CurrentQuickSavePage;
       break;
     case SaveMenuPageType::Save:
       EntryType = SaveSystem::SaveType::Full;
       SavePages = &FullSavePages;
-      BackgroundColor = SaveBackgroundColor;
-      CircleSprite = SaveCircle;
-      MenuTitleTextSprite = SaveTextSprite;
+      BackgroundColor = saveMenu.SaveBackgroundColor;
+      CircleSprite = saveMenu.SaveCircle;
+      MenuTitleTextSprite = saveMenu.SaveTextSprite;
       CurrentPage = &CurrentFullSavePage;
       break;
     case SaveMenuPageType::Load:
       EntryType = SaveSystem::SaveType::Full;
       SavePages = &FullSavePages;
-      BackgroundColor = LoadBackgroundColor;
-      CircleSprite = LoadCircle;
-      MenuTitleTextSprite = LoadTextSprite;
+      BackgroundColor = saveMenu.LoadBackgroundColor;
+      CircleSprite = saveMenu.LoadCircle;
+      MenuTitleTextSprite = saveMenu.LoadTextSprite;
       CurrentPage = &CurrentFullSavePage;
       break;
   }
@@ -211,7 +216,7 @@ void SaveMenu::Show() {
       SelectAnimation.StartIn(true);
     }
     const int newestSaveId = SaveSystem::GetNewestSaveId(EntryType);
-    *CurrentPage = newestSaveId / EntriesPerPage;
+    *CurrentPage = newestSaveId / Profile::CHLCC::SaveMenu::EntriesPerPage;
     SavePages->at(*CurrentPage)->Show();
     SavePages->at(*CurrentPage)->HasFocus = false;
     State = Showing;
@@ -222,7 +227,8 @@ void SaveMenu::Show() {
     IsFocused = true;
     UI::FocusedMenu = this;
     CurrentlyFocusedElement =
-        SavePages->at(*CurrentPage)->Children[newestSaveId % EntriesPerPage];
+        SavePages->at(*CurrentPage)
+            ->Children[newestSaveId % Profile::CHLCC::SaveMenu::EntriesPerPage];
     CurrentlyFocusedElement->HasFocus = true;
   }
 }
@@ -261,7 +267,7 @@ void SaveMenu::UpdateInput(float dt) {
     PrevPage = *CurrentPage;
     const int focusedEntry =
         static_cast<Widgets::Button*>(CurrentlyFocusedElement)->Id %
-        EntriesPerPage;
+        Profile::CHLCC::SaveMenu::EntriesPerPage;
     CurrentlyFocusedElement->HasFocus = false;
     CurrentlyFocusedElement->Hovered = false;
     *CurrentPage = nextPage;
@@ -306,9 +312,10 @@ void SaveMenu::UpdateInput(float dt) {
                           PADinputButtonWentDown & PADcustom[7] ||
                           Input::TouchFlickDown || Input::TouchFlickRight;
     if (nextPage) {
-      updatePage((*CurrentPage + 1) % Pages);
+      updatePage((*CurrentPage + 1) % Profile::CHLCC::SaveMenu::Pages);
     } else if (prevPage) {
-      updatePage((*CurrentPage - 1 + Pages) % Pages);
+      updatePage((*CurrentPage - 1 + Profile::CHLCC::SaveMenu::Pages) %
+                 Profile::CHLCC::SaveMenu::Pages);
     }
 
     if (CurrentlyFocusedElement && (PADinputButtonWentDown & PAD1Y)) {
@@ -367,10 +374,11 @@ void SaveMenu::Update(float dt) {
     }
     TitleFade.Update(dt);
     const glm::vec2 rightTitlePos = {
-        MenuTitleTextRightPos.x,
-        MenuTitleTextRightPos.y -
+        Profile::CHLCC::SaveMenu::Get().MenuTitleTextRightPos.x,
+        Profile::CHLCC::SaveMenu::Get().MenuTitleTextRightPos.y -
             (MenuTitleTextSprite.Bounds.Height + 2.0f) / 2.0f};
-    UpdateTitles(rightTitlePos, MenuTitleTextLeftPos);
+    UpdateTitles(rightTitlePos,
+                 Profile::CHLCC::SaveMenu::Get().MenuTitleTextLeftPos);
     if (IsFocused) {
       SavePages->at(*CurrentPage)->Update(dt);
       SaveEntryButton::UpdateFocusedAlphaFade(dt);
@@ -398,31 +406,38 @@ void SaveMenu::Update(float dt) {
 
 void SaveMenu::Render() {
   if (State == Hidden) return;
+  const auto& saveMenu = Profile::CHLCC::SaveMenu::Get();
   CommonMenu::DrawSubmenu(BackgroundColor, CircleSprite, MenuTitleTextSprite,
-                          MenuTitleTextAngle, true);
+                          saveMenu.MenuTitleTextAngle, true);
   if (MenuTransition.Progress < 0.22f) return;
   glm::vec2 offset = MenuTransition.GetPageOffset();
 
   SavePages->at(*CurrentPage)->MoveTo(offset);
   SavePages->at(*CurrentPage)->Render();
-  Renderer->DrawSprite(SaveListSprite, SaveListPosition + offset);
+  Renderer->DrawSprite(saveMenu.SaveListSprite,
+                       saveMenu.SaveListPosition + offset);
   DrawPageNumber(offset.y);
-  CommonMenu::DrawButtonPrompt(ButtonPromptSprite, ButtonPromptPosition);
-  SelectAnimation.Draw(SelectDataTextSprites, SelectDataTextPositions, offset);
+  CommonMenu::DrawButtonPrompt(saveMenu.ButtonPromptSprite,
+                               saveMenu.ButtonPromptPosition);
+  SelectAnimation.Draw(saveMenu.SelectDataTextSprites,
+                       saveMenu.SelectDataTextPositions, offset);
 }
 
 inline void SaveMenu::DrawPageNumber(float yOffset) {
+  const auto& saveMenu = Profile::CHLCC::SaveMenu::Get();
+  Renderer->DrawSprite(saveMenu.PageNumBackgroundSprite,
+                       glm::vec2(saveMenu.PageNumBackgroundPos.x,
+                                 saveMenu.PageNumBackgroundPos.y + yOffset));
+  Renderer->DrawSprite(saveMenu.BigDigits[*CurrentPage + 1],
+                       glm::vec2(saveMenu.CurrentPageNumPos.x,
+                                 saveMenu.CurrentPageNumPos.y + yOffset));
   Renderer->DrawSprite(
-      PageNumBackgroundSprite,
-      glm::vec2(PageNumBackgroundPos.x, PageNumBackgroundPos.y + yOffset));
+      saveMenu.PageNumSeparatorSlashSprite,
+      glm::vec2(saveMenu.PageNumSeparatorSlashPos.x,
+                saveMenu.PageNumSeparatorSlashPos.y + yOffset));
   Renderer->DrawSprite(
-      BigDigits[*CurrentPage + 1],
-      glm::vec2(CurrentPageNumPos.x, CurrentPageNumPos.y + yOffset));
-  Renderer->DrawSprite(PageNumSeparatorSlashSprite,
-                       glm::vec2(PageNumSeparatorSlashPos.x,
-                                 PageNumSeparatorSlashPos.y + yOffset));
-  Renderer->DrawSprite(MaxPageNumSprite,
-                       glm::vec2(MaxPageNumPos.x, MaxPageNumPos.y + yOffset));
+      saveMenu.MaxPageNumSprite,
+      glm::vec2(saveMenu.MaxPageNumPos.x, saveMenu.MaxPageNumPos.y + yOffset));
 }
 
 void SaveMenu::RefreshCurrentEntryInfo() {

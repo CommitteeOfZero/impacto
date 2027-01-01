@@ -12,9 +12,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace SaveMenu {
 
-void Configure() {
+void SaveMenu::ConfigureImpl() {
   EntryStartX = EnsureGetMember<float>("EntryStartX");
   EntryXPadding = EnsureGetMember<float>("EntryXPadding");
   EntryStartY = EnsureGetMember<float>("EntryStartY");
@@ -93,7 +92,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::SaveMenuPtr);
 }
 
-}  // namespace SaveMenu
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

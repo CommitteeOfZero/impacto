@@ -28,8 +28,13 @@ class SaveMenu : public UI::SaveMenu, public CommonMenu {
 
   void MenuButtonOnClick(Widgets::Button* target);
 
+  uint32_t BackgroundColor{};
+
  private:
   void DrawPageNumber(float yOffset);
+
+  Sprite CircleSprite;
+  Sprite MenuTitleTextSprite;
 
   int CurrentFullSavePage = 0;
   int CurrentQuickSavePage = 0;
