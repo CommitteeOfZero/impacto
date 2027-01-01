@@ -13,7 +13,6 @@ namespace Impacto {
 namespace UI {
 namespace MO8 {
 
-using namespace Impacto::Profile::SystemMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::UI::Widgets;
@@ -38,11 +37,14 @@ SystemMenu::SystemMenu() {
   Sprite nullSprite = Sprite();
   nullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
 
-  for (int i = 0; i < MenuEntriesNum; i++) {
+  const auto& systemMenu = Profile::SystemMenu::Get();
+  for (int i = 0; i < systemMenu.MenuEntriesNum; i++) {
     Button* menuButton =
-        new Button(i, MenuEntriesSprites[i], MenuEntriesHSprites[i], nullSprite,
-                   glm::vec2(*MenuEntriesX,
-                             *MenuEntriesFirstY + (*MenuEntriesYPadding * i)));
+        new Button(i, systemMenu.MenuEntriesSprites[i],
+                   systemMenu.MenuEntriesHSprites[i], nullSprite,
+                   glm::vec2(*systemMenu.MenuEntriesX,
+                             *systemMenu.MenuEntriesFirstY +
+                                 (*systemMenu.MenuEntriesYPadding * i)));
     menuButton->LockedSprite =
         Profile::MO8::SystemMenu::Get().MenuEntriesLSprites[i];
 
@@ -52,8 +54,8 @@ SystemMenu::SystemMenu() {
 
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  FadeAnimation.DurationIn = systemMenu.FadeInDuration;
+  FadeAnimation.DurationOut = systemMenu.FadeOutDuration;
 }
 
 void SystemMenu::Show() {
@@ -68,7 +70,8 @@ void SystemMenu::Show() {
     IsFocused = true;
     UI::FocusedMenu = this;
 
-    if (LastFocusedButtonId && *LastFocusedButtonId < MenuEntriesNum) {
+    if (LastFocusedButtonId &&
+        *LastFocusedButtonId < Profile::SystemMenu::Get().MenuEntriesNum) {
       CurrentlyFocusedElement = MainItems->Children[*LastFocusedButtonId];
       CurrentlyFocusedElement->HasFocus = true;
     }

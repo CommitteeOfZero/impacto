@@ -14,7 +14,6 @@ namespace Impacto {
 namespace UI {
 namespace RNE {
 
-using namespace Impacto::Profile::SystemMenu;
 using namespace Impacto::Profile::RNE::SystemMenu;
 using namespace Impacto::Profile::ScriptVars;
 
@@ -35,11 +34,14 @@ SystemMenu::SystemMenu() {
   Sprite nullSprite = Sprite();
   nullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
 
-  for (int i = 0; i < MenuEntriesNum; i++) {
-    SysMenuButton* menuButton = new SysMenuButton(
-        i, MenuEntriesSprites[i], nullSprite, MenuEntriesHSprites[i],
-        glm::vec2(*MenuEntriesX,
-                  *MenuEntriesFirstY + (*MenuEntriesYPadding * i)));
+  const auto& systemMenu = Profile::SystemMenu::Get();
+  for (int i = 0; i < systemMenu.MenuEntriesNum; i++) {
+    SysMenuButton* menuButton =
+        new SysMenuButton(i, systemMenu.MenuEntriesSprites[i], nullSprite,
+                          systemMenu.MenuEntriesHSprites[i],
+                          glm::vec2(*systemMenu.MenuEntriesX,
+                                    *systemMenu.MenuEntriesFirstY +
+                                        (*systemMenu.MenuEntriesYPadding * i)));
 
     menuButton->OnClickHandler = onClick;
     MainItems->Add(menuButton, FDIR_DOWN);
@@ -59,7 +61,8 @@ void SystemMenu::Show() {
     IsFocused = true;
     UI::FocusedMenu = this;
 
-    if (LastFocusedButtonId && *LastFocusedButtonId < MenuEntriesNum) {
+    if (LastFocusedButtonId &&
+        *LastFocusedButtonId < Profile::SystemMenu::Get().MenuEntriesNum) {
       CurrentlyFocusedElement = MainItems->Children[*LastFocusedButtonId];
       CurrentlyFocusedElement->HasFocus = true;
     }
@@ -133,9 +136,12 @@ void SystemMenu::Update(float dt) {
 
   int idx = 0;
   for (auto& item : MainItems->Children) {
-    item->MoveTo(glm::vec2(((idx * MenuEntriesXSkew) + *MenuEntriesXOffset) *
-                               (1.0f - EntriesMoveAnimation.Progress),
-                           *MenuEntriesFirstY + (*MenuEntriesYPadding * idx)));
+    item->MoveTo(
+        glm::vec2(((idx * MenuEntriesXSkew) +
+                   *Profile::SystemMenu::Get().MenuEntriesXOffset) *
+                      (1.0f - EntriesMoveAnimation.Progress),
+                  *Profile::SystemMenu::Get().MenuEntriesFirstY +
+                      (*Profile::SystemMenu::Get().MenuEntriesYPadding * idx)));
     item->Tint.a = glm::smoothstep(
         0.0f, 1.0f, 1.0f - (idx + 1) * (1.0f - EntriesMoveAnimation.Progress));
     Button* button = (Button*)item;

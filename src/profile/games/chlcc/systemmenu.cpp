@@ -15,7 +15,8 @@ void SystemMenu::ConfigureImpl() {
   CircleSprite = EnsureGetMember<Sprite>("CircleSprite");
   FocusTint = EnsureGetMember<uint32_t>("FocusTint");
   GetMemberArray<glm::vec2>(
-      std::span(MenuEntriesPositions, Profile::SystemMenu::MenuEntriesNum),
+      std::span(MenuEntriesPositions,
+                Profile::SystemMenu::Get().MenuEntriesNum),
       "MenuEntriesPositions");
   Background = EnsureGetMember<Sprite>("SystemMenuBackground");
   BackgroundPosition =

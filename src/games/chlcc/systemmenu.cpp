@@ -23,7 +23,6 @@ namespace CHLCC {
 using namespace Impacto::Profile::CHLCC::CommonMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Vm::Interface;
-using namespace Impacto::Profile::SystemMenu;
 using namespace Impacto::UI::Widgets::CHLCC;
 using namespace Impacto::Input;
 
@@ -54,9 +53,11 @@ SystemMenu::SystemMenu() : CommonMenu(false) {
 
   MainItems = new Widgets::Group(this);
 
-  for (int i = 0; i < MenuEntriesNum; i++) {
+  const auto& systemMenuProfile = Profile::SystemMenu::Get();
+  for (int i = 0; i < systemMenuProfile.MenuEntriesNum; i++) {
     SystemMenuEntryButton* menuButton = new SystemMenuEntryButton(
-        i, MenuEntriesSprites[i], MenuEntriesSprites[i],
+        i, systemMenuProfile.MenuEntriesSprites[i],
+        systemMenuProfile.MenuEntriesSprites[i],
         RgbIntToFloat(systemMenu.FocusTint), Sprite(),
         systemMenu.MenuEntriesPositions[i],
         RectF(systemMenu.MenuEntriesPositions[i].x - 30,
@@ -67,10 +68,10 @@ SystemMenu::SystemMenu() : CommonMenu(false) {
     menuButton->OnClickHandler = onClick;
     MainItems->Add(menuButton, FDIR_DOWN);
   }
-  MainItems->Children[0]->SetFocus(MainItems->Children[MenuEntriesNum - 1],
-                                   FDIR_UP);
-  MainItems->Children[MenuEntriesNum - 1]->SetFocus(MainItems->Children[0],
-                                                    FDIR_DOWN);
+  MainItems->Children[0]->SetFocus(
+      MainItems->Children[systemMenuProfile.MenuEntriesNum - 1], FDIR_UP);
+  MainItems->Children[systemMenuProfile.MenuEntriesNum - 1]->SetFocus(
+      MainItems->Children[0], FDIR_DOWN);
 }
 
 void SystemMenu::Show() {
@@ -137,7 +138,8 @@ void SystemMenu::SubItemShow() {
     MainItems->Show();
     SelectAnimation.StartIn(true);
   }
-  if (LastFocusedButtonId && *LastFocusedButtonId < MenuEntriesNum) {
+  if (LastFocusedButtonId &&
+      *LastFocusedButtonId < Profile::SystemMenu::Get().MenuEntriesNum) {
     CurrentlyFocusedElement = MainItems->Children[*LastFocusedButtonId];
     CurrentlyFocusedElement->HasFocus = true;
   } else if (!CurrentlyFocusedElement) {
