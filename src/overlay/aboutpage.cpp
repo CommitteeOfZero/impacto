@@ -176,7 +176,7 @@ void ShowAboutPage(
   }
   ImGui::NewLine();
 
-  if (Profile::Game::HasInit) {
+  if (Profile::Game::IsConfigured()) {
     ImGui::Separator();
     ImGui::Text("%s", GetGameDisplayName(selectedGame).c_str());
 

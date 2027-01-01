@@ -196,8 +196,8 @@ void SaveMenu::Init() {
   }
 
   for (auto mainItems : *SavePages) {
-    mainItems->Bounds = RectF(0.0f, 0.0f, Profile::Game::DesignWidth,
-                              Profile::Game::DesignHeight);
+    mainItems->Bounds = RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+                              Profile::Game::Get().DesignHeight);
     for (auto widget : mainItems->Children) {
       static_cast<SaveEntryButton*>(widget)->RefreshInfo(EntryType);
     }

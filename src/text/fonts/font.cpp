@@ -22,8 +22,8 @@ float Font::ApplyOpacityCurve(float opacity, OpacityCurve curve) {
 
 std::vector<size_t> Font::GetVisibleGlyphIds(
     std::span<const ProcessedTextGlyph> text) {
-  const static RectF viewport{0.0f, 0.0f, Profile::Game::DesignWidth,
-                              Profile::Game::DesignHeight};
+  const static RectF viewport{0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+                              Profile::Game::Get().DesignHeight};
 
   std::vector<size_t> visibleGlyphIds;
   for (size_t i = 0; i < text.size(); i++) {
@@ -86,9 +86,10 @@ void SingleSheetFont::DrawProcessedText(
 
     const CornersQuad dest = glyph.DestRect;
     const CornersQuad destUV = GetGlyph(glyph.CharId).NormalizedBounds();
-    const CornersQuad maskUV = CornersQuad(dest).Scale(
-        {1.0f / Profile::Game::DesignWidth, 1.0f / Profile::Game::DesignHeight},
-        {0.0f, 0.0f});
+    const CornersQuad maskUV =
+        CornersQuad(dest).Scale({1.0f / Profile::Game::Get().DesignWidth,
+                                 1.0f / Profile::Game::Get().DesignHeight},
+                                {0.0f, 0.0f});
     glm::vec4 color = RgbIntToFloat(glyph.Colors.TextColor);
     color.a =
         ApplyOpacityCurve(glyph.Opacity * opacity, ForegroundOpacityCurve);
@@ -227,8 +228,8 @@ void SeparateOutlineSheetFont::DrawProcessedText(
       const CornersQuad destUV =
           (this->*getGlyphMethod)(glyph.CharId).NormalizedBounds();
       const CornersQuad maskUV =
-          CornersQuad(dest).Scale({1.0f / Profile::Game::DesignWidth,
-                                   1.0f / Profile::Game::DesignHeight},
+          CornersQuad(dest).Scale({1.0f / Profile::Game::Get().DesignWidth,
+                                   1.0f / Profile::Game::Get().DesignHeight},
                                   {0.0f, 0.0f});
       glm::vec4 color = RgbIntToFloat(glyph.Colors.*colorMember);
       color.a = ApplyOpacityCurve(glyph.Opacity * textOpacity, opacityCurve);
@@ -323,6 +324,7 @@ void LanguageBarrierFont::DrawProcessedText(
 
   FillGlyphIndices(indices, static_cast<uint16_t>(glyphCount));
 
+  const auto& game = Profile::Game::Get();
   if (outlineMode != RendererOutlineMode::None) {
     for (size_t i = 0; i < glyphCount; i++) {
       const ProcessedTextGlyph glyph = text[visibleGlyphIds[i]];
@@ -360,10 +362,8 @@ void LanguageBarrierFont::DrawProcessedText(
           break;
       }
 
-      const CornersQuad maskUV =
-          CornersQuad(dest).Scale({1.0f / Profile::Game::DesignWidth,
-                                   1.0f / Profile::Game::DesignHeight},
-                                  {0.0f, 0.0f});
+      const CornersQuad maskUV = CornersQuad(dest).Scale(
+          {1.0f / game.DesignWidth, 1.0f / game.DesignHeight}, {0.0f, 0.0f});
       InsertQuad(std::span<VertexBufferSprites, 4>(vertices.begin() + i * 4, 4),
                  dest, destUV, color, maskUV);
     }
@@ -389,8 +389,7 @@ void LanguageBarrierFont::DrawProcessedText(
         ApplyOpacityCurve(glyph.Opacity * opacity, ForegroundOpacityCurve);
 
     const CornersQuad maskUV = CornersQuad(dest).Scale(
-        {1.0f / Profile::Game::DesignWidth, 1.0f / Profile::Game::DesignHeight},
-        {0.0f, 0.0f});
+        {1.0f / game.DesignWidth, 1.0f / game.DesignHeight}, {0.0f, 0.0f});
     InsertQuad(std::span<VertexBufferSprites, 4>(vertices.begin() + i * 4, 4),
                dest, destUV, color, maskUV);
   }
@@ -428,8 +427,8 @@ void EdgeDetectedSingleSheetFont::DrawProcessedText(
       const CornersQuad dest = glyph.DestRect + offset;
       const CornersQuad destUV = GetGlyph(glyph.CharId).NormalizedBounds();
       const CornersQuad maskUV =
-          CornersQuad(dest).Scale({1.0f / Profile::Game::DesignWidth,
-                                   1.0f / Profile::Game::DesignHeight},
+          CornersQuad(dest).Scale({1.0f / Profile::Game::Get().DesignWidth,
+                                   1.0f / Profile::Game::Get().DesignHeight},
                                   {0.0f, 0.0f});
       glm::vec4 color = RgbIntToFloat(glyph.Colors.*colorMember);
       color.a = ApplyOpacityCurve(glyph.Opacity * textOpacity, opacityCurve);

@@ -7,8 +7,6 @@ namespace Effects {
 
 class MosaicEffect {
  public:
-  MosaicEffect();
-
   void Init();
   void Shutdown();
 

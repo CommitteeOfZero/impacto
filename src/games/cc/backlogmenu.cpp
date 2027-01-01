@@ -83,8 +83,8 @@ void BacklogMenu::Render() {
 
   if (OpenedAsDirect) CommonMenu::DrawBgSprite<false>(State, FadeAnimation);
 
-  for (float yPos = backgroundY - Profile::Game::DesignHeight;
-       yPos <= Profile::Game::DesignHeight;
+  for (float yPos = backgroundY - Profile::Game::Get().DesignHeight;
+       yPos <= Profile::Game::Get().DesignHeight;
        yPos += BacklogBackground.Bounds.Height) {
     Renderer->DrawSprite(BacklogBackground, {0.0f, yPos}, transition);
   }

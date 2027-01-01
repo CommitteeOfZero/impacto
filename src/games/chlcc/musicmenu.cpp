@@ -215,7 +215,7 @@ void MusicMenu::Render() {
     // add a little 1-2 pixel offsets so out of bounds elements won't pass
     // Intersection check in case they are lying on the bound
     const RectF bounds = RectF(0.0f, TrackButtonPosTemplate.y + offset.y + 1,
-                               Profile::Game::DesignWidth,
+                               Profile::Game::Get().DesignWidth,
                                VisibleItemsPerPage * TrackOffset.y - 2);
     MainItems->RenderingBounds = bounds;
     MainItems->HoverBounds = bounds;

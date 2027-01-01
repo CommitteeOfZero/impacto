@@ -149,14 +149,14 @@ void Renderer::Init() {
   ImpLog(LogLevel::Info, LogChannel::Render,
          "Initializing Renderer2D system\n");
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Scene3D) {
+  const auto& game = Profile::Game::Get();
+  if (+game.GameFeatures & +GameFeature::Scene3D) {
     Scene = new Scene3D(OpenGLWindow, Shaders);
     Scene->Init();
   }
 
-  Projection =
-      glm::ortho(0.0f, Profile::Game::DesignWidth, Profile::Game::DesignHeight,
-                 0.0f, -Profile::Game::DesignWidth, Profile::Game::DesignWidth);
+  Projection = glm::ortho(0.0f, game.DesignWidth, game.DesignHeight, 0.0f,
+                          -game.DesignWidth, game.DesignWidth);
 
   IsInit = true;
 }
@@ -168,7 +168,7 @@ void Renderer::Shutdown() {
   Effects::Mosaic.Shutdown();
   Effects::Blur.Shutdown();
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Scene3D) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Scene3D) {
     Scene->Shutdown();
   }
   IsInit = false;
@@ -1226,8 +1226,8 @@ void Renderer::CaptureScreencap(Sprite& sprite) {
   sprite.Sheet.DesignWidth = viewport.Width;
   sprite.Sheet.DesignHeight = viewport.Height;
   sprite.Bounds = RectF{0.0f, 0.0f, viewport.Width, viewport.Height};
-  sprite.BaseScale = {Profile::Game::DesignWidth / viewport.Width,
-                      Profile::Game::DesignHeight / viewport.Height};
+  sprite.BaseScale = {Profile::Game::Get().DesignWidth / viewport.Width,
+                      Profile::Game::Get().DesignHeight / viewport.Height};
 
   int prevReadBuffer;
   int drawBuffer;
@@ -1309,9 +1309,9 @@ void Renderer::SetScissorRect(RectF const& rect) {
   float scale =
       static_cast<float>(std::min(Window->WindowWidth, Window->WindowHeight));
 
-  if (Profile::Game::HasInit) {
-    scale = std::min(Window->WindowWidth / Profile::Game::DesignWidth,
-                     Window->WindowHeight / Profile::Game::DesignHeight);
+  if (Profile::Game::IsConfigured()) {
+    scale = std::min(Window->WindowWidth / Profile::Game::Get().DesignWidth,
+                     Window->WindowHeight / Profile::Game::Get().DesignHeight);
   }
   float rectX = rect.X * scale;
   float rectY = rect.Y * scale;

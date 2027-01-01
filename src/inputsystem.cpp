@@ -118,10 +118,10 @@ static glm::vec2 SDLMouseCoordsToDesign(int x, int y) {
   RectF viewport =
       Window->GetLogicalViewport();  // aspect-fit box in logical/window space
   glm::vec2 result;
-  result.x =
-      ((float)x - viewport.X) * (Profile::Game::DesignWidth / viewport.Width);
-  result.y =
-      ((float)y - viewport.Y) * (Profile::Game::DesignHeight / viewport.Height);
+  result.x = ((float)x - viewport.X) *
+             (Profile::Game::Get().DesignWidth / viewport.Width);
+  result.y = ((float)y - viewport.Y) *
+             (Profile::Game::Get().DesignHeight / viewport.Height);
   return result;
 }
 

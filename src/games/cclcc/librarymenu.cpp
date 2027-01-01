@@ -305,8 +305,8 @@ void LibraryMenu::Render() {
   constexpr int noMoviePlaying = 255;
   if (CurrentLibraryMenu == LibraryMenuPageType::Movie &&
       ScrWork[SW_MOVIEMODE_CUR] != noMoviePlaying) {
-    Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::DesignWidth,
-                             Profile::Game::DesignHeight),
+    Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+                             Profile::Game::Get().DesignHeight),
                        glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
 
     // This is technically a double render but menus always render after videos

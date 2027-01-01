@@ -262,7 +262,7 @@ static void ShowPatchSettings(std::string const& selectedGame) {
 
   if (ImGui::CollapsingHeader("Patch Settings",
                               ImGuiTreeNodeFlags_DefaultOpen)) {
-    if (Profile::Game::HasInit) {
+    if (Profile::Game::IsConfigured()) {
       ImGui::SameLine();
       ImGui::Text("(Will apply on next launch)");
     }
@@ -330,7 +330,7 @@ void ShowSettingsPage(std::string const& selectedGame) {
                        ImGui::GetStyle().FramePadding.x * 2 +
                        ImGui::GetStyle().ItemSpacing.x;
 
-  if (displayChanged && Profile::Game::HasInit) {
+  if (displayChanged && Profile::Game::IsConfigured()) {
     buttonsWidth += ImGui::CalcTextSize(applyDisplayLabel).x +
                     ImGui::GetStyle().FramePadding.x * 2 +
                     ImGui::GetStyle().ItemSpacing.x;
@@ -338,7 +338,7 @@ void ShowSettingsPage(std::string const& selectedGame) {
 
   ImGui::SetCursorPosX(ImGui::GetCursorPosX() +
                        ImGui::GetContentRegionAvail().x - buttonsWidth);
-  if (displayChanged && Profile::Game::HasInit) {
+  if (displayChanged && Profile::Game::IsConfigured()) {
     if (ImGui::Button(applyDisplayLabel)) {
       Window->ApplyWindowSettings(true);
       displayChanged = false;

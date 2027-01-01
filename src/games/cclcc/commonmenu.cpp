@@ -53,8 +53,9 @@ void CommonMenu::Init() {
 
 void CommonMenu::InitSmokePos() {
   for (Animation& animation : SmokeAnimations) {
-    animation.Progress = CALCrnd(static_cast<int>(Profile::Game::DesignWidth)) /
-                         Profile::Game::DesignWidth;
+    animation.Progress =
+        CALCrnd(static_cast<int>(Profile::Game::Get().DesignWidth)) /
+        Profile::Game::Get().DesignWidth;
   }
 }
 
@@ -83,6 +84,7 @@ void CommonMenu::DrawOverlay(const float alpha) {
   const glm::vec4 tint = {1.0f, 1.0f, 1.0f, alpha};
 
   const RectF maskUvBounds = OverlaySprite.NormalizedBounds();
+  const auto& game = Profile::Game::Get();
   std::array<VertexBufferSprites, 4> vertices{
       VertexBufferSprites{
           .Position = {0.0f, 0.0f},
@@ -91,19 +93,19 @@ void CommonMenu::DrawOverlay(const float alpha) {
           .MaskUV = {maskUvBounds.Left(), 1.0f - maskUvBounds.Top()},
       },
       VertexBufferSprites{
-          .Position = {Profile::Game::DesignWidth, 0.0f},
+          .Position = {game.DesignWidth, 0.0f},
           .UV = {1.0f, 0.0f},
           .Tint = tint,
           .MaskUV = {maskUvBounds.Right(), 1.0f - maskUvBounds.Top()},
       },
       VertexBufferSprites{
-          .Position = {0.0f, Profile::Game::DesignHeight},
+          .Position = {0.0f, game.DesignHeight},
           .UV = {0.0f, 1.0f},
           .Tint = tint,
           .MaskUV = {maskUvBounds.Left(), 1.0f - maskUvBounds.Bottom()},
       },
       VertexBufferSprites{
-          .Position = {Profile::Game::DesignWidth, Profile::Game::DesignHeight},
+          .Position = {game.DesignWidth, game.DesignHeight},
           .UV = {1.0f, 1.0f},
           .Tint = tint,
           .MaskUV = {maskUvBounds.Right(), 1.0f - maskUvBounds.Bottom()},
@@ -292,10 +294,10 @@ void CommonMenu::DrawBgSprite(MenuState state, const Animation& fadeAnimation,
 
     CornersQuad screenCapDisp = {
         glm::vec2{bgOffset + 0, 0},
-        glm::vec2{bgOffset + 0, Profile::Game::DesignHeight},
-        glm::vec2{bgOffset + Profile::Game::DesignWidth, 0},
-        glm::vec2{bgOffset + Profile::Game::DesignWidth,
-                  Profile::Game::DesignHeight},
+        glm::vec2{bgOffset + 0, Profile::Game::Get().DesignHeight},
+        glm::vec2{bgOffset + Profile::Game::Get().DesignWidth, 0},
+        glm::vec2{bgOffset + Profile::Game::Get().DesignWidth,
+                  Profile::Game::Get().DesignHeight},
     };
     screenCapDisp.Transform([&](glm::vec2 corner) {
       return TransformImageVertex(corner, transformation, BGTranslationOffset);

@@ -62,13 +62,13 @@ VmInstruction(InstSetAchievement) {
   PopUint8(type);
   if (type == 1) {
     PopExpression(achievementId);
-    if (+Profile::Game::GameFeatures & +GameFeature::Achievements) {
+    if (+Profile::Game::Get().GameFeatures & +GameFeature::Achievements) {
       AchievementSystem::Implementation->UnlockAchievement(
           static_cast<size_t>(achievementId));
     }
   } else {
 #ifndef IMPACTO_DISABLE_IMGUI
-    if ((+Profile::Game::GameFeatures & +GameFeature::Achievements)) {
+    if ((+Profile::Game::Get().GameFeatures & +GameFeature::Achievements)) {
       Overlay::AchievementNotification::Show(type);
     }
 #endif

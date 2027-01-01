@@ -11,21 +11,19 @@ namespace Effects {
 
 using namespace Impacto::Profile::ScriptVars;
 
-BlurEffect::BlurEffect()
-    : BlurSprite(
-          SpriteSheet(Profile::Game::DesignWidth, Profile::Game::DesignHeight),
-          0.0f, 0.0f, Profile::Game::DesignWidth, Profile::Game::DesignHeight) {
-  BlurSprite.Sheet.IsScreenCap = true;
-}
-
 void BlurEffect::Init() {
   if (BlurSprite.Sheet.Texture) {
     Renderer->FreeTexture(BlurSprite.Sheet.Texture);
   }
 
+  const auto& game = Profile::Game::Get();
+  BlurSprite = Sprite(SpriteSheet(game.DesignWidth, game.DesignHeight), 0.0f,
+                      0.0f, game.DesignWidth, game.DesignHeight);
+  BlurSprite.Sheet.IsScreenCap = true;
+
   Texture texture{};
-  texture.LoadSolidColor(static_cast<int>(Profile::Game::DesignWidth),
-                         static_cast<int>(Profile::Game::DesignHeight), 0);
+  texture.LoadSolidColor(static_cast<int>(game.DesignWidth),
+                         static_cast<int>(game.DesignHeight), 0);
   BlurSprite.Sheet.Texture = texture.Submit();
 }
 
@@ -44,10 +42,11 @@ void BlurEffect::Render(int iterations) {
                                           : RendererBlurDirection::Horizontal;
 
     Renderer->CaptureScreencap(BlurSprite);
-    Renderer->DrawBlurredSprite(BlurSprite,
-                                RectF{0.0f, 0.0f, Profile::Game::DesignWidth,
-                                      Profile::Game::DesignHeight},
-                                glm::mat4(1.0f), direction, glm::vec4(1.0f));
+    Renderer->DrawBlurredSprite(
+        BlurSprite,
+        RectF{0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+              Profile::Game::Get().DesignHeight},
+        glm::mat4(1.0f), direction, glm::vec4(1.0f));
   }
 }
 

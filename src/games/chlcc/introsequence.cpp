@@ -6,7 +6,6 @@
 #include "../../audio/audiosystem.h"
 
 using namespace Impacto::Profile;
-using namespace Impacto::Profile::Game;
 using namespace Impacto::Profile::CHLCC::TitleMenu;
 using namespace Impacto::Audio;
 
@@ -15,8 +14,8 @@ namespace CHLCC {
 
 IntroSequence::IntroSequence() {
   ResetFallingStarsMask();
-  const float designScaleX = DesignWidth / 1280.0f;
-  const float designScaleY = DesignHeight / 720.0f;
+  const float designScaleX = Profile::Game::Get().DesignWidth / 1280.0f;
+  const float designScaleY = Profile::Game::Get().DesignHeight / 720.0f;
 
   // Randomize falling stars
   for (size_t i = 0; i < FallingStarSeeds.size(); i++) {
@@ -140,8 +139,9 @@ void IntroSequence::Render() {
   } else if (FallingStarsAnimation.State == AnimationState::Playing) {
     // Make sure the mask is the only thing in the color buffer
     Renderer->Clear(glm::vec4(0.0f));
-    Renderer->DrawSprite(FallingStarsMask,
-                         RectF{0.0f, 0.0f, DesignWidth, DesignHeight});
+    const auto& game = Profile::Game::Get();
+    Renderer->DrawSprite(FallingStarsMask, RectF{0.0f, 0.0f, game.DesignWidth,
+                                                 game.DesignHeight});
 
     // Draw the stars over the mask
     // effectively obtaining the union
@@ -155,9 +155,9 @@ void IntroSequence::Render() {
     DrawBackground();
 
     // Draw the new background with the mask
-    Renderer->DrawMaskedSprite(BackgroundSprite, FallingStarsMask,
-                               RectF{0.0f, 0.0f, DesignWidth, DesignHeight},
-                               255, 256);
+    Renderer->DrawMaskedSprite(
+        BackgroundSprite, FallingStarsMask,
+        RectF{0.0f, 0.0f, game.DesignWidth, game.DesignHeight}, 255, 256);
 
     // Draw the stars again, not to the mask this time
     DrawFallingStars();
@@ -189,9 +189,11 @@ void IntroSequence::Render() {
 void IntroSequence::DrawBackground() const {
   float progress =
       std::sin(PanningAnimation.Progress * std::numbers::pi_v<float> / 2.0f);
-  glm::vec2 designDimensions(DesignWidth, DesignHeight);
+  const auto& game = Profile::Game::Get();
+  glm::vec2 designDimensions(game.DesignWidth, game.DesignHeight);
 
-  Renderer->DrawQuad(RectF{0, 0, DesignWidth, DesignHeight}, glm::vec4(1.0f));
+  Renderer->DrawQuad(RectF{0, 0, game.DesignWidth, game.DesignHeight},
+                     glm::vec4(1.0f));
   Renderer->DrawSprite(IntroBackgroundSprite, glm::vec2(0.0f),
                        {1.0f, 1.0f, 1.0f, PanningAnimation.Progress});
 
@@ -219,7 +221,7 @@ void IntroSequence::DrawBackground() const {
   Renderer->CaptureScreencap(ShaderScreencapture.BgSprite);
 
   // Cross-fade from black
-  Renderer->DrawQuad(RectF{0.0f, 0.0f, DesignWidth, DesignHeight},
+  Renderer->DrawQuad(RectF{0.0f, 0.0f, game.DesignWidth, game.DesignHeight},
                      {0.0f, 0.0f, 0.0f, 1.0f});
 
   const float scale = 4 / (progress * 3 + 1);
@@ -232,25 +234,30 @@ void IntroSequence::DrawBackground() const {
 
 void IntroSequence::DrawBouncingStar() const {
   // These are the normalized frame timings & positions
-  float x = DesignWidth / 2.0f - IntroBouncingStarSprite.Bounds.Width / 2.0f +
-            (1.0f - StarBounceAnimation.Progress) * 0.61f * DesignWidth;
+  const auto& game = Profile::Game::Get();
+  float x = game.DesignWidth / 2.0f -
+            IntroBouncingStarSprite.Bounds.Width / 2.0f +
+            (1.0f - StarBounceAnimation.Progress) * 0.61f * game.DesignWidth;
 
-  float y = DesignHeight / 2 + IntroBouncingStarBaseYOffset;
+  float y = game.DesignHeight / 2 + IntroBouncingStarBaseYOffset;
   if (StarBounceAnimation.Progress < 0.357f) {
     float progress = StarBounceAnimation.Progress / 0.357f;
-    y -= std::sin(progress * std::numbers::pi_v<float>) * 0.664f * DesignHeight;
+    y -= std::sin(progress * std::numbers::pi_v<float>) * 0.664f *
+         game.DesignHeight;
   } else if (StarBounceAnimation.Progress < 0.536f) {
     float progress =
         (StarBounceAnimation.Progress - 0.357f) / (0.536f - 0.357f);
-    y -= std::sin(progress * std::numbers::pi_v<float>) * 0.094f * DesignHeight;
+    y -= std::sin(progress * std::numbers::pi_v<float>) * 0.094f *
+         game.DesignHeight;
   } else if (StarBounceAnimation.Progress < 0.714f) {
     float progress =
         (StarBounceAnimation.Progress - 0.536f) / (0.714f - 0.536f);
-    y -= std::sin(progress * std::numbers::pi_v<float>) * 0.094f * DesignHeight;
+    y -= std::sin(progress * std::numbers::pi_v<float>) * 0.094f *
+         game.DesignHeight;
   } else {
     float progress = (StarBounceAnimation.Progress - 0.714f) / (1.0f - 0.714f);
     y -= std::sin(progress * 0.8f * std::numbers::pi_v<float>) * 0.475f *
-         DesignHeight;
+         game.DesignHeight;
   }
 
   Renderer->DrawSprite(StarLogoSprite, glm::vec2(x, y));
@@ -259,7 +266,9 @@ void IntroSequence::DrawBouncingStar() const {
 void IntroSequence::DrawExplodingStars() const {
   Renderer->SetBlendMode(RendererBlendMode::Additive);
 
-  glm::vec2 origin = glm::vec2(DesignWidth, DesignHeight) / 2.0f -
+  glm::vec2 origin = glm::vec2(Profile::Game::Get().DesignWidth,
+                               Profile::Game::Get().DesignHeight) /
+                         2.0f -
                      IntroExplodingStarSprite.Bounds.GetSize() / 2.0f;
 
   constexpr size_t numStars = 5;

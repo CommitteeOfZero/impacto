@@ -225,7 +225,7 @@ void AudioSubtitlesStart(AudioChannel* channel) {
   if (mappingsItr == bgmSubtitleMapItr->second.end()) return;
 
   SubtitlePlayers[channel->GetId() - AC_BGM0].emplace(
-      Profile::Game::DesignWidth, Profile::Game::DesignHeight);
+      Profile::Game::Get().DesignWidth, Profile::Game::Get().DesignHeight);
   int trackId = 0;
   for (auto const& subFile : mappingsItr->second) {
     if (!subFile.Path) continue;

@@ -48,7 +48,8 @@ struct ToastNotificationInterface {
   [[nodiscard]] static RectF GetNotificationRect();
   [[nodiscard]] static float GetScale() {
     return Profile::Overlay::ToastNotification::Scale * Window->DpiScale *
-           Profile::Game::DesignHeight / Window->GetScaledViewport().Height;
+           Profile::Game::Get().DesignHeight /
+           Window->GetScaledViewport().Height;
   }
 };
 

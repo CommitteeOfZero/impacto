@@ -28,8 +28,8 @@ void Background2D::InitFrameBuffers() {
     Framebuffers[i].BgSprite =
         Sprite(SpriteSheet(viewPort.Width, viewPort.Height), 0.0f, 0.0f,
                viewPort.Width, viewPort.Height,
-               {Profile::Game::DesignWidth / viewPort.Width,
-                Profile::Game::DesignHeight / viewPort.Height});
+               {Profile::Game::Get().DesignWidth / viewPort.Width,
+                Profile::Game::Get().DesignHeight / viewPort.Height});
     Framebuffers[i].BgSprite.Sheet.Texture =
         Renderer->GetFramebufferTexture(i + 1);
 
@@ -50,8 +50,8 @@ void Background2D::Init() {
                            static_cast<int>(viewport.Height));
     capture.BgSprite.Bounds.SetSize(viewport.GetSize());
     capture.BgSprite.BaseScale = {
-        Profile::Game::DesignWidth / viewport.Width,
-        Profile::Game::DesignHeight / viewport.Height};
+        Profile::Game::Get().DesignWidth / viewport.Width,
+        Profile::Game::Get().DesignHeight / viewport.Height};
     capture.Status = LoadStatus::Loaded;
   };
   for (Capture2D& capture : Screencaptures) initCapture(capture);
@@ -64,8 +64,8 @@ void Background2D::Init() {
                                      static_cast<int>(viewport.Height));
   ShaderScreencapture.BgSprite.Bounds.SetSize(viewport.GetSize());
   ShaderScreencapture.BgSprite.BaseScale = {
-      Profile::Game::DesignWidth / viewport.Width,
-      Profile::Game::DesignHeight / viewport.Height};
+      Profile::Game::Get().DesignWidth / viewport.Width,
+      Profile::Game::Get().DesignHeight / viewport.Height};
 
   ShaderScreencapture.Status = LoadStatus::Loaded;
 }
@@ -176,8 +176,8 @@ void Background2D::MainThreadOnLoad(bool result) {
   BgSprite.Sheet.Texture = BgTexture.Submit();
 
   if ((BgTexture.Width == 1) && (BgTexture.Height == 1)) {
-    BgSprite.Sheet.DesignWidth = Profile::Game::DesignWidth;
-    BgSprite.Sheet.DesignHeight = Profile::Game::DesignHeight;
+    BgSprite.Sheet.DesignWidth = Profile::Game::Get().DesignWidth;
+    BgSprite.Sheet.DesignHeight = Profile::Game::Get().DesignHeight;
   } else {
     BgSprite.Sheet.DesignWidth = (float)BgTexture.Width;
     BgSprite.Sheet.DesignHeight = (float)BgTexture.Height;
@@ -294,8 +294,9 @@ Background2D::BgTransformState::GetBgTransformState(int bgId) {
   assert(ScrWorkBgStructSize >= 20);
   assert(ScrWorkBgOffsetStructSize >= 10);
 
-  const glm::vec2 resolutionScale = {Profile::Game::DesignWidth / 1280.0f,
-                                     Profile::Game::DesignHeight / 720.0f};
+  const glm::vec2 resolutionScale = {
+      Profile::Game::Get().DesignWidth / 1280.0f,
+      Profile::Game::Get().DesignHeight / 720.0f};
 
   const std::span<const int> bgStruct =
       std::span(ScrWork.begin() + ScrWorkBgStructSize * bgId, ScrWork.end());
@@ -333,8 +334,9 @@ Background2D::BgTransformState::GetCapTransformState(int capId) {
   assert(ScrWorkCaptureStructSize >= 20);
   assert(ScrWorkCaptureOffsetStructSize >= 10);
 
-  const glm::vec2 resolutionScale = {Profile::Game::DesignWidth / 1280.0f,
-                                     Profile::Game::DesignHeight / 720.0f};
+  const glm::vec2 resolutionScale = {
+      Profile::Game::Get().DesignWidth / 1280.0f,
+      Profile::Game::Get().DesignHeight / 720.0f};
 
   const std::span<const int> capStruct = std::span(
       ScrWork.begin() + ScrWorkCaptureStructSize * capId, ScrWork.end());
@@ -376,9 +378,9 @@ void Background2D::SetTransformState(int dispMode, BgTransformState state) {
   const bool newEngine = ScrWorkBgStructSize >= 40;
 
   const auto scaleToFullscreen = [&]() {
-    TransformState.Scale =
-        glm::vec2(Profile::Game::DesignWidth, Profile::Game::DesignHeight) /
-        RenderSprite.ScaledBounds().GetSize();
+    TransformState.Scale = glm::vec2(Profile::Game::Get().DesignWidth,
+                                     Profile::Game::Get().DesignHeight) /
+                           RenderSprite.ScaledBounds().GetSize();
   };
 
   switch (dispMode) {
@@ -402,10 +404,10 @@ void Background2D::SetTransformState(int dispMode, BgTransformState state) {
         TransformState.Position = state.Position - RenderSprite.Center();
         TransformState.Origin = RenderSprite.Center();
       } else {
-        TransformState.Position =
-            glm::vec2(Profile::Game::DesignWidth, Profile::Game::DesignHeight) /
-                2.0f -
-            state.Position * TransformState.Scale;
+        TransformState.Position = glm::vec2(Profile::Game::Get().DesignWidth,
+                                            Profile::Game::Get().DesignHeight) /
+                                      2.0f -
+                                  state.Position * TransformState.Scale;
       }
     } break;
 
@@ -453,8 +455,8 @@ void Background2D::UpdateState(const int bgId) {
   FadeCount = ScrWork[SW_BG1FADECT + structOffset];
 
   RenderSprite = BgSprite;
-  for (int i = static_cast<int>(Profile::Game::ScreenCaptureCount) - 1; i >= 0;
-       i--) {
+  for (int i = static_cast<int>(Profile::Game::Get().ScreenCaptureCount) - 1;
+       i >= 0; i--) {
     const int capOffset = i * Profile::Vm::ScrWorkCaptureEffectInfoStructSize;
     if (ScrWork[SW_EFF_CAP_BUF + capOffset] == GetScriptBufferId(bgId + 1)) {
       RenderSprite = Screencaptures[i].BgSprite;
@@ -562,6 +564,7 @@ void Background2D::RenderBgEff(const int layer) {
   }
 
   static Sprite frameSprite{};
+  const auto& game = Profile::Game::Get();
   if (frameSprite.Sheet.Texture == 0) {
     Texture frameTexture{};
     const RectF viewport = Window->GetViewport();
@@ -569,15 +572,15 @@ void Background2D::RenderBgEff(const int layer) {
                                 static_cast<int>(viewport.Height), 0x00000000);
     frameSprite.Sheet.Texture = frameTexture.Submit();
     frameSprite.Bounds.SetSize(viewport.GetSize());
-    frameSprite.BaseScale = {Profile::Game::DesignWidth / viewport.Width,
-                             Profile::Game::DesignHeight / viewport.Height};
+    frameSprite.BaseScale = {game.DesignWidth / viewport.Width,
+                             game.DesignHeight / viewport.Height};
     // I am aware this leaks a texture at shutdown
   }
 
   using enum BgEffTypeEnum;
   const std::array<VertexBufferSprites, 4> vertices{
       VertexBufferSprites{
-          .Position = {0.0f, Profile::Game::DesignHeight},
+          .Position = {0.0f, game.DesignHeight},
           .UV = {0.0f, 1.0f},
           .MaskUV = BgFrameEffectType == FullscreenMask ? glm::vec2{0.0f, 0.0f}
                                                         : glm::vec2{0.5f, 0.0f},
@@ -589,13 +592,13 @@ void Background2D::RenderBgEff(const int layer) {
                                                         : glm::vec2{0.5f, 0.5f},
       },
       VertexBufferSprites{
-          .Position = {Profile::Game::DesignWidth, 0.0f},
+          .Position = {game.DesignWidth, 0.0f},
           .UV = {1.0f, 0.0f},
           .MaskUV = BgFrameEffectType == FullscreenMask ? glm::vec2{1.0f, 1.0f}
                                                         : glm::vec2{1.0f, 0.5f},
       },
       VertexBufferSprites{
-          .Position = {Profile::Game::DesignWidth, Profile::Game::DesignHeight},
+          .Position = {game.DesignWidth, game.DesignHeight},
           .UV = {1.0f, 1.0f},
           .MaskUV = {1.0f, 0.0f},
       },
@@ -659,8 +662,9 @@ Background2D::BgTransformState::GetBgEffTransformState(int bgEffId) {
   assert(ScrWorkBgEffStructSize >= 30);
   assert(ScrWorkBgEffOffsetStructSize >= 18);
 
-  const glm::vec2 resolutionScale = {Profile::Game::DesignWidth / 1280.0f,
-                                     Profile::Game::DesignHeight / 720.0f};
+  const auto& game = Profile::Game::Get();
+  const glm::vec2 resolutionScale = {game.DesignWidth / 1280.0f,
+                                     game.DesignHeight / 720.0f};
 
   const std::span<const int> bgEffStruct = std::span(
       ScrWork.begin() + ScrWorkBgEffStructSize * bgEffId, ScrWork.end());
@@ -672,8 +676,7 @@ Background2D::BgTransformState::GetBgEffTransformState(int bgEffId) {
   state.Position =
       glm::vec2(bgEffStruct[SW_BGEFF1_POSX] + bgEffOfsStruct[SW_BGEFF1_OFSX],
                 bgEffStruct[SW_BGEFF1_POSY] + bgEffOfsStruct[SW_BGEFF1_OFSY]) *
-      glm::vec2(Profile::Game::DesignWidth / 1280.0f,
-                Profile::Game::DesignHeight / 720.0f);
+      glm::vec2(game.DesignWidth / 1280.0f, game.DesignHeight / 720.0f);
 
   state.Scale =
       glm::vec2(static_cast<float>(bgEffStruct[SW_BGEFF1_SIZE] +
@@ -747,8 +750,9 @@ void BackgroundEffect2D::UpdateState(const int bgId) {
 
   // Get position coordinates
   const int maskType = ScrWork[SW_BGEFF1_MASK_TYPE + structOffset];
-  const glm::vec2 resolutionScale = {Profile::Game::DesignWidth / 1280.0f,
-                                     Profile::Game::DesignHeight / 720.0f};
+  const glm::vec2 resolutionScale = {
+      Profile::Game::Get().DesignWidth / 1280.0f,
+      Profile::Game::Get().DesignHeight / 720.0f};
 
   VertexCount = maskType == 0 ? 4 : 3;
   for (size_t i = 0; i < VertexCount; i++) {
@@ -826,8 +830,8 @@ void Background2D::RenderRegular() {
 
 void Background2D::RenderMasked() {
   auto maskTransformState = TransformState;
-  glm::vec2 designSize =
-      glm::vec2(Profile::Game::DesignWidth, Profile::Game::DesignHeight);
+  glm::vec2 designSize = glm::vec2(Profile::Game::Get().DesignWidth,
+                                   Profile::Game::Get().DesignHeight);
 
   // only handling negative values to account for dispMode 0
   auto position = glm::min(maskTransformState.Position, glm::vec2(0.0f));
@@ -862,8 +866,8 @@ void Background2D::RenderCaptureMasked() {
 
 void Background2D::RenderMaskedInverted() {
   auto maskTransformState = TransformState;
-  glm::vec2 designSize =
-      glm::vec2(Profile::Game::DesignWidth, Profile::Game::DesignHeight);
+  glm::vec2 designSize = glm::vec2(Profile::Game::Get().DesignWidth,
+                                   Profile::Game::Get().DesignHeight);
 
   // only handling negative values to account for dispMode 0
   auto position = glm::min(maskTransformState.Position, glm::vec2(0.0f));

@@ -1021,7 +1021,7 @@ VmInstruction(InstMSinit) {
 
     ScrWork[SW_SYSMESALPHA] = 255;
 
-    ScrWork[SW_PLATFORM] = Profile::Game::PlatformId;
+    ScrWork[SW_PLATFORM] = Profile::Game::Get().PlatformId;
   }
 
   if (initType == 0 || initType == 1) {

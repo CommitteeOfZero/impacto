@@ -372,12 +372,12 @@ void SaveMenu::Render() {
   MainItems[CurrentPage]->Tint = col;
   if (PageAnimation.State == AnimationState::Playing) {
     bool isNextBelow = ((PrevPage + 1) % Pages) == CurrentPage;
-    const float currentYPos = (1.0f - PageAnimation.Progress) *
-                              (isNextBelow ? Profile::Game::DesignHeight
-                                           : -Profile::Game::DesignHeight);
-    const float prevYPos = isNextBelow
-                               ? currentYPos - Profile::Game::DesignHeight
-                               : currentYPos + Profile::Game::DesignHeight;
+    const auto& game = Profile::Game::Get();
+    const float currentYPos =
+        (1.0f - PageAnimation.Progress) *
+        (isNextBelow ? game.DesignHeight : -game.DesignHeight);
+    const float prevYPos = isNextBelow ? currentYPos - game.DesignHeight
+                                       : currentYPos + game.DesignHeight;
     const glm::vec2 currentOffset{0, currentYPos};
     const glm::vec2 prevOffset{0, prevYPos};
 

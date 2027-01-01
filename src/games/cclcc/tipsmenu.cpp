@@ -85,14 +85,15 @@ void TipsMenu::Show() {
 
     TipsTabs[CurrentTabType]->Show();
     TipViewItems.Show();
+    const auto& game = Profile::Game::Get();
     if (ScrWork[SW_SYSSUBMENUCT] != 32) {
-      TipsTabs[CurrentTabType]->Move({0, Profile::Game::DesignHeight / 2});
-      TipViewItems.Move({0, Profile::Game::DesignHeight / 2});
-      TextPage.Move({0, Profile::Game::DesignHeight / 2});
+      TipsTabs[CurrentTabType]->Move({0, game.DesignHeight / 2});
+      TipViewItems.Move({0, game.DesignHeight / 2});
+      TextPage.Move({0, game.DesignHeight / 2});
       TransitionAnimation.StartIn();
     } else {
       TransitionAnimation.Progress = 1.0f;
-      LastYPos = Profile::Game::DesignHeight / 2;
+      LastYPos = game.DesignHeight / 2;
     }
     FadeAnimation.StartIn();
   }
@@ -232,16 +233,17 @@ void TipsMenu::Update(float dt) {
   };
 
   if (TransitionAnimation.State == AnimationState::Playing) {
-    float move = glm::mix(0.0f, Profile::Game::DesignHeight / 2,
+    float move = glm::mix(0.0f, Profile::Game::Get().DesignHeight / 2,
                           TransitionAnimation.Progress) -
                  LastYPos;
     Move({0, move});
 
   } else if (TransitionAnimation.IsIn() && LastYPos != 0) {
-    float move = Profile::Game::DesignHeight / 2 - LastYPos;
+    float move = Profile::Game::Get().DesignHeight / 2 - LastYPos;
     Move({0, move});
   } else if (TransitionAnimation.IsOut() &&
-             LastYPos != Profile::Game::DesignHeight / 2 && LastYPos != 0) {
+             LastYPos != Profile::Game::Get().DesignHeight / 2 &&
+             LastYPos != 0) {
     float move = -LastYPos;
     Move({0, move});
   }
@@ -261,7 +263,7 @@ void TipsMenu::Render() {
 
   Renderer->DrawSprite(
       BackgroundSprite,
-      glm::vec2(0.0f, Profile::Game::DesignHeight / 2 - LastYPos), fade);
+      glm::vec2(0.0f, Profile::Game::Get().DesignHeight / 2 - LastYPos), fade);
   TipsTabs[CurrentTabType]->Tint.a = fade.a;
   TipsTabs[CurrentTabType]->Render();
 
@@ -286,9 +288,9 @@ void TipsMenu::Render() {
 
   UI::DrawButtonPrompt(
       TipsGuideSprite,
-      glm::vec2(
-          TipsGuidePosition.x,
-          TipsGuidePosition.y + Profile::Game::DesignHeight / 2 - LastYPos),
+      glm::vec2(TipsGuidePosition.x, TipsGuidePosition.y +
+                                         Profile::Game::Get().DesignHeight / 2 -
+                                         LastYPos),
       fade);
 }
 

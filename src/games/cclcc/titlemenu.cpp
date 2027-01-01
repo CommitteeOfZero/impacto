@@ -279,10 +279,10 @@ TitleMenu::TitleMenu() {
   setupBtn(EndingList, onClick, ExtraItems, FDIR_RIGHT);
 
   // Start menu items offscreen
-  MainItems->Move({-Profile::Game::DesignWidth / 2, 0.0f});
-  MenuLabel->Move({-Profile::Game::DesignWidth / 2, 0.0f});
-  ContinueItems->Move({-Profile::Game::DesignWidth / 2, 0.0f});
-  ExtraItems->Move({-Profile::Game::DesignWidth / 2, 0.0f});
+  MainItems->Move({-Profile::Game::Get().DesignWidth / 2, 0.0f});
+  MenuLabel->Move({-Profile::Game::Get().DesignWidth / 2, 0.0f});
+  ContinueItems->Move({-Profile::Game::Get().DesignWidth / 2, 0.0f});
+  ExtraItems->Move({-Profile::Game::Get().DesignWidth / 2, 0.0f});
 
   PressToStartAnimation.DurationIn = PressToStartAnimDurationIn;
   PressToStartAnimation.DurationOut = PressToStartAnimDurationOut;
@@ -324,10 +324,10 @@ void TitleMenu::Hide() {
     MainItems->Hide();
     if (SlideItemsAnimation.IsIn()) {
       SlideItemsAnimation.Progress = 0.0f;
-      MainItems->Move({-Profile::Game::DesignWidth / 2, 0.0f});
-      MenuLabel->Move({-Profile::Game::DesignWidth / 2, 0.0f});
+      MainItems->Move({-Profile::Game::Get().DesignWidth / 2, 0.0f});
+      MenuLabel->Move({-Profile::Game::Get().DesignWidth / 2, 0.0f});
       if (CurrentSubMenu) {
-        CurrentSubMenu->Move({-Profile::Game::DesignWidth / 2, 0.0f});
+        CurrentSubMenu->Move({-Profile::Game::Get().DesignWidth / 2, 0.0f});
       }
     }
     if (CurrentSubMenu) {
@@ -431,11 +431,12 @@ void TitleMenu::UpdateInput(float dt) {
       CurrentlyFocusedElement->Enabled = false;
       SecondaryFadeAnimation.StartOut();
       if (CurrentSubMenu == ContinueItems) {
-        ContinueItems->Move(glm::vec2(-Profile::Game::DesignWidth / 2, 0.0f),
-                            SecondaryFadeAnimation.DurationOut);
+        ContinueItems->Move(
+            glm::vec2(-Profile::Game::Get().DesignWidth / 2, 0.0f),
+            SecondaryFadeAnimation.DurationOut);
       }
       if (CurrentSubMenu == ExtraItems) {
-        ExtraItems->Move(glm::vec2(-Profile::Game::DesignWidth / 2, 0.0f),
+        ExtraItems->Move(glm::vec2(-Profile::Game::Get().DesignWidth / 2, 0.0f),
                          SecondaryFadeAnimation.DurationOut);
       }
     }
@@ -511,8 +512,8 @@ void TitleMenu::Update(float dt) {
 void TitleMenu::ExplodeScreenUpdate() {
   if (SlideItemsAnimation.IsIn()) {
     SlideItemsAnimation.Progress = 0.0f;
-    MenuLabel->Move({-Profile::Game::DesignWidth / 2, 0.0f});
-    MainItems->Move({-Profile::Game::DesignWidth / 2, 0.0f});
+    MenuLabel->Move({-Profile::Game::Get().DesignWidth / 2, 0.0f});
+    MainItems->Move({-Profile::Game::Get().DesignWidth / 2, 0.0f});
     MainItems->HasFocus = false;
   }
   if (PrimaryFadeAnimation.IsIn()) {
@@ -559,9 +560,9 @@ void TitleMenu::ReturnToMenuUpdate() {
   }
   PrimaryFadeAnimation.Progress = 1.0f;
   if (SlideItemsAnimation.IsOut()) {
-    MainItems->Move({Profile::Game::DesignWidth / 2, 0.0f});
+    MainItems->Move({Profile::Game::Get().DesignWidth / 2, 0.0f});
     static_cast<Widget*>(MenuLabel)->Move(
-        {Profile::Game::DesignWidth / 2, 0.0f});
+        {Profile::Game::Get().DesignWidth / 2, 0.0f});
     SlideItemsAnimation.Progress = 1.0f;
   }
 }
@@ -580,10 +581,11 @@ void TitleMenu::MainMenuUpdate() {
   TitleAnimationSprite.Show = false;
 
   if (SlideItemsAnimation.IsOut()) {
-    MainItems->Move({Profile::Game::DesignWidth / 2, 0.0f},
+    MainItems->Move({Profile::Game::Get().DesignWidth / 2, 0.0f},
                     SlideItemsAnimation.DurationIn);
     static_cast<Widget*>(MenuLabel)->Move(
-        {Profile::Game::DesignWidth / 2, 0.0f}, SlideItemsAnimation.DurationIn);
+        {Profile::Game::Get().DesignWidth / 2, 0.0f},
+        SlideItemsAnimation.DurationIn);
     SlideItemsAnimation.StartIn();
   }
 
@@ -625,19 +627,19 @@ void TitleMenu::SubMenuUpdate() {
       glm::smoothstep(0.0f, 1.0f, SecondaryFadeAnimation.Progress);
   ExtraItems->Tint.a =
       glm::smoothstep(0.0f, 1.0f, SecondaryFadeAnimation.Progress);
+  const auto& game = Profile::Game::Get();
   if (ScrWork[SW_SYSSUBMENUCT] == 0 && SubMenuState == Hidden) {
     PrimaryFadeAnimation.StartOut();
     SecondaryFadeAnimation.StartOut();
     AllowsScriptInput = false;
     if (SlideItemsAnimation.IsIn()) {
       SlideItemsAnimation.StartOut();
-      MainItems->Move({-Profile::Game::DesignWidth / 2, 0.0f},
+      MainItems->Move({-game.DesignWidth / 2, 0.0f},
                       SlideItemsAnimation.DurationOut);
-      static_cast<Widget*>(MenuLabel)->Move(
-          {-Profile::Game::DesignWidth / 2, 0.0f},
-          SlideItemsAnimation.DurationOut);
+      static_cast<Widget*>(MenuLabel)->Move({-game.DesignWidth / 2, 0.0f},
+                                            SlideItemsAnimation.DurationOut);
       if (CurrentSubMenu) {
-        CurrentSubMenu->Move({-Profile::Game::DesignWidth / 2, 0.0f},
+        CurrentSubMenu->Move({-game.DesignWidth / 2, 0.0f},
                              SlideItemsAnimation.DurationOut);
         CurrentSubMenu->HasFocus = false;
       }
@@ -649,13 +651,13 @@ void TitleMenu::SubMenuUpdate() {
     PrimaryFadeAnimation.StartIn();
     SecondaryFadeAnimation.StartIn();
     AllowsScriptInput = false;
-    MainItems->Move({Profile::Game::DesignWidth / 2, 0.0f},
+    MainItems->Move({game.DesignWidth / 2, 0.0f},
                     SlideItemsAnimation.DurationIn);
-    static_cast<Widget*>(MenuLabel)->Move(
-        {Profile::Game::DesignWidth / 2, 0.0f}, SlideItemsAnimation.DurationIn);
+    static_cast<Widget*>(MenuLabel)->Move({game.DesignWidth / 2, 0.0f},
+                                          SlideItemsAnimation.DurationIn);
     if (CurrentSubMenu) {
       CurrentSubMenu->HasFocus = false;
-      CurrentSubMenu->Move({Profile::Game::DesignWidth / 2, 0.0f},
+      CurrentSubMenu->Move({game.DesignWidth / 2, 0.0f},
                            SlideItemsAnimation.DurationIn);
     }
     SubMenuState = Hiding;
@@ -721,8 +723,8 @@ void TitleMenu::Render() {
       DrawStartButton();
       Renderer->DrawSprite(CopyrightTextSprite, CopyrightTextPos);
       Renderer->DrawQuad(
-          RectF(0.0f, 0.0f, Profile::Game::DesignWidth,
-                Profile::Game::DesignHeight),
+          RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+                Profile::Game::Get().DesignHeight),
           glm::vec4(1.0f, 1.0f, 1.0f, 1.0f - ScrWork[SW_TITLEDISPCT] / 60.0f));
     } break;
 
@@ -787,8 +789,8 @@ void TitleMenu::Render() {
       const auto ct = (mode == FadingOut) ? ScrWork[SW_TITLEDISPCT]
                                           : 32 - ScrWork[SW_TITLEDISPCT];
 
-      Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::DesignWidth,
-                               Profile::Game::DesignHeight),
+      Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+                               Profile::Game::Get().DesignHeight),
                          {0.0f, 0.0f, 0.0f, ct / 32.0f});
     } break;
 
@@ -830,8 +832,8 @@ void TitleMenu::Render() {
   int maskAlpha = ScrWork[SW_TITLEMASKALPHA];
   glm::vec4 col = ScrWorkGetColor(SW_TITLEMASKCOLOR);
   col.a = glm::min(maskAlpha / 255.0f, 1.0f);
-  Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::DesignWidth,
-                           Profile::Game::DesignHeight),
+  Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+                           Profile::Game::Get().DesignHeight),
                      col);
 }
 
@@ -859,7 +861,7 @@ void TitleMenu::ShowContinueItems() {
   Config->Move(glm::vec2(0.0f, ItemPadding));
   Help->Move(glm::vec2(0.0f, ItemPadding));
   if (Exit.has_value()) Exit->get().Move(glm::vec2(0.0f, ItemPadding));
-  ContinueItems->Move(glm::vec2(Profile::Game::DesignWidth / 2, 0.0f),
+  ContinueItems->Move(glm::vec2(Profile::Game::Get().DesignWidth / 2, 0.0f),
                       SecondaryFadeAnimation.DurationOut);
 }
 
@@ -889,7 +891,7 @@ void TitleMenu::ShowExtraItems() {
   Config->Move(glm::vec2(0, ItemPadding));
   Help->Move(glm::vec2(0, ItemPadding));
   if (Exit.has_value()) Exit->get().Move(glm::vec2(0, ItemPadding));
-  ExtraItems->Move({Profile::Game::DesignWidth / 2, 0.0f},
+  ExtraItems->Move({Profile::Game::Get().DesignWidth / 2, 0.0f},
                    SecondaryFadeAnimation.DurationIn);
 }
 

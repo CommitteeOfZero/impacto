@@ -29,7 +29,7 @@ void Configure() {
   ScrWorkBgStructSize = EnsureGetMember<int>("ScrWorkBgStructSize");
   ScrWorkBgOffsetStructSize = EnsureGetMember<int>("ScrWorkBgOffsetStructSize");
 
-  if (Game::ScreenCaptureCount > 0) {
+  if (Profile::Game::Get().ScreenCaptureCount > 0) {
     ScrWorkCaptureEffectInfoStructSize =
         EnsureGetMember<int>("ScrWorkCaptureEffectInfoStructSize");
     TryGetMember<int>("ScrWorkCaptureStructSize", ScrWorkCaptureStructSize);

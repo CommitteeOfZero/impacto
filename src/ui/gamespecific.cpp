@@ -154,12 +154,13 @@ void RenderLayer(uint32_t layer) {
       if (ScrWork[SW_MONITOR_SCANLINE_ENABLED] &&
           layerInt == ScrWork[SW_MONITOR_SCANLINE_PRI]) {
         Renderer->DrawSprite(MonitorScanline,
-                             RectF{0.0f, 0.0f, Profile::Game::DesignWidth,
-                                   Profile::Game::DesignHeight},
+                             RectF{0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+                                   Profile::Game::Get().DesignHeight},
                              glm::vec4{glm::vec3{1.0f}, 26 / 255.0f});
         float y = (299 - CHLCCScanlineOffsetY) * 1000.0f / 300 - 200;
-        Renderer->DrawQuad(RectF{0.0f, y, Profile::Game::DesignWidth, 200},
-                           glm::vec4{glm::vec3{0.0f}, 88 / 255.0f});
+        Renderer->DrawQuad(
+            RectF{0.0f, y, Profile::Game::Get().DesignWidth, 200},
+            glm::vec4{glm::vec3{0.0f}, 88 / 255.0f});
       }
       if (ScrWork[SW_BUTTERFLY_ALPHA] &&
           layerInt == ScrWork[SW_BUTTERFLY_PRI]) {
@@ -203,11 +204,12 @@ void RenderCCButtonGuide() {
           (*UIButtonGuideSprites)[ScrWork[SW_UI_BTNGUIDE_TYPE] - 1];
       Sprite guideSprite = guidePrompt.PromptSprite;
       float guideXWidth =
-          (ScrWork[SW_UI_BTNGUIDE_PROG] * Profile::Game::DesignWidth) / 32.0f;
+          (ScrWork[SW_UI_BTNGUIDE_PROG] * Profile::Game::Get().DesignWidth) /
+          32.0f;
       guideSprite.Bounds.Width = guideXWidth;
       Renderer->DrawSprite(guideSprite,
                            glm::vec2{0.0f, UIButtonGuideEndDisp->Y});
-      if (guideXWidth < Profile::Game::DesignWidth) {
+      if (guideXWidth < Profile::Game::Get().DesignWidth) {
         Sprite guideSprite2 = guideSprite;
         std::array<glm::vec4, 4> tints = {
             glm::vec4{1.0f, 1.0f, 1.0f, 1.0f},

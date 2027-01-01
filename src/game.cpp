@@ -101,9 +101,11 @@ void Init() {
   io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
   io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
   io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
-  if ((+Profile::Game::GameFeatures & +GameFeature::DebugMenu &&
-       +Profile::Game::GameFeatures & +GameFeature::DebugMenuMultiViewport) ||
-      +Profile::Game::GameFeatures & +GameFeature::Overlay) {
+  if (Profile::Game::IsConfigured() &&
+      ((+Profile::Game::Get().GameFeatures & +GameFeature::DebugMenu &&
+        +Profile::Game::Get().GameFeatures &
+            +GameFeature::DebugMenuMultiViewport) ||
+       +Profile::Game::Get().GameFeatures & +GameFeature::Overlay)) {
     io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
   }
@@ -138,22 +140,22 @@ void InitGameProfile() {
             DrawComponentType::None);
 
 #ifndef IMPACTO_DISABLE_IMGUI
-  if (+Profile::Game::GameFeatures & +GameFeature::Overlay) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Overlay) {
     Profile::Overlay::Configure();
   }
 #endif
 
   Profile::ConfigSystem::Configure();
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Audio) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Audio) {
     Audio::AudioInit();
   }
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Video) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Video) {
     Video::VideoInit();
   }
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Subtitles) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Subtitles) {
     Profile::Subtitle::Configure();
     Subtitle::SubtitleInit();
   }
@@ -161,7 +163,7 @@ void InitGameProfile() {
   ScrWork = {};
   FlagWork = {};
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Renderer2D) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Renderer2D) {
     Profile::LoadSpritesheets();
     Profile::ButtonPromptIcons::Configure();
     Profile::Charset::Load();
@@ -174,7 +176,7 @@ void InitGameProfile() {
 
     Profile::BgEff::Load();
 
-    if (Profile::Game::UseWaveEffects) {
+    if (Profile::Game::Get().UseWaveEffects) {
       Profile::WaveEffects::Load();
       Effects::Init();
     }
@@ -184,15 +186,15 @@ void InitGameProfile() {
 
   SetWindowIcon(Window->SDLWindow);
 
-  if (+Profile::Game::GameFeatures & +GameFeature::ModelViewer) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::ModelViewer) {
     ModelViewer::Init();
   }
 
-  if (+Profile::Game::GameFeatures & +GameFeature::CharacterViewer) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::CharacterViewer) {
     CharacterViewer::Init();
   }
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Sc3VirtualMachine) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Sc3VirtualMachine) {
     Vm::Init();
 
     Profile::CommonMenu::Configure();
@@ -231,22 +233,25 @@ void InitGameProfile() {
 
 void Shutdown() {
   UserConfig::WriteUserConfig();
+  if (Profile::Game::IsConfigured()) {
+    const auto gameFeatures = Profile::Game::Get().GameFeatures;
 #ifndef IMPACTO_DISABLE_IMGUI
-  if (+Profile::Game::GameFeatures & +GameFeature::Overlay) {
-    Profile::Overlay::ToastNotification::NotificationFont.reset();
-  }
+    if (+gameFeatures & +GameFeature::Overlay) {
+      Profile::Overlay::ToastNotification::NotificationFont.reset();
+    }
 #endif
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Audio) {
-    Audio::AudioShutdown();
-  }
+    if (+gameFeatures & +GameFeature::Audio) {
+      Audio::AudioShutdown();
+    }
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Video) {
-    Video::VideoShutdown();
-  }
+    if (+gameFeatures & +GameFeature::Video) {
+      Video::VideoShutdown();
+    }
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Renderer2D) {
-    Renderer->Shutdown();
+    if (+gameFeatures & +GameFeature::Renderer2D) {
+      Renderer->Shutdown();
+    }
   }
   WorkQueue::StopWorkQueue();
   Window->Shutdown();
@@ -338,7 +343,7 @@ void UpdateSystem(float dt) {
 
   while (UpdateSystemCounter >= updateInterval) {
     SDL_Event e;
-    if (+Profile::Game::GameFeatures & +GameFeature::Input) {
+    if (+Profile::Game::Get().GameFeatures & +GameFeature::Input) {
       Input::BeginFrame();
       RequestCursor(CursorType::Default);
     }
@@ -355,11 +360,11 @@ void UpdateSystem(float dt) {
       if (Window->HandleWindowEvents(&e)) continue;
 #ifndef IMPACTO_DISABLE_IMGUI
       // should be handled here, otherwise might get skipped on low fps
-      if ((+Profile::Game::GameFeatures & +GameFeature::Overlay) &&
+      if ((+Profile::Game::Get().GameFeatures & +GameFeature::Overlay) &&
           Overlay::HandleToggleEvent(e)) {
         continue;
       }
-      if ((+Profile::Game::GameFeatures & +GameFeature::DebugMenu) &&
+      if ((+Profile::Game::Get().GameFeatures & +GameFeature::DebugMenu) &&
           DebugMenu::HandleShowEvent(e)) {
         continue;
       }
@@ -387,20 +392,20 @@ void UpdateSystem(float dt) {
         continue;
 #endif
 
-      if (+Profile::Game::GameFeatures & +GameFeature::Input) {
+      if (+Profile::Game::Get().GameFeatures & +GameFeature::Input) {
         if (Input::HandleEvent(&e)) continue;
       }
 
       WorkQueue::HandleEvent(&e);
     }
 #ifndef IMPACTO_DISABLE_IMGUI
-    if (+Profile::Game::GameFeatures & +GameFeature::Overlay) {
+    if (+Profile::Game::Get().GameFeatures & +GameFeature::Overlay) {
       Overlay::CheckShowInputs();
       Overlay::ToastNotificationHandlerInst.UpdateInput(updateInterval);
     }
 #endif
     ++fpsSampleTicks;
-    if (+Profile::Game::GameFeatures & +GameFeature::Sc3VirtualMachine) {
+    if (+Profile::Game::Get().GameFeatures & +GameFeature::Sc3VirtualMachine) {
       Vm::Interface::UpdatePADInput();
       Vm::Interface::UpdatePADHoldInput(updateInterval);
       Vm::Interface::UpdateKBHoldInput(updateInterval);
@@ -423,7 +428,7 @@ void UpdateSystem(float dt) {
       if (ScrWork[SW_GAMESTATE] & 5 && !GetFlag(SF_GAMEPAUSE)) {
         UI::GameSpecific::Update(updateInterval);
 
-        if (Profile::Game::UseWaveEffects) {
+        if (Profile::Game::Get().UseWaveEffects) {
           if (IsBgWaveEffectActive()) {
             Effects::WaveBG.Update(updateInterval);
           }
@@ -462,34 +467,34 @@ void Update(float dt) {
   Renderer->ImGuiBeginFrame();
 #endif
 
-  if (+Profile::Game::GameFeatures & +GameFeature::ModelViewer) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::ModelViewer) {
     ModelViewer::Update(dt);
   }
 
-  if (+Profile::Game::GameFeatures & +GameFeature::CharacterViewer) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::CharacterViewer) {
     CharacterViewer::Update(dt);
   }
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Audio) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Audio) {
     if (AudioDeviceChanged) Audio::AudioReinit();
     Audio::AudioUpdate(dt);
   }
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Video) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Video) {
     if (AudioDeviceChanged && !AudioReopenSupported) Video::ReinitAudio();
     Video::VideoUpdate(dt);
   }
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Audio &&
-      +Profile::Game::GameFeatures & +GameFeature::Subtitles) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Audio &&
+      +Profile::Game::Get().GameFeatures & +GameFeature::Subtitles) {
     Audio::AudioSubtitlesUpdate();
   }
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Scene3D) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Scene3D) {
     Renderer->Scene->Update(dt);
   }
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Renderer2D) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Renderer2D) {
     for (DialoguePage& page : DialoguePages) page.Update(dt);
     KeyWaitIcon->Update(dt);
     AutoIconDisplay::Update(dt);
@@ -497,12 +502,12 @@ void Update(float dt) {
   }
 
 #ifndef IMPACTO_DISABLE_IMGUI
-  if (+Profile::Game::GameFeatures & +GameFeature::Overlay) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Overlay) {
     Overlay::ToastNotificationHandlerInst.Update(dt);
   }
 #endif
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Input) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Input) {
     Input::CursorStationaryTime += dt;
   }
 }
@@ -512,7 +517,8 @@ static void RenderMain() {
   UI::GameSpecific::RenderEarlyMain();
   std::array<bool, MaxFramebuffers + 1> cleared{};
 
-  for (uint32_t layer = 0; layer <= Profile::Game::LayerCount; layer++) {
+  const auto& game = Profile::Game::Get();
+  for (uint32_t layer = 0; layer <= game.LayerCount; layer++) {
     if (UsesCCRenderingRules()) {
       const int renderTarget = ScrWork[SW_RENDERTARGET + layer];
       if (0 <= renderTarget && renderTarget <= MaxFramebuffers) {
@@ -533,8 +539,7 @@ static void RenderMain() {
 
     // Games with <= 2 don't render their captures separately
     if (Profile::Vm::ScrWorkCaptureStructSize > 0) {
-      for (int capId = 0;
-           capId < static_cast<int>(Profile::Game::ScreenCaptureCount);
+      for (int capId = 0; capId < static_cast<int>(game.ScreenCaptureCount);
            capId++) {
         Screencaptures[capId].UpdateState(capId);
         Screencaptures[capId].Render(layer);
@@ -545,8 +550,8 @@ static void RenderMain() {
       Background2D::LastRenderedBackground->RenderBgEff(layer);
     }
 
-    if ((+Profile::Game::GameFeatures & +GameFeature::Renderer2D) &&
-        !(+Profile::Game::GameFeatures & +GameFeature::Scene3D)) {
+    if ((+game.GameFeatures & +GameFeature::Renderer2D) &&
+        !(+game.GameFeatures & +GameFeature::Scene3D)) {
       for (int chaId = 0; chaId < std::ssize(Characters2D); chaId++) {
         int bufId = ScrWork[SW_CHA1SURF + chaId];
         Characters2D[bufId].UpdateState(chaId);
@@ -573,8 +578,7 @@ static void RenderMain() {
                             (float)ScrWork[SW_MASK1SIZEX + maskOffset * i],
                             (float)ScrWork[SW_MASK1SIZEY + maskOffset * i]};
           if (maskRect.Width == 0.0f || maskRect.Height == 0.0f) {
-            maskRect = {0.0f, 0.0f, Profile::Game::DesignWidth,
-                        Profile::Game::DesignHeight};
+            maskRect = {0.0f, 0.0f, game.DesignWidth, game.DesignHeight};
           }
 
           glm::vec4 col = ScrWorkGetColor(SW_MASK1COLOR + maskOffset * i);
@@ -585,8 +589,7 @@ static void RenderMain() {
       }
     }
 
-    if (Profile::Game::UseMoviePriority &&
-        (+Profile::Game::GameFeatures & +GameFeature::Video)) {
+    if (game.UseMoviePriority && (+game.GameFeatures & +GameFeature::Video)) {
       int videoAlpha = 0;
       if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::CHLCC) {
         if (ScrWork[SW_MOVIEALPHA] > 0 &&
@@ -622,7 +625,7 @@ static void RenderMain() {
       Effects::Blur.Render(ScrWork[SW_FEATHERING2]);
     }
 
-    if (Profile::Game::UseWaveEffects) {
+    if (game.UseWaveEffects) {
       if (GetFlag(SF_BGEFF1DISP) &&
           (!UsesCCRenderingRules() || ScrWork[SW_EFF_WAVE_ALPHA])) {
         if (ScrWork[SW_EFF_WAVE_PRI] == static_cast<int>(layer)) {
@@ -647,7 +650,7 @@ static void RenderMain() {
 
     UI::GameSpecific::RenderLayer(layer);
 
-    for (size_t capId = 0; capId < Profile::Game::ScreenCaptureCount; capId++) {
+    for (size_t capId = 0; capId < game.ScreenCaptureCount; capId++) {
       const size_t capOffset =
           capId * Profile::Vm::ScrWorkCaptureEffectInfoStructSize;
       if (ScrWork[SW_EFF_CAP_BUF + capOffset] == 0 ||
@@ -677,15 +680,15 @@ static void RenderMain() {
 
   // MO8 uses those huge layer indexes for movie menu, it doesn't
   // actually have 4000 layers
-  if ((+Profile::Game::GameFeatures & +GameFeature::Video) &&
-      (!Profile::Game::UseMoviePriority ||
+  if ((+game.GameFeatures & +GameFeature::Video) &&
+      (!game.UseMoviePriority ||
        (Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO8 &&
         (ScrWork[SW_MOVIEPRI] == 3000 || ScrWork[SW_MOVIEPRI] == 4000)))) {
     Video::VideoRender(ScrWork[SW_MOVIEALPHA] / 256.0f);
   }
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Audio &&
-      +Profile::Game::GameFeatures & +GameFeature::Subtitles) {
+  if (+game.GameFeatures & +GameFeature::Audio &&
+      +game.GameFeatures & +GameFeature::Subtitles) {
     Audio::AudioSubtitlesRender();
   }
 }
@@ -695,19 +698,19 @@ void Render() {
 
   Renderer->BeginFrame();
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Scene3D) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Scene3D) {
     Renderer->Scene->Render();
   }
 
   Renderer->BeginFrame2D();
 
 #ifndef IMPACTO_DISABLE_IMGUI
-  if (+Profile::Game::GameFeatures & +GameFeature::DebugMenu) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::DebugMenu) {
     DebugMenu::Show();
   }
 #endif
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Renderer2D) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Renderer2D) {
     if (Window->WindowDimensionsChanged) {
       Background2D::InitFrameBuffers();
     }
@@ -754,8 +757,8 @@ void Render() {
         }
         case DrawComponentType::Mask: {
           Renderer->DrawQuad(
-              RectF(0.0f, 0.0f, Profile::Game::DesignWidth,
-                    Profile::Game::DesignHeight),
+              RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+                    Profile::Game::Get().DesignHeight),
               glm::vec4(0.0f, 0.0f, 0.0f, (ScrWork[SW_RESTARTMASK] / 256.0f)));
           break;
         }
@@ -806,7 +809,7 @@ void Render() {
     }
   }
 
-  if (+Profile::Game::GameFeatures & +GameFeature::CharacterViewer) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::CharacterViewer) {
     if (Backgrounds2D[0]->Status == LoadStatus::Loaded) {
       Renderer->DrawSprite(
           Backgrounds2D[0]->BgSprite,
@@ -822,7 +825,7 @@ void Render() {
     }
   }
 #ifndef IMPACTO_DISABLE_IMGUI
-  if (+Profile::Game::GameFeatures & +GameFeature::Overlay) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Overlay) {
     Overlay::ToastNotificationHandlerInst.Render();
     Overlay::Show();
   }
