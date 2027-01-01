@@ -11,9 +11,8 @@
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace MusicMenu {
 
-void Configure() {
+void MusicMenu::ConfigureImpl() {
   BackgroundSprite = EnsureGetMember<Sprite>("BackgroundSprite");
 
   GetMemberArray<Sprite>(std::span(Thumbnails, MusicTrackCount), "Thumbnails");
@@ -70,7 +69,6 @@ void Configure() {
   UI::Menus[drawType].push_back(new UI::MO6TW::MusicMenu());
 }
 
-}  // namespace MusicMenu
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

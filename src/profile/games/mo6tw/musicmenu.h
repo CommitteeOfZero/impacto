@@ -1,48 +1,48 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace MusicMenu {
+class MusicMenu : public ProfileBase<MusicMenu, ProfileId::MO6TW> {
+ public:
+  static int constexpr MusicTrackCount = 39;
+  static int constexpr MusicPlaybackModeLabelCount = 4;
+  static int constexpr TimerCharCount = 11;
 
-int constexpr MusicTrackCount = 39;
-int constexpr MusicPlaybackModeLabelCount = 4;
-int constexpr TimerCharCount = 11;
+  void ConfigureImpl();
 
-void Configure();
+  Sprite BackgroundSprite;
 
-inline Sprite BackgroundSprite;
+  Sprite Thumbnails[MusicTrackCount];
+  glm::vec2 ThumbnailPosition{};
+  Sprite ItemsWindow;
+  glm::vec2 ItemsWindowPosition{};
+  RectF ItemsWindowRenderingBounds;
+  glm::vec2 MusicListMargin{};
+  glm::vec2 MusicListInitialPosition{};
+  Sprite PlaybackWindow;
+  glm::vec2 PlaybackWindowPosition{};
+  Sprite PlaybackModeLabels[MusicPlaybackModeLabelCount];
+  glm::vec2 PlaybackModeLabelPosition{};
+  glm::vec2 CurrentlyPlayingLabelPosition{};
+  Sprite ItemNames[MusicTrackCount];
+  glm::vec2 ItemNameHighlightOffset{};
+  Sprite LockedItem;
+  Sprite ScrollbarThumb;
+  Sprite ScrollbarTrack;
+  glm::vec2 ScrollbarPosition{};
+  float ScrollbarStart{};
+  int Playlist[MusicTrackCount]{};
+  Sprite TimerChars[TimerCharCount];
+  glm::vec2 TimerInitialPosition{};
+  glm::vec2 TimerMargin{};
 
-inline Sprite Thumbnails[MusicTrackCount];
-inline glm::vec2 ThumbnailPosition;
-inline Sprite ItemsWindow;
-inline glm::vec2 ItemsWindowPosition;
-inline RectF ItemsWindowRenderingBounds;
-inline glm::vec2 MusicListMargin;
-inline glm::vec2 MusicListInitialPosition;
-inline Sprite PlaybackWindow;
-inline glm::vec2 PlaybackWindowPosition;
-inline Sprite PlaybackModeLabels[MusicPlaybackModeLabelCount];
-inline glm::vec2 PlaybackModeLabelPosition;
-inline glm::vec2 CurrentlyPlayingLabelPosition;
-inline Sprite ItemNames[MusicTrackCount];
-inline glm::vec2 ItemNameHighlightOffset;
-inline Sprite LockedItem;
-inline Sprite ScrollbarThumb;
-inline Sprite ScrollbarTrack;
-inline glm::vec2 ScrollbarPosition;
-inline float ScrollbarStart;
-inline int Playlist[MusicTrackCount];
-inline Sprite TimerChars[TimerCharCount];
-inline glm::vec2 TimerInitialPosition;
-inline glm::vec2 TimerMargin;
-
-inline float FadeInDuration;
-inline float FadeOutDuration;
-
-}  // namespace MusicMenu
+  float FadeInDuration{};
+  float FadeOutDuration{};
+};
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto
