@@ -1,5 +1,6 @@
 
 
+root.ProfileId = ProfileId.RNE;
 root.LayerCount = 100;
 root.GameFeatures = GameFeature.Sc3VirtualMachine | GameFeature.Renderer2D | GameFeature.Scene3D | GameFeature.Input | GameFeature.Audio | GameFeature.Video;
 root.DesignWidth = 1280;
