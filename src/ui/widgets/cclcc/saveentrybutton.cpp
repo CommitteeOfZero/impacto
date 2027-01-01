@@ -13,7 +13,6 @@ namespace Impacto {
 namespace UI {
 namespace Widgets {
 namespace CCLCC {
-using namespace Impacto::Profile::CCLCC::SaveMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::SaveSystem;
 
@@ -30,10 +29,13 @@ SaveEntryButton::SaveEntryButton(int id, Sprite const& focusedBox,
       Page(page),
       Type(saveType),
       FocusedSpriteLabel(focusedText, glm::vec2{pos.x, pos.y - 34}),
-      LockedSymbol(lockedSymbol,
-                   glm::vec2(Bounds.X, Bounds.Y) + SlotLockedSpritePosition),
+      LockedSymbol(
+          lockedSymbol,
+          glm::vec2(Bounds.X, Bounds.Y) +
+              Profile::CCLCC::SaveMenu::Get().SlotLockedSpritePosition),
       NoDataSymbol(noDataSprite,
-                   glm::vec2(Bounds.X, Bounds.Y) + NoDataSpritePosition),
+                   glm::vec2(Bounds.X, Bounds.Y) +
+                       Profile::CCLCC::SaveMenu::Get().NoDataSpritePosition),
       BrokenDataSymbol(brokenDataSprite,
                        glm::vec2(Bounds.X, Bounds.Y) +
                            glm::vec2(211.0f, 20.0f + 1.0f - 12.0f)) {
@@ -58,26 +60,30 @@ void SaveEntryButton::Render() {
     Renderer->DrawSprite(HighlightSprite, highlightDest, Tint);
   }
 
+  const auto& saveMenu = Profile::CCLCC::SaveMenu::Get();
   const RectF numberDigitDest =
-      NumberDigitSprite[*UI::SaveMenuPtr->ActiveMenuType][0]
+      saveMenu.NumberDigitSprite[*UI::SaveMenuPtr->ActiveMenuType][0]
           .ScaledBounds()
           .Scale(scale, {0.0f, 0.0f})
           .Translate(Bounds.GetPos());
   Renderer->DrawSprite(
-      NumberDigitSprite[*UI::SaveMenuPtr->ActiveMenuType][(Id + 1) / 10],
+      saveMenu
+          .NumberDigitSprite[*UI::SaveMenuPtr->ActiveMenuType][(Id + 1) / 10],
       RectF(numberDigitDest).Translate({720, 120}), Tint);
   Renderer->DrawSprite(
-      NumberDigitSprite[*UI::SaveMenuPtr->ActiveMenuType][(Id + 1) % 10],
+      saveMenu
+          .NumberDigitSprite[*UI::SaveMenuPtr->ActiveMenuType][(Id + 1) % 10],
       RectF(numberDigitDest).Translate({752, 120}), Tint);
 
   if (SaveStatus == 1) {
     const RectF separationLineDest =
-        SeparationLineSprite[*UI::SaveMenuPtr->ActiveMenuType]
+        saveMenu.SeparationLineSprite[*UI::SaveMenuPtr->ActiveMenuType]
             .ScaledBounds()
             .Scale(scale, {0.0f, 0.0f})
             .Translate(Bounds.GetPos() + glm::vec2(308, 112));
-    Renderer->DrawSprite(SeparationLineSprite[*UI::SaveMenuPtr->ActiveMenuType],
-                         separationLineDest, Tint);
+    Renderer->DrawSprite(
+        saveMenu.SeparationLineSprite[*UI::SaveMenuPtr->ActiveMenuType],
+        separationLineDest, Tint);
 
     if (IsLocked) {
       LockedSymbol.Tint = Tint;
@@ -124,10 +130,13 @@ void SaveEntryButton::RefreshCharacterRouteText(int strIndex) {
   auto strAddr = Vm::ScriptGetTextTableStrAddress(1, strIndex);
   float fontSize = 28;
   RendererOutlineMode outlineMode = RendererOutlineMode::None;
+  const auto& saveMenu = Profile::CCLCC::SaveMenu::Get();
   DialogueColorPair colorPair =
       *UI::SaveMenuPtr->ActiveMenuType == SaveMenuPageType::Save
-          ? DialogueColorPair{SaveEntryPrimaryColor, SaveEntryPrimaryColor}
-          : DialogueColorPair{LoadEntryPrimaryColor, LoadEntryPrimaryColor};
+          ? DialogueColorPair{saveMenu.SaveEntryPrimaryColor,
+                              saveMenu.SaveEntryPrimaryColor}
+          : DialogueColorPair{saveMenu.LoadEntryPrimaryColor,
+                              saveMenu.LoadEntryPrimaryColor};
   CharacterRouteLabel.SetText(strAddr,
                               Bounds.GetPos() + glm::vec2(310.0f, 39.0f),
                               fontSize, outlineMode, colorPair);
@@ -137,9 +146,11 @@ void SaveEntryButton::RefreshSceneTitleText(int strIndex) {
   auto strAddr = Vm::ScriptGetTextTableStrAddress(1, strIndex + 1);
   float fontSize = 28;
   RendererOutlineMode outlineMode = RendererOutlineMode::None;
-  SceneTitleLabel.SetText(strAddr, Bounds.GetPos() + glm::vec2(310.0f, 69.0f),
-                          fontSize, outlineMode,
-                          {SaveEntrySecondaryColor, SaveEntrySecondaryColor});
+  SceneTitleLabel.SetText(
+      strAddr, Bounds.GetPos() + glm::vec2(310.0f, 69.0f), fontSize,
+      outlineMode,
+      {Profile::CCLCC::SaveMenu::Get().SaveEntrySecondaryColor,
+       Profile::CCLCC::SaveMenu::Get().SaveEntrySecondaryColor});
 }
 
 void SaveEntryButton::RefreshSaveDateText() {
@@ -151,7 +162,8 @@ void SaveEntryButton::RefreshSaveDateText() {
                   date) +
           fmt::format(" {:%H:%M:%S}", date),
       Bounds.GetPos() + glm::vec2(315.0f, 147.0f), fontSize, outlineMode,
-      {SaveEntrySecondaryColor, SaveEntrySecondaryColor});
+      {Profile::CCLCC::SaveMenu::Get().SaveEntrySecondaryColor,
+       Profile::CCLCC::SaveMenu::Get().SaveEntrySecondaryColor});
 }
 
 void SaveEntryButton::ToggleLock() {

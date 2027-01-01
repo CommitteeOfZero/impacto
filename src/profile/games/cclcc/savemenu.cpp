@@ -10,9 +10,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace SaveMenu {
 
-void Configure() {
+void SaveMenu::ConfigureImpl() {
   auto drawType = EnsureGetMember<Game::DrawComponentType>("DrawType");
 
   EntryStartXL = EnsureGetMember<float>("EntryStartXL");
@@ -71,7 +70,6 @@ void Configure() {
   UI::SaveMenuPtr = new UI::CCLCC::SaveMenu();
   UI::Menus[drawType].push_back(UI::SaveMenuPtr);
 }
-}  // namespace SaveMenu
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto
