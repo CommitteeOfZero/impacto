@@ -1,27 +1,27 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CC {
-namespace DialogueBox {
+class DialogueBox : public ProfileBase<DialogueBox, ProfileId::CC> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  Sprite ADVBoxMask;
 
-inline Sprite ADVBoxMask;
+  float ADVBoxEffectDuration{};
 
-inline float ADVBoxEffectDuration;
+  std::vector<Sprite> NametagMainSprites;
+  std::vector<Sprite> NametagLabelSprites;
 
-inline std::vector<Sprite> NametagMainSprites;
-inline std::vector<Sprite> NametagLabelSprites;
+  glm::vec2 NametagMainPos = glm::vec2(0.0f);
+  glm::vec2 NametagLabelPos = glm::vec2(0.0f);
 
-inline glm::vec2 NametagMainPos = glm::vec2(0.0f);
-inline glm::vec2 NametagLabelPos = glm::vec2(0.0f);
-
-inline float NametagShowDuration = 0.0f;
-
-}  // namespace DialogueBox
+  float NametagShowDuration = 0.0f;
+};
 }  // namespace CC
 }  // namespace Profile
 }  // namespace Impacto

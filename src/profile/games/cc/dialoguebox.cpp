@@ -6,9 +6,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CC {
-namespace DialogueBox {
 
-void Configure() {
+void DialogueBox::ConfigureImpl() {
   ADVBoxMask = EnsureGetMember<Sprite>("ADVBoxMask");
   ADVBoxEffectDuration = EnsureGetMember<float>("ADVBoxEffectDuration");
 
@@ -27,7 +26,6 @@ void Configure() {
 
   NametagShowDuration = EnsureGetMember<float>("NametagShowDuration");
 }
-}  // namespace DialogueBox
 }  // namespace CC
 }  // namespace Profile
 }  // namespace Impacto

@@ -14,11 +14,11 @@ namespace Impacto {
 namespace CC {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::CC::DialogueBox;
 
 DialogueBox::DialogueBox(const DialoguePage& page)
     : Impacto::DialogueBox(page) {
-  TextBoxEffect.DurationIn = ADVBoxEffectDuration;
+  TextBoxEffect.DurationIn =
+      Profile::CC::DialogueBox::Get().ADVBoxEffectDuration;
   TextBoxEffect.LoopMode = AnimationLoopMode::Loop;
   TextBoxEffect.StartIn();
 }
@@ -33,7 +33,8 @@ void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
   switch (mode) {
     case DPM_ADV: {
       Renderer->DrawCCMessageBox(Profile::Dialogue::Get().ADVBoxSprite,
-                                 ADVBoxMask, Profile::Dialogue::Get().ADVBoxPos,
+                                 Profile::CC::DialogueBox::Get().ADVBoxMask,
+                                 Profile::Dialogue::Get().ADVBoxPos,
                                  glm::vec4(1.0f), (int)(tint.a * 272.0f), 16,
                                  TextBoxEffect.Progress);
 
