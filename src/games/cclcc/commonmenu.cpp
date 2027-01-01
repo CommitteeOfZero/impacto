@@ -15,7 +15,6 @@ namespace CCLCC {
 
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile::CCLCC::SystemMenu;
-using namespace Impacto::Profile::CCLCC::TitleMenu;
 
 CommonMenu::CommonMenu(Animation& fadeAnimation) {
   fadeAnimation.Direction = AnimationDirection::In;

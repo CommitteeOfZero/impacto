@@ -11,14 +11,15 @@ namespace UI {
 namespace Widgets {
 namespace CCLCC {
 
-using namespace Impacto::Profile::CCLCC::TitleMenu;
-
 TitleButton::TitleButton(int id, Sprite const& norm, Sprite const& focused,
                          Sprite const& highlight, glm::vec2 pos)
     : Widgets::Button(id, norm, focused, highlight, pos) {
-  HighlightAnimation.DurationIn = HighlightAnimationDurationIn;
-  HighlightAnimation.DurationOut = HighlightAnimationDurationOut;
-  ChoiceBlinkAnimation.DurationIn = ChoiceBlinkAnimationDurationIn;
+  HighlightAnimation.DurationIn =
+      Profile::CCLCC::TitleMenu::Get().HighlightAnimationDurationIn;
+  HighlightAnimation.DurationOut =
+      Profile::CCLCC::TitleMenu::Get().HighlightAnimationDurationOut;
+  ChoiceBlinkAnimation.DurationIn =
+      Profile::CCLCC::TitleMenu::Get().ChoiceBlinkAnimationDurationIn;
   ChoiceBlinkAnimation.DurationOut = 0;
 }
 
@@ -96,13 +97,19 @@ void TitleButton::Render() {
               : 1.0f;
 
       newHighlightSprite.Bounds.Width *= smoothProgress;
-      Renderer->DrawSprite(newHighlightSprite,
-                           Bounds.GetPos() - ItemHighlightOffset, BlinkTint);
+      Renderer->DrawSprite(
+          newHighlightSprite,
+          Bounds.GetPos() -
+              Profile::CCLCC::TitleMenu::Get().ItemHighlightOffset,
+          BlinkTint);
       glm::vec4 pointerTint =
           glm::vec4(1.0f, 1.0f, 1.0f, smoothProgress * blinkAlpha);
       Renderer->DrawSprite(
-          ItemHighlightPointerSprite,
-          glm::vec2(Bounds.X - ItemHighlightPointerY, Bounds.Y), pointerTint);
+          Profile::CCLCC::TitleMenu::Get().ItemHighlightPointerSprite,
+          glm::vec2(
+              Bounds.X - Profile::CCLCC::TitleMenu::Get().ItemHighlightPointerY,
+              Bounds.Y),
+          pointerTint);
       Renderer->DrawSprite(FocusedSprite, glm::vec2(Bounds.X, Bounds.Y), Tint);
     } else {  // Sub buttons
       Renderer->DrawSprite(HighlightSprite, glm::vec2(Bounds.X, Bounds.Y),

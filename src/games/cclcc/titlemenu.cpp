@@ -24,7 +24,6 @@ namespace UI {
 namespace CCLCC {
 
 using namespace Impacto::Profile::TitleMenu;
-using namespace Impacto::Profile::CCLCC::TitleMenu;
 using namespace Impacto::Profile::CCLCC::SystemMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile;
@@ -148,16 +147,17 @@ TitleMenu::TitleMenu() {
   PressToStartAnimation.DurationOut = PressToStartAnimDurationOut;
   PressToStartAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
 
-  PrimaryFadeAnimation.DurationIn = PrimaryFadeInDuration;
-  PrimaryFadeAnimation.DurationOut = PrimaryFadeOutDuration;
-  SecondaryFadeAnimation.DurationIn = SecondaryFadeInDuration;
-  SecondaryFadeAnimation.DurationOut = SecondaryFadeOutDuration;
+  const auto& titleMenu = Profile::CCLCC::TitleMenu::Get();
+  PrimaryFadeAnimation.DurationIn = titleMenu.PrimaryFadeInDuration;
+  PrimaryFadeAnimation.DurationOut = titleMenu.PrimaryFadeOutDuration;
+  SecondaryFadeAnimation.DurationIn = titleMenu.SecondaryFadeInDuration;
+  SecondaryFadeAnimation.DurationOut = titleMenu.SecondaryFadeOutDuration;
 
-  TitleAnimation.DurationIn = TitleAnimationDurationIn;
-  TitleAnimation.DurationOut = TitleAnimationDurationOut;
+  TitleAnimation.DurationIn = titleMenu.TitleAnimationDurationIn;
+  TitleAnimation.DurationOut = titleMenu.TitleAnimationDurationOut;
 
   TitleAnimationSprite.MountPoint = "system";
-  TitleAnimationSprite.LoadAsync(TitleAnimationFileId);
+  TitleAnimationSprite.LoadAsync(titleMenu.TitleAnimationFileId);
 
   MainItems = new Widgets::Group(this);
   ContinueItems = new Widgets::Group(this);
@@ -168,7 +168,7 @@ TitleMenu::TitleMenu() {
   Sprite nullSprite = Sprite();
   nullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
 
-  MenuLabel = new Widgets::Label(MenuSprite, MenuPos);
+  MenuLabel = new Widgets::Label(titleMenu.MenuSprite, titleMenu.MenuPos);
 
   auto onClick = [this](Widgets::Button* target) {
     return MenuButtonOnClick(target);
@@ -193,16 +193,19 @@ TitleMenu::TitleMenu() {
   };
 
   // NewGame menu button
-  NewGame = new TitleButton(NewButtonId, MenuEntriesSprites[0],
-                            MenuEntriesHSprites[0], ItemHighlightSprite,
-                            glm::vec2((-1.0f) + ItemHighlightOffset.x,
-                                      (ItemYBase + (0 * ItemPadding))));
+  NewGame = new TitleButton(
+      titleMenu.NewButtonId, MenuEntriesSprites[0], MenuEntriesHSprites[0],
+      titleMenu.ItemHighlightSprite,
+      glm::vec2((-1.0f) + titleMenu.ItemHighlightOffset.x,
+                (titleMenu.ItemYBase + (0 * titleMenu.ItemPadding))));
   setupBtn(NewGame, onClick, MainItems, FDIR_DOWN);
 
   // Continue menu button
   Continue = new TitleButton(
-      1, MenuEntriesSprites[1], MenuEntriesHSprites[1], ItemHighlightSprite,
-      glm::vec2(ItemHighlightOffset.x, (ItemYBase + (1 * ItemPadding))));
+      1, MenuEntriesSprites[1], MenuEntriesHSprites[1],
+      titleMenu.ItemHighlightSprite,
+      glm::vec2(titleMenu.ItemHighlightOffset.x,
+                (titleMenu.ItemYBase + (1 * titleMenu.ItemPadding))));
   setupBtn(
       Continue,
       [this](Widgets::Button* target) { return ContinueButtonOnClick(target); },
@@ -210,8 +213,10 @@ TitleMenu::TitleMenu() {
 
   // Extra menu button
   Extra = new TitleButton(
-      2, MenuEntriesSprites[2], MenuEntriesHSprites[2], ItemHighlightSprite,
-      glm::vec2(ItemHighlightOffset.x, (ItemYBase + (2 * ItemPadding))));
+      2, MenuEntriesSprites[2], MenuEntriesHSprites[2],
+      titleMenu.ItemHighlightSprite,
+      glm::vec2(titleMenu.ItemHighlightOffset.x,
+                (titleMenu.ItemYBase + (2 * titleMenu.ItemPadding))));
   setupBtn(
       Extra,
       [this](Widgets::Button* target) { return ExtraButtonOnClick(target); },
@@ -219,23 +224,27 @@ TitleMenu::TitleMenu() {
 
   // Config menu button
   Config = new TitleButton(
-      ConfigButtonId, MenuEntriesSprites[3], MenuEntriesHSprites[3],
-      ItemHighlightSprite,
-      glm::vec2(ItemHighlightOffset.x, (ItemYBase + (3 * ItemPadding))));
+      titleMenu.ConfigButtonId, MenuEntriesSprites[3], MenuEntriesHSprites[3],
+      titleMenu.ItemHighlightSprite,
+      glm::vec2(titleMenu.ItemHighlightOffset.x,
+                (titleMenu.ItemYBase + (3 * titleMenu.ItemPadding))));
   setupBtn(Config, onClick, MainItems, FDIR_DOWN);
 
   // Help menu button
   Help = new TitleButton(
-      HelpButtonId, MenuEntriesSprites[4], MenuEntriesHSprites[4],
-      ItemHighlightSprite,
-      glm::vec2(ItemHighlightOffset.x, (ItemYBase + (4 * ItemPadding))));
+      titleMenu.HelpButtonId, MenuEntriesSprites[4], MenuEntriesHSprites[4],
+      titleMenu.ItemHighlightSprite,
+      glm::vec2(titleMenu.ItemHighlightOffset.x,
+                (titleMenu.ItemYBase + (4 * titleMenu.ItemPadding))));
   setupBtn(Help, onClick, MainItems, FDIR_DOWN);
 
   if (Patch::HasScriptedExitLogic) {
     // Exit menu button (Configuration/Patch driven)
     auto* const exitPtr = new TitleButton(
-        5, ExitSprite, ExitSprite, ItemHighlightSprite,
-        glm::vec2(ItemHighlightOffset.x, (ItemYBase + (5 * ItemPadding))));
+        5, titleMenu.ExitSprite, titleMenu.ExitSprite,
+        titleMenu.ItemHighlightSprite,
+        glm::vec2(titleMenu.ItemHighlightOffset.x,
+                  (titleMenu.ItemYBase + (5 * titleMenu.ItemPadding))));
     Exit.emplace(*exitPtr);
     setupBtn(
         exitPtr,
@@ -244,38 +253,43 @@ TitleMenu::TitleMenu() {
   }
 
   // Load secondary Continue menu button
-  Load =
-      new TitleButton(LoadButtonId, LoadSprite, LoadHighlightSprite, nullSprite,
-                      glm::vec2(SecondaryFirstItemHighlightOffsetX,
-                                (ItemYBase + (2 * ItemPadding))));
+  Load = new TitleButton(
+      titleMenu.LoadButtonId, titleMenu.LoadSprite,
+      titleMenu.LoadHighlightSprite, nullSprite,
+      glm::vec2(titleMenu.SecondaryFirstItemHighlightOffsetX,
+                (titleMenu.ItemYBase + (2 * titleMenu.ItemPadding))));
   setupBtn(Load, onClick, ContinueItems, FDIR_RIGHT);
 
   // QuickLoad secondary Continue menu button
-  QuickLoad = new TitleButton(QLoadButtonId, QuickLoadSprite,
-                              QuickLoadHighlightSprite, nullSprite,
-                              glm::vec2(SecondarySecondItemHighlightOffsetX,
-                                        (ItemYBase + (2 * ItemPadding))));
+  QuickLoad = new TitleButton(
+      titleMenu.QLoadButtonId, titleMenu.QuickLoadSprite,
+      titleMenu.QuickLoadHighlightSprite, nullSprite,
+      glm::vec2(titleMenu.SecondarySecondItemHighlightOffsetX,
+                (titleMenu.ItemYBase + (2 * titleMenu.ItemPadding))));
   setupBtn(QuickLoad, onClick, ContinueItems, FDIR_RIGHT);
 
   // Tips secondary Extra menu button
-  Tips =
-      new TitleButton(TipsButtonId, TipsSprite, TipsHighlightSprite, nullSprite,
-                      glm::vec2(SecondaryFirstItemHighlightOffsetX,
-                                (ItemYBase + (3 * ItemPadding))));
+  Tips = new TitleButton(
+      titleMenu.TipsButtonId, titleMenu.TipsSprite,
+      titleMenu.TipsHighlightSprite, nullSprite,
+      glm::vec2(titleMenu.SecondaryFirstItemHighlightOffsetX,
+                (titleMenu.ItemYBase + (3 * titleMenu.ItemPadding))));
   setupBtn(Tips, onClick, ExtraItems, FDIR_RIGHT);
 
   // Library secondary Extra menu button
-  Library = new TitleButton(LibraryButtonId, LibrarySprite,
-                            LibraryHighlightSprite, nullSprite,
-                            glm::vec2(SecondarySecondItemHighlightOffsetX,
-                                      (ItemYBase + (3 * ItemPadding))));
+  Library = new TitleButton(
+      titleMenu.LibraryButtonId, titleMenu.LibrarySprite,
+      titleMenu.LibraryHighlightSprite, nullSprite,
+      glm::vec2(titleMenu.SecondarySecondItemHighlightOffsetX,
+                (titleMenu.ItemYBase + (3 * titleMenu.ItemPadding))));
   setupBtn(Library, onClick, ExtraItems, FDIR_RIGHT);
 
   // EndingList secondary Extra menu button
-  EndingList = new TitleButton(EndingListButtonId, EndingListSprite,
-                               EndingListHighlightSprite, nullSprite,
-                               glm::vec2(SecondaryThirdItemHighlightOffsetX,
-                                         (ItemYBase + (3 * ItemPadding))));
+  EndingList = new TitleButton(
+      titleMenu.EndingListButtonId, titleMenu.EndingListSprite,
+      titleMenu.EndingListHighlightSprite, nullSprite,
+      glm::vec2(titleMenu.SecondaryThirdItemHighlightOffsetX,
+                (titleMenu.ItemYBase + (3 * titleMenu.ItemPadding))));
   setupBtn(EndingList, onClick, ExtraItems, FDIR_RIGHT);
 
   // Start menu items offscreen
@@ -286,12 +300,12 @@ TitleMenu::TitleMenu() {
 
   PressToStartAnimation.DurationIn = PressToStartAnimDurationIn;
   PressToStartAnimation.DurationOut = PressToStartAnimDurationOut;
-  PrimaryFadeAnimation.DurationIn = PrimaryFadeInDuration;
-  PrimaryFadeAnimation.DurationOut = PrimaryFadeOutDuration;
-  SecondaryFadeAnimation.DurationIn = SecondaryFadeInDuration;
-  SecondaryFadeAnimation.DurationOut = SecondaryFadeOutDuration;
-  SlideItemsAnimation.DurationIn = SlideItemsAnimationDurationIn;
-  SlideItemsAnimation.DurationOut = SlideItemsAnimationDurationOut;
+  PrimaryFadeAnimation.DurationIn = titleMenu.PrimaryFadeInDuration;
+  PrimaryFadeAnimation.DurationOut = titleMenu.PrimaryFadeOutDuration;
+  SecondaryFadeAnimation.DurationIn = titleMenu.SecondaryFadeInDuration;
+  SecondaryFadeAnimation.DurationOut = titleMenu.SecondaryFadeOutDuration;
+  SlideItemsAnimation.DurationIn = titleMenu.SlideItemsAnimationDurationIn;
+  SlideItemsAnimation.DurationOut = titleMenu.SlideItemsAnimationDurationOut;
 
   const RectF viewport = Window->GetViewport();
   Texture pressToStartTransitionTexture;
@@ -541,8 +555,9 @@ void TitleMenu::ExplodeScreenUpdate() {
   }
   TitleAnimationSprite.Show = true;
   TitleAnimationSprite.Face =
-      (int)((TitleAnimationStartFrame +
-             (TitleAnimationFrameCount * TitleAnimation.Progress)) *
+      (int)((Profile::CCLCC::TitleMenu::Get().TitleAnimationStartFrame +
+             (Profile::CCLCC::TitleMenu::Get().TitleAnimationFrameCount *
+              TitleAnimation.Progress)) *
             65536);
   TitleAnimationSprite.UpdateStatesToDraw();
 }
@@ -711,9 +726,10 @@ void TitleMenu::Render() {
   const bool renderOverlay =
       currentActiveMenu == nullptr || currentActiveMenu->State == Hidden;
   auto mode = LookupTitleMenuState(ScrWork[SW_TITLEMODE]);
+  const auto& titleMenu = Profile::CCLCC::TitleMenu::Get();
   switch (mode) {
     case PressToStart: {
-      Renderer->DrawSprite(BackgroundSprite, glm::vec2(0.0f));
+      Renderer->DrawSprite(titleMenu.BackgroundSprite, glm::vec2(0.0f));
 
       if (renderOverlay) {
         CommonMenu::DrawOverlay();
@@ -721,7 +737,8 @@ void TitleMenu::Render() {
       }
 
       DrawStartButton();
-      Renderer->DrawSprite(CopyrightTextSprite, CopyrightTextPos);
+      Renderer->DrawSprite(titleMenu.CopyrightTextSprite,
+                           titleMenu.CopyrightTextPos);
       Renderer->DrawQuad(
           RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
                 Profile::Game::Get().DesignHeight),
@@ -730,13 +747,13 @@ void TitleMenu::Render() {
 
     case StartTransition: {
       if (!PressToStartTransitionCaptureSet) {
-        Renderer->DrawSprite(BackgroundSprite, {0.0f, 0.0f});
+        Renderer->DrawSprite(titleMenu.BackgroundSprite, {0.0f, 0.0f});
         PressToStartTransitionCaptureSet = true;
       } else {
         Renderer->DrawSprite(PressToStartTransitionCapture, {0.0f, 0.0f});
       }
 
-      Renderer->DrawSprite(MainBackgroundSprite, {0.0f, 0.0f},
+      Renderer->DrawSprite(titleMenu.MainBackgroundSprite, {0.0f, 0.0f},
                            {1.0f, 1.0f, 1.0f, TitleAnimation.Progress});
       TitleAnimationSprite.Render(-1);
 
@@ -748,15 +765,17 @@ void TitleMenu::Render() {
       }
 
       DrawStartButton(1.0f - TitleAnimation.Progress);
-      Renderer->DrawSprite(CopyrightTextSprite, CopyrightTextPos,
+      Renderer->DrawSprite(titleMenu.CopyrightTextSprite,
+                           titleMenu.CopyrightTextPos,
                            {1.0f, 1.0f, 1.0f, 1.0f - TitleAnimation.Progress});
     } break;
 
     case Main: {
-      Renderer->DrawSprite(MainBackgroundSprite, {0.0f, 0.0f});
+      Renderer->DrawSprite(titleMenu.MainBackgroundSprite, {0.0f, 0.0f});
 
-      Extra->Tint = (GetFlag(SF_CLR_FLAG)) ? MainItems->Tint
-                                           : RgbIntToFloat(ExtraDisabledTint);
+      Extra->Tint = (GetFlag(SF_CLR_FLAG))
+                        ? MainItems->Tint
+                        : RgbIntToFloat(titleMenu.ExtraDisabledTint);
       MenuLabel->Render();
       MainItems->Render();
       ContinueItems->Render();
@@ -770,10 +789,11 @@ void TitleMenu::Render() {
 
     case FadingIn:
     case FadingOut: {
-      Renderer->DrawSprite(MainBackgroundSprite, {0.0f, 0.0f});
+      Renderer->DrawSprite(titleMenu.MainBackgroundSprite, {0.0f, 0.0f});
 
-      Extra->Tint = (GetFlag(SF_CLR_FLAG)) ? MainItems->Tint
-                                           : RgbIntToFloat(ExtraDisabledTint);
+      Extra->Tint = (GetFlag(SF_CLR_FLAG))
+                        ? MainItems->Tint
+                        : RgbIntToFloat(titleMenu.ExtraDisabledTint);
       MenuLabel->Render();
       MainItems->Render();
       ContinueItems->Render();
@@ -796,7 +816,7 @@ void TitleMenu::Render() {
 
     case SubMenu:
     case ClearList: {
-      Renderer->DrawSprite(MainBackgroundSprite, {0.0f, 0.0f});
+      Renderer->DrawSprite(titleMenu.MainBackgroundSprite, {0.0f, 0.0f});
 
       MenuLabel->Render();
       MainItems->Render();
@@ -813,14 +833,15 @@ void TitleMenu::Render() {
     case InitialFade: {
       const float progress = ScrWork[SW_TITLEDISPCT] / 32.0f;
 
-      Renderer->DrawSprite(BackgroundSprite, {0.0f, 0.0f});
+      Renderer->DrawSprite(titleMenu.BackgroundSprite, {0.0f, 0.0f});
 
       if (renderOverlay) {
         CommonMenu::DrawOverlay();
         CommonMenu::DrawSmoke(SmokeOpacityNormal * progress);
       }
 
-      Renderer->DrawSprite(CopyrightTextSprite, CopyrightTextPos,
+      Renderer->DrawSprite(titleMenu.CopyrightTextSprite,
+                           titleMenu.CopyrightTextPos,
                            {1.0f, 1.0f, 1.0f, progress});
     } break;
     default: {
@@ -857,10 +878,12 @@ void TitleMenu::ShowContinueItems() {
   Continue->Enabled = false;
   SecondaryFadeAnimation.StartIn();
 
-  Extra->Move(glm::vec2(0.0f, ItemPadding));
-  Config->Move(glm::vec2(0.0f, ItemPadding));
-  Help->Move(glm::vec2(0.0f, ItemPadding));
-  if (Exit.has_value()) Exit->get().Move(glm::vec2(0.0f, ItemPadding));
+  const auto& titleMenu = Profile::CCLCC::TitleMenu::Get();
+  Extra->Move(glm::vec2(0.0f, titleMenu.ItemPadding));
+  Config->Move(glm::vec2(0.0f, titleMenu.ItemPadding));
+  Help->Move(glm::vec2(0.0f, titleMenu.ItemPadding));
+  if (Exit.has_value())
+    Exit->get().Move(glm::vec2(0.0f, titleMenu.ItemPadding));
   ContinueItems->Move(glm::vec2(Profile::Game::Get().DesignWidth / 2, 0.0f),
                       SecondaryFadeAnimation.DurationOut);
 }
@@ -871,10 +894,12 @@ void TitleMenu::HideContinueItems() {
   CurrentlyFocusedElement = Continue;
   CurrentSubMenu = nullptr;
   AllowsScriptInput = true;
-  Extra->Move(glm::vec2(0.0f, -ItemPadding));
-  Config->Move(glm::vec2(0.0f, -ItemPadding));
-  Help->Move(glm::vec2(0.0f, -ItemPadding));
-  if (Exit.has_value()) Exit->get().Move(glm::vec2(0.0f, -ItemPadding));
+  const auto& titleMenu = Profile::CCLCC::TitleMenu::Get();
+  Extra->Move(glm::vec2(0.0f, -titleMenu.ItemPadding));
+  Config->Move(glm::vec2(0.0f, -titleMenu.ItemPadding));
+  Help->Move(glm::vec2(0.0f, -titleMenu.ItemPadding));
+  if (Exit.has_value())
+    Exit->get().Move(glm::vec2(0.0f, -titleMenu.ItemPadding));
 }
 
 void TitleMenu::ShowExtraItems() {
@@ -888,9 +913,11 @@ void TitleMenu::ShowExtraItems() {
   Extra->Enabled = false;
   SecondaryFadeAnimation.StartIn();
 
-  Config->Move(glm::vec2(0, ItemPadding));
-  Help->Move(glm::vec2(0, ItemPadding));
-  if (Exit.has_value()) Exit->get().Move(glm::vec2(0, ItemPadding));
+  Config->Move(glm::vec2(0, Profile::CCLCC::TitleMenu::Get().ItemPadding));
+  Help->Move(glm::vec2(0, Profile::CCLCC::TitleMenu::Get().ItemPadding));
+  if (Exit.has_value())
+    Exit->get().Move(
+        glm::vec2(0, Profile::CCLCC::TitleMenu::Get().ItemPadding));
   ExtraItems->Move({Profile::Game::Get().DesignWidth / 2, 0.0f},
                    SecondaryFadeAnimation.DurationIn);
 }
@@ -902,9 +929,11 @@ void TitleMenu::HideExtraItems() {
   Extra->HasFocus = true;
   CurrentSubMenu = nullptr;
   AllowsScriptInput = true;
-  Config->Move(glm::vec2(0, -ItemPadding));
-  Help->Move(glm::vec2(0, -ItemPadding));
-  if (Exit.has_value()) Exit->get().Move(glm::vec2(0, -ItemPadding));
+  Config->Move(glm::vec2(0, -Profile::CCLCC::TitleMenu::Get().ItemPadding));
+  Help->Move(glm::vec2(0, -Profile::CCLCC::TitleMenu::Get().ItemPadding));
+  if (Exit.has_value())
+    Exit->get().Move(
+        glm::vec2(0, -Profile::CCLCC::TitleMenu::Get().ItemPadding));
   Config->Enabled = true;
   Help->Enabled = true;
 }
