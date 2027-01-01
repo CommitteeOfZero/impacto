@@ -82,9 +82,9 @@ using namespace Profile::ScriptVars;
 namespace Game {
 
 static bool UsesCCRenderingRules() {
-  return (Profile::GameSpecific::GameSpecificType ==
+  return (Profile::GameSpecific::Get().GameSpecificType ==
           UI::GameSpecificType::CC) ||
-         (Profile::GameSpecific::GameSpecificType ==
+         (Profile::GameSpecific::Get().GameSpecificType ==
           UI::GameSpecificType::CCLCC);
 }
 
@@ -314,10 +314,12 @@ void UpdateGameState(float dt) {
       SetFlag(SF_UIHIDDEN, !GetFlag(SF_UIHIDDEN));
     }
   }
-  if (Profile::GameSpecific::GameSpecificType == UI::GameSpecificType::CHLCC) {
+  if (Profile::GameSpecific::Get().GameSpecificType ==
+      UI::GameSpecificType::CHLCC) {
     UI::CHLCC::DelusionTrigger::GetInstance().UpdateHeartButtons();
   }
-  if (Profile::GameSpecific::GameSpecificType == UI::GameSpecificType::CCLCC) {
+  if (Profile::GameSpecific::Get().GameSpecificType ==
+      UI::GameSpecificType::CCLCC) {
     UI::CCLCC::DelusionTrigger::GetInstance().UpdateDragging(dt);
   }
   Vm::ChkMesSkip(dt);

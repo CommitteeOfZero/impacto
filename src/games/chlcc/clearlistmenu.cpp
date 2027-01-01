@@ -15,7 +15,6 @@ namespace CHLCC {
 
 using namespace Impacto::Profile::CHLCC::CommonMenu;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::GameSpecific;
 using namespace Impacto::UI::Widgets;
 using namespace Impacto::TipsSystem;
 using namespace Impacto::Profile;

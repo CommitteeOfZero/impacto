@@ -8,7 +8,6 @@
 #include "../../util.h"
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::GameSpecific;
 
 namespace Impacto {
 namespace UI {
@@ -40,11 +39,12 @@ void EyecatchEffect::RenderMain() {
             280 / 106;
         const float y = scaleRatio.y * (20.0f + 200 * i);
         const float x = scaleRatio.x * (20.0f + 200 * j);
-        RectF dest{x, y, EyecatchStar.ScaledWidth(),
-                   EyecatchStar.ScaledHeight()};
+        RectF dest{x, y,
+                   Profile::GameSpecific::Get().EyecatchStar.ScaledWidth(),
+                   Profile::GameSpecific::Get().EyecatchStar.ScaledHeight()};
         dest.ScaleAroundCenter(glm::vec2{scale / 256.0f});
-        Renderer->DrawSprite(EyecatchStar, dest, glm::vec4(1.0f),
-                             glm::vec3{1.0f});
+        Renderer->DrawSprite(Profile::GameSpecific::Get().EyecatchStar, dest,
+                             glm::vec4(1.0f), glm::vec3{1.0f});
       }
       scaleOffset += 2;
     }

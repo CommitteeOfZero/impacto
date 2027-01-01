@@ -3,7 +3,6 @@
 
 #include "../../profile/game.h"
 
-using namespace Impacto::Profile::GameSpecific;
 using namespace Impacto::Profile::ScriptVars;
 
 namespace Impacto {
@@ -29,7 +28,7 @@ void Bubble::Update(float dt) {
 }
 
 BubblesEffect::BubblesEffect() {
-  FadeAnimation.DurationIn = BubbleFadeDuration;
+  FadeAnimation.DurationIn = Profile::GameSpecific::Get().BubbleFadeDuration;
 }
 
 void Bubble::Render(float alphaMultiplier) {
@@ -42,9 +41,11 @@ void Bubble::Render(float alphaMultiplier) {
              {0.0f, 0.0f});
   const float alpha = (ScrWork[SW_BUBBLES_ALPHA] * alphaMultiplier) / 256.0f;
   if (Size < 70) {
-    Renderer->DrawSprite(BubbleSpriteSmall, dest, {glm::vec3{1.0f}, alpha});
+    Renderer->DrawSprite(Profile::GameSpecific::Get().BubbleSpriteSmall, dest,
+                         {glm::vec3{1.0f}, alpha});
   } else {
-    Renderer->DrawSprite(BubbleSpriteBig, dest, {glm::vec3{1.0f}, alpha});
+    Renderer->DrawSprite(Profile::GameSpecific::Get().BubbleSpriteBig, dest,
+                         {glm::vec3{1.0f}, alpha});
   }
 }
 

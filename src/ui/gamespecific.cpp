@@ -21,7 +21,6 @@
 #include "../audio/audiosystem.h"
 #include "../vm/interface/input.h"
 
-using namespace Impacto::Profile::GameSpecific;
 using namespace Impacto::Profile::ScriptVars;
 
 namespace Impacto {
@@ -32,7 +31,7 @@ static float CHLCCScanlineOffsetY = 0.0f;
 static void UpdateCCAtChanScrollbar();
 
 void Init() {
-  switch (Profile::GameSpecific::GameSpecificType) {
+  switch (Profile::GameSpecific::Get().GameSpecificType) {
     case GameSpecificType::CHLCC: {
       CHLCC::DelusionTrigger::GetInstance().Reset();
       CHLCC::ButterflyEffect::GetInstance().Init();
@@ -57,7 +56,7 @@ void Init() {
 // Update that is run before and independently of ScrWork[SW_GAMESTATE] & 5 &&
 // !GetFlag(SF_GAMEPAUSE)
 void NonGameplayUpdate(float dt) {
-  switch (Profile::GameSpecific::GameSpecificType) {
+  switch (Profile::GameSpecific::Get().GameSpecificType) {
     case GameSpecificType::CHLCC: {
       if (UI ::TitleMenuPtr) UI::TitleMenuPtr->Update(dt);
     } break;
@@ -72,7 +71,7 @@ void NonGameplayUpdate(float dt) {
 }
 
 void Update(float dt) {
-  switch (Profile::GameSpecific::GameSpecificType) {
+  switch (Profile::GameSpecific::Get().GameSpecificType) {
     case GameSpecificType::CHLCC: {
       CHLCC::DelusionTrigger::GetInstance().Update(dt);
       CHLCC::ButterflyEffect::GetInstance().Update(dt);
@@ -100,7 +99,7 @@ void Update(float dt) {
 }
 
 void RenderEarlyMain() {
-  switch (Profile::GameSpecific::GameSpecificType) {
+  switch (Profile::GameSpecific::Get().GameSpecificType) {
     case GameSpecificType::CHLCC: {
       CHLCC::EyecatchEffect::GetInstance().RenderMain();
     } break;
@@ -114,7 +113,7 @@ void RenderEarlyMain() {
 }
 
 void RenderMain() {
-  switch (Profile::GameSpecific::GameSpecificType) {
+  switch (Profile::GameSpecific::Get().GameSpecificType) {
     case GameSpecificType::CHLCC: {
       CHLCC::DelusionTrigger::GetInstance().Render();
     } break;
@@ -148,12 +147,12 @@ void RenderMain() {
 
 void RenderLayer(uint32_t layer) {
   int layerInt = static_cast<int>(layer);
-  switch (Profile::GameSpecific::GameSpecificType) {
+  switch (Profile::GameSpecific::Get().GameSpecificType) {
     case GameSpecificType::CHLCC: {
       CHLCC::EyecatchEffect::GetInstance().RenderLayer(layer);
       if (ScrWork[SW_MONITOR_SCANLINE_ENABLED] &&
           layerInt == ScrWork[SW_MONITOR_SCANLINE_PRI]) {
-        Renderer->DrawSprite(MonitorScanline,
+        Renderer->DrawSprite(Profile::GameSpecific::Get().MonitorScanline,
                              RectF{0.0f, 0.0f, Profile::Game::Get().DesignWidth,
                                    Profile::Game::Get().DesignHeight},
                              glm::vec4{glm::vec3{1.0f}, 26 / 255.0f});
@@ -200,15 +199,17 @@ void RenderLayer(uint32_t layer) {
 void RenderCCButtonGuide() {
   if (!GetFlag(SF_UIHIDDEN) && !GetFlag(2487)) {
     if (ScrWork[SW_UI_BTNGUIDE_PROG] != 0) {
+      const auto& gameSpecific = Profile::GameSpecific::Get();
       const ButtonPrompt& guidePrompt =
-          (*UIButtonGuideSprites)[ScrWork[SW_UI_BTNGUIDE_TYPE] - 1];
+          (*gameSpecific
+                .UIButtonGuideSprites)[ScrWork[SW_UI_BTNGUIDE_TYPE] - 1];
       Sprite guideSprite = guidePrompt.PromptSprite;
       float guideXWidth =
           (ScrWork[SW_UI_BTNGUIDE_PROG] * Profile::Game::Get().DesignWidth) /
           32.0f;
       guideSprite.Bounds.Width = guideXWidth;
-      Renderer->DrawSprite(guideSprite,
-                           glm::vec2{0.0f, UIButtonGuideEndDisp->Y});
+      Renderer->DrawSprite(
+          guideSprite, glm::vec2{0.0f, gameSpecific.UIButtonGuideEndDisp->Y});
       if (guideXWidth < Profile::Game::Get().DesignWidth) {
         Sprite guideSprite2 = guideSprite;
         std::array<glm::vec4, 4> tints = {
@@ -220,14 +221,14 @@ void RenderCCButtonGuide() {
         guideSprite2.Bounds.X = guideXWidth;
         guideSprite2.Bounds.Width = 60;
 
-        CornersQuad dest = *UIButtonGuideEndDisp;
+        CornersQuad dest = *gameSpecific.UIButtonGuideEndDisp;
         dest.Translate(glm::vec2{guideXWidth, 0});
         Renderer->DrawSprite(guideSprite2, dest, glm::mat4(1.0f), tints,
                              glm::vec3(0.0f), false);
       }
-      DrawButtonPromptIcons(guidePrompt,
-                            glm::vec2{0.0f, UIButtonGuideEndDisp->Y},
-                            glm::vec4(1.0f), guideXWidth);
+      DrawButtonPromptIcons(
+          guidePrompt, glm::vec2{0.0f, gameSpecific.UIButtonGuideEndDisp->Y},
+          glm::vec4(1.0f), guideXWidth);
     }
   }
 }

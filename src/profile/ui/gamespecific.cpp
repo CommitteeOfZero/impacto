@@ -9,11 +9,10 @@
 
 namespace Impacto {
 namespace Profile {
-namespace GameSpecific {
 
 using namespace Impacto::UI;
 
-void Configure() {
+void GameSpecific::ConfigureImpl() {
   if (!TryPushMember("GameSpecific")) return;
   AssertIs(LUA_TTABLE);
   GameSpecificType = EnsureGetMember<UI::GameSpecificType>("Type");
@@ -60,6 +59,5 @@ void Configure() {
   }
 }
 
-}  // namespace GameSpecific
 }  // namespace Profile
 }  // namespace Impacto
