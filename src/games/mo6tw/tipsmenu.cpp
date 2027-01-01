@@ -18,7 +18,6 @@ namespace Impacto {
 namespace UI {
 namespace MO6TW {
 
-using namespace Impacto::Profile::TipsMenu;
 using namespace Impacto::Profile::MO6TW::TipsMenu;
 using namespace Impacto::Profile::ScriptVars;
 
@@ -35,8 +34,8 @@ void TipsMenu::TipOnClick(Button* target) {
 TipsMenu::TipsMenu() : ItemsList(CDIR_HORIZONTAL), TipViewItems(this) {
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  FadeAnimation.DurationIn = Profile::TipsMenu::Get().FadeInDuration;
+  FadeAnimation.DurationOut = Profile::TipsMenu::Get().FadeOutDuration;
 
   TipViewItems.FocusLock = false;
   TipViewItems.VisibilityState = Shown;
@@ -53,7 +52,7 @@ TipsMenu::TipsMenu() : ItemsList(CDIR_HORIZONTAL), TipViewItems(this) {
   Category->Bounds = CategoryInitialBounds;
   TipViewItems.Add(Category);
 
-  TextPage.Glyphs.reserve(Profile::Dialogue::MaxPageSize);
+  TextPage.Glyphs.reserve(Profile::Dialogue::Get().MaxPageSize);
   TextPage.Clear();
 }
 
@@ -125,7 +124,8 @@ void TipsMenu::Update(float dt) {
 void TipsMenu::Render() {
   if (State != Hidden && ScrWork[SW_TIPSALPHA] > 0) {
     glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
-    Renderer->DrawSprite(BackgroundSprite, glm::vec2(0.0f), col);
+    Renderer->DrawSprite(Profile::TipsMenu::Get().BackgroundSprite,
+                         glm::vec2(0.0f), col);
     ItemsList.Render();
 
     if (CurrentlyDisplayedTipId != -1) {
@@ -192,7 +192,7 @@ void TipsMenu::Init() {
     TipListEntryBounds.Y = currentY;
     TipsEntryButton* button =
         new TipsEntryButton(record->Id, record, TipListEntryBounds,
-                            Profile::BacklogMenu::EntryHighlight);
+                            Profile::BacklogMenu::Get().EntryHighlight);
     button->OnClickHandler = onClick;
 
     pageItems->Add(button, FDIR_DOWN);
@@ -251,9 +251,9 @@ void TipsMenu::SwitchToTipId(int id) {
   Vm::Sc3VmThread dummy;
   dummy.IpOffset = tipRecord->StringAdr[2];
   dummy.ScriptBufferId = tipsScriptBufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+  dummy.UseMSBBuffers = Profile::Vm::Get().UseMsbStrings;
   float categoryWidth = TextGetPlainLineWidth(
-      &dummy, *Profile::Dialogue::DialogueFont, CategoryFontSize);
+      &dummy, *Profile::Dialogue::Get().DialogueFont, CategoryFontSize);
   Category->Bounds.X = CategoryEndX - categoryWidth;
   Category->SetText(
       Vm::BufferOffsetContext{.Buffers = buffers,

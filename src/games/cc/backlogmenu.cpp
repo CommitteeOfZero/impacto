@@ -14,8 +14,6 @@ namespace Impacto {
 namespace UI {
 namespace CC {
 
-using namespace Impacto::Profile::BacklogMenu;
-using namespace Impacto::Profile::CC::BacklogMenu;
 using namespace Impacto::UI::Widgets::CC;
 using namespace Impacto::Profile::ScriptVars;
 
@@ -27,7 +25,9 @@ void BacklogMenu::MenuButtonOnClick(Widgets::BacklogEntry* target) {
 }
 
 void BacklogMenu::Show() {
-  CommonMenu::OnShow(FadeInDuration, FadeOutDuration, FadeAnimation);
+  CommonMenu::OnShow(Profile::BacklogMenu::Get().FadeInDuration,
+                     Profile::BacklogMenu::Get().FadeOutDuration,
+                     FadeAnimation);
   UI::BacklogMenu<BacklogEntry>::Show();
 }
 
@@ -78,22 +78,26 @@ void BacklogMenu::Render() {
   const float opacity = glm::smoothstep(0.0f, 1.0f, FadeAnimation.Progress);
   const glm::vec4 transition(1.0f, 1.0f, 1.0f, opacity);
 
-  const float backgroundY =
-      static_cast<float>(fmod(PageY, BacklogBackground.Bounds.Height));
+  const auto& backlogMenuProfile = Profile::BacklogMenu::Get();
+  const float backgroundY = static_cast<float>(
+      fmod(PageY, backlogMenuProfile.BacklogBackground.Bounds.Height));
 
   if (OpenedAsDirect) CommonMenu::DrawBgSprite<false>(State, FadeAnimation);
 
-  for (float yPos = backgroundY - Profile::Game::DesignHeight;
-       yPos <= Profile::Game::DesignHeight;
-       yPos += BacklogBackground.Bounds.Height) {
-    Renderer->DrawSprite(BacklogBackground, {0.0f, yPos}, transition);
+  for (float yPos = backgroundY - Profile::Game::Get().DesignHeight;
+       yPos <= Profile::Game::Get().DesignHeight;
+       yPos += backlogMenuProfile.BacklogBackground.Bounds.Height) {
+    Renderer->DrawSprite(backlogMenuProfile.BacklogBackground, {0.0f, yPos},
+                         transition);
   }
 
   RenderHighlight();
-  Renderer->DrawSprite(BacklogHeaderSprite, BacklogHeaderPosition, transition);
+  const auto& backlogMenu = Profile::CC::BacklogMenu::Get();
+  Renderer->DrawSprite(backlogMenu.BacklogHeaderSprite,
+                       backlogMenu.BacklogHeaderPosition, transition);
 
   for (auto& entry : Entries) {
-    if (!entry.Bounds.Intersects(RenderingBounds)) continue;
+    if (!entry.Bounds.Intersects(backlogMenuProfile.RenderingBounds)) continue;
     entry.Tint = transition;
     entry.Render();
   }
@@ -104,13 +108,14 @@ void BacklogMenu::Render() {
   if (ScrWork[SW_SYSSUBMENUNO] == 1) {
     CommonMenu::DrawOverlay(OpenedAsDirect ? opacity : 1.0f);
     if (GetFlag(SF_TITLEMODE)) {
-      CommonMenu::DrawSmoke(Profile::CCLCC::SystemMenu::SmokeOpacityNormal *
-                            (1.0f - FadeAnimation.Progress));
+      CommonMenu::DrawSmoke(
+          Profile::CCLCC::SystemMenu::Get().SmokeOpacityNormal *
+          (1.0f - FadeAnimation.Progress));
     }
   }
 
-  UI::DrawButtonPrompt(BacklogControlsSprite, BacklogControlsPosition,
-                       transition);
+  UI::DrawButtonPrompt(backlogMenu.BacklogControlsSprite,
+                       backlogMenu.BacklogControlsPosition, transition);
 }
 
 }  // namespace CC

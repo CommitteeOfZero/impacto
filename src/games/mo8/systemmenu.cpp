@@ -13,8 +13,6 @@ namespace Impacto {
 namespace UI {
 namespace MO8 {
 
-using namespace Impacto::Profile::SystemMenu;
-using namespace Impacto::Profile::MO8::SystemMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::UI::Widgets;
@@ -25,7 +23,7 @@ void SystemMenu::MenuButtonOnClick(Widgets::Button* target) {
   ChoiceMade = true;
   // When exiting through a menu button remove focus from the menu to avoid
   // triggering the onClick handler again
-  if (target->Id == ExitMenuButtonId)
+  if (target->Id == Profile::MO8::SystemMenu::Get().ExitMenuButtonId)
     IsFocused = false;
   else
     Audio::PlayInGroup(Audio::ACG_SE, "sysse", 5, false, 0.0f);
@@ -39,12 +37,16 @@ SystemMenu::SystemMenu() {
   Sprite nullSprite = Sprite();
   nullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
 
-  for (int i = 0; i < MenuEntriesNum; i++) {
+  const auto& systemMenu = Profile::SystemMenu::Get();
+  for (int i = 0; i < systemMenu.MenuEntriesNum; i++) {
     Button* menuButton =
-        new Button(i, MenuEntriesSprites[i], MenuEntriesHSprites[i], nullSprite,
-                   glm::vec2(*MenuEntriesX,
-                             *MenuEntriesFirstY + (*MenuEntriesYPadding * i)));
-    menuButton->LockedSprite = MenuEntriesLSprites[i];
+        new Button(i, systemMenu.MenuEntriesSprites[i],
+                   systemMenu.MenuEntriesHSprites[i], nullSprite,
+                   glm::vec2(*systemMenu.MenuEntriesX,
+                             *systemMenu.MenuEntriesFirstY +
+                                 (*systemMenu.MenuEntriesYPadding * i)));
+    menuButton->LockedSprite =
+        Profile::MO8::SystemMenu::Get().MenuEntriesLSprites[i];
 
     menuButton->OnClickHandler = onClick;
     MainItems->Add(menuButton, FDIR_DOWN);
@@ -52,8 +54,8 @@ SystemMenu::SystemMenu() {
 
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  FadeAnimation.DurationIn = systemMenu.FadeInDuration;
+  FadeAnimation.DurationOut = systemMenu.FadeOutDuration;
 }
 
 void SystemMenu::Show() {
@@ -68,7 +70,8 @@ void SystemMenu::Show() {
     IsFocused = true;
     UI::FocusedMenu = this;
 
-    if (LastFocusedButtonId && *LastFocusedButtonId < MenuEntriesNum) {
+    if (LastFocusedButtonId &&
+        *LastFocusedButtonId < Profile::SystemMenu::Get().MenuEntriesNum) {
       CurrentlyFocusedElement = MainItems->Children[*LastFocusedButtonId];
       CurrentlyFocusedElement->HasFocus = true;
     }
@@ -119,8 +122,11 @@ void SystemMenu::Update(float dt) {
 void SystemMenu::Render() {
   if (State != Hidden && ScrWork[SW_SYSMENUALPHA] > 0) {
     glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
-    Renderer->DrawSprite(SystemMenuBackgroundSprite,
-                         glm::vec2(SystemMenuX, SystemMenuY), col);
+    Renderer->DrawSprite(
+        Profile::MO8::SystemMenu::Get().SystemMenuBackgroundSprite,
+        glm::vec2(Profile::MO8::SystemMenu::Get().SystemMenuX,
+                  Profile::MO8::SystemMenu::Get().SystemMenuY),
+        col);
     MainItems->Tint = col;
     MainItems->Render();
   }

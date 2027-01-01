@@ -5,63 +5,56 @@
 #include "../../../ui/savemenu.h"
 #include <magic_enum/magic_enum.hpp>
 #include <magic_enum/magic_enum_containers.hpp>
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace SaveMenu {
+class SaveMenu : public ProfileBase<SaveMenu, ProfileId::CCLCC> {
+ public:
+  static int constexpr Pages = 6;
 
-int constexpr Pages = 6;
+  float EntryStartXL{};
+  float EntryStartXR{};
+  float EntryStartYL{};
+  float EntryStartYR{};
+  float EntryYPadding{};
+  float PageSwapDuration{};
+  glm::vec2 GuidePosition{};
+  glm::vec2 MenuTextPosition{};
+  glm::vec2 SlotsBackgroundPosition{};
+  glm::vec2 PageNumberPosition{};
+  glm::vec2 SlotLockedSpritePosition{};
+  glm::vec2 NoDataSpritePosition{};
 
-inline float EntryStartXL;
-inline float EntryStartXR;
-inline float EntryStartYL;
-inline float EntryStartYR;
-inline float EntryYPadding;
-inline float PageSwapDuration;
-inline glm::vec2 GuidePosition;
-inline glm::vec2 MenuTextPosition;
-inline glm::vec2 SlotsBackgroundPosition;
-inline glm::vec2 PageNumberPosition;
-inline glm::vec2 SlotLockedSpritePosition;
-inline glm::vec2 NoDataSpritePosition;
+  static int constexpr EntriesPerRow = 2;
+  static int constexpr RowsPerPage = 4;
+  static int constexpr EntriesPerPage = EntriesPerRow * RowsPerPage;
+  uint32_t SaveEntryPrimaryColor{};
+  uint32_t LoadEntryPrimaryColor{};
+  uint32_t SaveEntrySecondaryColor{};
 
-int constexpr EntriesPerRow = 2;
-int constexpr RowsPerPage = 4;
-int constexpr EntriesPerPage = EntriesPerRow * RowsPerPage;
-inline uint32_t SaveEntryPrimaryColor;
-inline uint32_t LoadEntryPrimaryColor;
-inline uint32_t SaveEntrySecondaryColor;
+  magic_enum::containers::array<UI::SaveMenuPageType, Sprite> MenuTextSprite;
+  magic_enum::containers::array<UI::SaveMenuPageType, Sprite>
+      EntryHighlightedBoxSprite;
+  magic_enum::containers::array<UI::SaveMenuPageType, Sprite>
+      EntryHighlightedTextSprite;
+  magic_enum::containers::array<UI::SaveMenuPageType, Sprite> EntrySlotsSprite;
+  magic_enum::containers::array<UI::SaveMenuPageType, UI::ButtonPrompt>
+      ButtonGuideSprite;
+  magic_enum::containers::array<UI::SaveMenuPageType, Sprite>
+      SeparationLineSprite;
+  magic_enum::containers::array<UI::SaveMenuPageType, std::array<Sprite, 10>>
+      NumberDigitSprite;
+  magic_enum::containers::array<UI::SaveMenuPageType, Sprite> NoDataSprite;
+  magic_enum::containers::array<UI::SaveMenuPageType, Sprite> BrokenDataSprite;
+  magic_enum::containers::array<UI::SaveMenuPageType, Sprite> SlotLockedSprite;
+  magic_enum::containers::array<UI::SaveMenuPageType, std::array<Sprite, 6>>
+      PageNumSprite;
+  magic_enum::containers::array<UI::SaveMenuPageType, Sprite> SaveTimeSprite;
 
-inline magic_enum::containers::array<UI::SaveMenuPageType, Sprite>
-    MenuTextSprite;
-inline magic_enum::containers::array<UI::SaveMenuPageType, Sprite>
-    EntryHighlightedBoxSprite;
-inline magic_enum::containers::array<UI::SaveMenuPageType, Sprite>
-    EntryHighlightedTextSprite;
-inline magic_enum::containers::array<UI::SaveMenuPageType, Sprite>
-    EntrySlotsSprite;
-inline magic_enum::containers::array<UI::SaveMenuPageType, UI::ButtonPrompt>
-    ButtonGuideSprite;
-inline magic_enum::containers::array<UI::SaveMenuPageType, Sprite>
-    SeparationLineSprite;
-inline magic_enum::containers::array<UI::SaveMenuPageType,
-                                     std::array<Sprite, 10>>
-    NumberDigitSprite;
-inline magic_enum::containers::array<UI::SaveMenuPageType, Sprite> NoDataSprite;
-inline magic_enum::containers::array<UI::SaveMenuPageType, Sprite>
-    BrokenDataSprite;
-inline magic_enum::containers::array<UI::SaveMenuPageType, Sprite>
-    SlotLockedSprite;
-inline magic_enum::containers::array<UI::SaveMenuPageType,
-                                     std::array<Sprite, 6>>
-    PageNumSprite;
-inline magic_enum::containers::array<UI::SaveMenuPageType, Sprite>
-    SaveTimeSprite;
-
-void Configure();
-
-}  // namespace SaveMenu
+  void ConfigureImpl();
+};
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

@@ -30,7 +30,6 @@ using namespace Impacto::Effects;
 using namespace Impacto::SaveSystem;
 using namespace Impacto::Profile::SaveSystem;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::Vm;
 using namespace Impacto::Profile::ConfigSystem;
 
 static constexpr CCLCC::SaveLayout SwitchLayout{
@@ -460,10 +459,11 @@ void SaveSystem::LoadScrWork() {
   ScrWork[SW_SVSCRNO3] = ScrWork[SW_SCRIPTNO4];
   ScrWork[SW_SVSCRNO4] = ScrWork[SW_SCRIPTNO5];
   for (int i = 0; i < 8; i++) {
-    ScrWork[SW_SVBGNO1 + i] = ScrWork[SW_BG1NO + i * ScrWorkBgStructSize];
+    ScrWork[SW_SVBGNO1 + i] =
+        ScrWork[SW_BG1NO + i * Profile::Vm::Get().ScrWorkBgStructSize];
   }
   for (int i = 0; i < 10; i++) {
-    const auto charOffset = i * ScrWorkChaStructSize;
+    const auto charOffset = i * Profile::Vm::Get().ScrWorkChaStructSize;
 
     ScrWork[SW_SVCHANO1 + i] = ScrWork[SW_CHA1NO + charOffset] +
                                (ScrWork[SW_CHA1FACE + charOffset] << 16);

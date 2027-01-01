@@ -9,21 +9,21 @@
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace SystemMenu {
 
-void Configure() {
+void SystemMenu::ConfigureImpl() {
   ItemsFadeInDuration = EnsureGetMember<float>("ItemsFadeInDuration");
   ItemsFadeOutDuration = EnsureGetMember<float>("ItemsFadeOutDuration");
   FadeInDirectDuration = EnsureGetMember<float>("FadeInDirectDuration");
   FadeOutDirectDuration = EnsureGetMember<float>("FadeOutDirectDuration");
 
   GetMemberArray<glm::vec2>(
-      std::span(MenuEntriesPositions, Profile::SystemMenu::MenuEntriesNum),
+      std::span(MenuEntriesPositions,
+                Profile::SystemMenu::Get().MenuEntriesNum),
       "MenuEntriesPositions");
 
-  GetMemberArray<RectF>(
-      std::span(MenuEntriesButtonBounds, Profile::SystemMenu::MenuEntriesNum),
-      "MenuEntriesButtonBounds");
+  GetMemberArray<RectF>(std::span(MenuEntriesButtonBounds,
+                                  Profile::SystemMenu::Get().MenuEntriesNum),
+                        "MenuEntriesButtonBounds");
 
   MenuEntriesFadeXOffset = EnsureGetMember<float>("MenuEntriesFadeXOffset");
 
@@ -64,7 +64,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::SystemMenuPtr);
 }
 
-}  // namespace SystemMenu
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

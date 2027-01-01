@@ -8,13 +8,12 @@
 namespace Impacto {
 namespace UI {
 
-using namespace Impacto::Profile::SysMesBox;
 using namespace Impacto::UI::Widgets;
 using namespace Impacto::Profile::ScriptVars;
 
 SysMesBox::SysMesBox() {
-  FadeAnimation.DurationIn = Profile::SysMesBox::FadeInDuration;
-  FadeAnimation.DurationOut = Profile::SysMesBox::FadeOutDuration;
+  FadeAnimation.DurationIn = Profile::SysMesBox::Get().FadeInDuration;
+  FadeAnimation.DurationOut = Profile::SysMesBox::Get().FadeOutDuration;
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
 }
@@ -84,7 +83,7 @@ void SysMesBox::AddMessage(Vm::BufferOffsetContext ctx) {
   Impacto::Vm::Sc3VmThread dummy;
   dummy.IpOffset = ctx.IpOffset;
   dummy.ScriptBufferId = ctx.BufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+  dummy.UseMSBBuffers = Profile::Vm::Get().UseMsbStrings;
 
   SystemMessageTextParserInst.ParseString(Messages.emplace_back(), &dummy);
 }
@@ -93,7 +92,7 @@ void SysMesBox::AddChoice(Vm::BufferOffsetContext ctx) {
   Impacto::Vm::Sc3VmThread dummy;
   dummy.IpOffset = ctx.IpOffset;
   dummy.ScriptBufferId = ctx.BufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+  dummy.UseMSBBuffers = Profile::Vm::Get().UseMsbStrings;
 
   SystemMessageTextParserInst.ParseString(Choices.emplace_back(), &dummy);
   if (Choices.back().Glyphs.empty()) {

@@ -5,38 +5,38 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include "profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace Game {
-inline uint32_t LayerCount;
-inline GameFeature GameFeatures;
+class Game : public ProfileBase<Game> {
+ public:
+  uint32_t LayerCount{};
+  GameFeature GameFeatures{};
 
-inline std::string WindowName = "Impacto";
-inline std::optional<std::string> WindowIconPath;
-inline std::optional<std::string> CursorArrowPath;
-inline std::optional<std::string> CursorPointerPath;
+  std::string WindowName = "Impacto";
+  std::optional<std::string> WindowIconPath;
+  std::optional<std::string> CursorArrowPath;
+  std::optional<std::string> CursorPointerPath;
 
-inline bool LayFileBigEndian;
-inline bool CharaIsMvl;
+  bool LayFileBigEndian{};
+  bool CharaIsMvl{};
 
-inline size_t ScreenCaptureCount = 0;
-inline bool UseMoviePriority = false;
-inline bool UseWaveEffects = false;
+  size_t ScreenCaptureCount = 0;
+  bool UseMoviePriority = false;
+  bool UseWaveEffects = false;
 
-inline float LayFileTexXMultiplier;
-inline float LayFileTexYMultiplier;
+  float LayFileTexXMultiplier{};
+  float LayFileTexYMultiplier{};
 
-// The design coordinate system is: x,y from 0,0 to width,height,
-// origin is top left
-inline float DesignWidth;
-inline float DesignHeight;
+  // The design coordinate system is: x,y from 0,0 to width,height,
+  // origin is top left
+  float DesignWidth{};
+  float DesignHeight{};
 
-inline int PlatformId = 0;
+  int PlatformId = 0;
 
-inline bool HasInit = false;
-
-void Configure();
-}  // namespace Game
+  void ConfigureImpl();
+};
 }  // namespace Profile
 }  // namespace Impacto

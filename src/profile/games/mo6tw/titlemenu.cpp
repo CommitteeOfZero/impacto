@@ -10,9 +10,8 @@
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace TitleMenu {
 
-void Configure() {
+void TitleMenu::ConfigureImpl() {
   BackgroundSprite = EnsureGetMember<Sprite>("BackgroundSprite");
   CopyrightSprite = EnsureGetMember<Sprite>("CopyrightSprite");
   LogoSprite = EnsureGetMember<Sprite>("LogoSprite");
@@ -41,9 +40,9 @@ void Configure() {
 
   UI::MO6TW::TitleMenu* menu = new UI::MO6TW::TitleMenu();
   menu->PressToStartAnimation.DurationIn =
-      Profile::TitleMenu::PressToStartAnimDurationIn;
+      Profile::TitleMenu::Get().PressToStartAnimDurationIn;
   menu->PressToStartAnimation.DurationOut =
-      Profile::TitleMenu::PressToStartAnimDurationOut;
+      Profile::TitleMenu::Get().PressToStartAnimDurationOut;
   menu->PressToStartAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
   menu->PrimaryFadeAnimation.DurationIn = PrimaryFadeAnimDuration;
   menu->PrimaryFadeAnimation.DurationOut = PrimaryFadeAnimDuration;
@@ -56,7 +55,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::TitleMenuPtr);
 }
 
-}  // namespace TitleMenu
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

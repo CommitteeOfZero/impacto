@@ -2,38 +2,38 @@
 
 #include "../../../spritesheet.h"
 #include "../../../games/chlcc/sysmesbox.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace SysMesBox {
+class SysMesBox : public ProfileBase<SysMesBox, ProfileId::CHLCC> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  Sprite Box;
+  Sprite BoxDecoration;
+  Sprite SelectionLeftPart;
+  Sprite SelectionRightPart;
+  Sprite SelectionMiddlePart;
+  Sprite LoadingStar;
 
-inline Sprite Box;
-inline Sprite BoxDecoration;
-inline Sprite SelectionLeftPart;
-inline Sprite SelectionRightPart;
-inline Sprite SelectionMiddlePart;
-inline Sprite LoadingStar;
-
-inline float BoxX;
-inline float BoxY;
-inline float ChoicePadding;
-inline float ChoiceY;
-inline float ChoiceXBase;
-inline float MinMaxMesWidth;
-inline float MinHighlightWidth;
-inline float HighlightBaseWidth;
-inline float HighlightRightPartSpriteWidth;
-inline float HighlightYOffset;
-inline float HighlightXOffset;
-inline float HighlightXBase;
-inline float HighlightXStep;
-inline float LoadingStarsFadeDuration;
-inline glm::vec2 LoadingStarsPosition;
-
-}  // namespace SysMesBox
+  float BoxX{};
+  float BoxY{};
+  float ChoicePadding{};
+  float ChoiceY{};
+  float ChoiceXBase{};
+  float MinMaxMesWidth{};
+  float MinHighlightWidth{};
+  float HighlightBaseWidth{};
+  float HighlightRightPartSpriteWidth{};
+  float HighlightYOffset{};
+  float HighlightXOffset{};
+  float HighlightXBase{};
+  float HighlightXStep{};
+  float LoadingStarsFadeDuration{};
+  glm::vec2 LoadingStarsPosition{};
+};
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

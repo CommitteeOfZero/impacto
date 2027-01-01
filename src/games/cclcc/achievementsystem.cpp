@@ -6,14 +6,12 @@
 
 namespace Impacto::AchievementSystem::CCLCC {
 
-using namespace Impacto::Profile::AchievementSystem;
-
 void AchievementSystem::UpdateBGMAchievements() {
-  if (!AllBGMsId.has_value()) return;
+  if (!Profile::AchievementSystem::Get().AllBGMsId.has_value()) return;
 
-  if (std::ranges::all_of(Profile::CCLCC::LibraryMenu::MusicBGMFlagIds,
+  if (std::ranges::all_of(Profile::CCLCC::LibraryMenu::Get().MusicBGMFlagIds,
                           SaveSystem::GetBgmFlag)) {
-    UnlockAchievement(*AllBGMsId);
+    UnlockAchievement(*Profile::AchievementSystem::Get().AllBGMsId);
   }
 }
 

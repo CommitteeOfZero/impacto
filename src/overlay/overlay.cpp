@@ -353,7 +353,7 @@ static void ShowGamePicker(std::string& selectedGame) {
 static void ShowCloseButtons() {
   const ImGuiStyle& style = ImGui::GetStyle();
 
-  const bool showCloseButton = Profile::Game::HasInit;
+  const bool showCloseButton = Profile::Game::IsConfigured();
   const ImVec2 closeButtonSize(ImGui::GetFrameHeight(),
                                ImGui::GetFrameHeight());
 
@@ -398,14 +398,16 @@ static void ShowCloseButtons() {
 
 static bool AchievementsTabSelectable() {
   return !UserConfig::GetActiveGame().empty() &&
-         Profile::AchievementSystem::Type !=
+         Profile::AchievementSystem::IsConfigured() &&
+         Profile::AchievementSystem::Get().Type !=
              AchievementSystem::AchievementDataType::None;
 }
 
-static bool HasGameInit() { return Profile::Game::HasInit; }
+static bool HasGameInit() { return Profile::Game::IsConfigured(); }
 
 static bool HelpTabSelectable() {
-  return HasGameInit() && !Profile::Overlay::HelpMenu::Sections.empty();
+  return HasGameInit() && Profile::Overlay::HelpMenu::IsConfigured() &&
+         !Profile::Overlay::HelpMenu::Get().Sections.empty();
 }
 
 void ShowOverlay() {
@@ -458,12 +460,12 @@ void ShowOverlay() {
 
       bool isReady = true;
 #ifdef __ANDROID__
-      if (!Profile::Game::HasInit) ShowDirectoryPickerButton();
+      if (!Profile::Game::IsConfigured()) ShowDirectoryPickerButton();
       isReady = !Io::GetAndroidChosenDir().empty();
 #endif
 
       if (isReady) {
-        if (!Profile::Game::HasInit) {  // Game selection
+        if (!Profile::Game::IsConfigured()) {  // Game selection
           ShowGamePicker(selectedGame);
         } else {
           selectedGame = UserConfig::GetActiveGame();
@@ -528,7 +530,7 @@ void ShowOverlay() {
       ImGui::EndChild();
 
       const float footerStartY = ImGui::GetCursorScreenPos().y;
-      if (!Profile::Game::HasInit && !selectedGame.empty()) {
+      if (!Profile::Game::IsConfigured() && !selectedGame.empty()) {
         ImGui::Separator();
         float buttonWidth = 120.0f * GetImguiScale();
         if (ImGui::BeginTable("StartButtonCenterTable", 3)) {
@@ -633,7 +635,7 @@ static void UpdateInput() {
 }
 
 bool HandleToggleEvent(SDL_Event const& event) {
-  if (!Profile::Game::HasInit) return false;
+  if (!Profile::Game::IsConfigured()) return false;
 
   const bool togglePressed =
       (event.type == SDL_EVENT_KEY_DOWN &&
@@ -652,13 +654,15 @@ bool HandleToggleEvent(SDL_Event const& event) {
 }
 
 void CheckShowInputs() {
-  if (!Profile::Game::HasInit || OverlayShown) return;
+  if (!Profile::Game::IsConfigured() || OverlayShown) return;
 
   if (Input::TouchTapCount == 3) {
     OverlayShown = true;
-  } else if (Profile::Overlay::HelpMenu::OverlayHelpKbCustomId.has_value() &&
+  } else if (Profile::Overlay::HelpMenu::IsConfigured() &&
+             Profile::Overlay::HelpMenu::Get()
+                 .OverlayHelpKbCustomId.has_value() &&
              Vm::Interface::GetKbCustom(
-                 *Profile::Overlay::HelpMenu::OverlayHelpKbCustomId,
+                 *Profile::Overlay::HelpMenu::Get().OverlayHelpKbCustomId,
                  [](Input::KeyboardScanCode sc) {
                    return Input::KeyboardButtonWentDown[sc];
                  })) {
@@ -670,7 +674,7 @@ void CheckShowInputs() {
 void Show() {
   ImGui::GetIO().ConfigNavSwapGamepadButtons = Input::FaceButtonsFlipped();
 
-  if (!Profile::Game::HasInit) SetOverlayShown(true);
+  if (!Profile::Game::IsConfigured()) SetOverlayShown(true);
 
   if (OverlayShown) {
     UpdateInput();

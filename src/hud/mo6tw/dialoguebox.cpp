@@ -12,26 +12,30 @@ namespace Impacto {
 namespace MO6TW {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::Dialogue;
-using namespace Impacto::Profile::MO6TW::DialogueBox;
 
 void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
                          glm::vec4 tint) {
   tint = glm::vec4(glm::vec3(ScrWorkGetColor(SW_MESWINDOW_COLOR)), tint.a);
 
   if (mode == DPM_ADV) {
-    Renderer->DrawSprite(ADVBoxPartLeft, ADVBoxPartLeftPos, tint);
-    Renderer->DrawSprite(ADVBoxSprite, ADVBoxPos, tint);
-    Renderer->DrawSprite(ADVBoxPartRight, ADVBoxPartRightPos, tint);
-    Renderer->DrawSprite(ADVBoxDecoration, ADVBoxDecorationPos, tint);
+    const auto& dialogueBox = Profile::MO6TW::DialogueBox::Get();
+    Renderer->DrawSprite(dialogueBox.ADVBoxPartLeft,
+                         dialogueBox.ADVBoxPartLeftPos, tint);
+    Renderer->DrawSprite(Profile::Dialogue::Get().ADVBoxSprite,
+                         Profile::Dialogue::Get().ADVBoxPos, tint);
+    Renderer->DrawSprite(dialogueBox.ADVBoxPartRight,
+                         dialogueBox.ADVBoxPartRightPos, tint);
+    Renderer->DrawSprite(dialogueBox.ADVBoxDecoration,
+                         dialogueBox.ADVBoxDecorationPos, tint);
 
     NametagDisplayInst->Render(nameInfo, tint);
 
   } else if (mode == DPM_NVL) {
-    glm::vec4 nvlBoxTint(0.0f, 0.0f, 0.0f, tint.a * NVLBoxMaxOpacity);
-    Renderer->DrawQuad(
-        RectF(0, 0, Profile::Game::DesignWidth, Profile::Game::DesignHeight),
-        nvlBoxTint);
+    glm::vec4 nvlBoxTint(0.0f, 0.0f, 0.0f,
+                         tint.a * Profile::Dialogue::Get().NVLBoxMaxOpacity);
+    Renderer->DrawQuad(RectF(0, 0, Profile::Game::Get().DesignWidth,
+                             Profile::Game::Get().DesignHeight),
+                       nvlBoxTint);
   }
 }
 

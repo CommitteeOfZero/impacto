@@ -4,132 +4,133 @@
 #include "../../../ui/buttonprompt.h"
 #include <magic_enum/magic_enum.hpp>
 #include <magic_enum/magic_enum_containers.hpp>
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace LibraryMenu {
+class LibraryMenu : public ProfileBase<LibraryMenu, ProfileId::CCLCC> {
+ public:
+  struct AlbumDataEntry {
+    std::vector<Sprite> ThumbnailSprites;
+    glm::vec2 Position{};
+    uint8_t IndexInPage;
+    uint8_t PageNumber;
+  };
 
-struct AlbumDataEntry {
-  std::vector<Sprite> ThumbnailSprites;
-  glm::vec2 Position{};
-  uint8_t IndexInPage;
-  uint8_t PageNumber;
+  enum class LibraryMenuPageType : int {
+    Album,
+    Sound,
+    Movie,
+  };
+  enum class MusicMenuPlayingMode : int {
+    RepeatOne,
+    PlayAll,
+    RepeatAll,
+    Shuffle,
+  };
+
+  friend constexpr MusicMenuPlayingMode& operator++(
+      MusicMenuPlayingMode& mode) {
+    mode = static_cast<MusicMenuPlayingMode>(
+        (+mode + 1) % magic_enum::enum_count<MusicMenuPlayingMode>());
+    return mode;
+  }
+
+  Sprite LibraryBackgroundSprite;
+  glm::vec2 LibraryBackgroundPosition{};
+  Sprite LibraryIndexSprite;
+  glm::vec2 LibraryIndexPosition{};
+  glm::vec2 LibraryButtonGuidePosition{};
+  float LibraryTransitionPositionOffset{};
+
+  Sprite SnapPhotoSpriteHover;
+  Sprite SnapPhotoSpriteSelect;
+  glm::vec2 SnapPhotoPos{};
+  Sprite HitSongsSpriteHover;
+  Sprite HitSongsSpriteSelect;
+  glm::vec2 HitSongsPos{};
+  Sprite LoveMovieSpriteHover;
+  Sprite LoveMovieSpriteSelect;
+  glm::vec2 LoveMoviePos{};
+
+  std::vector<glm::vec2> AlbumThumbDispPos;
+  std::vector<AlbumDataEntry> AlbumData;
+  std::vector<Sprite> AlbumThumbnailPinSprites;
+  Sprite AlbumThumbnailThumbSprite;
+  float AlbumItemFadeDuration{};
+  float AlbumPgChangeDuration{};
+  glm::vec2 AlbumThumbnailPinRemoveOffset{};
+  float AlbumThumbnailThumbBlinkDuration{};
+  float AlbumModeChangeDuration{};
+  std::vector<glm::vec2> AlbumPageNumberPositions;
+  std::vector<Sprite> AlbumPageNumberSprites;
+  Sprite AlbumCameraPageIconSprite;
+  glm::vec2 AlbumCameraPageIconPosition{};
+
+  int MusicItemsBackgroundRepeatHeight{};
+  Sprite MusicItemsBackgroundSprite;
+  Sprite MusicItemsOverlaySprite;
+  glm::vec2 MusicItemsOverlayPosition{};
+  std::vector<uint8_t> MusicPlayIds;
+  std::vector<uint8_t> MusicBGMFlagIds;
+  RectF MusicRenderingBounds;
+  RectF MusicHoverBounds;
+  uint8_t MusicStringTableId{};
+  int MusicStringLockedIndex{};
+  float MusicTrackNameSize{};
+  int MusicTrackNameOffsetX{};
+  int MusicTrackArtistSize{};
+  int MusicTrackArtistOffsetX{};
+  int MusicTrackNumberOffsetX{};
+  uint32_t MusicButtonTextColor{};
+  uint32_t MusicButtonTextOutlineColor{};
+  int MusicButtonTextYOffset{};
+  glm::vec2 MusicButtonPlayingDispOffset{};
+  float MusicDirectionalHoldTime{};
+  float MusicDirectionalFocusTimeInterval{};
+  RectF MusicButtonBounds;
+  Sprite MusicButtonHoverSprite;
+  Sprite MusicButtonSelectSprite;
+  Sprite MusicButtonPlayingSprite;
+  Sprite MusicNowPlayingNotificationSprite;
+  glm::vec2 MusicNowPlayingNotificationPos{};
+  float MusicNowPlayingNotificationFadeIn{};
+  float MusicNowPlayingNotificationFadeOut{};
+  glm::vec2 MusicNowPlayingNotificationTrackOffset{};
+  int MusicNowPlayingNotificationTrackFontSize{};
+  uint32_t MusicNowPlayingTextColor{};
+  uint32_t MusicNowPlayingTextOutlineColor{};
+  magic_enum::containers::array<MusicMenuPlayingMode, Sprite>
+      MusicPlayingModeSprites;
+  magic_enum::containers::array<MusicMenuPlayingMode, RectF>
+      MusicPlayingModeDisplayBounds;
+
+  std::vector<Sprite> MovieDiskSprites;
+  std::vector<Sprite> MovieDiskHighlightSprites;
+  std::vector<glm::vec2> MovieDiskDisplayPositions;
+  std::vector<int> MovieDiskPlayIds;
+
+  bool MovieExtraVideosEnabled{};
+  Sprite MovieDiskExtraOp;
+  Sprite MovieDiskExtraOpHighlight;
+  int MovieDiskExtraOpPlayId{};
+  int LibraryMenuId{};
+
+  UI::ButtonPrompt AlbumMenuGuideSprite;
+  UI::ButtonPrompt AlbumMenuCGViewerGuideSprite;
+  UI::ButtonPrompt MusicMenuGuideSprite;
+  UI::ButtonPrompt MovieMenuGuideSprite;
+
+  float FadeInDuration{};
+  float FadeOutDuration{};
+  float SubMenuFadeInDuration{};
+  float SubMenuFadeOutDuration{};
+  float ButtonBlinkDuration{};
+  float ButtonBlinkTintMinimum{};
+
+  void ConfigureImpl();
 };
-
-enum class LibraryMenuPageType : int {
-  Album,
-  Sound,
-  Movie,
-};
-enum class MusicMenuPlayingMode : int {
-  RepeatOne,
-  PlayAll,
-  RepeatAll,
-  Shuffle,
-};
-
-constexpr MusicMenuPlayingMode& operator++(MusicMenuPlayingMode& mode) {
-  mode = static_cast<MusicMenuPlayingMode>(
-      (+mode + 1) % magic_enum::enum_count<MusicMenuPlayingMode>());
-  return mode;
-}
-
-inline Sprite LibraryBackgroundSprite;
-inline glm::vec2 LibraryBackgroundPosition;
-inline Sprite LibraryIndexSprite;
-inline glm::vec2 LibraryIndexPosition;
-inline glm::vec2 LibraryButtonGuidePosition;
-inline float LibraryTransitionPositionOffset;
-
-inline Sprite SnapPhotoSpriteHover;
-inline Sprite SnapPhotoSpriteSelect;
-inline glm::vec2 SnapPhotoPos;
-inline Sprite HitSongsSpriteHover;
-inline Sprite HitSongsSpriteSelect;
-inline glm::vec2 HitSongsPos;
-inline Sprite LoveMovieSpriteHover;
-inline Sprite LoveMovieSpriteSelect;
-inline glm::vec2 LoveMoviePos;
-
-inline std::vector<glm::vec2> AlbumThumbDispPos;
-inline std::vector<AlbumDataEntry> AlbumData;
-inline std::vector<Sprite> AlbumThumbnailPinSprites;
-inline Sprite AlbumThumbnailThumbSprite;
-inline float AlbumItemFadeDuration;
-inline float AlbumPgChangeDuration;
-inline glm::vec2 AlbumThumbnailPinRemoveOffset;
-inline float AlbumThumbnailThumbBlinkDuration;
-inline float AlbumModeChangeDuration;
-inline std::vector<glm::vec2> AlbumPageNumberPositions;
-inline std::vector<Sprite> AlbumPageNumberSprites;
-inline Sprite AlbumCameraPageIconSprite;
-inline glm::vec2 AlbumCameraPageIconPosition;
-
-inline int MusicItemsBackgroundRepeatHeight;
-inline Sprite MusicItemsBackgroundSprite;
-inline Sprite MusicItemsOverlaySprite;
-inline glm::vec2 MusicItemsOverlayPosition;
-inline std::vector<uint8_t> MusicPlayIds;
-inline std::vector<uint8_t> MusicBGMFlagIds;
-inline RectF MusicRenderingBounds;
-inline RectF MusicHoverBounds;
-inline uint8_t MusicStringTableId;
-inline int MusicStringLockedIndex;
-inline float MusicTrackNameSize;
-inline int MusicTrackNameOffsetX;
-inline int MusicTrackArtistSize;
-inline int MusicTrackArtistOffsetX;
-inline int MusicTrackNumberOffsetX;
-inline uint32_t MusicButtonTextColor;
-inline uint32_t MusicButtonTextOutlineColor;
-inline int MusicButtonTextYOffset;
-inline glm::vec2 MusicButtonPlayingDispOffset;
-inline float MusicDirectionalHoldTime;
-inline float MusicDirectionalFocusTimeInterval;
-inline RectF MusicButtonBounds;
-inline Sprite MusicButtonHoverSprite;
-inline Sprite MusicButtonSelectSprite;
-inline Sprite MusicButtonPlayingSprite;
-inline Sprite MusicNowPlayingNotificationSprite;
-inline glm::vec2 MusicNowPlayingNotificationPos;
-inline float MusicNowPlayingNotificationFadeIn;
-inline float MusicNowPlayingNotificationFadeOut;
-inline glm::vec2 MusicNowPlayingNotificationTrackOffset;
-inline int MusicNowPlayingNotificationTrackFontSize;
-inline uint32_t MusicNowPlayingTextColor;
-inline uint32_t MusicNowPlayingTextOutlineColor;
-inline magic_enum::containers::array<MusicMenuPlayingMode, Sprite>
-    MusicPlayingModeSprites;
-inline magic_enum::containers::array<MusicMenuPlayingMode, RectF>
-    MusicPlayingModeDisplayBounds;
-
-inline std::vector<Sprite> MovieDiskSprites;
-inline std::vector<Sprite> MovieDiskHighlightSprites;
-inline std::vector<glm::vec2> MovieDiskDisplayPositions;
-inline std::vector<int> MovieDiskPlayIds;
-
-inline bool MovieExtraVideosEnabled;
-inline Sprite MovieDiskExtraOp;
-inline Sprite MovieDiskExtraOpHighlight;
-inline int MovieDiskExtraOpPlayId;
-inline int LibraryMenuId;
-
-inline UI::ButtonPrompt AlbumMenuGuideSprite;
-inline UI::ButtonPrompt AlbumMenuCGViewerGuideSprite;
-inline UI::ButtonPrompt MusicMenuGuideSprite;
-inline UI::ButtonPrompt MovieMenuGuideSprite;
-
-inline float FadeInDuration;
-inline float FadeOutDuration;
-inline float SubMenuFadeInDuration;
-inline float SubMenuFadeOutDuration;
-inline float ButtonBlinkDuration;
-inline float ButtonBlinkTintMinimum;
-
-void Configure();
-
-}  // namespace LibraryMenu
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

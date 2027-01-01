@@ -17,7 +17,6 @@ namespace Impacto {
 namespace Vm {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::Vm;
 using namespace Impacto::Effects;
 
 VmInstruction(InstCreateSurf) {
@@ -76,9 +75,10 @@ VmInstruction(InstLoadPic) {
       if (Backgrounds2D[surfaceId]->Status == LoadStatus::Loading) {
         ResetInstruction;
         BlockThread;
-      } else if (ScrWork[SW_BG1NO + ScrWorkBgStructSize * surfaceId] !=
-                 fileId) {
-        ScrWork[SW_BG1NO + ScrWorkBgStructSize * surfaceId] = fileId;
+      } else if (ScrWork[SW_BG1NO + Profile::Vm::Get().ScrWorkBgStructSize *
+                                        surfaceId] != fileId) {
+        ScrWork[SW_BG1NO + Profile::Vm::Get().ScrWorkBgStructSize * surfaceId] =
+            fileId;
         Backgrounds2D[surfaceId]->LoadAsync(fileId);
         ResetInstruction;
         BlockThread;
@@ -128,9 +128,10 @@ VmInstruction(InstBGload) {
   if (Backgrounds2D[bgBufId]->Status == LoadStatus::Loading) {
     ResetInstruction;
     BlockThread;
-  } else if (ScrWork[SW_BG1NO + ScrWorkBgStructSize * actualBufId] !=
-             backgroundId) {
-    ScrWork[SW_BG1NO + ScrWorkBgStructSize * actualBufId] = backgroundId;
+  } else if (ScrWork[SW_BG1NO + Profile::Vm::Get().ScrWorkBgStructSize *
+                                    actualBufId] != backgroundId) {
+    ScrWork[SW_BG1NO + Profile::Vm::Get().ScrWorkBgStructSize * actualBufId] =
+        backgroundId;
     Backgrounds2D[bgBufId]->LoadAsync(backgroundId);
     ResetInstruction;
     BlockThread;
@@ -158,9 +159,10 @@ VmInstruction(InstBGloadNew) {
   if (Backgrounds2D[bgBufId]->Status == LoadStatus::Loading) {
     ResetInstruction;
     BlockThread;
-  } else if (ScrWork[SW_BG1NO + ScrWorkBgStructSize * actualBufId] !=
-             backgroundId) {
-    ScrWork[SW_BG1NO + ScrWorkBgStructSize * actualBufId] = backgroundId;
+  } else if (ScrWork[SW_BG1NO + Profile::Vm::Get().ScrWorkBgStructSize *
+                                    actualBufId] != backgroundId) {
+    ScrWork[SW_BG1NO + Profile::Vm::Get().ScrWorkBgStructSize * actualBufId] =
+        backgroundId;
     Backgrounds2D[bgBufId]->LoadAsync(backgroundId);
     ResetInstruction;
     BlockThread;
@@ -180,14 +182,16 @@ VmInstruction(InstBGswap) {
   SetFlag(SF_BG1DISP + dstBufferId, bg1fl);
 
   int counter = 0;
+  const auto& vm = Profile::Vm::Get();
   do {
     int temp =
-        ScrWork[SW_BG1POSX + (srcBufferId * ScrWorkBgStructSize) + counter];
-    ScrWork[SW_BG1POSX + (srcBufferId * ScrWorkBgStructSize) + counter] =
-        ScrWork[SW_BG1POSX + (dstBufferId * ScrWorkBgStructSize) + counter];
-    ScrWork[SW_BG1POSX + (dstBufferId * ScrWorkBgStructSize) + counter] = temp;
+        ScrWork[SW_BG1POSX + (srcBufferId * vm.ScrWorkBgStructSize) + counter];
+    ScrWork[SW_BG1POSX + (srcBufferId * vm.ScrWorkBgStructSize) + counter] =
+        ScrWork[SW_BG1POSX + (dstBufferId * vm.ScrWorkBgStructSize) + counter];
+    ScrWork[SW_BG1POSX + (dstBufferId * vm.ScrWorkBgStructSize) + counter] =
+        temp;
     counter++;
-  } while (counter != ScrWorkBgStructSize);
+  } while (counter != vm.ScrWorkBgStructSize);
 
   int tempb = ScrWork[SW_BG1SURF + srcBufferId];
   ScrWork[SW_BG1SURF + srcBufferId] = ScrWork[SW_BG1SURF + dstBufferId];
@@ -234,7 +238,8 @@ VmInstruction(InstCHAload) {
   PopExpression(characterId);
 
   const int actualBufId = GetBufferId(bufferId);
-  const size_t chaStructOffset = ScrWorkChaStructSize * actualBufId;
+  const size_t chaStructOffset =
+      Profile::Vm::Get().ScrWorkChaStructSize * actualBufId;
 
   const int chaBufId = ScrWork[SW_CHA1SURF + actualBufId];
 
@@ -278,15 +283,17 @@ VmInstruction(InstCHAswap) {
   SetFlag(SF_CHA1DISP + dstBufferId, cha1fl);
 
   int counter = 0;
+  const auto& vm = Profile::Vm::Get();
   do {
-    int temp =
-        ScrWork[SW_CHA1POSX + (srcBufferId * ScrWorkChaStructSize) + counter];
-    ScrWork[SW_CHA1POSX + (srcBufferId * ScrWorkChaStructSize) + counter] =
-        ScrWork[SW_CHA1POSX + (dstBufferId * ScrWorkChaStructSize) + counter];
-    ScrWork[SW_CHA1POSX + (dstBufferId * ScrWorkChaStructSize) + counter] =
+    int temp = ScrWork[SW_CHA1POSX + (srcBufferId * vm.ScrWorkChaStructSize) +
+                       counter];
+    ScrWork[SW_CHA1POSX + (srcBufferId * vm.ScrWorkChaStructSize) + counter] =
+        ScrWork[SW_CHA1POSX + (dstBufferId * vm.ScrWorkChaStructSize) +
+                counter];
+    ScrWork[SW_CHA1POSX + (dstBufferId * vm.ScrWorkChaStructSize) + counter] =
         temp;
     counter++;
-  } while (counter != ScrWorkChaStructSize);
+  } while (counter != vm.ScrWorkChaStructSize);
 
   int tempb = ScrWork[SW_CHA1SURF + srcBufferId];
   ScrWork[SW_CHA1SURF + srcBufferId] = ScrWork[SW_CHA1SURF + dstBufferId];
@@ -297,7 +304,8 @@ VmInstruction(InstBGrelease) {
   PopExpression(bufferId);
   bufferId = GetBufferId(bufferId);
   int surfId = ScrWork[SW_BG1SURF + bufferId];
-  ScrWork[SW_BG1NO + ScrWorkBgStructSize * bufferId] = 0xFFFF;
+  ScrWork[SW_BG1NO + Profile::Vm::Get().ScrWorkBgStructSize * bufferId] =
+      0xFFFF;
   if (Backgrounds2D[surfId]->Status == LoadStatus::Loaded) {
     Backgrounds2D[surfId]->Unload();
   }
@@ -310,14 +318,17 @@ VmInstruction(InstBGcopy) {
   srcBufferId = GetBufferId(srcBufferId);
   dstBufferId = GetBufferId(dstBufferId);
 
-  int bgId = ScrWork[SW_BG1NO + ScrWorkBgStructSize * srcBufferId];
+  int bgId =
+      ScrWork[SW_BG1NO + Profile::Vm::Get().ScrWorkBgStructSize * srcBufferId];
   int dstSurfId = ScrWork[SW_BG1SURF + dstBufferId];
 
   if (Backgrounds2D[dstSurfId]->Status == LoadStatus::Loading) {
     ResetInstruction;
     BlockThread;
-  } else if (ScrWork[SW_BG1NO + ScrWorkBgStructSize * dstBufferId] != bgId) {
-    ScrWork[SW_BG1NO + ScrWorkBgStructSize * dstBufferId] = bgId;
+  } else if (ScrWork[SW_BG1NO + Profile::Vm::Get().ScrWorkBgStructSize *
+                                    dstBufferId] != bgId) {
+    ScrWork[SW_BG1NO + Profile::Vm::Get().ScrWorkBgStructSize * dstBufferId] =
+        bgId;
     Backgrounds2D[dstSurfId]->LoadAsync(bgId);
     ResetInstruction;
     BlockThread;
@@ -331,16 +342,18 @@ VmInstruction(InstCHAcopy) {
   srcBufferId = GetBufferId(srcBufferId);
   dstBufferId = GetBufferId(dstBufferId);
 
-  int chaId = (ScrWork[SW_CHA1FACE + ScrWorkBgStructSize * srcBufferId] << 16) +
-              ScrWork[SW_CHA1NO + ScrWorkBgStructSize * srcBufferId];
+  const auto& vm = Profile::Vm::Get();
+  int chaId =
+      (ScrWork[SW_CHA1FACE + vm.ScrWorkBgStructSize * srcBufferId] << 16) +
+      ScrWork[SW_CHA1NO + vm.ScrWorkBgStructSize * srcBufferId];
   int dstSurfId = ScrWork[SW_CHA1SURF + dstBufferId];
 
   if (Characters2D[dstSurfId].Status == LoadStatus::Loading) {
     ResetInstruction;
     BlockThread;
-  } else if (ScrWork[SW_CHA1NO + ScrWorkChaStructSize * dstBufferId] !=
+  } else if (ScrWork[SW_CHA1NO + vm.ScrWorkChaStructSize * dstBufferId] !=
              (chaId & 0xFFFF)) {
-    ScrWork[SW_CHA1NO + ScrWorkChaStructSize * dstBufferId] = chaId & 0xFFFF;
+    ScrWork[SW_CHA1NO + vm.ScrWorkChaStructSize * dstBufferId] = chaId & 0xFFFF;
     Characters2D[dstSurfId].LoadAsync(chaId);
     ResetInstruction;
     BlockThread;
@@ -409,7 +422,8 @@ VmInstruction(InstCHArelease) {
   PopExpression(bufferId);
   bufferId = GetBufferId(bufferId);
   int surfId = ScrWork[SW_CHA1SURF + bufferId];
-  ScrWork[SW_CHA1NO + ScrWorkChaStructSize * bufferId] = 0xFFFF;
+  ScrWork[SW_CHA1NO + Profile::Vm::Get().ScrWorkChaStructSize * bufferId] =
+      0xFFFF;
   if (Characters2D[surfId].Status == LoadStatus::Loaded) {
     Characters2D[surfId].Unload();
   }
@@ -574,8 +588,8 @@ VmInstruction(InstFACEload) {
     case 0: {
       PopExpression(bufferId);
       PopExpression(faceId);
-      int actualBufId =
-          GetBufferId(bufferId) - Profile::Vm::SpeakerPortraitsScrWorkOffset;
+      int actualBufId = GetBufferId(bufferId) -
+                        Profile::Vm::Get().SpeakerPortraitsScrWorkOffset;
       int chaBufId = ScrWork[SW_FACE1SURF + actualBufId];
       if (((faceId & 0xFFFF0000) >> 16) == 0) {
         faceId = (ScrWork[SW_FACEEX1FACE + 5 * actualBufId] << 16) | faceId;
@@ -598,7 +612,8 @@ VmInstruction(InstFACEload) {
 VmInstruction(InstFACErelease) {
   StartInstruction;
   PopExpression(bufferId);
-  bufferId = GetBufferId(bufferId) - Profile::Vm::SpeakerPortraitsScrWorkOffset;
+  bufferId =
+      GetBufferId(bufferId) - Profile::Vm::Get().SpeakerPortraitsScrWorkOffset;
   int surfId = ScrWork[SW_FACE1SURF + bufferId];
   ScrWork[SW_FACEEX1NO + 5 * bufferId] = 0xFFFF;
   if (SpeakerPortraits[surfId].Status == LoadStatus::Loaded) {

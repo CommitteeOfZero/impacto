@@ -25,8 +25,6 @@ namespace Impacto {
 namespace Vm {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::CHLCC::AlbumMenu;
-using namespace Impacto::Profile::CHLCC::MusicMenu;
 
 VmInstruction(InstUnk0041) {
   StartInstruction;
@@ -107,7 +105,9 @@ VmInstruction(InstAllClearChkCHLCC) {
   }
   int totalVariations = 0;
   int viewedVariations = 0;
-  for (int i = 0; i < AlbumPages * EntriesPerPage; i++) {
+  for (int i = 0; i < Profile::CHLCC::AlbumMenu::Get().AlbumPages *
+                          Profile::CHLCC::AlbumMenu::Get().EntriesPerPage;
+       i++) {
     SaveSystem::GetEVStatus(i, &totalVariations, &viewedVariations);
     if (totalVariations != viewedVariations) {
       SetFlag(SF_ALLCLEAR, false);

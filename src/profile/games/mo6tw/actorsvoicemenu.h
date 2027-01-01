@@ -1,30 +1,30 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace ActorsVoiceMenu {
+class ActorsVoiceMenu : public ProfileBase<ActorsVoiceMenu, ProfileId::MO6TW> {
+ public:
+  static int constexpr ActorsVoiceCount = 8;
 
-int constexpr ActorsVoiceCount = 8;
+  void ConfigureImpl();
 
-void Configure();
+  Sprite BackgroundSprite;
 
-inline Sprite BackgroundSprite;
+  Sprite UnlockedSprites[ActorsVoiceCount];
+  Sprite LockedSprites[ActorsVoiceCount];
+  Sprite UnlockedHighlightedSprites[ActorsVoiceCount];
+  Sprite LockedHighlightedSprites[ActorsVoiceCount];
+  glm::vec2 InitialItemPosition{};
+  glm::vec2 ItemOffset{};
+  int CharacterBackgroundBufferId{};
 
-inline Sprite UnlockedSprites[ActorsVoiceCount];
-inline Sprite LockedSprites[ActorsVoiceCount];
-inline Sprite UnlockedHighlightedSprites[ActorsVoiceCount];
-inline Sprite LockedHighlightedSprites[ActorsVoiceCount];
-inline glm::vec2 InitialItemPosition;
-inline glm::vec2 ItemOffset;
-inline int CharacterBackgroundBufferId;
-
-inline float FadeInDuration;
-inline float FadeOutDuration;
-
-}  // namespace ActorsVoiceMenu
+  float FadeInDuration{};
+  float FadeOutDuration{};
+};
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

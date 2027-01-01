@@ -30,12 +30,12 @@ class LibraryMenuButton : public Widgets::Button {
     if (Selected) {
       Renderer->DrawSprite(FocusedSprite, glm::vec2(Bounds.X, Bounds.Y), Tint);
     } else if (HasFocus) {
-      using namespace Profile::CCLCC::LibraryMenu;
-
-      const glm::vec4 blinkMask{glm::vec3{1 - BlinkAnimation.Progress} *
-                                        (1.0f - ButtonBlinkTintMinimum) +
-                                    ButtonBlinkTintMinimum,
-                                1};
+      const glm::vec4 blinkMask{
+          glm::vec3{1 - BlinkAnimation.Progress} *
+                  (1.0f -
+                   Profile::CCLCC::LibraryMenu::Get().ButtonBlinkTintMinimum) +
+              Profile::CCLCC::LibraryMenu::Get().ButtonBlinkTintMinimum,
+          1};
       Renderer->DrawSprite(HighlightSprite, glm::vec2(Bounds.X, Bounds.Y),
                            Tint * blinkMask);
     }

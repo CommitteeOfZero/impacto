@@ -12,11 +12,10 @@
 
 namespace Impacto {
 namespace Profile {
-namespace TitleMenu {
 
 using namespace Impacto::UI;
 
-void Configure() {
+void TitleMenu::ConfigureImpl() {
   if (TryPushMember("TitleMenu")) {
     AssertIs(LUA_TTABLE);
 
@@ -67,6 +66,5 @@ void Configure() {
   }
 }
 
-}  // namespace TitleMenu
 }  // namespace Profile
 }  // namespace Impacto

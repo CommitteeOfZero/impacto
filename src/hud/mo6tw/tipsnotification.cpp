@@ -14,7 +14,6 @@ namespace Impacto {
 namespace MO6TW {
 
 using namespace Impacto::Profile::TipsNotification;
-using namespace Impacto::Profile::MO6TW::TipsNotification;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::UI;
 using namespace Impacto::UI::Widgets;
@@ -23,7 +22,8 @@ TipsNotification::TipsNotification() {
   FadeAnimation.DurationIn = FadeInDuration;
   FadeAnimation.DurationOut = FadeOutDuration;
 
-  Timer.DurationIn = TimerDuration;
+  const auto& tipsNotification = Profile::MO6TW::TipsNotification::Get();
+  Timer.DurationIn = tipsNotification.TimerDuration;
   Timer.LoopMode = AnimationLoopMode::Stop;
 
   AlertTitle = new Group(NULL);
@@ -36,30 +36,33 @@ TipsNotification::TipsNotification() {
   Notification->VisibilityState = Shown;
   Notification->HasFocus = false;
 
-  auto textAlert =
-      Vm::ScriptGetTextTableStrAddress(TextTableId, NotificationAlertMessageId);
-  TextAlert = new Label(textAlert, AlertPosition, FontSize,
-                        RendererOutlineMode::Full, AlertTextColorIndex);
+  auto textAlert = Vm::ScriptGetTextTableStrAddress(
+      TextTableId, tipsNotification.NotificationAlertMessageId);
+  TextAlert = new Label(textAlert, tipsNotification.AlertPosition,
+                        tipsNotification.FontSize, RendererOutlineMode::Full,
+                        tipsNotification.AlertTextColorIndex);
   AlertTitle->Add(TextAlert);
 
   auto textBefore = Vm::ScriptGetTextTableStrAddress(
       TextTableId, NotificationTextPart1MessageId);
-  TextPartBefore = new Label(textBefore, FinalNotificationPosition, FontSize,
-                             RendererOutlineMode::Full, 0);
+  TextPartBefore =
+      new Label(textBefore, tipsNotification.FinalNotificationPosition,
+                tipsNotification.FontSize, RendererOutlineMode::Full, 0);
   Notification->Add(TextPartBefore);
   auto textAfter = Vm::ScriptGetTextTableStrAddress(
       TextTableId, NotificationTextPart2MessageId);
-  TextPartAfter = new Label(
-      textAfter,
-      glm::vec2(FinalNotificationPosition.x + TextPartBefore->Bounds.Width,
-                FinalNotificationPosition.y),
-      FontSize, RendererOutlineMode::Full, 0);
+  TextPartAfter =
+      new Label(textAfter,
+                glm::vec2(tipsNotification.FinalNotificationPosition.x +
+                              TextPartBefore->Bounds.Width,
+                          tipsNotification.FinalNotificationPosition.y),
+                tipsNotification.FontSize, RendererOutlineMode::Full, 0);
   Notification->Add(TextPartAfter);
   TipName = new Label();
   Notification->Add(TipName);
-  Notification->Bounds.X = FinalNotificationPosition.x;
-  Notification->Bounds.Y = FinalNotificationPosition.y;
-  Notification->RenderingBounds = NotificationRenderingBounds;
+  Notification->Bounds.X = tipsNotification.FinalNotificationPosition.x;
+  Notification->Bounds.Y = tipsNotification.FinalNotificationPosition.y;
+  Notification->RenderingBounds = tipsNotification.NotificationRenderingBounds;
 }
 
 void TipsNotification::Update(float dt) {
@@ -73,25 +76,28 @@ void TipsNotification::Update(float dt) {
     Timer.StartIn();
     auto tipNameAdr = NotificationQueue.front();
     auto [buffers, tipsScrBufId] = TipsSystem::GetTipsScriptBufferCtx();
-    TipName->SetText(
-        Vm::BufferOffsetContext{.Buffers = buffers,
-                                .BufferId = tipsScrBufId,
-                                .IpOffset = tipNameAdr},
-        {FinalNotificationPosition.x + TextPartBefore->Bounds.Width,
-         FinalNotificationPosition.y},
-        FontSize, RendererOutlineMode::Full, TipNameColorIndex);
-    TipName->MoveTo(
-        glm::vec2(FinalNotificationPosition.x + TextPartBefore->Bounds.Width,
-                  FinalNotificationPosition.y));
-    TextPartAfter->MoveTo(glm::vec2(FinalNotificationPosition.x +
-                                        TextPartBefore->Bounds.Width +
-                                        TipName->Bounds.Width,
-                                    FinalNotificationPosition.y));
+    const auto& tipsNotification = Profile::MO6TW::TipsNotification::Get();
+    TipName->SetText(Vm::BufferOffsetContext{.Buffers = buffers,
+                                             .BufferId = tipsScrBufId,
+                                             .IpOffset = tipNameAdr},
+                     {tipsNotification.FinalNotificationPosition.x +
+                          TextPartBefore->Bounds.Width,
+                      tipsNotification.FinalNotificationPosition.y},
+                     tipsNotification.FontSize, RendererOutlineMode::Full,
+                     tipsNotification.TipNameColorIndex);
+    TipName->MoveTo(glm::vec2(tipsNotification.FinalNotificationPosition.x +
+                                  TextPartBefore->Bounds.Width,
+                              tipsNotification.FinalNotificationPosition.y));
+    TextPartAfter->MoveTo(
+        glm::vec2(tipsNotification.FinalNotificationPosition.x +
+                      TextPartBefore->Bounds.Width + TipName->Bounds.Width,
+                  tipsNotification.FinalNotificationPosition.y));
 
     NotificationQueue.pop();
 
-    Notification->MoveTo(InitialNotificationPosition);
-    Notification->MoveTo(FinalNotificationPosition, MoveAnimationDuration);
+    Notification->MoveTo(tipsNotification.InitialNotificationPosition);
+    Notification->MoveTo(tipsNotification.FinalNotificationPosition,
+                         tipsNotification.MoveAnimationDuration);
   }
   if (NotificationQueue.empty() && FadeAnimation.IsIn() && Timer.IsIn()) {
     FadeAnimation.StartOut();

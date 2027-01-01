@@ -13,7 +13,6 @@ namespace UI {
 namespace Widgets {
 namespace CHLCC {
 
-using namespace Impacto::Profile::SaveMenu;
 using namespace Impacto::Profile::CHLCC::SaveMenu;
 using namespace Impacto::SaveSystem;
 
@@ -90,10 +89,10 @@ void SaveEntryButton::AddSceneTitleText(Vm::BufferOffsetContext strAdr,
   Vm::Sc3VmThread dummy{};
   dummy.ScriptBufferId = strAdr.BufferId;
   dummy.IpOffset = strAdr.IpOffset;
-  std::vector<ProcessedTextGlyph> text =
-      TextLayoutPlainLine(&dummy, 255, *Profile::Dialogue::DialogueFont,
-                          fontSize, Profile::Dialogue::ColorTable[colorIndex],
-                          1.0f, {0.0f, 0.0f}, TextAlignment::Left);
+  std::vector<ProcessedTextGlyph> text = TextLayoutPlainLine(
+      &dummy, 255, *Profile::Dialogue::Get().DialogueFont, fontSize,
+      Profile::Dialogue::Get().ColorTable[colorIndex], 1.0f, {0.0f, 0.0f},
+      TextAlignment::Left);
 
   SquishText(text, MaxTitleWidth, 0.0f);
   SceneTitle.SetText(std::move(text), Bounds.GetPos() + relativeTitlePosition,
@@ -111,10 +110,10 @@ void SaveEntryButton::AddPlayTimeHintText(Vm::BufferOffsetContext strAdr,
 void SaveEntryButton::AddPlayTimeText(std::string_view str, float fontSize,
                                       RendererOutlineMode outlineMode,
                                       glm::vec2 relativePosition) {
-  std::vector<ProcessedTextGlyph> text =
-      TextLayoutPlainString(str, *Profile::Dialogue::DialogueFont, fontSize,
-                            Profile::Dialogue::ColorTable[IsLocked ? 69 : 0],
-                            1.0f, {0.0f, 0.0f}, TextAlignment::Right);
+  std::vector<ProcessedTextGlyph> text = TextLayoutPlainString(
+      str, *Profile::Dialogue::Get().DialogueFont, fontSize,
+      Profile::Dialogue::Get().ColorTable[IsLocked ? 69 : 0], 1.0f,
+      {0.0f, 0.0f}, TextAlignment::Right);
   SquishText(text, MaxDateTimeWidth, 0.0f);
 
   PlayTime.SetText(std::move(text), Bounds.GetPos() + relativePosition,
@@ -132,10 +131,10 @@ void SaveEntryButton::AddSaveDateHintText(Vm::BufferOffsetContext strAdr,
 void SaveEntryButton::AddSaveDateText(std::string_view str, float fontSize,
                                       RendererOutlineMode outlineMode,
                                       glm::vec2 relativePosition) {
-  std::vector<ProcessedTextGlyph> text =
-      TextLayoutPlainString(str, *Profile::Dialogue::DialogueFont, fontSize,
-                            Profile::Dialogue::ColorTable[IsLocked ? 69 : 0],
-                            1.0f, {0.0f, 0.0f}, TextAlignment::Right);
+  std::vector<ProcessedTextGlyph> text = TextLayoutPlainString(
+      str, *Profile::Dialogue::Get().DialogueFont, fontSize,
+      Profile::Dialogue::Get().ColorTable[IsLocked ? 69 : 0], 1.0f,
+      {0.0f, 0.0f}, TextAlignment::Right);
   SquishText(text, MaxDateTimeWidth, 0.0f);
 
   SaveDate.SetText(std::move(text), Bounds.GetPos() + relativePosition,
@@ -145,10 +144,10 @@ void SaveEntryButton::AddSaveDateText(std::string_view str, float fontSize,
 void SaveEntryButton::AddSaveHourText(std::string_view str, float fontSize,
                                       RendererOutlineMode outlineMode,
                                       glm::vec2 relativePosition) {
-  std::vector<ProcessedTextGlyph> text =
-      TextLayoutPlainString(str, *Profile::Dialogue::DialogueFont, fontSize,
-                            Profile::Dialogue::ColorTable[IsLocked ? 69 : 0],
-                            1.0f, {0.0f, 0.0f}, TextAlignment::Right);
+  std::vector<ProcessedTextGlyph> text = TextLayoutPlainString(
+      str, *Profile::Dialogue::Get().DialogueFont, fontSize,
+      Profile::Dialogue::Get().ColorTable[IsLocked ? 69 : 0], 1.0f,
+      {0.0f, 0.0f}, TextAlignment::Right);
   SquishText(text, MaxDateTimeWidth, 0.0f);
 
   SaveHour.SetText(std::move(text), Bounds.GetPos() + relativePosition,
@@ -238,7 +237,7 @@ void SaveEntryButton::RefreshInfo(const SaveSystem::SaveType entryType) {
       AddSceneTitleText(Vm::ScriptGetTextTableStrAddress(0, 1), 24,
                         RendererOutlineMode::BottomRight, NoDataTextRelativePos,
                         0);
-      AddThumbnail(EmptyThumbnailSprite,
+      AddThumbnail(Profile::SaveMenu::Get().EmptyThumbnailSprite,
                    EntryPositions[Id % 6] + ThumbnailRelativePos);
     } break;
 
@@ -267,7 +266,8 @@ void SaveEntryButton::RefreshInfo(const SaveSystem::SaveType entryType) {
       const tm& date = SaveSystem::GetSaveDate(entryType, Id);
       AddSaveDateText(
           fmt::format(
-              fmt::runtime(Profile::Patch::DateFormat.FormattedString()), date),
+              fmt::runtime(Profile::Patch::Get().DateFormat.FormattedString()),
+              date),
           18, RendererOutlineMode::BottomRight, SaveDateTextRelativePos);
       AddSaveHourText(fmt::format("{:%H:%M:%S}", date), 18,
                       RendererOutlineMode::BottomRight,
@@ -287,7 +287,7 @@ void SaveEntryButton::RefreshInfo(const SaveSystem::SaveType entryType) {
       AddSceneTitleText(Vm::ScriptGetTextTableStrAddress(0, 0), 24,
                         RendererOutlineMode::BottomRight, NoDataTextRelativePos,
                         53);
-      AddThumbnail(EmptyThumbnailSprite,
+      AddThumbnail(Profile::SaveMenu::Get().EmptyThumbnailSprite,
                    EntryPositions[Id % 6] + ThumbnailRelativePos);
     } break;
   }

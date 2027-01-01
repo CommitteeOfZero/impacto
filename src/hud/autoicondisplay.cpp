@@ -11,24 +11,24 @@ static std::optional<SpriteAnimation> SpriteAnim;
 static std::optional<FixedSpriteAnimation> FixedSpriteAnim;
 static Animation SimpleAnimation;
 
-using namespace Impacto::Profile::Dialogue;
-
 void Init() {
-  switch (AutoIconCurrentType) {
+  const auto& dialogue = Profile::Dialogue::Get();
+  switch (dialogue.AutoIconCurrentType) {
     case AutoIconType::SpriteAnim:
-      SpriteAnim.emplace(AutoIconSpriteAnimationDef->Instantiate());
+      SpriteAnim.emplace(dialogue.AutoIconSpriteAnimationDef->Instantiate());
       SpriteAnim->LoopMode = AnimationLoopMode::Stop;
       SpriteAnim->StartIn();
       break;
 
     case AutoIconType::SpriteAnimFixed:
-      FixedSpriteAnim.emplace(AutoIconFixedSpriteAnimationDef->Instantiate());
+      FixedSpriteAnim.emplace(
+          dialogue.AutoIconFixedSpriteAnimationDef->Instantiate());
       FixedSpriteAnim->LoopMode = AnimationLoopMode::Stop;
       FixedSpriteAnim->StartIn();
       break;
 
     case AutoIconType::CHLCC:
-      SimpleAnimation.SetDuration(AutoIconRotationDuration);
+      SimpleAnimation.SetDuration(dialogue.AutoIconRotationDuration);
       SimpleAnimation.LoopMode = AnimationLoopMode::Loop;
       SimpleAnimation.StartIn();
       break;
@@ -40,7 +40,7 @@ void Init() {
 }
 
 void Update(float dt) {
-  switch (AutoIconCurrentType) {
+  switch (Profile::Dialogue::Get().AutoIconCurrentType) {
     case AutoIconType::SpriteAnim:
       if (AutoModeEnabled && SpriteAnim->Direction == AnimationDirection::Out)
         SpriteAnim->StartIn();
@@ -72,13 +72,15 @@ void Update(float dt) {
 }
 
 void Render(glm::vec4 opacityTint) {
-  switch (AutoIconCurrentType) {
+  const auto& dialogue = Profile::Dialogue::Get();
+  switch (dialogue.AutoIconCurrentType) {
     case AutoIconType::SpriteAnim: {
       if (!SpriteAnim->IsOut()) {
         glm::vec4 col = glm::vec4(1.0f, 1.0f, 1.0f, opacityTint.a);
-        Renderer->DrawSprite(SpriteAnim->CurrentSprite(),
-                             glm::vec2(AutoIconOffset.x, AutoIconOffset.y),
-                             col);
+        Renderer->DrawSprite(
+            SpriteAnim->CurrentSprite(),
+            glm::vec2(dialogue.AutoIconOffset.x, dialogue.AutoIconOffset.y),
+            col);
       }
       break;
     }
@@ -88,22 +90,25 @@ void Render(glm::vec4 opacityTint) {
           !(FixedSpriteAnim->Direction == AnimationDirection::Out &&
             FixedSpriteAnim->Progress ==
                 FixedSpriteAnim->GetFixedSpriteProgress())) {
-        Renderer->DrawSprite(FixedSpriteAnim->CurrentSprite(),
-                             glm::vec2(AutoIconOffset.x, AutoIconOffset.y),
-                             opacityTint);
+        Renderer->DrawSprite(
+            FixedSpriteAnim->CurrentSprite(),
+            glm::vec2(dialogue.AutoIconOffset.x, dialogue.AutoIconOffset.y),
+            opacityTint);
       }
       break;
 
     case AutoIconType::CHLCC:
       if (AutoModeEnabled) {
         const CornersQuad arrowsDest =
-            AutoSkipArrowsSprite.ScaledBounds()
+            dialogue.AutoSkipArrowsSprite.ScaledBounds()
                 .RotateAroundCenter(SimpleAnimation.Progress * 2.0f *
                                     std::numbers::pi_v<float>)
-                .Translate(AutoIconOffset);
-        Renderer->DrawSprite(AutoSkipArrowsSprite, arrowsDest, opacityTint);
+                .Translate(dialogue.AutoIconOffset);
+        Renderer->DrawSprite(dialogue.AutoSkipArrowsSprite, arrowsDest,
+                             opacityTint);
 
-        Renderer->DrawSprite(AutoIconSprite, AutoIconOffset, opacityTint);
+        Renderer->DrawSprite(dialogue.AutoIconSprite, dialogue.AutoIconOffset,
+                             opacityTint);
       }
       break;
 

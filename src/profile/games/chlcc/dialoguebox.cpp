@@ -7,22 +7,16 @@
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace DialogueBox {
 
-void Configure() {
+void DialogueBox::ConfigureImpl() {
   SecondaryADVBoxSprite = EnsureGetMember<Sprite>("SecondaryADVBoxSprite");
 
   ErinBoxSprite = EnsureGetMember<Sprite>("ErinBoxSprite");
   ErinBoxPos = EnsureGetMember<glm::vec2>("ErinBoxPos");
-}
 
-void ConfigureNametag() {
-  Dialogue::NametagPosition = EnsureGetMember<glm::vec2>("NametagPosition");
-  Dialogue::NametagSprite = EnsureGetMember<Sprite>("NametagSprite");
   SecondaryNametagSprite = EnsureGetMember<Sprite>("SecondaryNametagSprite");
 }
 
-}  // namespace DialogueBox
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

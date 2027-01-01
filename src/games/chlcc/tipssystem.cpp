@@ -13,8 +13,6 @@ namespace Impacto {
 namespace CHLCC {
 
 using namespace Impacto::Vm;
-using namespace Impacto::Profile::TipsSystem;
-using namespace Impacto::Profile::CHLCC::TipsMenu;
 using namespace Impacto::Io;
 
 void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
@@ -24,8 +22,9 @@ void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
 
   const std::unordered_map<uint32_t, int> strIndicesMap = [&] {
     std::unordered_map<uint32_t, int> sc3Map;
-    auto [buffers, bufferId, offset] =
-        ScriptGetTextTableStrAddress(TipsStringTable, SortStringIndex);
+    auto [buffers, bufferId, offset] = ScriptGetTextTableStrAddress(
+        Profile::CHLCC::TipsMenu::Get().TipsStringTable,
+        Profile::CHLCC::TipsMenu::Get().SortStringIndex);
     int distance = 0;
     Sc3Stream sortStream(&buffers[bufferId][offset]);
     while (sortStream.PeekU8() != 0xff) {
@@ -46,10 +45,11 @@ void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
   MemoryStream stream =
       MemoryStream(&scriptBuffer[tipsDataAdr], tipsDataSize, false);
   uint16_t numberOfContentStrings = ReadLE<uint16_t>(&stream);
-  auto& buffers = Profile::Vm::UseMsbStrings ? Impacto::Vm::MsbBuffers
-                                             : Impacto::Vm::ScriptBuffers;
+  const auto& vm = Profile::Vm::Get();
+  auto& buffers =
+      vm.UseMsbStrings ? Impacto::Vm::MsbBuffers : Impacto::Vm::ScriptBuffers;
   while (numberOfContentStrings != 255) {
-    if (TipEntryCount >= MaxTipsCount) {
+    if (TipEntryCount >= Profile::TipsSystem::Get().MaxTipsCount) {
       ImpLog(LogLevel::Error, LogChannel::VM, "Too many tips in tips data\n");
       break;
     }
@@ -61,20 +61,17 @@ void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
         .IsUnread = true,
         .IsNew = true,
     };
-    if (Profile::Vm::GameInstructionSet != InstructionSet::LCCSwitch) {
+    if (vm.GameInstructionSet != InstructionSet::LCCSwitch) {
       ReadLE<uint16_t>(&stream);  // Reads in a padding space string
     }
     for (uint16_t i = 0;
          i < record.NumberOfContentStrings +
-                 (Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch
-                      ? 4
-                      : 3);
+                 (vm.GameInstructionSet == InstructionSet::LCCSwitch ? 4 : 3);
          i++) {
-      uint32_t stringId = Profile::Vm::StringIdSize == 4
-                              ? ReadLE<uint32_t>(&stream)
-                              : ReadLE<uint16_t>(&stream);
+      uint32_t stringId = vm.StringIdSize == 4 ? ReadLE<uint32_t>(&stream)
+                                               : ReadLE<uint16_t>(&stream);
 
-      record.StringAdr[i] = Profile::Vm::UseMsbStrings
+      record.StringAdr[i] = vm.UseMsbStrings
                                 ? MsbGetStrAddress(scriptBufferId, stringId)
                                 : ScriptGetStrAddress(scriptBufferId, stringId);
     }
@@ -88,8 +85,9 @@ void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
 
     auto sortIndexItr = strIndicesMap.find(firstChar);
     assert(sortIndexItr != strIndicesMap.end());
-    record.CategoryLetterIndex =
-        static_cast<uint16_t>(SortCategoryMapping->at(sortIndexItr->second));
+    record.CategoryLetterIndex = static_cast<uint16_t>(
+        Profile::TipsSystem::Get().SortCategoryMapping->at(
+            sortIndexItr->second));
     Records[TipEntryCount] = std::move(record);
 
     // Next tip entry from the data array

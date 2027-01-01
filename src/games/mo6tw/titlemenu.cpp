@@ -14,8 +14,6 @@ namespace Impacto {
 namespace UI {
 namespace MO6TW {
 
-using namespace Impacto::Profile::TitleMenu;
-using namespace Impacto::Profile::MO6TW::TitleMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::UI::Widgets::MO6TW;
@@ -48,147 +46,188 @@ TitleMenu::TitleMenu() {
   nullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
 
   // Initial Start menu button
-  InitialStart =
-      new TitleButton(0, MenuEntriesSprites[0], MenuEntriesHSprites[0],
-                      nullSprite, glm::vec2(MenuEntriesX, MenuEntriesFirstY));
+  const auto& titleMenu = Profile::MO6TW::TitleMenu::Get();
+  const auto& titleMenuProfile = Profile::TitleMenu::Get();
+  InitialStart = new TitleButton(
+      0, titleMenuProfile.MenuEntriesSprites[0],
+      titleMenuProfile.MenuEntriesHSprites[0], nullSprite,
+      glm::vec2(titleMenu.MenuEntriesX, titleMenu.MenuEntriesFirstY));
   InitialStart->OnClickHandler = onClick;
   MainItems->Add(InitialStart, FDIR_DOWN);
 
   // Lockable Extra Story menu button
-  ExtraStory = new TitleButton(
-      1, MenuEntriesSprites[1], MenuEntriesHSprites[1], nullSprite,
-      glm::vec2(MenuEntriesX, MenuEntriesFirstY + (1 * MenuEntriesYPadding)));
+  ExtraStory =
+      new TitleButton(1, titleMenuProfile.MenuEntriesSprites[1],
+                      titleMenuProfile.MenuEntriesHSprites[1], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX,
+                                titleMenu.MenuEntriesFirstY +
+                                    (1 * titleMenu.MenuEntriesYPadding)));
   ExtraStory->Enabled = false;
   ExtraStory->OnClickHandler = onClick;
-  ExtraStory->DisabledSprite = MenuItemLockedSprite;
+  ExtraStory->DisabledSprite = titleMenu.MenuItemLockedSprite;
   MainItems->Add(ExtraStory, FDIR_DOWN);
 
   // Continue menu button
-  Continue = new TitleButton(
-      2, MenuEntriesSprites[2], MenuEntriesHSprites[2], nullSprite,
-      glm::vec2(MenuEntriesX, MenuEntriesFirstY + (2 * MenuEntriesYPadding)));
+  Continue =
+      new TitleButton(2, titleMenuProfile.MenuEntriesSprites[2],
+                      titleMenuProfile.MenuEntriesHSprites[2], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX,
+                                titleMenu.MenuEntriesFirstY +
+                                    (2 * titleMenu.MenuEntriesYPadding)));
   Continue->OnClickHandler = onClick;
   MainItems->Add(Continue, FDIR_DOWN);
 
   // Lockable Memories menu button
-  Memories = new TitleButton(
-      3, MenuEntriesSprites[3], MenuEntriesHSprites[3], nullSprite,
-      glm::vec2(MenuEntriesX, MenuEntriesFirstY + (3 * MenuEntriesYPadding)));
+  Memories =
+      new TitleButton(3, titleMenuProfile.MenuEntriesSprites[3],
+                      titleMenuProfile.MenuEntriesHSprites[3], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX,
+                                titleMenu.MenuEntriesFirstY +
+                                    (3 * titleMenu.MenuEntriesYPadding)));
   Memories->Enabled = false;
   Memories->OnClickHandler = onClick;
-  Memories->DisabledSprite = MenuItemLockedSprite;
+  Memories->DisabledSprite = titleMenu.MenuItemLockedSprite;
   MainItems->Add(Memories, FDIR_DOWN);
 
   // Encyclopedia menu button
-  Encyclopedia = new TitleButton(
-      4, MenuEntriesSprites[4], MenuEntriesHSprites[4], nullSprite,
-      glm::vec2(MenuEntriesX, MenuEntriesFirstY + (4 * MenuEntriesYPadding)));
+  Encyclopedia =
+      new TitleButton(4, titleMenuProfile.MenuEntriesSprites[4],
+                      titleMenuProfile.MenuEntriesHSprites[4], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX,
+                                titleMenu.MenuEntriesFirstY +
+                                    (4 * titleMenu.MenuEntriesYPadding)));
   Encyclopedia->OnClickHandler = onClick;
   MainItems->Add(Encyclopedia, FDIR_DOWN);
 
   // System menu button
-  System = new TitleButton(
-      5, MenuEntriesSprites[5], MenuEntriesHSprites[5], nullSprite,
-      glm::vec2(MenuEntriesX, MenuEntriesFirstY + (5 * MenuEntriesYPadding)));
+  System = new TitleButton(5, titleMenuProfile.MenuEntriesSprites[5],
+                           titleMenuProfile.MenuEntriesHSprites[5], nullSprite,
+                           glm::vec2(titleMenu.MenuEntriesX,
+                                     titleMenu.MenuEntriesFirstY +
+                                         (5 * titleMenu.MenuEntriesYPadding)));
   System->OnClickHandler = onClick;
   MainItems->Add(System, FDIR_DOWN);
 
   // Exit menu button
-  Exit = new TitleButton(
-      6, MenuEntriesSprites[6], MenuEntriesHSprites[6], nullSprite,
-      glm::vec2(MenuEntriesX, MenuEntriesFirstY + (6 * MenuEntriesYPadding)));
+  Exit = new TitleButton(6, titleMenuProfile.MenuEntriesSprites[6],
+                         titleMenuProfile.MenuEntriesHSprites[6], nullSprite,
+                         glm::vec2(titleMenu.MenuEntriesX,
+                                   titleMenu.MenuEntriesFirstY +
+                                       (6 * titleMenu.MenuEntriesYPadding)));
   Exit->OnClickHandler = onClick;
   MainItems->Add(Exit, FDIR_DOWN);
 
   // Load secondary Continue menu button
-  Load = new TitleButton(
-      0, MenuEntriesSprites[10], MenuEntriesHSprites[10], nullSprite,
-      glm::vec2(MenuEntriesX, MenuEntriesFirstY + (3 * MenuEntriesYPadding)));
+  Load = new TitleButton(0, titleMenuProfile.MenuEntriesSprites[10],
+                         titleMenuProfile.MenuEntriesHSprites[10], nullSprite,
+                         glm::vec2(titleMenu.MenuEntriesX,
+                                   titleMenu.MenuEntriesFirstY +
+                                       (3 * titleMenu.MenuEntriesYPadding)));
   Load->OnClickHandler = secondaryOnClick;
   ContinueItems->Add(Load, FDIR_DOWN);
 
   // Quick Load secondary Continue menu button
-  QuickLoad = new TitleButton(
-      1, MenuEntriesSprites[11], MenuEntriesHSprites[11], nullSprite,
-      glm::vec2(MenuEntriesX - 20.0f,
-                MenuEntriesFirstY + (4 * MenuEntriesYPadding)));
+  QuickLoad =
+      new TitleButton(1, titleMenuProfile.MenuEntriesSprites[11],
+                      titleMenuProfile.MenuEntriesHSprites[11], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX - 20.0f,
+                                titleMenu.MenuEntriesFirstY +
+                                    (4 * titleMenu.MenuEntriesYPadding)));
   QuickLoad->OnClickHandler = secondaryOnClick;
   ContinueItems->Add(QuickLoad, FDIR_DOWN);
 
   // Prologue secondary Extra Story menu button
-  Prologue = new TitleButton(
-      0, MenuEntriesSprites[7], MenuEntriesHSprites[7], nullSprite,
-      glm::vec2(MenuEntriesX, MenuEntriesFirstY + (2 * MenuEntriesYPadding)));
+  Prologue =
+      new TitleButton(0, titleMenuProfile.MenuEntriesSprites[7],
+                      titleMenuProfile.MenuEntriesHSprites[7], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX,
+                                titleMenu.MenuEntriesFirstY +
+                                    (2 * titleMenu.MenuEntriesYPadding)));
   Prologue->OnClickHandler = secondaryOnClick;
   ExtraStoryItems->Add(Prologue, FDIR_DOWN);
 
   // Otome Judge feat.Shin secondary Extra Story menu button
-  OtomeJudgeShin = new TitleButton(
-      1, MenuEntriesSprites[8], MenuEntriesHSprites[8], nullSprite,
-      glm::vec2(MenuEntriesX - 20.0f,
-                MenuEntriesFirstY + (3 * MenuEntriesYPadding)));
+  OtomeJudgeShin =
+      new TitleButton(1, titleMenuProfile.MenuEntriesSprites[8],
+                      titleMenuProfile.MenuEntriesHSprites[8], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX - 20.0f,
+                                titleMenu.MenuEntriesFirstY +
+                                    (3 * titleMenu.MenuEntriesYPadding)));
   OtomeJudgeShin->OnClickHandler = secondaryOnClick;
   ExtraStoryItems->Add(OtomeJudgeShin, FDIR_DOWN);
 
   // Warning secondary Extra Story menu button
-  Warning = new TitleButton(
-      2, MenuEntriesSprites[9], MenuEntriesHSprites[9], nullSprite,
-      glm::vec2(MenuEntriesX - 40.0f,
-                MenuEntriesFirstY + (4 * MenuEntriesYPadding)));
+  Warning = new TitleButton(2, titleMenuProfile.MenuEntriesSprites[9],
+                            titleMenuProfile.MenuEntriesHSprites[9], nullSprite,
+                            glm::vec2(titleMenu.MenuEntriesX - 40.0f,
+                                      titleMenu.MenuEntriesFirstY +
+                                          (4 * titleMenu.MenuEntriesYPadding)));
   Warning->OnClickHandler = secondaryOnClick;
   ExtraStoryItems->Add(Warning, FDIR_DOWN);
 
   // Warning secondary Extra Story menu button
-  ClearList = new TitleButton(
-      0, MenuEntriesSprites[13], MenuEntriesHSprites[13], nullSprite,
-      glm::vec2(MenuEntriesX, MenuEntriesFirstY + (4 * MenuEntriesYPadding)));
+  ClearList =
+      new TitleButton(0, titleMenuProfile.MenuEntriesSprites[13],
+                      titleMenuProfile.MenuEntriesHSprites[13], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX,
+                                titleMenu.MenuEntriesFirstY +
+                                    (4 * titleMenu.MenuEntriesYPadding)));
   ClearList->OnClickHandler = secondaryOnClick;
   MemoriesItems->Add(ClearList, FDIR_DOWN);
 
   // Warning secondary Extra Story menu button
-  Album = new TitleButton(
-      1, MenuEntriesSprites[14], MenuEntriesHSprites[14], nullSprite,
-      glm::vec2(MenuEntriesX - 20.0f,
-                MenuEntriesFirstY + (5 * MenuEntriesYPadding)));
+  Album = new TitleButton(1, titleMenuProfile.MenuEntriesSprites[14],
+                          titleMenuProfile.MenuEntriesHSprites[14], nullSprite,
+                          glm::vec2(titleMenu.MenuEntriesX - 20.0f,
+                                    titleMenu.MenuEntriesFirstY +
+                                        (5 * titleMenu.MenuEntriesYPadding)));
   Album->OnClickHandler = secondaryOnClick;
   MemoriesItems->Add(Album, FDIR_DOWN);
 
   // Warning secondary Extra Story menu button
-  Music = new TitleButton(
-      2, MenuEntriesSprites[15], MenuEntriesHSprites[15], nullSprite,
-      glm::vec2(MenuEntriesX - 40.0f,
-                MenuEntriesFirstY + (6 * MenuEntriesYPadding)));
+  Music = new TitleButton(2, titleMenuProfile.MenuEntriesSprites[15],
+                          titleMenuProfile.MenuEntriesHSprites[15], nullSprite,
+                          glm::vec2(titleMenu.MenuEntriesX - 40.0f,
+                                    titleMenu.MenuEntriesFirstY +
+                                        (6 * titleMenu.MenuEntriesYPadding)));
   Music->OnClickHandler = secondaryOnClick;
   MemoriesItems->Add(Music, FDIR_DOWN);
 
   // Warning secondary Extra Story menu button
-  Movie = new TitleButton(
-      3, MenuEntriesSprites[16], MenuEntriesHSprites[16], nullSprite,
-      glm::vec2(MenuEntriesX - 60.0f,
-                MenuEntriesFirstY + (7 * MenuEntriesYPadding)));
+  Movie = new TitleButton(3, titleMenuProfile.MenuEntriesSprites[16],
+                          titleMenuProfile.MenuEntriesHSprites[16], nullSprite,
+                          glm::vec2(titleMenu.MenuEntriesX - 60.0f,
+                                    titleMenu.MenuEntriesFirstY +
+                                        (7 * titleMenu.MenuEntriesYPadding)));
   Movie->OnClickHandler = secondaryOnClick;
   MemoriesItems->Add(Movie, FDIR_DOWN);
 
   // Warning secondary Extra Story menu button
-  ActorsVoice = new TitleButton(
-      4, MenuEntriesSprites[17], MenuEntriesHSprites[17], nullSprite,
-      glm::vec2(MenuEntriesX - 80.0f,
-                MenuEntriesFirstY + (8 * MenuEntriesYPadding)));
+  ActorsVoice =
+      new TitleButton(4, titleMenuProfile.MenuEntriesSprites[17],
+                      titleMenuProfile.MenuEntriesHSprites[17], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX - 80.0f,
+                                titleMenu.MenuEntriesFirstY +
+                                    (8 * titleMenu.MenuEntriesYPadding)));
   ActorsVoice->OnClickHandler = secondaryOnClick;
   MemoriesItems->Add(ActorsVoice, FDIR_DOWN);
 
   // Option secondary System menu button
-  Option = new TitleButton(
-      0, MenuEntriesSprites[18], MenuEntriesHSprites[18], nullSprite,
-      glm::vec2(MenuEntriesX, MenuEntriesFirstY + (6 * MenuEntriesYPadding)));
+  Option = new TitleButton(0, titleMenuProfile.MenuEntriesSprites[18],
+                           titleMenuProfile.MenuEntriesHSprites[18], nullSprite,
+                           glm::vec2(titleMenu.MenuEntriesX,
+                                     titleMenu.MenuEntriesFirstY +
+                                         (6 * titleMenu.MenuEntriesYPadding)));
   Option->OnClickHandler = secondaryOnClick;
   SystemItems->Add(Option, FDIR_DOWN);
 
   // System Save secondary System menu button
-  SystemSave = new TitleButton(
-      1, MenuEntriesSprites[20], MenuEntriesHSprites[20], nullSprite,
-      glm::vec2(MenuEntriesX - 20.0f,
-                MenuEntriesFirstY + (7 * MenuEntriesYPadding)));
+  SystemSave =
+      new TitleButton(1, titleMenuProfile.MenuEntriesSprites[20],
+                      titleMenuProfile.MenuEntriesHSprites[20], nullSprite,
+                      glm::vec2(titleMenu.MenuEntriesX - 20.0f,
+                                titleMenu.MenuEntriesFirstY +
+                                    (7 * titleMenu.MenuEntriesYPadding)));
   SystemSave->OnClickHandler = secondaryOnClick;
   SystemItems->Add(SystemSave, FDIR_DOWN);
 }
@@ -267,46 +306,54 @@ void TitleMenu::Update(float dt) {
       case 0: {
         // When returning to title menu from loading a game we need to hide the
         // continue sub-menu and extra story sub-menu
+        const auto& titleMenu = Profile::MO6TW::TitleMenu::Get();
         if (ContinueItems->VisibilityState != Hidden) {
           MainItems->HasFocus = true;
           SecondaryFadeAnimation.StartOut();
-          Load->Move(-SecondaryMenuAnimTarget);
-          QuickLoad->Move(
-              glm::vec2(-(SecondaryMenuAnimTarget.x + SecondaryMenuPadding),
-                        SecondaryMenuAnimTarget.y));
+          Load->Move(-titleMenu.SecondaryMenuAnimTarget);
+          QuickLoad->Move(glm::vec2(-(titleMenu.SecondaryMenuAnimTarget.x +
+                                      titleMenu.SecondaryMenuPadding),
+                                    titleMenu.SecondaryMenuAnimTarget.y));
 
-          Memories->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                                   -ContinueItemCount * MenuEntriesYPadding));
-          Encyclopedia->Move(
-              glm::vec2(SecondaryMenuAnimUnderX,
-                        -ContinueItemCount * MenuEntriesYPadding));
-          System->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                                 -ContinueItemCount * MenuEntriesYPadding));
-          Exit->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                               -ContinueItemCount * MenuEntriesYPadding));
+          Memories->Move(glm::vec2(
+              titleMenu.SecondaryMenuAnimUnderX,
+              -titleMenu.ContinueItemCount * titleMenu.MenuEntriesYPadding));
+          Encyclopedia->Move(glm::vec2(
+              titleMenu.SecondaryMenuAnimUnderX,
+              -titleMenu.ContinueItemCount * titleMenu.MenuEntriesYPadding));
+          System->Move(glm::vec2(
+              titleMenu.SecondaryMenuAnimUnderX,
+              -titleMenu.ContinueItemCount * titleMenu.MenuEntriesYPadding));
+          Exit->Move(glm::vec2(
+              titleMenu.SecondaryMenuAnimUnderX,
+              -titleMenu.ContinueItemCount * titleMenu.MenuEntriesYPadding));
           ContinueItems->Hide();
         }
         if (ExtraStoryItems->VisibilityState != Hidden) {
           MainItems->HasFocus = true;
           SecondaryFadeAnimation.StartOut();
-          Prologue->Move(-SecondaryMenuAnimTarget);
-          OtomeJudgeShin->Move(
-              glm::vec2(-(SecondaryMenuAnimTarget.x + SecondaryMenuPadding),
-                        SecondaryMenuAnimTarget.y));
-          Warning->Move(glm::vec2(
-              -(SecondaryMenuAnimTarget.x + (2 * SecondaryMenuPadding)),
-              SecondaryMenuAnimTarget.y));
-          Continue->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                                   -ExtraStoryItemCount * MenuEntriesYPadding));
-          Memories->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                                   -ExtraStoryItemCount * MenuEntriesYPadding));
-          Encyclopedia->Move(
-              glm::vec2(SecondaryMenuAnimUnderX,
-                        -ExtraStoryItemCount * MenuEntriesYPadding));
-          System->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                                 -ExtraStoryItemCount * MenuEntriesYPadding));
-          Exit->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                               -ExtraStoryItemCount * MenuEntriesYPadding));
+          Prologue->Move(-titleMenu.SecondaryMenuAnimTarget);
+          OtomeJudgeShin->Move(glm::vec2(-(titleMenu.SecondaryMenuAnimTarget.x +
+                                           titleMenu.SecondaryMenuPadding),
+                                         titleMenu.SecondaryMenuAnimTarget.y));
+          Warning->Move(glm::vec2(-(titleMenu.SecondaryMenuAnimTarget.x +
+                                    (2 * titleMenu.SecondaryMenuPadding)),
+                                  titleMenu.SecondaryMenuAnimTarget.y));
+          Continue->Move(glm::vec2(
+              titleMenu.SecondaryMenuAnimUnderX,
+              -titleMenu.ExtraStoryItemCount * titleMenu.MenuEntriesYPadding));
+          Memories->Move(glm::vec2(
+              titleMenu.SecondaryMenuAnimUnderX,
+              -titleMenu.ExtraStoryItemCount * titleMenu.MenuEntriesYPadding));
+          Encyclopedia->Move(glm::vec2(
+              titleMenu.SecondaryMenuAnimUnderX,
+              -titleMenu.ExtraStoryItemCount * titleMenu.MenuEntriesYPadding));
+          System->Move(glm::vec2(
+              titleMenu.SecondaryMenuAnimUnderX,
+              -titleMenu.ExtraStoryItemCount * titleMenu.MenuEntriesYPadding));
+          Exit->Move(glm::vec2(
+              titleMenu.SecondaryMenuAnimUnderX,
+              -titleMenu.ExtraStoryItemCount * titleMenu.MenuEntriesYPadding));
           ExtraStoryItems->Hide();
         }
       } break;
@@ -377,60 +424,67 @@ void TitleMenu::Update(float dt) {
 void TitleMenu::Render() {
   if (State != Hidden && GetFlag(SF_TITLEMODE)) {
     if (ScrWork[SW_MENUCT] != 100) {
+      const auto& titleMenu = Profile::MO6TW::TitleMenu::Get();
       switch (ScrWork[SW_TITLEDISPCT]) {
         case 0:  // Initial animation
           Renderer->DrawMaskedSprite(
-              BackgroundSprite, BackgroundSprite,
-              RectF(0.0f, 0.0f, BackgroundSprite.ScaledWidth(),
-                    BackgroundSprite.ScaledHeight()),
+              titleMenu.BackgroundSprite, titleMenu.BackgroundSprite,
+              RectF(0.0f, 0.0f, titleMenu.BackgroundSprite.ScaledWidth(),
+                    titleMenu.BackgroundSprite.ScaledHeight()),
               (ScrWork[SW_TITLECT] * 287) / 48, 32, glm::mat4(1.0f),
               glm::vec4(1.0f), false, true);
           if (ScrWork[SW_TITLECT] > 48) {
             Renderer->DrawMaskedSprite(
-                LogoSprite, Masks2D[17].MaskSprite,
-                RectF(LogoX, LogoY, LogoSprite.ScaledWidth(),
-                      LogoSprite.ScaledHeight()),
+                titleMenu.LogoSprite, Masks2D[17].MaskSprite,
+                RectF(titleMenu.LogoX, titleMenu.LogoY,
+                      titleMenu.LogoSprite.ScaledWidth(),
+                      titleMenu.LogoSprite.ScaledHeight()),
                 (ScrWork[SW_TITLECT] * 271 - 13008) / 32, 16);
           }
           break;
         case 1: {  // Press to start
           Renderer->DrawMaskedSprite(
-              BackgroundSprite, BackgroundSprite,
-              RectF(0.0f, 0.0f, BackgroundSprite.ScaledWidth(),
-                    BackgroundSprite.ScaledHeight()),
+              titleMenu.BackgroundSprite, titleMenu.BackgroundSprite,
+              RectF(0.0f, 0.0f, titleMenu.BackgroundSprite.ScaledWidth(),
+                    titleMenu.BackgroundSprite.ScaledHeight()),
               287, 32, glm::mat4(1.0f), glm::vec4(1.0f), false, true);
-          Renderer->DrawSprite(LogoSprite, glm::vec2(LogoX, LogoY));
-          Renderer->DrawSprite(CopyrightSprite,
-                               glm::vec2(CopyrightX, CopyrightY));
+          Renderer->DrawSprite(titleMenu.LogoSprite,
+                               glm::vec2(titleMenu.LogoX, titleMenu.LogoY));
+          Renderer->DrawSprite(
+              titleMenu.CopyrightSprite,
+              glm::vec2(titleMenu.CopyrightX, titleMenu.CopyrightY));
           glm::vec4 col = glm::vec4(1.0f);
           col.a = glm::smoothstep(0.0f, 1.0f, PressToStartAnimation.Progress);
-          Renderer->DrawSprite(PressToStartSprite, PressToStartPos, col);
+          Renderer->DrawSprite(Profile::TitleMenu::Get().PressToStartSprite,
+                               Profile::TitleMenu::Get().PressToStartPos, col);
         } break;
         case 2: {
           Renderer->DrawMaskedSprite(
-              BackgroundSprite, BackgroundSprite,
-              RectF(0.0f, 0.0f, BackgroundSprite.ScaledWidth(),
-                    BackgroundSprite.ScaledHeight()),
+              titleMenu.BackgroundSprite, titleMenu.BackgroundSprite,
+              RectF(0.0f, 0.0f, titleMenu.BackgroundSprite.ScaledWidth(),
+                    titleMenu.BackgroundSprite.ScaledHeight()),
               287, 32, glm::mat4(1.0f), glm::vec4(1.0f), false, true);
-          Renderer->DrawSprite(LogoSprite, glm::vec2(LogoX, LogoY));
-          Renderer->DrawSprite(CopyrightSprite,
-                               glm::vec2(CopyrightX, CopyrightY));
+          Renderer->DrawSprite(titleMenu.LogoSprite,
+                               glm::vec2(titleMenu.LogoX, titleMenu.LogoY));
+          Renderer->DrawSprite(
+              titleMenu.CopyrightSprite,
+              glm::vec2(titleMenu.CopyrightX, titleMenu.CopyrightY));
         } break;
         case 3:    // Main Menu Fade In
         case 4: {  // Main Menu
           Renderer->DrawMaskedSprite(
-              MenuBackgroundSprite, MenuBackgroundSprite,
-              RectF(0.0f, 0.0f, MenuBackgroundSprite.ScaledWidth(),
-                    MenuBackgroundSprite.ScaledHeight()),
+              titleMenu.MenuBackgroundSprite, titleMenu.MenuBackgroundSprite,
+              RectF(0.0f, 0.0f, titleMenu.MenuBackgroundSprite.ScaledWidth(),
+                    titleMenu.MenuBackgroundSprite.ScaledHeight()),
               287, 32, glm::mat4(1.0f), glm::vec4(1.0f), false, true);
           MainItems->Render();
         } break;
         case 5:    // Secondary menu Extra story Fade In
         case 6: {  // Secondary menu Extra story
           Renderer->DrawMaskedSprite(
-              MenuBackgroundSprite, MenuBackgroundSprite,
-              RectF(0.0f, 0.0f, MenuBackgroundSprite.ScaledWidth(),
-                    MenuBackgroundSprite.ScaledHeight()),
+              titleMenu.MenuBackgroundSprite, titleMenu.MenuBackgroundSprite,
+              RectF(0.0f, 0.0f, titleMenu.MenuBackgroundSprite.ScaledWidth(),
+                    titleMenu.MenuBackgroundSprite.ScaledHeight()),
               287, 32, glm::mat4(1.0f), glm::vec4(1.0f), false, true);
           ExtraStoryItems->Render();
           MainItems->Render();
@@ -438,9 +492,9 @@ void TitleMenu::Render() {
         case 7:    // Secondary menu Continue Fade In
         case 8: {  // Secondary menu Continue
           Renderer->DrawMaskedSprite(
-              MenuBackgroundSprite, MenuBackgroundSprite,
-              RectF(0.0f, 0.0f, MenuBackgroundSprite.ScaledWidth(),
-                    MenuBackgroundSprite.ScaledHeight()),
+              titleMenu.MenuBackgroundSprite, titleMenu.MenuBackgroundSprite,
+              RectF(0.0f, 0.0f, titleMenu.MenuBackgroundSprite.ScaledWidth(),
+                    titleMenu.MenuBackgroundSprite.ScaledHeight()),
               287, 32, glm::mat4(1.0f), glm::vec4(1.0f), false, true);
           ContinueItems->Render();
           MainItems->Render();
@@ -448,9 +502,9 @@ void TitleMenu::Render() {
         case 9:     // Secondary menu Memories Fade In
         case 10: {  // Secondary menu Memories
           Renderer->DrawMaskedSprite(
-              MenuBackgroundSprite, MenuBackgroundSprite,
-              RectF(0.0f, 0.0f, MenuBackgroundSprite.ScaledWidth(),
-                    MenuBackgroundSprite.ScaledHeight()),
+              titleMenu.MenuBackgroundSprite, titleMenu.MenuBackgroundSprite,
+              RectF(0.0f, 0.0f, titleMenu.MenuBackgroundSprite.ScaledWidth(),
+                    titleMenu.MenuBackgroundSprite.ScaledHeight()),
               287, 32, glm::mat4(1.0f), glm::vec4(1.0f), false, true);
           MemoriesItems->Render();
           MainItems->Render();
@@ -458,9 +512,9 @@ void TitleMenu::Render() {
         case 11:    // Secondary menu System Fade In
         case 12: {  // Secondary menu System
           Renderer->DrawMaskedSprite(
-              MenuBackgroundSprite, MenuBackgroundSprite,
-              RectF(0.0f, 0.0f, MenuBackgroundSprite.ScaledWidth(),
-                    MenuBackgroundSprite.ScaledHeight()),
+              titleMenu.MenuBackgroundSprite, titleMenu.MenuBackgroundSprite,
+              RectF(0.0f, 0.0f, titleMenu.MenuBackgroundSprite.ScaledWidth(),
+                    titleMenu.MenuBackgroundSprite.ScaledHeight()),
               287, 32, glm::mat4(1.0f), glm::vec4(1.0f), false, true);
           SystemItems->Render();
           MainItems->Render();
@@ -468,21 +522,23 @@ void TitleMenu::Render() {
         case 20:
         case 21: {  // Transition between Press to start and menus
           Renderer->DrawMaskedSprite(
-              BackgroundSprite, BackgroundSprite,
-              RectF(0.0f, 0.0f, BackgroundSprite.ScaledWidth(),
-                    BackgroundSprite.ScaledHeight()),
+              titleMenu.BackgroundSprite, titleMenu.BackgroundSprite,
+              RectF(0.0f, 0.0f, titleMenu.BackgroundSprite.ScaledWidth(),
+                    titleMenu.BackgroundSprite.ScaledHeight()),
               287, 32, glm::mat4(1.0f), glm::vec4(1.0f), false, true);
+          Renderer->DrawMaskedSprite(titleMenu.LogoSprite,
+                                     Masks2D[17].MaskSprite,
+                                     RectF(titleMenu.LogoX, titleMenu.LogoY,
+                                           titleMenu.LogoSprite.ScaledWidth(),
+                                           titleMenu.LogoSprite.ScaledHeight()),
+                                     287, 16);
+          Renderer->DrawSprite(
+              titleMenu.CopyrightSprite,
+              glm::vec2(titleMenu.CopyrightX, titleMenu.CopyrightY));
           Renderer->DrawMaskedSprite(
-              LogoSprite, Masks2D[17].MaskSprite,
-              RectF(LogoX, LogoY, LogoSprite.ScaledWidth(),
-                    LogoSprite.ScaledHeight()),
-              287, 16);
-          Renderer->DrawSprite(CopyrightSprite,
-                               glm::vec2(CopyrightX, CopyrightY));
-          Renderer->DrawMaskedSprite(
-              MenuBackgroundSprite, MenuBackgroundSprite,
-              RectF(0.0f, 0.0f, MenuBackgroundSprite.ScaledWidth(),
-                    MenuBackgroundSprite.ScaledHeight()),
+              titleMenu.MenuBackgroundSprite, titleMenu.MenuBackgroundSprite,
+              RectF(0.0f, 0.0f, titleMenu.MenuBackgroundSprite.ScaledWidth(),
+                    titleMenu.MenuBackgroundSprite.ScaledHeight()),
               (ScrWork[SW_TITLECT] * 287) / 48, 32, glm::mat4(1.0f),
               glm::vec4(1.0f), false, true);
         } break;
@@ -492,8 +548,8 @@ void TitleMenu::Render() {
     int maskAlpha = ScrWork[SW_TITLEMASKALPHA];
     glm::vec4 col = ScrWorkGetColor(SW_TITLEMASKCOLOR);
     col.a = glm::min(maskAlpha / 255.0f, 1.0f);
-    Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::DesignWidth,
-                             Profile::Game::DesignHeight),
+    Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+                             Profile::Game::Get().DesignHeight),
                        col);
   }
 }
@@ -505,61 +561,75 @@ void TitleMenu::ShowExtraStoryItems() {
 
   SecondaryFadeAnimation.StartIn();
 
-  Prologue->Move(SecondaryMenuAnimTarget, SecondaryMenuAnimDuration);
-  OtomeJudgeShin->Move(
-      glm::vec2(SecondaryMenuAnimTarget.x + SecondaryMenuPadding,
-                SecondaryMenuAnimTarget.y),
-      SecondaryMenuAnimDuration);
-  Warning->Move(
-      glm::vec2(SecondaryMenuAnimTarget.x + (2 * SecondaryMenuPadding),
-                SecondaryMenuAnimTarget.y),
-      SecondaryMenuAnimDuration);
+  const auto& titleMenu = Profile::MO6TW::TitleMenu::Get();
+  Prologue->Move(titleMenu.SecondaryMenuAnimTarget,
+                 titleMenu.SecondaryMenuAnimDuration);
+  OtomeJudgeShin->Move(glm::vec2(titleMenu.SecondaryMenuAnimTarget.x +
+                                     titleMenu.SecondaryMenuPadding,
+                                 titleMenu.SecondaryMenuAnimTarget.y),
+                       titleMenu.SecondaryMenuAnimDuration);
+  Warning->Move(glm::vec2(titleMenu.SecondaryMenuAnimTarget.x +
+                              (2 * titleMenu.SecondaryMenuPadding),
+                          titleMenu.SecondaryMenuAnimTarget.y),
+                titleMenu.SecondaryMenuAnimDuration);
 
-  Continue->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                           ExtraStoryItemCount * MenuEntriesYPadding),
-                 SecondaryMenuAnimDuration);
-  Memories->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                           ExtraStoryItemCount * MenuEntriesYPadding),
-                 SecondaryMenuAnimDuration);
-  Encyclopedia->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                               ExtraStoryItemCount * MenuEntriesYPadding),
-                     SecondaryMenuAnimDuration);
-  System->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                         ExtraStoryItemCount * MenuEntriesYPadding),
-               SecondaryMenuAnimDuration);
-  Exit->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                       ExtraStoryItemCount * MenuEntriesYPadding),
-             SecondaryMenuAnimDuration);
+  Continue->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                titleMenu.ExtraStoryItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  Memories->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                titleMenu.ExtraStoryItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  Encyclopedia->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                titleMenu.ExtraStoryItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  System->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                titleMenu.ExtraStoryItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  Exit->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                titleMenu.ExtraStoryItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
 }
 
 void TitleMenu::HideExtraStoryItems() {
   SecondaryFadeAnimation.StartOut();
 
-  Prologue->Move(-SecondaryMenuAnimTarget, SecondaryMenuAnimDuration);
-  OtomeJudgeShin->Move(
-      glm::vec2(-(SecondaryMenuAnimTarget.x + SecondaryMenuPadding),
-                SecondaryMenuAnimTarget.y),
-      SecondaryMenuAnimDuration);
-  Warning->Move(
-      glm::vec2(-(SecondaryMenuAnimTarget.x + (2 * SecondaryMenuPadding)),
-                SecondaryMenuAnimTarget.y),
-      SecondaryMenuAnimDuration);
+  const auto& titleMenu = Profile::MO6TW::TitleMenu::Get();
+  Prologue->Move(-titleMenu.SecondaryMenuAnimTarget,
+                 titleMenu.SecondaryMenuAnimDuration);
+  OtomeJudgeShin->Move(glm::vec2(-(titleMenu.SecondaryMenuAnimTarget.x +
+                                   titleMenu.SecondaryMenuPadding),
+                                 titleMenu.SecondaryMenuAnimTarget.y),
+                       titleMenu.SecondaryMenuAnimDuration);
+  Warning->Move(glm::vec2(-(titleMenu.SecondaryMenuAnimTarget.x +
+                            (2 * titleMenu.SecondaryMenuPadding)),
+                          titleMenu.SecondaryMenuAnimTarget.y),
+                titleMenu.SecondaryMenuAnimDuration);
 
-  Continue->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                           -ExtraStoryItemCount * MenuEntriesYPadding),
-                 SecondaryMenuAnimDuration);
-  Memories->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                           -ExtraStoryItemCount * MenuEntriesYPadding),
-                 SecondaryMenuAnimDuration);
-  Encyclopedia->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                               -ExtraStoryItemCount * MenuEntriesYPadding),
-                     SecondaryMenuAnimDuration);
-  System->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                         -ExtraStoryItemCount * MenuEntriesYPadding),
-               SecondaryMenuAnimDuration);
-  Exit->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                       -ExtraStoryItemCount * MenuEntriesYPadding),
-             SecondaryMenuAnimDuration);
+  Continue->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                -titleMenu.ExtraStoryItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  Memories->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                -titleMenu.ExtraStoryItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  Encyclopedia->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                -titleMenu.ExtraStoryItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  System->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                -titleMenu.ExtraStoryItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  Exit->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                -titleMenu.ExtraStoryItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
 }
 
 void TitleMenu::ShowContinueItems() {
@@ -569,45 +639,59 @@ void TitleMenu::ShowContinueItems() {
 
   SecondaryFadeAnimation.StartIn();
 
-  Load->Move(SecondaryMenuAnimTarget, SecondaryMenuAnimDuration);
-  QuickLoad->Move(glm::vec2(SecondaryMenuAnimTarget.x + SecondaryMenuPadding,
-                            SecondaryMenuAnimTarget.y),
-                  SecondaryMenuAnimDuration);
+  const auto& titleMenu = Profile::MO6TW::TitleMenu::Get();
+  Load->Move(titleMenu.SecondaryMenuAnimTarget,
+             titleMenu.SecondaryMenuAnimDuration);
+  QuickLoad->Move(glm::vec2(titleMenu.SecondaryMenuAnimTarget.x +
+                                titleMenu.SecondaryMenuPadding,
+                            titleMenu.SecondaryMenuAnimTarget.y),
+                  titleMenu.SecondaryMenuAnimDuration);
 
-  Memories->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                           ContinueItemCount * MenuEntriesYPadding),
-                 SecondaryMenuAnimDuration);
-  Encyclopedia->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                               ContinueItemCount * MenuEntriesYPadding),
-                     SecondaryMenuAnimDuration);
-  System->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                         ContinueItemCount * MenuEntriesYPadding),
-               SecondaryMenuAnimDuration);
-  Exit->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                       ContinueItemCount * MenuEntriesYPadding),
-             SecondaryMenuAnimDuration);
+  Memories->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                titleMenu.ContinueItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  Encyclopedia->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                titleMenu.ContinueItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  System->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                titleMenu.ContinueItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  Exit->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                titleMenu.ContinueItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
 }
 
 void TitleMenu::HideContinueItems() {
   SecondaryFadeAnimation.StartOut();
 
-  Load->Move(-SecondaryMenuAnimTarget, SecondaryMenuAnimDuration);
-  QuickLoad->Move(glm::vec2(-(SecondaryMenuAnimTarget.x + SecondaryMenuPadding),
-                            SecondaryMenuAnimTarget.y),
-                  SecondaryMenuAnimDuration);
+  const auto& titleMenu = Profile::MO6TW::TitleMenu::Get();
+  Load->Move(-titleMenu.SecondaryMenuAnimTarget,
+             titleMenu.SecondaryMenuAnimDuration);
+  QuickLoad->Move(glm::vec2(-(titleMenu.SecondaryMenuAnimTarget.x +
+                              titleMenu.SecondaryMenuPadding),
+                            titleMenu.SecondaryMenuAnimTarget.y),
+                  titleMenu.SecondaryMenuAnimDuration);
 
-  Memories->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                           -ContinueItemCount * MenuEntriesYPadding),
-                 SecondaryMenuAnimDuration);
-  Encyclopedia->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                               -ContinueItemCount * MenuEntriesYPadding),
-                     SecondaryMenuAnimDuration);
-  System->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                         -ContinueItemCount * MenuEntriesYPadding),
-               SecondaryMenuAnimDuration);
-  Exit->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                       -ContinueItemCount * MenuEntriesYPadding),
-             SecondaryMenuAnimDuration);
+  Memories->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                -titleMenu.ContinueItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  Encyclopedia->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                -titleMenu.ContinueItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  System->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                -titleMenu.ContinueItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  Exit->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                -titleMenu.ContinueItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
 }
 
 void TitleMenu::ShowMemoriesItems() {
@@ -617,61 +701,75 @@ void TitleMenu::ShowMemoriesItems() {
 
   SecondaryFadeAnimation.StartIn();
 
-  ClearList->Move(SecondaryMenuAnimTarget, SecondaryMenuAnimDuration);
-  Album->Move(glm::vec2(SecondaryMenuAnimTarget.x + SecondaryMenuPadding,
-                        SecondaryMenuAnimTarget.y),
-              SecondaryMenuAnimDuration);
-  Music->Move(glm::vec2(SecondaryMenuAnimTarget.x + (2 * SecondaryMenuPadding),
-                        SecondaryMenuAnimTarget.y),
-              SecondaryMenuAnimDuration);
-  Movie->Move(glm::vec2(SecondaryMenuAnimTarget.x + (3 * SecondaryMenuPadding),
-                        SecondaryMenuAnimTarget.y),
-              SecondaryMenuAnimDuration);
-  ActorsVoice->Move(
-      glm::vec2(SecondaryMenuAnimTarget.x + (4 * SecondaryMenuPadding),
-                SecondaryMenuAnimTarget.y),
-      SecondaryMenuAnimDuration);
+  const auto& titleMenu = Profile::MO6TW::TitleMenu::Get();
+  ClearList->Move(titleMenu.SecondaryMenuAnimTarget,
+                  titleMenu.SecondaryMenuAnimDuration);
+  Album->Move(glm::vec2(titleMenu.SecondaryMenuAnimTarget.x +
+                            titleMenu.SecondaryMenuPadding,
+                        titleMenu.SecondaryMenuAnimTarget.y),
+              titleMenu.SecondaryMenuAnimDuration);
+  Music->Move(glm::vec2(titleMenu.SecondaryMenuAnimTarget.x +
+                            (2 * titleMenu.SecondaryMenuPadding),
+                        titleMenu.SecondaryMenuAnimTarget.y),
+              titleMenu.SecondaryMenuAnimDuration);
+  Movie->Move(glm::vec2(titleMenu.SecondaryMenuAnimTarget.x +
+                            (3 * titleMenu.SecondaryMenuPadding),
+                        titleMenu.SecondaryMenuAnimTarget.y),
+              titleMenu.SecondaryMenuAnimDuration);
+  ActorsVoice->Move(glm::vec2(titleMenu.SecondaryMenuAnimTarget.x +
+                                  (4 * titleMenu.SecondaryMenuPadding),
+                              titleMenu.SecondaryMenuAnimTarget.y),
+                    titleMenu.SecondaryMenuAnimDuration);
 
-  Encyclopedia->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                               MemoriesItemCount * MenuEntriesYPadding),
-                     SecondaryMenuAnimDuration);
-  System->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                         MemoriesItemCount * MenuEntriesYPadding),
-               SecondaryMenuAnimDuration);
-  Exit->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                       MemoriesItemCount * MenuEntriesYPadding),
-             SecondaryMenuAnimDuration);
+  Encyclopedia->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                titleMenu.MemoriesItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  System->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                titleMenu.MemoriesItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  Exit->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                titleMenu.MemoriesItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
 }
 
 void TitleMenu::HideMemoriesItems() {
   SecondaryFadeAnimation.StartOut();
 
-  ClearList->Move(-SecondaryMenuAnimTarget, SecondaryMenuAnimDuration);
-  Album->Move(glm::vec2(-(SecondaryMenuAnimTarget.x + SecondaryMenuPadding),
-                        SecondaryMenuAnimTarget.y),
-              SecondaryMenuAnimDuration);
-  Music->Move(
-      glm::vec2(-(SecondaryMenuAnimTarget.x + (2 * SecondaryMenuPadding)),
-                SecondaryMenuAnimTarget.y),
-      SecondaryMenuAnimDuration);
-  Movie->Move(
-      glm::vec2(-(SecondaryMenuAnimTarget.x + (3 * SecondaryMenuPadding)),
-                SecondaryMenuAnimTarget.y),
-      SecondaryMenuAnimDuration);
-  ActorsVoice->Move(
-      glm::vec2(-(SecondaryMenuAnimTarget.x + (4 * SecondaryMenuPadding)),
-                SecondaryMenuAnimTarget.y),
-      SecondaryMenuAnimDuration);
+  const auto& titleMenu = Profile::MO6TW::TitleMenu::Get();
+  ClearList->Move(-titleMenu.SecondaryMenuAnimTarget,
+                  titleMenu.SecondaryMenuAnimDuration);
+  Album->Move(glm::vec2(-(titleMenu.SecondaryMenuAnimTarget.x +
+                          titleMenu.SecondaryMenuPadding),
+                        titleMenu.SecondaryMenuAnimTarget.y),
+              titleMenu.SecondaryMenuAnimDuration);
+  Music->Move(glm::vec2(-(titleMenu.SecondaryMenuAnimTarget.x +
+                          (2 * titleMenu.SecondaryMenuPadding)),
+                        titleMenu.SecondaryMenuAnimTarget.y),
+              titleMenu.SecondaryMenuAnimDuration);
+  Movie->Move(glm::vec2(-(titleMenu.SecondaryMenuAnimTarget.x +
+                          (3 * titleMenu.SecondaryMenuPadding)),
+                        titleMenu.SecondaryMenuAnimTarget.y),
+              titleMenu.SecondaryMenuAnimDuration);
+  ActorsVoice->Move(glm::vec2(-(titleMenu.SecondaryMenuAnimTarget.x +
+                                (4 * titleMenu.SecondaryMenuPadding)),
+                              titleMenu.SecondaryMenuAnimTarget.y),
+                    titleMenu.SecondaryMenuAnimDuration);
 
-  Encyclopedia->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                               -MemoriesItemCount * MenuEntriesYPadding),
-                     SecondaryMenuAnimDuration);
-  System->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                         -MemoriesItemCount * MenuEntriesYPadding),
-               SecondaryMenuAnimDuration);
-  Exit->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                       -MemoriesItemCount * MenuEntriesYPadding),
-             SecondaryMenuAnimDuration);
+  Encyclopedia->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                -titleMenu.MemoriesItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  System->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                -titleMenu.MemoriesItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
+  Exit->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                -titleMenu.MemoriesItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
 }
 
 void TitleMenu::ShowSystemItems() {
@@ -681,28 +779,35 @@ void TitleMenu::ShowSystemItems() {
 
   SecondaryFadeAnimation.StartIn();
 
-  Option->Move(SecondaryMenuAnimTarget, SecondaryMenuAnimDuration);
-  SystemSave->Move(glm::vec2(SecondaryMenuAnimTarget.x + SecondaryMenuPadding,
-                             SecondaryMenuAnimTarget.y),
-                   SecondaryMenuAnimDuration);
+  const auto& titleMenu = Profile::MO6TW::TitleMenu::Get();
+  Option->Move(titleMenu.SecondaryMenuAnimTarget,
+               titleMenu.SecondaryMenuAnimDuration);
+  SystemSave->Move(glm::vec2(titleMenu.SecondaryMenuAnimTarget.x +
+                                 titleMenu.SecondaryMenuPadding,
+                             titleMenu.SecondaryMenuAnimTarget.y),
+                   titleMenu.SecondaryMenuAnimDuration);
 
   Exit->Move(
-      glm::vec2(SecondaryMenuAnimUnderX, SystemItemCount * MenuEntriesYPadding),
-      SecondaryMenuAnimDuration);
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                titleMenu.SystemItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
 }
 
 void TitleMenu::HideSystemItems() {
   SecondaryFadeAnimation.StartOut();
 
-  Option->Move(-SecondaryMenuAnimTarget, SecondaryMenuAnimDuration);
-  SystemSave->Move(
-      glm::vec2(-(SecondaryMenuAnimTarget.x + SecondaryMenuPadding),
-                SecondaryMenuAnimTarget.y),
-      SecondaryMenuAnimDuration);
+  const auto& titleMenu = Profile::MO6TW::TitleMenu::Get();
+  Option->Move(-titleMenu.SecondaryMenuAnimTarget,
+               titleMenu.SecondaryMenuAnimDuration);
+  SystemSave->Move(glm::vec2(-(titleMenu.SecondaryMenuAnimTarget.x +
+                               titleMenu.SecondaryMenuPadding),
+                             titleMenu.SecondaryMenuAnimTarget.y),
+                   titleMenu.SecondaryMenuAnimDuration);
 
-  Exit->Move(glm::vec2(SecondaryMenuAnimUnderX,
-                       -SystemItemCount * MenuEntriesYPadding),
-             SecondaryMenuAnimDuration);
+  Exit->Move(
+      glm::vec2(titleMenu.SecondaryMenuAnimUnderX,
+                -titleMenu.SystemItemCount * titleMenu.MenuEntriesYPadding),
+      titleMenu.SecondaryMenuAnimDuration);
 }
 
 }  // namespace MO6TW

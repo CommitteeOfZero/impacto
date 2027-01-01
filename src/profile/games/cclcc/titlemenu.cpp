@@ -11,9 +11,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace TitleMenu {
 
-void Configure() {
+void TitleMenu::ConfigureImpl() {
   BackgroundSprite = EnsureGetMember<Sprite>("BackgroundSprite");
   MainBackgroundSprite = EnsureGetMember<Sprite>("MainBackgroundSprite");
   CopyrightTextSprite = EnsureGetMember<Sprite>("CopyrightTextSprite");
@@ -31,7 +30,7 @@ void Configure() {
   EndingListSprite = EnsureGetMember<Sprite>("EndingListSprite");
   EndingListHighlightSprite =
       EnsureGetMember<Sprite>("EndingListHighlightSprite");
-  if (Patch::HasScriptedExitLogic) {
+  if (Profile::Patch::Get().HasScriptedExitLogic) {
     ExitSprite = EnsureGetMember<Sprite>("ExitSprite");
   }
 
@@ -87,7 +86,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::TitleMenuPtr);
 }
 
-}  // namespace TitleMenu
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

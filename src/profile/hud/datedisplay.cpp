@@ -6,18 +6,15 @@
 
 namespace Impacto {
 namespace Profile {
-namespace DateDisplay {
 
 using namespace Impacto::DateDisplay;
 
-DateDisplayType Type = DateDisplayType::None;
-
-void Configure() {
+void DateDisplay::ConfigureImpl() {
   EnsurePushMemberOfType("DateDisplay", LUA_TTABLE);
 
-  Type = EnsureGetMember<DateDisplayType>("Type");
+  const auto type = EnsureGetMember<DateDisplayType>("Type");
 
-  if (Type == DateDisplayType::RNE) {
+  if (type == DateDisplayType::RNE) {
     Impacto::DateDisplay::Implementation = new Impacto::RNE::DateDisplay;
   }
 
@@ -48,6 +45,5 @@ void Configure() {
   Pop();
 }
 
-}  // namespace DateDisplay
 }  // namespace Profile
 }  // namespace Impacto

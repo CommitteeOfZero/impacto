@@ -14,8 +14,6 @@ namespace UI {
 namespace CCLCC {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::CCLCC::SystemMenu;
-using namespace Impacto::Profile::CCLCC::TitleMenu;
 
 CommonMenu::CommonMenu(Animation& fadeAnimation) {
   fadeAnimation.Direction = AnimationDirection::In;
@@ -26,8 +24,10 @@ void CommonMenu::OnShow(float fadeInDuration, float fadeOutDuration,
                         Animation& fadeAnimation) {
   OpenedAsDirect = GetFlag(SF_SYSTEMMENUDIRECT);
   if (OpenedAsDirect) {
-    fadeAnimation.DurationIn = FadeInDirectDuration;
-    fadeAnimation.DurationOut = FadeOutDirectDuration;
+    fadeAnimation.DurationIn =
+        Profile::CCLCC::SystemMenu::Get().FadeInDirectDuration;
+    fadeAnimation.DurationOut =
+        Profile::CCLCC::SystemMenu::Get().FadeOutDirectDuration;
   } else {
     fadeAnimation.DurationIn = fadeInDuration;
     fadeAnimation.DurationOut = fadeOutDuration;
@@ -37,7 +37,8 @@ void CommonMenu::OnShow(float fadeInDuration, float fadeOutDuration,
 void CommonMenu::Init() {
   for (size_t layer = 0; layer < SmokeLayerCount; layer++) {
     Animation& animation = SmokeAnimations[layer];
-    animation.SetDuration(SmokeAnimationDurations[layer]);
+    animation.SetDuration(
+        Profile::CCLCC::SystemMenu::Get().SmokeAnimationDurations[layer]);
     animation.LoopMode = AnimationLoopMode::Loop;
     animation.StartIn();
   }
@@ -53,8 +54,9 @@ void CommonMenu::Init() {
 
 void CommonMenu::InitSmokePos() {
   for (Animation& animation : SmokeAnimations) {
-    animation.Progress = CALCrnd(static_cast<int>(Profile::Game::DesignWidth)) /
-                         Profile::Game::DesignWidth;
+    animation.Progress =
+        CALCrnd(static_cast<int>(Profile::Game::Get().DesignWidth)) /
+        Profile::Game::Get().DesignWidth;
   }
 }
 
@@ -68,21 +70,26 @@ void CommonMenu::DrawSmoke(const float alpha) {
   const glm::vec4 col = {1.0f, 1.0f, 1.0f, alpha};
 
   for (size_t layer = 0; layer < SmokeLayerCount; layer++) {
+    const auto& systemMenu = Profile::CCLCC::SystemMenu::Get();
     const glm::vec2 pos =
-        SmokePosition + glm::vec2(SmokeSprites[layer].ScaledWidth() *
-                                      SmokeAnimations[layer].Progress,
-                                  0.0f);
-    Renderer->DrawSprite(SmokeSprites[layer], pos, col);
+        systemMenu.SmokePosition +
+        glm::vec2(systemMenu.SmokeSprites[layer].ScaledWidth() *
+                      SmokeAnimations[layer].Progress,
+                  0.0f);
+    Renderer->DrawSprite(systemMenu.SmokeSprites[layer], pos, col);
     Renderer->DrawSprite(
-        SmokeSprites[layer],
-        pos - glm::vec2(SmokeSprites[layer].ScaledWidth(), 0.0f), col);
+        systemMenu.SmokeSprites[layer],
+        pos - glm::vec2(systemMenu.SmokeSprites[layer].ScaledWidth(), 0.0f),
+        col);
   }
 }
 
 void CommonMenu::DrawOverlay(const float alpha) {
   const glm::vec4 tint = {1.0f, 1.0f, 1.0f, alpha};
 
-  const RectF maskUvBounds = OverlaySprite.NormalizedBounds();
+  const auto& systemMenu = Profile::CCLCC::SystemMenu::Get();
+  const RectF maskUvBounds = systemMenu.OverlaySprite.NormalizedBounds();
+  const auto& game = Profile::Game::Get();
   std::array<VertexBufferSprites, 4> vertices{
       VertexBufferSprites{
           .Position = {0.0f, 0.0f},
@@ -91,19 +98,19 @@ void CommonMenu::DrawOverlay(const float alpha) {
           .MaskUV = {maskUvBounds.Left(), 1.0f - maskUvBounds.Top()},
       },
       VertexBufferSprites{
-          .Position = {Profile::Game::DesignWidth, 0.0f},
+          .Position = {game.DesignWidth, 0.0f},
           .UV = {1.0f, 0.0f},
           .Tint = tint,
           .MaskUV = {maskUvBounds.Right(), 1.0f - maskUvBounds.Top()},
       },
       VertexBufferSprites{
-          .Position = {0.0f, Profile::Game::DesignHeight},
+          .Position = {0.0f, game.DesignHeight},
           .UV = {0.0f, 1.0f},
           .Tint = tint,
           .MaskUV = {maskUvBounds.Left(), 1.0f - maskUvBounds.Bottom()},
       },
       VertexBufferSprites{
-          .Position = {Profile::Game::DesignWidth, Profile::Game::DesignHeight},
+          .Position = {game.DesignWidth, game.DesignHeight},
           .UV = {1.0f, 1.0f},
           .Tint = tint,
           .MaskUV = {maskUvBounds.Right(), 1.0f - maskUvBounds.Bottom()},
@@ -112,7 +119,7 @@ void CommonMenu::DrawOverlay(const float alpha) {
   constexpr static std::array<uint16_t, 6> indices{0, 1, 2, 1, 2, 3};
 
   Renderer->CaptureScreencap(CaptureSprite);
-  Renderer->DrawPrimitives(CaptureSprite.Sheet, &OverlaySprite.Sheet,
+  Renderer->DrawPrimitives(CaptureSprite.Sheet, &systemMenu.OverlaySprite.Sheet,
                            ShaderProgramType::HardLightMaskedSprite, vertices,
                            indices, {0.0f, 0.0f});
 
@@ -121,11 +128,12 @@ void CommonMenu::DrawOverlay(const float alpha) {
       2.0f -
           2.0f *
               static_cast<SystemMenu*>(UI::SystemMenuPtr)->ItemsFade.Progress);
-  UI::DrawButtonPrompt(
-      MenuButtonGuide,
-      MenuButtonGuidePos +
-          glm::vec2(guideTransitionProgress * MenuButtonGuideFadeXOffset, 0.0f),
-      {1.0f, 1.0f, 1.0f, 1.0f - guideTransitionProgress});
+  UI::DrawButtonPrompt(systemMenu.MenuButtonGuide,
+                       systemMenu.MenuButtonGuidePos +
+                           glm::vec2(guideTransitionProgress *
+                                         systemMenu.MenuButtonGuideFadeXOffset,
+                                     0.0f),
+                       {1.0f, 1.0f, 1.0f, 1.0f - guideTransitionProgress});
 }
 
 static auto GenerateMatrix(CornersQuad const& corners) {
@@ -229,27 +237,33 @@ void CommonMenu::DrawBgSprite(MenuState state, const Animation& fadeAnimation,
   }
 
   float bgOffset = (PrevSubMenuCt * 3000.0f * 0.03125f);
-  RectF bgSpriteBounds = SystemMenuBG.Bounds;
+  RectF bgSpriteBounds = Profile::CCLCC::SystemMenu::Get().SystemMenuBG.Bounds;
   bgSpriteBounds.Translate(
       glm::vec2(BGPosition.x - 0.5f * bgOffset, BGPosition.y));
 
   const float scale = (1000.0f - (PrevSysMenuCt * 400.0f / 32.0f)) / 1000.0f;
-  const glm::quat rotation =
-      ScrWorkAnglesToQuaternion(((int)(PrevSysMenuCt * AngleMultiplier.x)),
-                                ((int)(PrevSysMenuCt * AngleMultiplier.y)),
-                                ((int)(PrevSysMenuCt * AngleMultiplier.z)));
+  const glm::quat rotation = ScrWorkAnglesToQuaternion(
+      ((int)(PrevSysMenuCt *
+             Profile::CCLCC::SystemMenu::Get().AngleMultiplier.x)),
+      ((int)(PrevSysMenuCt *
+             Profile::CCLCC::SystemMenu::Get().AngleMultiplier.y)),
+      ((int)(PrevSysMenuCt *
+             Profile::CCLCC::SystemMenu::Get().AngleMultiplier.z)));
   const glm::mat4 transformation = TransformationMatrix(
-      BGTranslationOffset, {scale, scale}, {BGTranslationOffset, 0.0f},
-      rotation, -BGTranslationOffset);
+      Profile::CCLCC::SystemMenu::Get().BGTranslationOffset, {scale, scale},
+      {Profile::CCLCC::SystemMenu::Get().BGTranslationOffset, 0.0f}, rotation,
+      -Profile::CCLCC::SystemMenu::Get().BGTranslationOffset);
   const CornersQuad bgDisp = {
-      BGDispOffsetTopLeft,
-      BGDispOffsetBottomLeft,
-      BGDispOffsetTopRight,
-      BGDispOffsetBottomRight,
+      Profile::CCLCC::SystemMenu::Get().BGDispOffsetTopLeft,
+      Profile::CCLCC::SystemMenu::Get().BGDispOffsetBottomLeft,
+      Profile::CCLCC::SystemMenu::Get().BGDispOffsetTopRight,
+      Profile::CCLCC::SystemMenu::Get().BGDispOffsetBottomRight,
   };
-  TransformImage(bgSpriteBounds, bgDisp, transformation, BGTranslationOffset,
-                 SystemMenuBG.Sheet.GetDimensions(), Vertices,
-                 glm::vec4(tint, (OpenedAsDirect ? alpha : 1.0f)));
+  TransformImage(
+      bgSpriteBounds, bgDisp, transformation,
+      Profile::CCLCC::SystemMenu::Get().BGTranslationOffset,
+      Profile::CCLCC::SystemMenu::Get().SystemMenuBG.Sheet.GetDimensions(),
+      Vertices, glm::vec4(tint, (OpenedAsDirect ? alpha : 1.0f)));
 
   static constexpr auto indices = []() {
     constexpr uint16_t width = GridColCount + 1;
@@ -273,32 +287,41 @@ void CommonMenu::DrawBgSprite(MenuState state, const Animation& fadeAnimation,
     return result;
   }();
 
-  Renderer->DrawPrimitives(SystemMenuBG.Sheet, nullptr,
-                           ShaderProgramType::Sprite, Vertices, indices,
-                           glm::mat4(1.0f), glm::mat4(1.0f), false,
+  Renderer->DrawPrimitives(Profile::CCLCC::SystemMenu::Get().SystemMenuBG.Sheet,
+                           nullptr, ShaderProgramType::Sprite, Vertices,
+                           indices, glm::mat4(1.0f), glm::mat4(1.0f), false,
                            TopologyMode::TriangleStrips, true);
 
   if constexpr (IsSystem) {
     CornersQuad frameDisp = {
-        glm::vec2{bgOffset, 0} + FrameOffsetTopLeft,
-        glm::vec2{bgOffset, 0} + FrameOffsetBottomLeft,
-        glm::vec2{bgOffset, 0} + FrameOffsetTopRight,
-        glm::vec2{bgOffset, 0} + FrameOffsetBottomRight,
+        glm::vec2{bgOffset, 0} +
+            Profile::CCLCC::SystemMenu::Get().FrameOffsetTopLeft,
+        glm::vec2{bgOffset, 0} +
+            Profile::CCLCC::SystemMenu::Get().FrameOffsetBottomLeft,
+        glm::vec2{bgOffset, 0} +
+            Profile::CCLCC::SystemMenu::Get().FrameOffsetTopRight,
+        glm::vec2{bgOffset, 0} +
+            Profile::CCLCC::SystemMenu::Get().FrameOffsetBottomRight,
     };
     frameDisp.Transform([&](glm::vec2 corner) {
-      return TransformImageVertex(corner, transformation, BGTranslationOffset);
+      return TransformImageVertex(
+          corner, transformation,
+          Profile::CCLCC::SystemMenu::Get().BGTranslationOffset);
     });
-    Renderer->DrawSprite(SystemMenuFrame, frameDisp);
+    Renderer->DrawSprite(Profile::CCLCC::SystemMenu::Get().SystemMenuFrame,
+                         frameDisp);
 
     CornersQuad screenCapDisp = {
         glm::vec2{bgOffset + 0, 0},
-        glm::vec2{bgOffset + 0, Profile::Game::DesignHeight},
-        glm::vec2{bgOffset + Profile::Game::DesignWidth, 0},
-        glm::vec2{bgOffset + Profile::Game::DesignWidth,
-                  Profile::Game::DesignHeight},
+        glm::vec2{bgOffset + 0, Profile::Game::Get().DesignHeight},
+        glm::vec2{bgOffset + Profile::Game::Get().DesignWidth, 0},
+        glm::vec2{bgOffset + Profile::Game::Get().DesignWidth,
+                  Profile::Game::Get().DesignHeight},
     };
     screenCapDisp.Transform([&](glm::vec2 corner) {
-      return TransformImageVertex(corner, transformation, BGTranslationOffset);
+      return TransformImageVertex(
+          corner, transformation,
+          Profile::CCLCC::SystemMenu::Get().BGTranslationOffset);
     });
     if (screenCap.has_value()) {
       Renderer->DrawSprite(*screenCap, screenCapDisp, glm::vec4(1.0f),
@@ -306,7 +329,7 @@ void CommonMenu::DrawBgSprite(MenuState state, const Animation& fadeAnimation,
     }
   }
 
-  DrawSmoke(SmokeOpacitySystemMenu *
+  DrawSmoke(Profile::CCLCC::SystemMenu::Get().SmokeOpacitySystemMenu *
             std::max(0.0f, (fadeAnimation.Progress - 0.5f) / 0.5f));
 }
 template void CommonMenu::DrawBgSprite<true>(MenuState, const Animation&,

@@ -12,8 +12,6 @@ namespace Impacto {
 namespace UI {
 namespace MO8 {
 
-using namespace Impacto::Profile::OptionsMenu;
-using namespace Impacto::Profile::MO8::OptionsMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Vm::Interface;
 
@@ -61,8 +59,8 @@ void OptionsMenu::SkipModeOnClick(Widgets::Toggle* target) {
 OptionsMenu::OptionsMenu() : UI::OptionsMenu() {
   PageFadeAnimation.Direction = AnimationDirection::In;
   PageFadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  PageFadeAnimation.DurationIn = FadeInDuration;
-  PageFadeAnimation.DurationOut = FadeOutDuration;
+  PageFadeAnimation.DurationIn = Profile::OptionsMenu::Get().FadeInDuration;
+  PageFadeAnimation.DurationOut = Profile::OptionsMenu::Get().FadeOutDuration;
 
   auto nextPageOnClick = [this](auto* btn) { return NextPageOnClick(btn); };
   auto previousPageOnClick = [this](auto* btn) {
@@ -73,188 +71,212 @@ OptionsMenu::OptionsMenu() : UI::OptionsMenu() {
   PageControls->FocusLock = false;
   Sprite nullSprite = Sprite();
   nullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
-  auto nextPage = new Button(0, NextButtonSprite, NextButtonHighlightedSprite,
-                             nullSprite, NextButtonPosition);
+  const auto& optionsMenu = Profile::MO8::OptionsMenu::Get();
+  auto nextPage = new Button(0, optionsMenu.NextButtonSprite,
+                             optionsMenu.NextButtonHighlightedSprite,
+                             nullSprite, optionsMenu.NextButtonPosition);
   nextPage->OnClickHandler = nextPageOnClick;
-  auto previousPage =
-      new Button(0, BackButtonSprite, BackButtonHighlightedSprite, nullSprite,
-                 BackButtonPosition);
+  auto previousPage = new Button(0, optionsMenu.BackButtonSprite,
+                                 optionsMenu.BackButtonHighlightedSprite,
+                                 nullSprite, optionsMenu.BackButtonPosition);
   previousPage->OnClickHandler = previousPageOnClick;
   PageControls->Add(nextPage);
   PageControls->Add(previousPage);
   PageControls->VisibilityState = Shown;
 
-  auto currentPos = ListStartingPosition;
+  auto currentPos = optionsMenu.ListStartingPosition;
 
   // --- Text page ---
   auto textPage = std::make_unique<Group>(this);
   textPage->FocusLock = false;
-  textPage->Add(new Label(TextPageLabel, PageLabelPosition));
+  textPage->Add(
+      new Label(optionsMenu.TextPageLabel, optionsMenu.PageLabelPosition));
 
   // Text speed
   auto textSpeedOnClick = [this](auto* btn) {
     return MessageSpeedToggleOnClick(btn);
   };
-  auto textSpeedOptions =
-      new OptionGroup(this, TextSpeedOptionsLabel, TextSpeedOptionsLabelH,
-                      ButtonHighlight, currentPos, OptionGroupItemsOffset);
-  for (int i = 0; i < TextSpeedOptionsNum; i++) {
-    auto toggle = new Toggle(
-        i, &MessageSpeedValues[i], TextSpeedOptionsHSprites[i],
-        TextSpeedOptionsSprites[i], nullSprite, glm::vec2(0.0f), false);
+  auto textSpeedOptions = new OptionGroup(
+      this, optionsMenu.TextSpeedOptionsLabel,
+      optionsMenu.TextSpeedOptionsLabelH, optionsMenu.ButtonHighlight,
+      currentPos, optionsMenu.OptionGroupItemsOffset);
+  for (int i = 0; i < optionsMenu.TextSpeedOptionsNum; i++) {
+    auto toggle = new Toggle(i, &MessageSpeedValues[i],
+                             optionsMenu.TextSpeedOptionsHSprites[i],
+                             optionsMenu.TextSpeedOptionsSprites[i], nullSprite,
+                             glm::vec2(0.0f), false);
     toggle->OnClickHandler = textSpeedOnClick;
     textSpeedOptions->AddOption(toggle);
   }
   textPage->Add(textSpeedOptions, FDIR_DOWN);
-  currentPos += ListPadding;
+  currentPos += optionsMenu.ListPadding;
 
   // Auto mode wait time
   auto autoModeWaitTimeOnClick = [this](auto* btn) {
     return AutoModeWaitTimeOnClick(btn);
   };
-  auto autoModeOptions =
-      new OptionGroup(this, AutoModeOptionsLabel, AutoModeOptionsLabelH,
-                      ButtonHighlight, currentPos, OptionGroupItemsOffset);
-  for (int i = 0; i < AutoModeOptionsNum; i++) {
-    auto toggle = new Toggle(
-        i, &AutoModeWaitTimeValues[i], AutoModeOptionsHSprites[i],
-        AutoModeOptionsSprites[i], nullSprite, glm::vec2(0.0f), false);
+  auto autoModeOptions = new OptionGroup(
+      this, optionsMenu.AutoModeOptionsLabel, optionsMenu.AutoModeOptionsLabelH,
+      optionsMenu.ButtonHighlight, currentPos,
+      optionsMenu.OptionGroupItemsOffset);
+  for (int i = 0; i < optionsMenu.AutoModeOptionsNum; i++) {
+    auto toggle = new Toggle(i, &AutoModeWaitTimeValues[i],
+                             optionsMenu.AutoModeOptionsHSprites[i],
+                             optionsMenu.AutoModeOptionsSprites[i], nullSprite,
+                             glm::vec2(0.0f), false);
     toggle->OnClickHandler = autoModeWaitTimeOnClick;
     autoModeOptions->AddOption(toggle);
   }
   textPage->Add(autoModeOptions, FDIR_DOWN);
-  currentPos += ListPadding;
+  currentPos += optionsMenu.ListPadding;
 
   // Skip mode
   auto skipModeOnClick = [this](auto* btn) { return SkipModeOnClick(btn); };
-  auto skipModeOptions =
-      new OptionGroup(this, SkipModeOptionsLabel, SkipModeOptionsLabelH,
-                      ButtonHighlight, currentPos, OptionGroupItemsOffset);
-  for (int i = 0; i < SkipModeOptionsNum; i++) {
-    auto toggle = new Toggle(i, &SkipModeValues[i], SkipModeOptionsHSprites[i],
-                             SkipModeOptionsSprites[i], nullSprite,
+  auto skipModeOptions = new OptionGroup(
+      this, optionsMenu.SkipModeOptionsLabel, optionsMenu.SkipModeOptionsLabelH,
+      optionsMenu.ButtonHighlight, currentPos,
+      optionsMenu.OptionGroupItemsOffset);
+  for (int i = 0; i < optionsMenu.SkipModeOptionsNum; i++) {
+    auto toggle = new Toggle(i, &SkipModeValues[i],
+                             optionsMenu.SkipModeOptionsHSprites[i],
+                             optionsMenu.SkipModeOptionsSprites[i], nullSprite,
                              glm::vec2(0.0f), false);
     toggle->OnClickHandler = skipModeOnClick;
     skipModeOptions->AddOption(toggle);
   }
   textPage->Add(skipModeOptions, FDIR_DOWN);
   Pages.push_back(std::move(textPage));
-  currentPos = ListStartingPosition;
+  currentPos = optionsMenu.ListStartingPosition;
 
   // --- Sound page 1 ---
   auto soundPage1 = std::make_unique<Group>(this);
   soundPage1->FocusLock = false;
-  soundPage1->Add(new Label(SoundPageLabel, PageLabelPosition));
+  soundPage1->Add(
+      new Label(optionsMenu.SoundPageLabel, optionsMenu.PageLabelPosition));
 
   // Voice sync options
-  auto voiceSyncOptions =
-      new OptionGroup(this, VoiceSyncOptionsLabel, VoiceSyncOptionsLabelH,
-                      ButtonHighlight, currentPos, OptionGroupItemsOffset);
-  for (int i = 0; i < SoundModeOptionsNum; i++) {
-    voiceSyncOptions->AddOption(new Toggle(
-        i, &FalseValue, SoundModeOptionsHSprites[i], SoundModeOptionsSprites[i],
-        nullSprite, glm::vec2(0.0f), false));
+  auto voiceSyncOptions = new OptionGroup(
+      this, optionsMenu.VoiceSyncOptionsLabel,
+      optionsMenu.VoiceSyncOptionsLabelH, optionsMenu.ButtonHighlight,
+      currentPos, optionsMenu.OptionGroupItemsOffset);
+  for (int i = 0; i < optionsMenu.SoundModeOptionsNum; i++) {
+    voiceSyncOptions->AddOption(
+        new Toggle(i, &FalseValue, optionsMenu.SoundModeOptionsHSprites[i],
+                   optionsMenu.SoundModeOptionsSprites[i], nullSprite,
+                   glm::vec2(0.0f), false));
   }
   soundPage1->Add(voiceSyncOptions, FDIR_DOWN);
-  currentPos += ListPadding;
+  currentPos += optionsMenu.ListPadding;
 
   // Voice skip options
-  auto voiceSkipOptions =
-      new OptionGroup(this, VoiceSkipOptionsLabel, VoiceSkipOptionsLabelH,
-                      ButtonHighlight, currentPos, OptionGroupItemsOffset);
-  for (int i = 0; i < SoundModeOptionsNum; i++) {
-    voiceSkipOptions->AddOption(new Toggle(
-        i, &FalseValue, SoundModeOptionsHSprites[i], SoundModeOptionsSprites[i],
-        nullSprite, glm::vec2(0.0f), false));
+  auto voiceSkipOptions = new OptionGroup(
+      this, optionsMenu.VoiceSkipOptionsLabel,
+      optionsMenu.VoiceSkipOptionsLabelH, optionsMenu.ButtonHighlight,
+      currentPos, optionsMenu.OptionGroupItemsOffset);
+  for (int i = 0; i < optionsMenu.SoundModeOptionsNum; i++) {
+    voiceSkipOptions->AddOption(
+        new Toggle(i, &FalseValue, optionsMenu.SoundModeOptionsHSprites[i],
+                   optionsMenu.SoundModeOptionsSprites[i], nullSprite,
+                   glm::vec2(0.0f), false));
   }
   soundPage1->Add(voiceSkipOptions, FDIR_DOWN);
-  currentPos += ListPadding;
+  currentPos += optionsMenu.ListPadding;
 
   // Voice highlight options
   auto voiceHighlightOptions = new OptionGroup(
-      this, VoiceHighlightOptionsLabel, VoiceHighlightOptionsLabelH,
-      ButtonHighlight, currentPos, OptionGroupItemsOffset);
-  for (int i = 0; i < SoundModeOptionsNum; i++) {
-    voiceHighlightOptions->AddOption(new Toggle(
-        i, &FalseValue, SoundModeOptionsHSprites[i], SoundModeOptionsSprites[i],
-        nullSprite, glm::vec2(0.0f), false));
+      this, optionsMenu.VoiceHighlightOptionsLabel,
+      optionsMenu.VoiceHighlightOptionsLabelH, optionsMenu.ButtonHighlight,
+      currentPos, optionsMenu.OptionGroupItemsOffset);
+  for (int i = 0; i < optionsMenu.SoundModeOptionsNum; i++) {
+    voiceHighlightOptions->AddOption(
+        new Toggle(i, &FalseValue, optionsMenu.SoundModeOptionsHSprites[i],
+                   optionsMenu.SoundModeOptionsSprites[i], nullSprite,
+                   glm::vec2(0.0f), false));
   }
   soundPage1->Add(voiceHighlightOptions, FDIR_DOWN);
   Pages.push_back(std::move(soundPage1));
-  currentPos = ListStartingPosition;
+  currentPos = optionsMenu.ListStartingPosition;
 
   // --- Sound page 2 ---
   auto soundPage2 = std::make_unique<Group>(this);
   soundPage2->FocusLock = false;
-  soundPage2->Add(new Label(SoundPageLabel, PageLabelPosition));
+  soundPage2->Add(
+      new Label(optionsMenu.SoundPageLabel, optionsMenu.PageLabelPosition));
 
   // BGM volume options
-  auto bgmVolumeOptions =
-      new OptionGroup(this, BgmVolumeLabel, BgmVolumeLabelH, nullSprite,
-                      currentPos, OptionGroupSliderOffset);
+  auto bgmVolumeOptions = new OptionGroup(
+      this, optionsMenu.BgmVolumeLabel, optionsMenu.BgmVolumeLabelH, nullSprite,
+      currentPos, optionsMenu.OptionGroupSliderOffset);
   auto bgmVolumeSlider = new Scrollbar(
       0, glm::vec2(0.0f), 0.0f, 1.0f, &Audio::GroupVolumes[Audio::ACG_BGM],
-      SBDIR_HORIZONTAL, SliderTrackSprite, nullSprite, SliderFillSprite);
+      SBDIR_HORIZONTAL, optionsMenu.SliderTrackSprite, nullSprite,
+      optionsMenu.SliderFillSprite);
   bgmVolumeOptions->AddOption(bgmVolumeSlider);
   bgmVolumeSlider->FillBeforeTrack = true;
   soundPage2->Add(bgmVolumeOptions, FDIR_DOWN);
-  currentPos += ListPadding;
+  currentPos += optionsMenu.ListPadding;
 
   // Voice volume options
-  auto voiceVolumeOptions =
-      new OptionGroup(this, VoiceVolumeLabel, VoiceVolumeLabelH, nullSprite,
-                      currentPos, OptionGroupSliderOffset);
+  auto voiceVolumeOptions = new OptionGroup(
+      this, optionsMenu.VoiceVolumeLabel, optionsMenu.VoiceVolumeLabelH,
+      nullSprite, currentPos, optionsMenu.OptionGroupSliderOffset);
   auto voiceVolumeSlider = new Scrollbar(
       0, glm::vec2(0.0f), 0.0f, 1.0f, &Audio::GroupVolumes[Audio::ACG_Voice],
-      SBDIR_HORIZONTAL, SliderTrackSprite, nullSprite, SliderFillSprite);
+      SBDIR_HORIZONTAL, optionsMenu.SliderTrackSprite, nullSprite,
+      optionsMenu.SliderFillSprite);
   voiceVolumeOptions->AddOption(voiceVolumeSlider);
   voiceVolumeSlider->FillBeforeTrack = true;
   soundPage2->Add(voiceVolumeOptions, FDIR_DOWN);
-  currentPos += ListPadding;
+  currentPos += optionsMenu.ListPadding;
 
   // SE volume options
-  auto seVolumeOptions =
-      new OptionGroup(this, SeVolumeLabel, SeVolumeLabelH, nullSprite,
-                      currentPos, OptionGroupSliderOffset);
+  auto seVolumeOptions = new OptionGroup(
+      this, optionsMenu.SeVolumeLabel, optionsMenu.SeVolumeLabelH, nullSprite,
+      currentPos, optionsMenu.OptionGroupSliderOffset);
   auto seVolumeSlider = new Scrollbar(
       0, glm::vec2(0.0f), 0.0f, 1.0f, &Audio::GroupVolumes[Audio::ACG_SE],
-      SBDIR_HORIZONTAL, SliderTrackSprite, nullSprite, SliderFillSprite);
+      SBDIR_HORIZONTAL, optionsMenu.SliderTrackSprite, nullSprite,
+      optionsMenu.SliderFillSprite);
   seVolumeOptions->AddOption(seVolumeSlider);
   seVolumeSlider->FillBeforeTrack = true;
   soundPage2->Add(seVolumeOptions, FDIR_DOWN);
-  currentPos += ListPadding;
+  currentPos += optionsMenu.ListPadding;
 
   // SYSSE volume options
-  auto systemSeVolumeOptions =
-      new OptionGroup(this, SystemSeVolumeLabel, SystemSeVolumeLabelH,
-                      nullSprite, currentPos, OptionGroupSliderOffset);
+  auto systemSeVolumeOptions = new OptionGroup(
+      this, optionsMenu.SystemSeVolumeLabel, optionsMenu.SystemSeVolumeLabelH,
+      nullSprite, currentPos, optionsMenu.OptionGroupSliderOffset);
   auto systemSeVolumeSlider = new Scrollbar(
       0, glm::vec2(0.0f), 0.0f, 1.0f, &Audio::GroupVolumes[Audio::ACG_SE],
-      SBDIR_HORIZONTAL, SliderTrackSprite, nullSprite, SliderFillSprite);
+      SBDIR_HORIZONTAL, optionsMenu.SliderTrackSprite, nullSprite,
+      optionsMenu.SliderFillSprite);
   systemSeVolumeOptions->AddOption(systemSeVolumeSlider);
   systemSeVolumeSlider->FillBeforeTrack = true;
   soundPage2->Add(systemSeVolumeOptions, FDIR_DOWN);
-  currentPos += ListPadding;
-  auto characterVoiceButton =
-      new Button(0, CharacterVoiceVolumeLabel, CharacterVoiceVolumeLabelH,
-                 nullSprite, currentPos);
+  currentPos += optionsMenu.ListPadding;
+  auto characterVoiceButton = new Button(
+      0, optionsMenu.CharacterVoiceVolumeLabel,
+      optionsMenu.CharacterVoiceVolumeLabelH, nullSprite, currentPos);
   soundPage2->Add(characterVoiceButton, FDIR_DOWN);
   Pages.push_back(std::move(soundPage2));
-  currentPos = ListStartingPosition;
+  currentPos = optionsMenu.ListStartingPosition;
 
   // --- Other page ---
   auto otherPage = std::make_unique<Group>(this);
   otherPage->FocusLock = false;
-  otherPage->Add(new Label(OtherPageLabel, PageLabelPosition));
+  otherPage->Add(
+      new Label(optionsMenu.OtherPageLabel, optionsMenu.PageLabelPosition));
 
   // Quick save options
-  auto quickSaveOptions =
-      new OptionGroup(this, QuickSaveOptionsLabel, QuickSaveOptionsLabelH,
-                      ButtonHighlight, currentPos, OptionGroupItemsOffset);
-  for (int i = 0; i < QuickSaveOptionsNum; i++) {
-    quickSaveOptions->AddOption(new Toggle(
-        i, &FalseValue, QuickSaveOptionsHSprites[i], QuickSaveOptionsSprites[i],
-        nullSprite, glm::vec2(0.0f), false));
+  auto quickSaveOptions = new OptionGroup(
+      this, optionsMenu.QuickSaveOptionsLabel,
+      optionsMenu.QuickSaveOptionsLabelH, optionsMenu.ButtonHighlight,
+      currentPos, optionsMenu.OptionGroupItemsOffset);
+  for (int i = 0; i < optionsMenu.QuickSaveOptionsNum; i++) {
+    quickSaveOptions->AddOption(
+        new Toggle(i, &FalseValue, optionsMenu.QuickSaveOptionsHSprites[i],
+                   optionsMenu.QuickSaveOptionsSprites[i], nullSprite,
+                   glm::vec2(0.0f), false));
   }
   otherPage->Add(quickSaveOptions, FDIR_DOWN);
   Pages.push_back(std::move(otherPage));
@@ -320,7 +342,8 @@ void OptionsMenu::Render() {
 
   glm::vec4 col(1.0f, 1.0f, 1.0f,
                 glm::smoothstep(0.0f, 1.0f, FadeAnimation.Progress));
-  Renderer->DrawSprite(BackgroundSprite, glm::vec2(0.0f, 0.0f), col);
+  Renderer->DrawSprite(Profile::MO8::OptionsMenu::Get().BackgroundSprite,
+                       glm::vec2(0.0f, 0.0f), col);
 
   std::unique_ptr<Group>& currentPage = Pages[CurrentPage];
   if (PageFadeAnimation.State == AnimationState::Playing) {

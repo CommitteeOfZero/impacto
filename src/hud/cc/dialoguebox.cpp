@@ -14,12 +14,11 @@ namespace Impacto {
 namespace CC {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::Dialogue;
-using namespace Impacto::Profile::CC::DialogueBox;
 
 DialogueBox::DialogueBox(const DialoguePage& page)
     : Impacto::DialogueBox(page) {
-  TextBoxEffect.DurationIn = ADVBoxEffectDuration;
+  TextBoxEffect.DurationIn =
+      Profile::CC::DialogueBox::Get().ADVBoxEffectDuration;
   TextBoxEffect.LoopMode = AnimationLoopMode::Loop;
   TextBoxEffect.StartIn();
 }
@@ -33,7 +32,9 @@ void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
                          const glm::vec4 tint) {
   switch (mode) {
     case DPM_ADV: {
-      Renderer->DrawCCMessageBox(ADVBoxSprite, ADVBoxMask, ADVBoxPos,
+      Renderer->DrawCCMessageBox(Profile::Dialogue::Get().ADVBoxSprite,
+                                 Profile::CC::DialogueBox::Get().ADVBoxMask,
+                                 Profile::Dialogue::Get().ADVBoxPos,
                                  glm::vec4(1.0f), (int)(tint.a * 272.0f), 16,
                                  TextBoxEffect.Progress);
 
@@ -41,10 +42,11 @@ void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
     } break;
 
     case DPM_NVL: {
-      glm::vec4 nvlBoxTint(0.0f, 0.0f, 0.0f, tint.a * NVLBoxMaxOpacity);
-      Renderer->DrawQuad(
-          RectF(0, 0, Profile::Game::DesignWidth, Profile::Game::DesignHeight),
-          nvlBoxTint);
+      glm::vec4 nvlBoxTint(0.0f, 0.0f, 0.0f,
+                           tint.a * Profile::Dialogue::Get().NVLBoxMaxOpacity);
+      Renderer->DrawQuad(RectF(0, 0, Profile::Game::Get().DesignWidth,
+                               Profile::Game::Get().DesignHeight),
+                         nvlBoxTint);
     } break;
 
     default:

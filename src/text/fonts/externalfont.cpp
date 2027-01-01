@@ -248,7 +248,7 @@ void ExternalFont::DrawProcessedText(std::span<const ProcessedTextGlyph> text,
             : std::pair{opacity, ForegroundOpacityCurve};
 
     const float viewportScale =
-        Profile::Game::DesignHeight / Window->GetViewport().Height;
+        Profile::Game::Get().DesignHeight / Window->GetViewport().Height;
     Renderer->SetBlendMode(RendererBlendMode::Premultiplied);
     for (size_t idx : visibleGlyphIds) {
       ProcessedTextGlyph const& glyph = text[idx];

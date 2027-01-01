@@ -8,8 +8,6 @@
 
 namespace Impacto {
 
-using namespace Profile::Dialogue;
-
 enum class TextParserType { Dialogue, Backlog, Tips, SystemMessage };
 
 class TextParser {
@@ -25,7 +23,7 @@ class TextParser {
   std::vector<RubyChunk> RubyChunks;
 
   std::vector<ProcessedTextGlyph> Name;
-  uint32_t NameId = NO_NAME;
+  uint32_t NameId = Profile::Dialogue::NO_NAME;
 
   std::set<size_t> ParallelStartGlyphs;
 
@@ -48,7 +46,7 @@ class TextParser {
 
   size_t LastLineStart = 0;
 
-  float FontSize = DefaultFontSize;
+  float FontSize = 0.0f;
 
   TextAlignment Alignment = TextAlignment::Left;
   float CurrentX = 0.0f;

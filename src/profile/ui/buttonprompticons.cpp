@@ -4,10 +4,9 @@
 
 namespace Impacto {
 namespace Profile {
-namespace ButtonPromptIcons {
 
-void Configure() {
-  if (!Patch::UniversalButtonIcons) return;
+void ButtonPromptIcons::ConfigureImpl() {
+  if (!Profile::Patch::Get().UniversalButtonIcons) return;
 
   EnsurePushMemberOfType("ButtonPromptIcons", LUA_TTABLE);
 
@@ -39,6 +38,5 @@ void Configure() {
   Pop();
 }
 
-}  // namespace ButtonPromptIcons
 }  // namespace Profile
 }  // namespace Impacto

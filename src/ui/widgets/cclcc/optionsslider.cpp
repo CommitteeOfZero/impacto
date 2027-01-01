@@ -4,7 +4,6 @@
 #include "../../../renderer/renderer.h"
 #include "../../../vm/interface/input.h"
 
-using namespace Impacto::Profile::CCLCC::OptionsMenu;
 using namespace Impacto::Vm::Interface;
 
 namespace Impacto {
@@ -20,10 +19,12 @@ OptionsSlider::OptionsSlider(float& value, float min, float max,
                              std::function<void(Widget*)> highlight)
     : OptionsEntry(label, pos, highlightTint, select, highlight),
       BoxSprite(box),
-      Slider(0, pos + SliderTrackOffset, min, max, &value, SBDIR_HORIZONTAL,
+      Slider(0, pos + Profile::CCLCC::OptionsMenu::Get().SliderTrackOffset, min,
+             max, &value, SBDIR_HORIZONTAL,
              glm::vec2(BoxSprite.ScaledWidth(), BoxSprite.ScaledHeight())),
       Progress(value) {
-  Bounds.Width = SliderTrackOffset.x + BoxSprite.ScaledWidth();
+  Bounds.Width = Profile::CCLCC::OptionsMenu::Get().SliderTrackOffset.x +
+                 BoxSprite.ScaledWidth();
   EntryButton.Bounds.Width = Bounds.Width;
 }
 
@@ -42,13 +43,17 @@ OptionsSlider::OptionsSlider(float& value, float min, float max,
 void OptionsSlider::Render() {
   OptionsEntry::Render();
 
-  RectF highlightBounds(Bounds.X + SliderTrackOffset.x,
-                        Bounds.Y + SliderTrackOffset.y,
-                        Slider.GetNormalizedValue() * BoxSprite.ScaledWidth(),
-                        BoxSprite.ScaledHeight());
+  RectF highlightBounds(
+      Bounds.X + Profile::CCLCC::OptionsMenu::Get().SliderTrackOffset.x,
+      Bounds.Y + Profile::CCLCC::OptionsMenu::Get().SliderTrackOffset.y,
+      Slider.GetNormalizedValue() * BoxSprite.ScaledWidth(),
+      BoxSprite.ScaledHeight());
   Renderer->DrawQuad(highlightBounds, HighlightTint);
 
-  Renderer->DrawSprite(BoxSprite, Bounds.GetPos() + SliderTrackOffset, Tint);
+  Renderer->DrawSprite(
+      BoxSprite,
+      Bounds.GetPos() + Profile::CCLCC::OptionsMenu::Get().SliderTrackOffset,
+      Tint);
 }
 
 void OptionsSlider::Update(float dt) {

@@ -2083,10 +2083,11 @@ void MapSystem::Render() {
   frameBufferSheet.IsScreenCap = true;
   frameBufferSheet.Texture =
       Renderer->GetFramebufferTexture(mapSystemFrameBufferId);
-  Sprite frameBufferSprite(
-      frameBufferSheet, 0.0f, 0.0f, viewport.Width, viewport.Height,
-      glm::vec2(Profile::Game::DesignWidth, Profile::Game::DesignHeight) /
-          viewport.GetSize());
+  Sprite frameBufferSprite(frameBufferSheet, 0.0f, 0.0f, viewport.Width,
+                           viewport.Height,
+                           glm::vec2(Profile::Game::Get().DesignWidth,
+                                     Profile::Game::Get().DesignHeight) /
+                               viewport.GetSize());
 
   Renderer->DrawSprite(frameBufferSprite, {0.0f, 0.0f},
                        {1.0f, 1.0f, 1.0f, ScrWork[SW_MAP_ALPHA] / 255.0f});

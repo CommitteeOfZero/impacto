@@ -20,7 +20,6 @@ namespace Impacto {
 namespace UI {
 namespace CCLCC {
 
-using namespace Impacto::Profile::CCLCC::LibraryMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::Vm::Interface;
@@ -43,7 +42,8 @@ LibrarySubmenu& LibraryMenu::GetMenuFromType(
       fmt::format("Unknown library submenu type {}", (int)menuType));
 }
 
-LibraryMenuPageType LibraryMenu::GetMenuTypeFromButton(Widget* btn) const {
+Profile::CCLCC::LibraryMenu::LibraryMenuPageType
+LibraryMenu::GetMenuTypeFromButton(Widget* btn) const {
   const auto& btnArr = MainItems.Children;
   if (btn == btnArr[+LibraryMenuPageType::Album]) {
     return LibraryMenuPageType::Album;
@@ -83,34 +83,35 @@ LibraryMenu::LibraryMenu() : MainItems(this) {
     button->Selected = true;
   };
 
-  auto* album =
-      new LibraryMenuButton(0, SnapPhotoSpriteHover, SnapPhotoSpriteSelect,
-                            SnapPhotoPos, ButtonBlinkAnimation);
+  const auto& libraryMenu = Profile::CCLCC::LibraryMenu::Get();
+  auto* album = new LibraryMenuButton(
+      0, libraryMenu.SnapPhotoSpriteHover, libraryMenu.SnapPhotoSpriteSelect,
+      libraryMenu.SnapPhotoPos, ButtonBlinkAnimation);
   album->OnClickHandler = libraryMenuOnClickCommon;
 
-  auto* sound =
-      new LibraryMenuButton(1, HitSongsSpriteHover, HitSongsSpriteSelect,
-                            HitSongsPos, ButtonBlinkAnimation);
+  auto* sound = new LibraryMenuButton(
+      1, libraryMenu.HitSongsSpriteHover, libraryMenu.HitSongsSpriteSelect,
+      libraryMenu.HitSongsPos, ButtonBlinkAnimation);
   sound->OnClickHandler = libraryMenuOnClickCommon;
-  auto* movie =
-      new LibraryMenuButton(2, LoveMovieSpriteHover, LoveMovieSpriteSelect,
-                            LoveMoviePos, ButtonBlinkAnimation);
+  auto* movie = new LibraryMenuButton(
+      2, libraryMenu.LoveMovieSpriteHover, libraryMenu.LoveMovieSpriteSelect,
+      libraryMenu.LoveMoviePos, ButtonBlinkAnimation);
   movie->OnClickHandler = libraryMenuOnClickCommon;
 
   MainItems.Add(album, FDIR_DOWN);
   MainItems.Add(sound, FDIR_DOWN);
   MainItems.Add(movie, FDIR_DOWN);
-  MainItems.MoveTo({-LibraryTransitionPositionOffset, 0.0f});
+  MainItems.MoveTo({-libraryMenu.LibraryTransitionPositionOffset, 0.0f});
   FocusStart[FDIR_DOWN] = album;
   FocusStart[FDIR_UP] = movie;
 
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  FadeAnimation.DurationIn = libraryMenu.FadeInDuration;
+  FadeAnimation.DurationOut = libraryMenu.FadeOutDuration;
   ButtonBlinkAnimation.Direction = AnimationDirection::In;
   ButtonBlinkAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
-  ButtonBlinkAnimation.SetDuration(ButtonBlinkDuration);
+  ButtonBlinkAnimation.SetDuration(libraryMenu.ButtonBlinkDuration);
 }
 
 void LibraryMenu::Init() { SetFlag(SF_ALBUMEND, false); }
@@ -124,8 +125,10 @@ void LibraryMenu::Show() {
     }
     UI::FocusedMenu = this;
     MainItems.Show();
-    MainItems.Move({LibraryTransitionPositionOffset, 0.0f},
-                   FadeAnimation.DurationIn);
+    MainItems.Move(
+        {Profile::CCLCC::LibraryMenu::Get().LibraryTransitionPositionOffset,
+         0.0f},
+        FadeAnimation.DurationIn);
   }
 }
 
@@ -142,8 +145,10 @@ void LibraryMenu::Hide() {
     MainItems.Hide();
     // todo: should be set to "Hiding", when fade transition will be implemented
     MainItems.VisibilityState = Shown;
-    MainItems.Move({-LibraryTransitionPositionOffset, 0.0f},
-                   FadeAnimation.DurationOut);
+    MainItems.Move(
+        {-Profile::CCLCC::LibraryMenu::Get().LibraryTransitionPositionOffset,
+         0.0f},
+        FadeAnimation.DurationOut);
     IsFocused = false;
   }
 }
@@ -154,7 +159,8 @@ void LibraryMenu::Update(float dt) {
   if (ScrWork[SW_SYSSUBMENUCT] < 32 && State == Shown) {
     Hide();
   } else if (ScrWork[SW_SYSSUBMENUCT] > 0 && State == Hidden &&
-             (ScrWork[SW_SYSSUBMENUNO] == LibraryMenuId)) {
+             (ScrWork[SW_SYSSUBMENUNO] ==
+              Profile::CCLCC::LibraryMenu::Get().LibraryMenuId)) {
     Show();
   }
   const auto* albumMenuPtr = static_cast<AlbumMenu*>(UI::AlbumMenuPtr);
@@ -163,7 +169,8 @@ void LibraryMenu::Update(float dt) {
   const bool cgViewerActive =
       CurrentLibraryMenu == LibraryMenuPageType::Album &&
       albumMenuPtr->CGViewer;
-  if (State == Shown && ScrWork[SW_SYSSUBMENUNO] == LibraryMenuId) {
+  if (State == Shown && ScrWork[SW_SYSSUBMENUNO] ==
+                            Profile::CCLCC::LibraryMenu::Get().LibraryMenuId) {
     if (!moviePlaying && !cgViewerActive) {
       UpdateInput(dt);
       if ((Vm::Interface::PADinputButtonWentDown & Vm::Interface::PAD1B) ||
@@ -242,11 +249,16 @@ void LibraryMenu::Render() {
 
   const glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
 
+  const auto& libraryMenu = Profile::CCLCC::LibraryMenu::Get();
   const glm::vec2 leftSpritesOffset{
-      (1.0f - FadeAnimation.Progress) * -LibraryTransitionPositionOffset, 0.0f};
+      (1.0f - FadeAnimation.Progress) *
+          -libraryMenu.LibraryTransitionPositionOffset,
+      0.0f};
 
   const glm::vec2 rightSpritesOffset{
-      (1.0f - FadeAnimation.Progress) * LibraryTransitionPositionOffset, 0.0f};
+      (1.0f - FadeAnimation.Progress) *
+          libraryMenu.LibraryTransitionPositionOffset,
+      0.0f};
 
   const float submenuFadeProgress =
       GetMenuFromType(CurrentLibraryMenu).FadeAnimation.Progress;
@@ -254,9 +266,9 @@ void LibraryMenu::Render() {
       (CurrentLibraryMenu == LibraryMenuPageType::Sound)
           ? col * glm::vec4{glm::vec3(1.0f), 1 - submenuFadeProgress}
           : col;
-  Renderer->DrawSprite(LibraryBackgroundSprite,
-                       LibraryBackgroundPosition + rightSpritesOffset,
-                       libBgCol);
+  Renderer->DrawSprite(
+      libraryMenu.LibraryBackgroundSprite,
+      libraryMenu.LibraryBackgroundPosition + rightSpritesOffset, libBgCol);
   GetMenuFromType(LibraryMenuPageType::Album).Render();
   GetMenuFromType(LibraryMenuPageType::Sound).Render();
   GetMenuFromType(LibraryMenuPageType::Movie).Render();
@@ -264,23 +276,25 @@ void LibraryMenu::Render() {
   const bool cgViewerActive =
       CurrentLibraryMenu == LibraryMenuPageType::Album &&
       albumMenuPtr->CGViewer;
-  Renderer->DrawSprite(LibraryIndexSprite,
-                       LibraryIndexPosition + leftSpritesOffset, col);
+  Renderer->DrawSprite(libraryMenu.LibraryIndexSprite,
+                       libraryMenu.LibraryIndexPosition + leftSpritesOffset,
+                       col);
   MainItems.Render();
 
   const auto* const submenuGuideSprite = [&]() -> const ButtonPrompt* {
+    const auto& libraryMenu = Profile::CCLCC::LibraryMenu::Get();
     switch (CurrentLibraryMenu) {
       case LibraryMenuPageType::Album:
         if (cgViewerActive) {
           if (albumMenuPtr->CGViewer->EnableGuide)
-            return &AlbumMenuCGViewerGuideSprite;
+            return &libraryMenu.AlbumMenuCGViewerGuideSprite;
           break;
         } else
-          return &AlbumMenuGuideSprite;
+          return &libraryMenu.AlbumMenuGuideSprite;
       case LibraryMenuPageType::Sound:
-        return &MusicMenuGuideSprite;
+        return &libraryMenu.MusicMenuGuideSprite;
       case LibraryMenuPageType::Movie:
-        return &MovieMenuGuideSprite;
+        return &libraryMenu.MovieMenuGuideSprite;
     }
     return nullptr;
   }();
@@ -288,25 +302,27 @@ void LibraryMenu::Render() {
     albumMenuPtr->RenderCGViewer();
   }
 
-  if (ScrWork[SW_SYSSUBMENUNO] == LibraryMenuId) {
+  if (ScrWork[SW_SYSSUBMENUNO] == libraryMenu.LibraryMenuId) {
     CommonMenu::DrawOverlay();
     if (GetFlag(SF_TITLEMODE)) {
-      CommonMenu::DrawSmoke(Profile::CCLCC::SystemMenu::SmokeOpacityNormal *
-                            (1.0f - FadeAnimation.Progress));
+      CommonMenu::DrawSmoke(
+          Profile::CCLCC::SystemMenu::Get().SmokeOpacityNormal *
+          (1.0f - FadeAnimation.Progress));
     }
   }
 
   if (submenuGuideSprite) {
-    UI::DrawButtonPrompt(*submenuGuideSprite,
-                         LibraryButtonGuidePosition + leftSpritesOffset,
-                         col * glm::vec4{glm::vec3(1.0f), submenuFadeProgress});
+    UI::DrawButtonPrompt(
+        *submenuGuideSprite,
+        libraryMenu.LibraryButtonGuidePosition + leftSpritesOffset,
+        col * glm::vec4{glm::vec3(1.0f), submenuFadeProgress});
   }
 
   constexpr int noMoviePlaying = 255;
   if (CurrentLibraryMenu == LibraryMenuPageType::Movie &&
       ScrWork[SW_MOVIEMODE_CUR] != noMoviePlaying) {
-    Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::DesignWidth,
-                             Profile::Game::DesignHeight),
+    Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+                             Profile::Game::Get().DesignHeight),
                        glm::vec4(0.0f, 0.0f, 0.0f, 1.0f));
 
     // This is technically a double render but menus always render after videos

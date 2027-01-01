@@ -1,40 +1,40 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace TitleMenu {
+class TitleMenu : public ProfileBase<TitleMenu, ProfileId::MO6TW> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  Sprite BackgroundSprite;
+  Sprite CopyrightSprite;
+  Sprite LogoSprite;
+  Sprite MenuBackgroundSprite;
+  Sprite MenuItemLockedSprite;
+  Sprite MenuItemLockedSpriteH;
 
-inline Sprite BackgroundSprite;
-inline Sprite CopyrightSprite;
-inline Sprite LogoSprite;
-inline Sprite MenuBackgroundSprite;
-inline Sprite MenuItemLockedSprite;
-inline Sprite MenuItemLockedSpriteH;
-
-inline float MenuEntriesX;
-inline float MenuEntriesFirstY;
-inline float MenuEntriesYPadding;
-inline float MenuEntriesTargetWidth;
-inline float LogoX;
-inline float LogoY;
-inline float CopyrightX;
-inline float CopyrightY;
-inline float PrimaryFadeAnimDuration;
-inline glm::vec2 SecondaryMenuAnimTarget;
-inline float SecondaryMenuPadding;
-inline float SecondaryMenuAnimDuration;
-inline float SecondaryMenuAnimUnderX;
-inline float ExtraStoryItemCount;
-inline float ContinueItemCount;
-inline float MemoriesItemCount;
-inline float SystemItemCount;
-
-}  // namespace TitleMenu
+  float MenuEntriesX{};
+  float MenuEntriesFirstY{};
+  float MenuEntriesYPadding{};
+  float MenuEntriesTargetWidth{};
+  float LogoX{};
+  float LogoY{};
+  float CopyrightX{};
+  float CopyrightY{};
+  float PrimaryFadeAnimDuration{};
+  glm::vec2 SecondaryMenuAnimTarget{};
+  float SecondaryMenuPadding{};
+  float SecondaryMenuAnimDuration{};
+  float SecondaryMenuAnimUnderX{};
+  float ExtraStoryItemCount{};
+  float ContinueItemCount{};
+  float MemoriesItemCount{};
+  float SystemItemCount{};
+};
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

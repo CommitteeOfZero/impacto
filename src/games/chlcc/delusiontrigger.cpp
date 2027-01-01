@@ -20,7 +20,6 @@ namespace Impacto {
 namespace UI {
 namespace CHLCC {
 
-using namespace Impacto::Profile::CHLCC::DelusionTrigger;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Vm::Interface;
 
@@ -28,7 +27,8 @@ using enum MenuState;
 
 DelusionTrigger::DelusionTrigger() : DelusionState(ScrWork[SW_DELUSION_STATE]) {
   HeartButtonFade.SetDuration(1.0f / 6.0f);
-  HeartPulseAnimation.SetDuration(DelusionHeartPulseDuration * 0.5f);
+  HeartPulseAnimation.SetDuration(
+      Profile::CHLCC::DelusionTrigger::Get().DelusionHeartPulseDuration * 0.5f);
   HeartPulseAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
   LeftHeartFade.SetDuration(0.1f);
   RightHeartFade.SetDuration(0.1f);
@@ -261,7 +261,7 @@ void DelusionTrigger::TriggerRight() {
 }
 
 void DelusionTrigger::UpdateHeartButtons() {
-  if (!Profile::Patch::HasDelusionMouseSupport ||
+  if (!Profile::Patch::Get().HasDelusionMouseSupport ||
       !UserConfig::EnhancementsSettings.CHLCC.DelusionMousePatch) {
     return;
   }
@@ -269,10 +269,13 @@ void DelusionTrigger::UpdateHeartButtons() {
     return;
   }
 
+  const auto& delusionTrigger = Profile::CHLCC::DelusionTrigger::Get();
   LeftHeartClickArea.Bounds =
-      LeftDelusionHeartSprite.ScaledBounds().Translate(LeftDelusionHeartPos);
+      delusionTrigger.LeftDelusionHeartSprite.ScaledBounds().Translate(
+          delusionTrigger.LeftDelusionHeartPos);
   RightHeartClickArea.Bounds =
-      RightDelusionHeartSprite.ScaledBounds().Translate(RightDelusionHeartPos);
+      delusionTrigger.RightDelusionHeartSprite.ScaledBounds().Translate(
+          delusionTrigger.RightDelusionHeartPos);
 
   if (ScrWork[SW_DELUSION_STATE] != DS_Positive) {
     LeftHeartClickArea.Show();
@@ -402,10 +405,11 @@ void DelusionTrigger::UpdateShown(float dt) {
 }
 
 void DelusionTrigger::Update(float dt) {
-  if (Profile::Patch::HasDelusionMouseSupport &&
+  if (Profile::Patch::Get().HasDelusionMouseSupport &&
       UserConfig::EnhancementsSettings.CHLCC.DelusionMousePatch &&
       State != Hidden) {
-    if (DelusionHeartPulseDuration > 0.0f) {
+    if (Profile::CHLCC::DelusionTrigger::Get().DelusionHeartPulseDuration >
+        0.0f) {
       HeartPulseAnimation.Update(dt);
     }
   }
@@ -466,10 +470,13 @@ bool DelusionTrigger::AreHeartButtonsVisible() const {
 void DelusionTrigger::RenderHeartButton(Sprite const& sprite, glm::vec2 pos,
                                         bool hovered, float alpha) const {
   float pulse = 0.0f;
-  if (DelusionHeartPulseDuration > 0.0f) {
+  if (Profile::CHLCC::DelusionTrigger::Get().DelusionHeartPulseDuration >
+      0.0f) {
     pulse = glm::smoothstep(0.0f, 1.0f, HeartPulseAnimation.Progress);
   }
-  const float scale = 1.0f + DelusionHeartPulseScale * pulse;
+  const float scale =
+      1.0f +
+      Profile::CHLCC::DelusionTrigger::Get().DelusionHeartPulseScale * pulse;
   RectF dest = sprite.ScaledBounds();
   dest.ScaleAroundCenter({scale, scale});
   dest.Translate(pos);
@@ -481,34 +488,39 @@ void DelusionTrigger::RenderHeartButton(Sprite const& sprite, glm::vec2 pos,
 
 void DelusionTrigger::Render() {
   if (State == Hidden) return;
-  Sprite ScaledMask = BackgroundSpriteMask;
+  const auto& delusionTrigger = Profile::CHLCC::DelusionTrigger::Get();
+  Sprite ScaledMask = delusionTrigger.BackgroundSpriteMask;
   constexpr float aspect_ratio = 1280.0f / 720.0f;
 
-  float newWidth = BackgroundSpriteMask.Bounds.Width * 65535.0f /
-                   MaskScaleFactor * aspect_ratio * 0.7f;
-  float newHeight =
-      BackgroundSpriteMask.Bounds.Height * 65535.0f / MaskScaleFactor * 0.7f;
+  float newWidth = delusionTrigger.BackgroundSpriteMask.Bounds.Width *
+                   65535.0f / MaskScaleFactor * aspect_ratio * 0.7f;
+  float newHeight = delusionTrigger.BackgroundSpriteMask.Bounds.Height *
+                    65535.0f / MaskScaleFactor * 0.7f;
 
-  float deltaWidth = newWidth - BackgroundSpriteMask.Bounds.Width;
-  float deltaHeight = newHeight - BackgroundSpriteMask.Bounds.Height;
+  float deltaWidth =
+      newWidth - delusionTrigger.BackgroundSpriteMask.Bounds.Width;
+  float deltaHeight =
+      newHeight - delusionTrigger.BackgroundSpriteMask.Bounds.Height;
 
   ScaledMask.Bounds.Width = newWidth;
   ScaledMask.Bounds.Height = newHeight;
 
-  ScaledMask.Bounds.X =
-      MaskOffsetX + BackgroundSpriteMask.Bounds.X - deltaWidth / 2.0f;
-  ScaledMask.Bounds.Y = BackgroundSpriteMask.Bounds.Y - deltaHeight / 2.0f;
+  ScaledMask.Bounds.X = MaskOffsetX +
+                        delusionTrigger.BackgroundSpriteMask.Bounds.X -
+                        deltaWidth / 2.0f;
+  ScaledMask.Bounds.Y =
+      delusionTrigger.BackgroundSpriteMask.Bounds.Y - deltaHeight / 2.0f;
 
   TriggerOnTint[3] = TriggerOnTintAlpha * BackgroundAlpha / 65536.0f;
-  Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::DesignWidth,
-                           Profile::Game::DesignHeight),
+  Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+                           Profile::Game::Get().DesignHeight),
                      TriggerOnTint);
 
-  Sprite mask = ScreenMask;
+  Sprite mask = delusionTrigger.ScreenMask;
   mask.Bounds.X = UnderlayerXOffset / 1000.0f;
 
-  const RectF spriteDest = {0.0f, 0.0f, Profile::Game::DesignWidth,
-                            Profile::Game::DesignHeight};
+  const RectF spriteDest = {0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+                            Profile::Game::Get().DesignHeight};
   const CornersQuad maskDest =
       ScaledMask.Bounds.RotateAroundCenter(ScrWorkAngleToRad(SpinAngle));
 
@@ -517,17 +529,19 @@ void DelusionTrigger::Render() {
       glm::vec4(1.0f, 1.0f, 1.0f, (BackgroundAlpha * 160) / 65536.0f));
 
   TextSystem.Render();
-  Renderer->DrawMaskedSpriteOverlay(BackgroundSprite, ScaledMask, spriteDest,
-                                    maskDest, (BackgroundAlpha * 160) >> 8, 20,
-                                    glm::mat4(1.0f), glm::vec4(1.0f), true);
-  if (Profile::Patch::HasDelusionMouseSupport &&
+  Renderer->DrawMaskedSpriteOverlay(
+      delusionTrigger.BackgroundSprite, ScaledMask, spriteDest, maskDest,
+      (BackgroundAlpha * 160) >> 8, 20, glm::mat4(1.0f), glm::vec4(1.0f), true);
+  if (Profile::Patch::Get().HasDelusionMouseSupport &&
       UserConfig::EnhancementsSettings.CHLCC.DelusionMousePatch &&
       HeartButtonFade.Progress > 0.0f) {
-    RenderHeartButton(LeftDelusionHeartSprite, LeftDelusionHeartPos,
+    RenderHeartButton(delusionTrigger.LeftDelusionHeartSprite,
+                      delusionTrigger.LeftDelusionHeartPos,
                       LeftHeartClickArea.Hovered,
                       glm::mix(0.25f, 0.75f, LeftHeartFade.Progress));
 
-    RenderHeartButton(RightDelusionHeartSprite, RightDelusionHeartPos,
+    RenderHeartButton(delusionTrigger.RightDelusionHeartSprite,
+                      delusionTrigger.RightDelusionHeartPos,
                       RightHeartClickArea.Hovered,
                       glm::mix(0.25f, 0.75f, RightHeartFade.Progress));
   }
@@ -600,12 +614,13 @@ void DelusionTrigger::Reset() {
 
 void DelusionTrigger::UpdateBgFadeCT() {
   auto bufId = GetBufferId(ScrWork[SW_EFF_CAP_BUF2]);
-  ScrWork[SW_CAP1FADECT + bufId * Profile::Vm::ScrWorkBgStructSize] =
+  ScrWork[SW_CAP1FADECT + bufId * Profile::Vm::Get().ScrWorkBgStructSize] =
       BackgroundAlpha;
 }
 
 DelusionTextSystem::DelusionTextSystem() {
-  DelusionTextFade.SetDuration(DelusionTextFadeDuration);
+  DelusionTextFade.SetDuration(
+      Profile::CHLCC::DelusionTrigger::Get().DelusionTextFadeDuration);
 }
 
 void DelusionTextSystem::Init() {
@@ -627,12 +642,11 @@ void DelusionTextSystem::InitLineOffsets() {
 }
 
 void DelusionTextSystem::InitLines() {
-  using namespace Profile::CHLCC::DelusionTrigger;
-
   for (auto& line : GlyphLines) line.fill(nullptr);
   for (size_t lineIdx = 0; lineIdx < GlyphLines.size(); ++lineIdx) {
-    const int pastScreenStartIndex = static_cast<int>(
-        std::ceil(Profile::Game::DesignWidth / DelusionScaledGlyphWidth));
+    const int pastScreenStartIndex = static_cast<int>(std::ceil(
+        Profile::Game::Get().DesignWidth /
+        Profile::CHLCC::DelusionTrigger::Get().DelusionScaledGlyphWidth));
 
     size_t charOffset = pastScreenStartIndex;
     if (lineIdx != 1) charOffset = (std::rand() % 8) + pastScreenStartIndex * 2;
@@ -660,13 +674,16 @@ void DelusionTextSystem::FillLine(size_t& outStartIdx,
                                   std::span<const Sprite*> line) {
   while (true) {
     size_t offsetIndex = LineOffsets[TextIndex] + *DelusionSelectedLine;
-    size_t charCnt = DelusionTextGlyphs[offsetIndex].size();
+    size_t charCnt = Profile::CHLCC::DelusionTrigger::Get()
+                         .DelusionTextGlyphs[offsetIndex]
+                         .size();
     if (outStartIdx + charCnt >= MaxCharsPerLine) break;
 
     TextIndex = (TextIndex + 1) % LineOffsets.size();
     outStartIdx++;
 
-    const auto& glyphSrc = DelusionTextGlyphs[offsetIndex];
+    const auto& glyphSrc =
+        Profile::CHLCC::DelusionTrigger::Get().DelusionTextGlyphs[offsetIndex];
     for (size_t c = 0; c < charCnt && outStartIdx + c < MaxCharsPerLine; ++c)
       line[outStartIdx + c] = &glyphSrc[c];
 
@@ -681,9 +698,12 @@ void DelusionTextSystem::Update(float dt) {
     return;
   };
 
-  TextLineXOffset -= DelusionTextXVelocity * 60 * dt;
+  TextLineXOffset -=
+      Profile::CHLCC::DelusionTrigger::Get().DelusionTextXVelocity * 60 * dt;
 
-  const float wrapAmount = DelusionScaledGlyphWidth - DelusionTextXVelocity;
+  const float wrapAmount =
+      Profile::CHLCC::DelusionTrigger::Get().DelusionScaledGlyphWidth -
+      Profile::CHLCC::DelusionTrigger::Get().DelusionTextXVelocity;
   if (TextLineXOffset < -wrapAmount) {
     TextLineXOffset += wrapAmount;
     for (size_t i = 0; i < GlyphLines.size(); ++i) ScrollLine(i);
@@ -696,15 +716,22 @@ void DelusionTextSystem::Render() {
     for (size_t j = 0; j < GlyphLines[i].size(); j++) {
       const Sprite* glyph = GlyphLines[i][j];
       if (!glyph) continue;
+      const auto& delusionTrigger = Profile::CHLCC::DelusionTrigger::Get();
       const glm::vec2 translation{
-          TextLineXOffset + DelusionScaledGlyphWidth * j,
-          -DelusionTextLineSpacing +
-              (DelusionScaledGlyphHeight + DelusionTextLineSpacing) * i};
+          TextLineXOffset + delusionTrigger.DelusionScaledGlyphWidth * j,
+          -delusionTrigger.DelusionTextLineSpacing +
+              (delusionTrigger.DelusionScaledGlyphHeight +
+               delusionTrigger.DelusionTextLineSpacing) *
+                  i};
       CornersQuad quad{{
-          .TL = {-DelusionScaledGlyphWidth / 2, -DelusionScaledGlyphHeight / 2},
-          .BL = {-DelusionScaledGlyphWidth / 2, DelusionScaledGlyphHeight / 2},
-          .TR = {DelusionScaledGlyphWidth / 2, -DelusionScaledGlyphHeight / 2},
-          .BR = {DelusionScaledGlyphWidth / 2, DelusionScaledGlyphHeight / 2},
+          .TL = {-delusionTrigger.DelusionScaledGlyphWidth / 2,
+                 -delusionTrigger.DelusionScaledGlyphHeight / 2},
+          .BL = {-delusionTrigger.DelusionScaledGlyphWidth / 2,
+                 delusionTrigger.DelusionScaledGlyphHeight / 2},
+          .TR = {delusionTrigger.DelusionScaledGlyphWidth / 2,
+                 -delusionTrigger.DelusionScaledGlyphHeight / 2},
+          .BR = {delusionTrigger.DelusionScaledGlyphWidth / 2,
+                 delusionTrigger.DelusionScaledGlyphHeight / 2},
       }};
       const float zRots[] = {
           ScrWorkAngleToRad(

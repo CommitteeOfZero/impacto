@@ -9,9 +9,8 @@
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace ActorsVoiceMenu {
 
-void Configure() {
+void ActorsVoiceMenu::ConfigureImpl() {
   BackgroundSprite = EnsureGetMember<Sprite>("BackgroundSprite");
 
   GetMemberArray<Sprite>(std::span(UnlockedSprites, ActorsVoiceCount),
@@ -38,7 +37,6 @@ void Configure() {
   UI::Menus[drawType].push_back(new UI::MO6TW::ActorsVoiceMenu());
 }
 
-}  // namespace ActorsVoiceMenu
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

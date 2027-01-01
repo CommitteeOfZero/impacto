@@ -30,7 +30,8 @@ void BacklogPage::Move(const glm::vec2 relativePos) {
 void BacklogPage::Render(const float alpha,
                          const RendererOutlineMode outlineMode) {
   TextPage::Render(alpha, outlineMode);
-  DialogueFont->DrawProcessedText(Name, alpha, outlineMode);
+  Profile::Dialogue::Get().DialogueFont->DrawProcessedText(Name, alpha,
+                                                           outlineMode);
 }
 
 RectF BacklogPage::SetBounds() {

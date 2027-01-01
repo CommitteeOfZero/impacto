@@ -9,8 +9,6 @@ class BlurEffect {
   void Init();
   void Shutdown();
 
-  BlurEffect();
-
  private:
   Sprite BlurSprite;
 };

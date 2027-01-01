@@ -5,15 +5,14 @@
 
 namespace Impacto {
 namespace Profile {
-namespace CommonMenu {
 
-void Configure() {
+void CommonMenu::ConfigureImpl() {
   if (TryPushMember("CommonMenu")) {
     AssertIs(LUA_TTABLE);
 
-    Type = EnsureGetMember<CommonMenuType>("Type");
+    Type = EnsureGetMember<UI::CommonMenuType>("Type");
 
-    if (Type == CommonMenuType::CHLCC) {
+    if (Type == UI::CommonMenuType::CHLCC) {
       CHLCC::CommonMenu::Configure();
     }
 
@@ -21,6 +20,5 @@ void Configure() {
   }
 }
 
-}  // namespace CommonMenu
 }  // namespace Profile
 }  // namespace Impacto

@@ -9,9 +9,9 @@ void Init() {
   Profile::DateDisplay::Configure();
   if (Implementation) {
     Implementation->FadeAnimation.DurationIn =
-        Profile::DateDisplay::FadeInDuration;
+        Profile::DateDisplay::Get().FadeInDuration;
     Implementation->FadeAnimation.DurationOut =
-        Profile::DateDisplay::FadeOutDuration;
+        Profile::DateDisplay::Get().FadeOutDuration;
   }
 }
 

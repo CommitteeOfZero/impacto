@@ -9,7 +9,6 @@ namespace AchievementSystem {
 namespace CHLCC {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::AchievementSystem;
 
 void AchievementSystem::UpdateGameSpecificAchievements() {
   if (!GetFlag(SF_MESALLSKIP)) return;
@@ -18,7 +17,7 @@ void AchievementSystem::UpdateGameSpecificAchievements() {
   int skipFrames = ScrWork[SW_SKIPTIME] + 1;
 
   if (skipFrames >= SKIP_TIME_GOAL) {
-    UnlockAchievement(Profile::AchievementSystem::SpeedKingId);
+    UnlockAchievement(Profile::AchievementSystem::Get().SpeedKingId);
     skipFrames = SKIP_TIME_GOAL;
   }
   ScrWork[SW_SKIPTIME] = skipFrames;

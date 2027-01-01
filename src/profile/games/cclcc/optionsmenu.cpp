@@ -10,9 +10,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace OptionsMenu {
 
-void Configure() {
+void OptionsMenu::ConfigureImpl() {
   BackgroundSprite = EnsureGetMember<Sprite>("BackgroundSprite");
   BackgroundPosition = EnsureGetMember<glm::vec2>("BackgroundPosition");
   BackgroundFadeStartPosition =
@@ -87,7 +86,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::OptionsMenuPtr);
 }
 
-}  // namespace OptionsMenu
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

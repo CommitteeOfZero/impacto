@@ -381,7 +381,7 @@ void FFmpegPlayer::Play(Io::Stream* stream, bool looping, bool alpha) {
         std::thread{&FFmpegPlayer::Decode<AVMEDIA_TYPE_AUDIO>, this,
                     std::ref(*AudioStream)};
   }
-  if (+Profile::Game::GameFeatures & +GameFeature::Subtitles) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Subtitles) {
     InitSubtitles(embeddedSubStreams);
   }
 
@@ -390,20 +390,21 @@ void FFmpegPlayer::Play(Io::Stream* stream, bool looping, bool alpha) {
 
 void FFmpegPlayer::InitSubtitles(
     std::vector<std::pair<av::Stream, int>>& embeddedSubStreams) {
-  using Profile::Subtitle::SubtitleConfigType;
-  using Profile::Subtitle::SubtitleMappings;
-  using Profile::Subtitle::SubtitleTrackFile;
-  using Profile::Subtitle::SubtitleType;
+  using SubtitleConfigType = Profile::Subtitle::SubtitleConfigType;
+  using SubtitleTrackFile = Profile::Subtitle::SubtitleTrackFile;
+  using SubtitleType = Profile::Subtitle::SubtitleType;
   using namespace Subtitle;
   auto initSubPlayer = [this] {
     if (SubPlayer) return;
-    SubPlayer.emplace(Profile::Game::DesignWidth, Profile::Game::DesignHeight);
+    SubPlayer.emplace(Profile::Game::Get().DesignWidth,
+                      Profile::Game::Get().DesignHeight);
   };
   const auto subtitleMappings =
       [this]() -> std::vector<SubtitleTrackFile> const* {
-    const auto mountMapItr =
-        SubtitleMappings.find(StreamPtr->Meta.ArchiveMountPoint);
-    if (mountMapItr == SubtitleMappings.end()) return nullptr;
+    const auto mountMapItr = Profile::Subtitle::Get().SubtitleMappings.find(
+        StreamPtr->Meta.ArchiveMountPoint);
+    if (mountMapItr == Profile::Subtitle::Get().SubtitleMappings.end())
+      return nullptr;
     auto subMapItr = mountMapItr->second.find(StreamPtr->Meta.FileName);
     if (subMapItr == mountMapItr->second.end())
       subMapItr = mountMapItr->second.find(StreamPtr->Meta.Id);
@@ -708,7 +709,8 @@ void FFmpegPlayer::Update(float dt) {
     using namespace std::literals::chrono_literals;
     if (AudioStream) AudioPlayer->Process();
 
-    if (+Profile::Game::GameFeatures & +GameFeature::Subtitles && SubPlayer) {
+    if (+Profile::Game::Get().GameFeatures & +GameFeature::Subtitles &&
+        SubPlayer) {
       SubPlayer->UpdateElapsedTime(MasterClock->Get());
       UpdateSubtitles();
     }
@@ -856,8 +858,8 @@ void FFmpegPlayer::UpdateSubtitles() {
 void FFmpegPlayer::Render(float videoAlpha) {
   if (!IsPlaying || !PlaybackStarted) return;
 
-  const RectF dest = {0.0f, 0.0f, Profile::Game::DesignWidth,
-                      Profile::Game::DesignHeight};
+  const RectF dest = {0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+                      Profile::Game::Get().DesignHeight};
   const glm::vec4 tint = {1.0f, 1.0f, 1.0f, videoAlpha};
   std::visit(
       [this, &dest, &tint](auto& videoText) {

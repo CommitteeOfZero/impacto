@@ -77,17 +77,17 @@ void Toggle::Render() {
                          glm::vec2(Bounds.X, Bounds.Y) + LabelOffset, Tint);
   }
   if (HasTextLabel) {
-    Profile::Dialogue::DialogueFont->DrawProcessedText(Label, Tint.a,
-                                                       OutlineMode);
+    Profile::Dialogue::Get().DialogueFont->DrawProcessedText(Label, Tint.a,
+                                                             OutlineMode);
   }
 }
 
 void Toggle::SetText(Vm::Sc3Stream& stream, float fontSize,
                      RendererOutlineMode outlineMode) {
-  Label = TextLayoutPlainLine(stream, 255, *Profile::Dialogue::DialogueFont,
-                              fontSize, Profile::Dialogue::ColorTable[10], 1.0f,
-                              glm::vec2(Bounds.X, Bounds.Y) + LabelOffset,
-                              TextAlignment::Left);
+  Label = TextLayoutPlainLine(
+      stream, 255, *Profile::Dialogue::Get().DialogueFont, fontSize,
+      Profile::Dialogue::Get().ColorTable[10], 1.0f,
+      glm::vec2(Bounds.X, Bounds.Y) + LabelOffset, TextAlignment::Left);
   OutlineMode = outlineMode;
   FontSize = fontSize;
   TextWidth = GetTextWidth(Label);

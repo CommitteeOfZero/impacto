@@ -7,9 +7,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace HelpMenu {
 
-void Configure() {
+void HelpMenu::ConfigureImpl() {
   FadeInDuration = EnsureGetMember<float>("FadeInDuration");
   FadeOutDuration = EnsureGetMember<float>("FadeOutDuration");
   NextPageInDuration = EnsureGetMember<float>("NextPageInDuration");
@@ -23,7 +22,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::HelpMenuPtr);
 }
 
-}  // namespace HelpMenu
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

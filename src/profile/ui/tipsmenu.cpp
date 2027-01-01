@@ -8,11 +8,10 @@
 
 namespace Impacto {
 namespace Profile {
-namespace TipsMenu {
 
 using namespace Impacto::UI;
 
-void Configure() {
+void TipsMenu::ConfigureImpl() {
   if (TryPushMember("TipsMenu")) {
     AssertIs(LUA_TTABLE);
 
@@ -39,6 +38,5 @@ void Configure() {
   }
 }
 
-}  // namespace TipsMenu
 }  // namespace Profile
 }  // namespace Impacto

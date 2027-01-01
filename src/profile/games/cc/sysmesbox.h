@@ -2,47 +2,47 @@
 
 #include "../../../spritesheet.h"
 #include "../../../games/mo6tw/sysmesbox.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CC {
-namespace SysMesBox {
+class SysMesBox : public ProfileBase<SysMesBox, ProfileId::CC> {
+ public:
+  static int constexpr SealSpriteCount = 8;
+  Sprite SumoSealSprites[SealSpriteCount];
 
-int constexpr SealSpriteCount = 8;
-inline Sprite SumoSealSprites[SealSpriteCount];
+  Sprite ButtonYes;
+  Sprite ButtonNo;
+  Sprite ButtonOK;
+  Sprite ButtonYesHighlighted;
+  Sprite ButtonNoHighlighted;
+  Sprite ButtonOKHighlighted;
 
-inline Sprite ButtonYes;
-inline Sprite ButtonNo;
-inline Sprite ButtonOK;
-inline Sprite ButtonYesHighlighted;
-inline Sprite ButtonNoHighlighted;
-inline Sprite ButtonOKHighlighted;
+  float SumoSealCenterPosX[SealSpriteCount]{};
+  float SumoSealCenterPosY[SealSpriteCount]{};
+  float ButtonYesCenterPosX{};
+  float ButtonYesCenterPosY{};
+  float ButtonNoCenterPosX{};
+  float ButtonNoCenterPosY{};
+  float ButtonOKCenterPosX{};
+  float ButtonOKCenterPosY{};
+  float AnimationProgressWidgetsStartOffset{};
+  float ButtonNoDisplayStart{};
+  float ButtonNoAnimationProgressOffset{};
+  float ButtonYesNoScaleMultiplier{};
+  float ButtonOKScaleMultiplier{};
+  float ButtonScaleMax{};
+  float ButtonYesAnimationProgressEnd{};
+  float ButtonYesNoAlphaDivider{};
+  float WidgetsAlphaMultiplier{};
 
-inline float SumoSealCenterPosX[SealSpriteCount];
-inline float SumoSealCenterPosY[SealSpriteCount];
-inline float ButtonYesCenterPosX;
-inline float ButtonYesCenterPosY;
-inline float ButtonNoCenterPosX;
-inline float ButtonNoCenterPosY;
-inline float ButtonOKCenterPosX;
-inline float ButtonOKCenterPosY;
-inline float AnimationProgressWidgetsStartOffset;
-inline float ButtonNoDisplayStart;
-inline float ButtonNoAnimationProgressOffset;
-inline float ButtonYesNoScaleMultiplier;
-inline float ButtonOKScaleMultiplier;
-inline float ButtonScaleMax;
-inline float ButtonYesAnimationProgressEnd;
-inline float ButtonYesNoAlphaDivider;
-inline float WidgetsAlphaMultiplier;
+  RectF ButtonYesHoverBounds;
+  RectF ButtonNoHoverBounds;
+  RectF ButtonOkHoverBounds;
 
-inline RectF ButtonYesHoverBounds;
-inline RectF ButtonNoHoverBounds;
-inline RectF ButtonOkHoverBounds;
-
-void Configure();
-
-}  // namespace SysMesBox
+  void ConfigureImpl();
+};
 }  // namespace CC
 }  // namespace Profile
 }  // namespace Impacto

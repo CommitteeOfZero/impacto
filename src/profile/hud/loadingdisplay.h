@@ -1,26 +1,26 @@
 #pragma once
 
 #include "../../spriteanimation.h"
+#include "../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace LoadingDisplay {
+class LoadingDisplay : public ProfileBase<LoadingDisplay> {
+ public:
+  SpriteAnimationDef ResourceLoadBgAnim;
+  SpriteAnimationDef SaveLoadBgAnim;
+  SpriteAnimationDef LoadingIconAnim;
+  SpriteAnimationDef LoadingTextAnim;
 
-inline SpriteAnimationDef ResourceLoadBgAnim;
-inline SpriteAnimationDef SaveLoadBgAnim;
-inline SpriteAnimationDef LoadingIconAnim;
-inline SpriteAnimationDef LoadingTextAnim;
+  glm::vec2 ResourceBgPos{};
+  glm::vec2 SaveBgPos{};
+  glm::vec2 IconPos{};
+  glm::vec2 TextPos{};
 
-inline glm::vec2 ResourceBgPos;
-inline glm::vec2 SaveBgPos;
-inline glm::vec2 IconPos;
-inline glm::vec2 TextPos;
+  float FadeInDuration{};
+  float FadeOutDuration{};
 
-inline float FadeInDuration;
-inline float FadeOutDuration;
-
-void Configure();
-
-}  // namespace LoadingDisplay
+  void ConfigureImpl();
+};
 }  // namespace Profile
 }  // namespace Impacto

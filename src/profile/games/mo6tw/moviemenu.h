@@ -1,43 +1,43 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace MovieMenu {
+class MovieMenu : public ProfileBase<MovieMenu, ProfileId::MO6TW> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  static int constexpr MaxMovieThumbnails = 10;
 
-int constexpr MaxMovieThumbnails = 10;
+  Sprite BackgroundSprite;
 
-inline Sprite BackgroundSprite;
+  Sprite FirstOPTopPartSprite;
+  Sprite FirstOPBottomPartSprite;
+  Sprite SecondOPTopPartSprite;
+  Sprite SecondOPBottomPartSprite;
+  Sprite UnlockedMovieThumbnailSprites[MaxMovieThumbnails];
+  Sprite LockedMovieThumbnailSprites[MaxMovieThumbnails];
+  Sprite SelectionHighlightTopLeft;
+  Sprite SelectionHighlightTopRight;
+  Sprite SelectionHighlightBottomLeft;
+  Sprite SelectionHighlightBottomRight;
+  int ItemCount{};
+  int ItemsPerRow{};
+  glm::vec2 InitialItemPosition{};
+  glm::vec2 ItemOffset{};
 
-inline Sprite FirstOPTopPartSprite;
-inline Sprite FirstOPBottomPartSprite;
-inline Sprite SecondOPTopPartSprite;
-inline Sprite SecondOPBottomPartSprite;
-inline Sprite UnlockedMovieThumbnailSprites[MaxMovieThumbnails];
-inline Sprite LockedMovieThumbnailSprites[MaxMovieThumbnails];
-inline Sprite SelectionHighlightTopLeft;
-inline Sprite SelectionHighlightTopRight;
-inline Sprite SelectionHighlightBottomLeft;
-inline Sprite SelectionHighlightBottomRight;
-inline int ItemCount;
-inline int ItemsPerRow;
-inline glm::vec2 InitialItemPosition;
-inline glm::vec2 ItemOffset;
+  float HighlightAnimationDuration{};
+  glm::vec2 HighlightTopLeftOffset{};
+  glm::vec2 HighlightTopRightOffset{};
+  glm::vec2 HighlightBottomLeftOffset{};
+  glm::vec2 HighlightBottomRightOffset{};
 
-inline float HighlightAnimationDuration;
-inline glm::vec2 HighlightTopLeftOffset;
-inline glm::vec2 HighlightTopRightOffset;
-inline glm::vec2 HighlightBottomLeftOffset;
-inline glm::vec2 HighlightBottomRightOffset;
-
-inline float FadeInDuration;
-inline float FadeOutDuration;
-
-}  // namespace MovieMenu
+  float FadeInDuration{};
+  float FadeOutDuration{};
+};
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

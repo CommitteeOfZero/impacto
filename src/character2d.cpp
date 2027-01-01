@@ -16,9 +16,7 @@
 
 namespace Impacto {
 
-using namespace Impacto::Profile::BgEff;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::Vm;
 
 bool Character2D::LoadSync(uint32_t charaId) {
   int fileId = charaId & 0xFFFF;
@@ -29,16 +27,15 @@ bool Character2D::LoadSync(uint32_t charaId) {
   CharaTexture.Load(stream);
   delete stream;
 
-  if (Profile::Game::CharaIsMvl) {
+  const auto& game = Profile::Game::Get();
+  if (game.CharaIsMvl) {
     // MVL format
     Face = charaId;
 
     err = Io::VfsOpen(MountPoint, fileId + 1, &stream);
     if (err != IoError_OK) return false;
 
-    Position =
-        glm::vec2(Profile::Game::DesignWidth, Profile::Game::DesignHeight) /
-        2.0f;
+    Position = glm::vec2(game.DesignWidth, game.DesignHeight) / 2.0f;
 
     Io::ReadLE<int>(stream);
     int stateCount = Io::ReadLE<int>(stream);
@@ -75,7 +72,7 @@ bool Character2D::LoadSync(uint32_t charaId) {
 
       stream->Seek(start, SEEK_SET);
       auto [stateItr, inserted] =
-          States.try_emplace(id, count, Profile::Game::CharaIsMvl);
+          States.try_emplace(id, count, game.CharaIsMvl);
       auto mvlIndicesPtr =
           std::get_if<Character2DState::MVLData>(&stateItr->second.Data)
               ->Indices.get();
@@ -108,16 +105,14 @@ bool Character2D::LoadSync(uint32_t charaId) {
 
     Face = charaId;
 
-    Position =
-        glm::vec2(Profile::Game::DesignWidth, Profile::Game::DesignHeight) /
-        2.0f;
+    Position = glm::vec2(game.DesignWidth, game.DesignHeight) / 2.0f;
 
     using StreamReadInt_t = auto (*)(Io::Stream*)->int;
     using StreamReadFloat_t = auto (*)(Io::Stream*)->float;
     StreamReadInt_t StreamReadInt;
     StreamReadFloat_t StreamReadFloat;
 
-    if (Profile::Game::LayFileBigEndian) {
+    if (game.LayFileBigEndian) {
       StreamReadInt = &Io::ReadBE<int>;
       StreamReadFloat = &Io::ReadBE<float>;
     } else {
@@ -134,7 +129,7 @@ bool Character2D::LoadSync(uint32_t charaId) {
 
       int64_t back = stream->Position;
       auto [stateItr, inserted] =
-          States.try_emplace(id, count, Profile::Game::CharaIsMvl);
+          States.try_emplace(id, count, game.CharaIsMvl);
       stream->Seek(12 * (stateCount) + 8 + (start * 16), SEEK_SET);
       for (int j = 0; j < count; j++) {
         glm::vec2 screenCoords;
@@ -142,10 +137,8 @@ bool Character2D::LoadSync(uint32_t charaId) {
         screenCoords.x = StreamReadFloat(stream);
         screenCoords.y = StreamReadFloat(stream);
 
-        txtCoords.x =
-            StreamReadFloat(stream) * Profile::Game::LayFileTexXMultiplier;
-        txtCoords.y =
-            StreamReadFloat(stream) * Profile::Game::LayFileTexYMultiplier;
+        txtCoords.x = StreamReadFloat(stream) * game.LayFileTexXMultiplier;
+        txtCoords.y = StreamReadFloat(stream) * game.LayFileTexYMultiplier;
         auto* layDataPtr =
             std::get_if<Character2DState::LAYData>(&stateItr->second.Data);
         layDataPtr->ScreenCoords[j] = screenCoords;
@@ -188,7 +181,7 @@ void Character2D::MainThreadOnLoad(bool result) {
 void Character2D::UpdateStatesToDraw() {
   if (Status != LoadStatus::Loaded) return;
 
-  if (Profile::Game::CharaIsMvl) {
+  if (Profile::Game::Get().CharaIsMvl) {
     MvlIndices.clear();
     StatesToDraw.clear();
     StatesToDraw.push_back((Face & 0xFFFF0000) >> 16);  // face
@@ -285,13 +278,15 @@ static uint8_t GetSoundLevel(Audio::AudioChannelId channelId) {
 void Character2D::UpdateState(const int chaId) {
   using namespace Impacto::Audio;
 
-  const size_t structOffset = ScrWorkChaStructSize * chaId;
-  const size_t structOfsOffset = ScrWorkChaOffsetStructSize * chaId;
+  const auto& vm = Profile::Vm::Get();
+  const size_t structOffset = vm.ScrWorkChaStructSize * chaId;
+  const size_t structOfsOffset = vm.ScrWorkChaOffsetStructSize * chaId;
 
-  const glm::vec2 resolutionScale = {Profile::Game::DesignWidth / 1280.0f,
-                                     Profile::Game::DesignHeight / 720.0f};
+  const glm::vec2 resolutionScale = {
+      Profile::Game::Get().DesignWidth / 1280.0f,
+      Profile::Game::Get().DesignHeight / 720.0f};
 
-  if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO6TW) {
+  if (vm.GameInstructionSet == Vm::InstructionSet::MO6TW) {
     // If I don't do this it tries to access a label with an index of 65535,
     // which is... not good. I have no idea why this happens, the script code
     // does actually seem to do this on purpose, so... HACK (for now)
@@ -311,7 +306,7 @@ void Character2D::UpdateState(const int chaId) {
                            ScrWork[SW_CHA1POSY_OFS + structOfsOffset]) *
              resolutionScale;
 
-  if (Profile::Vm::GameInstructionSet == Vm::InstructionSet::MO8) {
+  if (vm.GameInstructionSet == Vm::InstructionSet::MO8) {
     constexpr std::array<float, 7> BaseScaleValues = {
         1.3f, 1.0f, 0.6f, 0.4f, 0.13f, 0.8f, 0.7f,
     };
@@ -414,7 +409,7 @@ void Character2D::UpdateState(const int chaId) {
 void Character2D::Render(const int layer) {
   if (Status != LoadStatus::Loaded || !OnLayer(layer) || !Show) return;
 
-  if (Profile::Game::CharaIsMvl) {
+  if (Profile::Game::Get().CharaIsMvl) {
     std::transform(MvlVertices.begin(), MvlVertices.end(), MvlVertices.begin(),
                    [this](VertexBufferSprites vertex) {
                      vertex.Tint = Tint;
@@ -426,7 +421,8 @@ void Character2D::Render(const int layer) {
         {0.0f, 0.0f}, Scale, glm::vec3(0.0f), Rotation, Position);
 
     const bool renderWithBgEffect =
-        BgChaEffectType != BgEffTypeEnum::Disabled &&
+        Profile::BgEff::Get().BgChaEffectType !=
+            Profile::BgEff::BgEffTypeEnum::Disabled &&
         Background2D::LastRenderedBackground &&
         Background2D::LastRenderedBackground->ChaBgEff.Loaded && UseBgEffect;
     if (!renderWithBgEffect) {
@@ -436,19 +432,19 @@ void Character2D::Render(const int layer) {
     } else {
       const BgEff& bgEff = Background2D::LastRenderedBackground->ChaBgEff;
       const static glm::mat4 maskTransformation = []() {
-        switch (BgChaEffectType) {
-          using enum BgEffTypeEnum;
+        switch (Profile::BgEff::Get().BgChaEffectType) {
+          using enum Profile::BgEff::BgEffTypeEnum;
           case Disabled:
             break;
           case FullscreenMask:
             return glm::scale(glm::mat4(1.0f),
-                              {1.0f / Profile::Game::DesignWidth,
-                               1.0f / Profile::Game::DesignHeight, 1.0f});
+                              {1.0f / Profile::Game::Get().DesignWidth,
+                               1.0f / Profile::Game::Get().DesignHeight, 1.0f});
           case TopRightQuadrantMask:
             return TransformationMatrix(
                 glm::vec2(0.0f),
-                glm::vec2(0.5f / Profile::Game::DesignWidth,
-                          0.5f / Profile::Game::DesignHeight),
+                glm::vec2(0.5f / Profile::Game::Get().DesignWidth,
+                          0.5f / Profile::Game::Get().DesignHeight),
                 glm::vec3(), glm::quat(), glm::vec2(0.5f, 0.5f));
         }
         assert(false);
@@ -482,8 +478,9 @@ void Character2D::Render(const int layer) {
 }
 
 void CharacterPortrait2D::UpdateState(const int chaId) {
-  const glm::vec2 resolutionScale = {Profile::Game::DesignWidth / 1280.0f,
-                                     Profile::Game::DesignHeight / 720.0f};
+  const glm::vec2 resolutionScale = {
+      Profile::Game::Get().DesignWidth / 1280.0f,
+      Profile::Game::Get().DesignHeight / 720.0f};
 
   Show = GetFlag(SF_FACEEX1DISP + chaId);
   Face = ScrWork[SW_FACEEX1FACE + 5 * chaId] << 16;

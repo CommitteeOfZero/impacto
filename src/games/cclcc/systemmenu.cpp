@@ -14,10 +14,8 @@ namespace Impacto {
 namespace UI {
 namespace CCLCC {
 
-using namespace Impacto::Profile::CCLCC::SystemMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Vm::Interface;
-using namespace Impacto::Profile::SystemMenu;
 using namespace Impacto::UI::Widgets::CCLCC;
 using namespace Impacto::Input;
 
@@ -58,8 +56,9 @@ SystemMenu::SystemMenu() : CommonMenu(FadeAnimation) {
 
   ItemsFade.Direction = AnimationDirection::In;
   ItemsFade.LoopMode = AnimationLoopMode::Stop;
-  ItemsFade.DurationIn = ItemsFadeInDuration;
-  ItemsFade.DurationOut = ItemsFadeOutDuration;
+  const auto& systemMenuProfile = Profile::CCLCC::SystemMenu::Get();
+  ItemsFade.DurationIn = systemMenuProfile.ItemsFadeInDuration;
+  ItemsFade.DurationOut = systemMenuProfile.ItemsFadeOutDuration;
 
   auto onClick = [this](auto* btn) { return MenuButtonOnClick(btn); };
 
@@ -73,23 +72,28 @@ SystemMenu::SystemMenu() : CommonMenu(FadeAnimation) {
   ScreenCap.Sheet.Texture = tex.Submit();
   ScreenCap.Bounds.SetSize(viewport.GetSize());
 
-  for (int i = 0; i < MenuEntriesNum; i++) {
-    SysMenuButton* menuButton = new SysMenuButton(
-        i, MenuEntriesSprites[i], Sprite(), MenuEntriesHSprites[i],
-        MenuEntriesPositions[i], MenuEntriesButtonBounds[i]);
+  const auto& systemMenu = Profile::SystemMenu::Get();
+  for (int i = 0; i < systemMenu.MenuEntriesNum; i++) {
+    SysMenuButton* menuButton =
+        new SysMenuButton(i, systemMenu.MenuEntriesSprites[i], Sprite(),
+                          systemMenu.MenuEntriesHSprites[i],
+                          systemMenuProfile.MenuEntriesPositions[i],
+                          systemMenuProfile.MenuEntriesButtonBounds[i]);
 
     menuButton->OnClickHandler = onClick;
     MainItems->Add(menuButton, FDIR_DOWN);
   }
-  MainItems->Children[0]->SetFocus(MainItems->Children[MenuEntriesNum - 1],
-                                   FDIR_UP);
-  MainItems->Children[MenuEntriesNum - 1]->SetFocus(MainItems->Children[0],
-                                                    FDIR_DOWN);
+  MainItems->Children[0]->SetFocus(
+      MainItems->Children[systemMenu.MenuEntriesNum - 1], FDIR_UP);
+  MainItems->Children[systemMenu.MenuEntriesNum - 1]->SetFocus(
+      MainItems->Children[0], FDIR_DOWN);
 }
 void SystemMenu::Show() {
   if (State != Shown) {
     OpenedAsDirect = GetFlag(SF_SYSTEMMENUDIRECT);
-    CommonMenu::OnShow(FadeInDuration, FadeOutDuration, FadeAnimation);
+    CommonMenu::OnShow(Profile::SystemMenu::Get().FadeInDuration,
+                       Profile::SystemMenu::Get().FadeOutDuration,
+                       FadeAnimation);
 
     if (State != Showing) FadeAnimation.StartIn();
 
@@ -105,7 +109,8 @@ void SystemMenu::Show() {
       UI::FocusedMenu = this;
       if (State != Showing) ItemsFade.StartIn();
       MainItems->Show();
-      if (LastFocusedButtonId && *LastFocusedButtonId < MenuEntriesNum) {
+      if (LastFocusedButtonId &&
+          *LastFocusedButtonId < Profile::SystemMenu::Get().MenuEntriesNum) {
         CurrentlyFocusedElement = MainItems->Children[*LastFocusedButtonId];
         CurrentlyFocusedElement->HasFocus = true;
       } else if (!CurrentlyFocusedElement) {
@@ -186,7 +191,10 @@ void SystemMenu::Update(float dt) {
     const float itemsMoveProgress =
         glm::smoothstep(0.0f, 1.0f, 2.0f - 2.0f * ItemsFade.Progress) *
         (ScrWork[SW_SYSSUBMENUCT] > 0 ? 1.0f : -1.0f);
-    MainItems->MoveTo({MenuEntriesFadeXOffset * itemsMoveProgress, 0.0f});
+    MainItems->MoveTo(
+        {Profile::CCLCC::SystemMenu::Get().MenuEntriesFadeXOffset *
+             itemsMoveProgress,
+         0.0f});
 
     bool savesDisabled = GetFlag(SF_SAVEDISABLE);
     bool noFreeSlots = SaveSystem::MaxSaveEntries ==
@@ -263,7 +271,9 @@ void SystemMenu::Render() {
 }
 
 void SystemMenu::Init() {
-  BGPosition = {CALCrnd((int)BGRandPosRange.x), CALCrnd((int)BGRandPosRange.y)};
+  BGPosition = {
+      CALCrnd((int)Profile::CCLCC::SystemMenu::Get().BGRandPosRange.x),
+      CALCrnd((int)Profile::CCLCC::SystemMenu::Get().BGRandPosRange.y)};
   SetFlag(SF_SYSTEMMENUCAPTURE, true);
 
   CommonMenu::InitSmokePos();

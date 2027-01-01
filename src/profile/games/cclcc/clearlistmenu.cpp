@@ -7,9 +7,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace ClearListMenu {
 
-void Configure() {
+void ClearListMenu::ConfigureImpl() {
   ClearListBookLayerSprite =
       EnsureGetMember<Sprite>("ClearListBookLayerSprite");
   ClearListGuideSprite =
@@ -31,7 +30,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::ClearListMenuPtr);
 }
 
-}  // namespace ClearListMenu
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

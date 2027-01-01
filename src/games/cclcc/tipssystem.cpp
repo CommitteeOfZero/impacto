@@ -11,7 +11,6 @@ namespace Impacto {
 namespace CCLCC {
 
 using namespace Impacto::Vm;
-using namespace Impacto::Profile::TipsSystem;
 using namespace Impacto::Io;
 
 void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
@@ -26,7 +25,7 @@ void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
       MemoryStream(&scriptBuffer[tipsDataAdr], tipsDataSize, false);
   int numberOfContentStrings = ReadLE<uint16_t>(&stream);
   while (numberOfContentStrings != 255) {
-    if (TipEntryCount >= MaxTipsCount) {
+    if (TipEntryCount >= Profile::TipsSystem::Get().MaxTipsCount) {
       ImpLog(LogLevel::Error, LogChannel::VM, "Too many tips in tips data\n");
       break;
     }
@@ -35,9 +34,10 @@ void TipsSystem::DataInit(uint32_t scriptBufferId, uint32_t tipsDataAdr,
     record.Id = (uint16_t)TipEntryCount;
     record.NumberOfContentStrings = (uint16_t)numberOfContentStrings;
     for (int i = 0; i < numberOfContentStrings + 4; i++) {
-      auto lineId = Profile::Vm::StringIdSize == 4 ? ReadLE<uint32_t>(&stream)
-                                                   : ReadLE<uint16_t>(&stream);
-      record.StringAdr[i] = Profile::Vm::UseMsbStrings
+      auto lineId = Profile::Vm::Get().StringIdSize == 4
+                        ? ReadLE<uint32_t>(&stream)
+                        : ReadLE<uint16_t>(&stream);
+      record.StringAdr[i] = Profile::Vm::Get().UseMsbStrings
                                 ? MsbGetStrAddress(scriptBufferId, lineId)
                                 : ScriptGetStrAddress(scriptBufferId, lineId);
     }

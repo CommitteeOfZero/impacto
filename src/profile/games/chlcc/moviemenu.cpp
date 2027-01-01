@@ -8,9 +8,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace MovieMenu {
 
-void Configure() {
+void MovieMenu::ConfigureImpl() {
   BackgroundColor = EnsureGetMember<uint32_t>("BackgroundColor");
   CircleSprite = EnsureGetMember<Sprite>("CircleSprite");
   MenuTitleTextRightPosition =
@@ -61,7 +60,6 @@ void Configure() {
   UI::Menus[drawType].push_back(new UI::CHLCC::MovieMenu());
 }
 
-}  // namespace MovieMenu
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

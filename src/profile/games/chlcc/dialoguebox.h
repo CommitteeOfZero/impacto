@@ -1,22 +1,21 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace DialogueBox {
+class DialogueBox : public ProfileBase<DialogueBox, ProfileId::CHLCC> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
-void ConfigureNametag();
+  Sprite SecondaryADVBoxSprite;
+  Sprite SecondaryNametagSprite;
 
-inline Sprite SecondaryADVBoxSprite;
-inline Sprite SecondaryNametagSprite;
-
-inline Sprite ErinBoxSprite;
-inline glm::vec2 ErinBoxPos;
-
-}  // namespace DialogueBox
+  Sprite ErinBoxSprite;
+  glm::vec2 ErinBoxPos{};
+};
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

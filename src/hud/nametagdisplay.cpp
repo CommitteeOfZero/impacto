@@ -9,30 +9,28 @@
 
 namespace Impacto {
 
-using namespace Impacto::Profile::Dialogue;
-
 std::unique_ptr<NametagDisplay> NametagDisplay::Create() {
-  switch (NametagCurrentType) {
+  switch (Profile::Dialogue::Get().NametagCurrentType) {
     default:
       ImpLog(LogLevel::Warning, LogChannel::General,
              "Attempted to create unexpected nametag type {:d}; defaulting to "
              "Void",
-             static_cast<int>(NametagCurrentType));
+             static_cast<int>(Profile::Dialogue::Get().NametagCurrentType));
       [[fallthrough]];
-    case NametagType::None:
+    case Profile::Dialogue::NametagType::None:
       return std::make_unique<VoidNametagDisplay>();
 
-    case NametagType::Sprite:
+    case Profile::Dialogue::NametagType::Sprite:
       return std::make_unique<SpriteNametagDisplay>();
 
-    case NametagType::TwoPiece:
-    case NametagType::ThreePiece:
+    case Profile::Dialogue::NametagType::TwoPiece:
+    case Profile::Dialogue::NametagType::ThreePiece:
       return std::make_unique<ThreePieceNametagDisplay>();
 
-    case NametagType::CHLCC:
+    case Profile::Dialogue::NametagType::CHLCC:
       return std::make_unique<CHLCC::NametagDisplay>();
 
-    case NametagType::CC:
+    case Profile::Dialogue::NametagType::CC:
       return std::make_unique<CC::NametagDisplay>();
   }
 }
@@ -41,49 +39,55 @@ void VoidNametagDisplay::Render(const NameInfo& nameInfo,
                                 const glm::vec4 tint) {
   if (Hidden || !nameInfo.RenderWindow || nameInfo.Name.empty()) return;
 
-  DialogueFont->DrawProcessedText(nameInfo.Name, tint.a,
-                                  RendererOutlineMode::Full);
+  Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
+      nameInfo.Name, tint.a, RendererOutlineMode::Full);
 }
 
 void SpriteNametagDisplay::Render(const NameInfo& nameInfo,
                                   const glm::vec4 tint) {
   if (Hidden || !nameInfo.RenderWindow || nameInfo.Name.empty()) return;
 
-  Renderer->DrawSprite(NametagSprite, NametagPosition, tint);
+  Renderer->DrawSprite(Profile::Dialogue::Get().NametagSprite,
+                       Profile::Dialogue::Get().NametagPosition, tint);
 
-  DialogueFont->DrawProcessedText(nameInfo.Name, tint.a,
-                                  RendererOutlineMode::Full);
+  Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
+      nameInfo.Name, tint.a, RendererOutlineMode::Full);
 }
 
 void ThreePieceNametagDisplay::Render(const NameInfo& nameInfo,
                                       const glm::vec4 tint) {
   if (Hidden || !nameInfo.RenderWindow || nameInfo.Name.empty()) return;
 
-  Renderer->DrawSprite(NametagLeftSprite, NametagPosition, tint);
+  const auto& dialogue = Profile::Dialogue::Get();
+  Renderer->DrawSprite(dialogue.NametagLeftSprite, dialogue.NametagPosition,
+                       tint);
 
-  float rightX = NametagPosition.x + NametagLeftSprite.ScaledWidth() +
+  float rightX = dialogue.NametagPosition.x +
+                 dialogue.NametagLeftSprite.ScaledWidth() +
                  GetTextWidth(nameInfo.Name);
 
-  if (NametagCurrentType == NametagType::ThreePiece) {
-    rightX -= NametagMiddleBaseWidth;
+  if (dialogue.NametagCurrentType ==
+      Profile::Dialogue::NametagType::ThreePiece) {
+    rightX -= dialogue.NametagMiddleBaseWidth;
 
     // Draw middle sprites
     const float middleBegin =
-        NametagPosition.x + NametagLeftSprite.ScaledWidth();
+        dialogue.NametagPosition.x + dialogue.NametagLeftSprite.ScaledWidth();
 
-    Sprite middleSprite = NametagMiddleSprite;
+    Sprite middleSprite = dialogue.NametagMiddleSprite;
     for (float x = middleBegin; x < rightX;
-         x += NametagMiddleSprite.ScaledWidth()) {
+         x += dialogue.NametagMiddleSprite.ScaledWidth()) {
       middleSprite.SetScaledWidth(
-          std::min(rightX - x, NametagMiddleSprite.ScaledWidth()));
-      Renderer->DrawSprite(middleSprite, {x, NametagPosition.y}, tint);
+          std::min(rightX - x, dialogue.NametagMiddleSprite.ScaledWidth()));
+      Renderer->DrawSprite(middleSprite, {x, dialogue.NametagPosition.y}, tint);
     }
   }
 
-  Renderer->DrawSprite(NametagRightSprite, {rightX, NametagPosition.y}, tint);
+  Renderer->DrawSprite(dialogue.NametagRightSprite,
+                       {rightX, dialogue.NametagPosition.y}, tint);
 
-  DialogueFont->DrawProcessedText(nameInfo.Name, tint.a,
-                                  RendererOutlineMode::Full);
+  dialogue.DialogueFont->DrawProcessedText(nameInfo.Name, tint.a,
+                                           RendererOutlineMode::Full);
 }
 
 }  // namespace Impacto

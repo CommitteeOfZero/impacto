@@ -2,83 +2,83 @@
 
 #include "../../../spritesheet.h"
 #include "../../../ui/buttonprompt.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace TipsMenu {
+class TipsMenu : public ProfileBase<TipsMenu, ProfileId::CHLCC> {
+ public:
+  static int constexpr MaxCategoryString = 5;
 
-int constexpr inline MaxCategoryString = 5;
+  uint32_t BackgroundColor{};
+  Sprite CircleSprite;
+  glm::vec2 MenuTitleTextRightPosition{};
+  glm::vec2 MenuTitleTextLeftPosition{};
+  float MenuTitleTextAngle{};
+  Sprite MenuTitleText;
+  glm::vec2 TreePosition{};
+  Sprite TipsTree;
+  glm::vec2 GradientPosition{};
+  Sprite TipsGradient;
+  uint32_t EndOfGradientColor{};
+  glm::vec2 CurrentTipBackgroundPosition{};
+  Sprite CurrentTipBackgroundSprite;
+  glm::vec2 ButtonPromptPosition{};
+  UI::ButtonPrompt ButtonPromptSprite;
+  int TipsStringTable{};
+  int CategoryStringIndex{};
+  int SortStringIndex{};
+  int PageSeparatorIndex{};
+  int LockedTipsIndex{};
+  int NumberLabelStrIndex{};
+  int NewLabelStrIndex{};
+  int UnreadLabelStrIndex{};
+  uint16_t CategoryString[MaxCategoryString]{};
+  glm::vec2 NumberLabelPosition{};
+  float NumberLabelFontSize{};
+  float NumberFontSize{};
+  int DefaultColorIndex{};
+  int UnreadColorIndex{};
+  RectF TipListEntryBounds;
+  float TipListEntryFontSize{};
+  float TipListYPadding{};
+  float PronunciationFontSize{};
+  float NameFontSize{};
+  float TipListEntryNameXOffset{};
+  float TipListEntryTextOffsetX{};
+  glm::vec2 TipsListEntryDotOffset{};
+  glm::vec2 TipsListNewDotOffset{};
+  RectF NameInitialBounds;
+  RectF PronunciationInitialBounds;
+  RectF TipsListBounds;
+  glm::vec2 TipScrollbarPos{};
+  RectF TipsListRenderBounds;
+  Sprite TipsEntryHighlightBar;
+  Sprite TipsEntryHighlightDot;
+  Sprite TipsEntryNewDot;
 
-inline uint32_t BackgroundColor;
-inline Sprite CircleSprite;
-inline glm::vec2 MenuTitleTextRightPosition;
-inline glm::vec2 MenuTitleTextLeftPosition;
-inline float MenuTitleTextAngle;
-inline Sprite MenuTitleText;
-inline glm::vec2 TreePosition;
-inline Sprite TipsTree;
-inline glm::vec2 GradientPosition;
-inline Sprite TipsGradient;
-inline uint32_t EndOfGradientColor;
-inline glm::vec2 CurrentTipBackgroundPosition;
-inline Sprite CurrentTipBackgroundSprite;
-inline glm::vec2 ButtonPromptPosition;
-inline UI::ButtonPrompt ButtonPromptSprite;
-inline int TipsStringTable;
-inline int CategoryStringIndex;
-inline int SortStringIndex;
-inline int PageSeparatorIndex;
-inline int LockedTipsIndex;
-inline int NumberLabelStrIndex;
-inline int NewLabelStrIndex;
-inline int UnreadLabelStrIndex;
-inline uint16_t CategoryString[MaxCategoryString];
-inline glm::vec2 NumberLabelPosition;
-inline float NumberLabelFontSize;
-inline float NumberFontSize;
-inline int DefaultColorIndex;
-inline int UnreadColorIndex;
-inline RectF TipListEntryBounds;
-inline float TipListEntryFontSize;
-inline float TipListYPadding;
-inline float PronunciationFontSize;
-inline float NameFontSize;
-inline float TipListEntryNameXOffset;
-inline float TipListEntryTextOffsetX;
-inline glm::vec2 TipsListEntryDotOffset;
-inline glm::vec2 TipsListNewDotOffset;
-inline RectF NameInitialBounds;
-inline RectF PronunciationInitialBounds;
-inline RectF TipsListBounds;
-inline glm::vec2 TipScrollbarPos;
-inline RectF TipsListRenderBounds;
-inline Sprite TipsEntryHighlightBar;
-inline Sprite TipsEntryHighlightDot;
-inline Sprite TipsEntryNewDot;
+  Sprite TipsLeftLine;
+  Sprite TipsLeftLineHole;
+  Sprite TipsLeftLineEnd;
+  Sprite TipsLeftLineHoleEnd;
+  Sprite TipsListBgBar;
+  Sprite TipsListBgBarHole;
+  Sprite TipsScrollThumb;
+  Sprite TipsScrollTrack;
 
-inline Sprite TipsLeftLine;
-inline Sprite TipsLeftLineHole;
-inline Sprite TipsLeftLineEnd;
-inline Sprite TipsLeftLineHoleEnd;
-inline Sprite TipsListBgBar;
-inline Sprite TipsListBgBarHole;
-inline Sprite TipsScrollThumb;
-inline Sprite TipsScrollTrack;
+  glm::vec2 CurrentPagePosition{};
+  glm::vec2 TotalPagesPosition{};
+  glm::vec2 PageSeparatorPosition{};
+  std::vector<Sprite> CurrentPageSprites;
+  std::vector<Sprite> TotalPageSprites;
+  Sprite PageSeparatorSprite;
 
-inline glm::vec2 CurrentPagePosition;
-inline glm::vec2 TotalPagesPosition;
-inline glm::vec2 PageSeparatorPosition;
-inline std::vector<Sprite> CurrentPageSprites;
-inline std::vector<Sprite> TotalPageSprites;
-inline Sprite PageSeparatorSprite;
+  std::vector<Sprite> SelectWordSprites;
+  std::vector<glm::vec2> SelectWordPos;
 
-inline std::vector<Sprite> SelectWordSprites;
-inline std::vector<glm::vec2> SelectWordPos;
-
-void Configure();
-
-}  // namespace TipsMenu
+  void ConfigureImpl();
+};
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

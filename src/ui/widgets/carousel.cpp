@@ -7,7 +7,6 @@ namespace Impacto {
 namespace UI {
 namespace Widgets {
 
-using namespace Impacto::Profile::ScriptInput;
 using namespace Impacto::Vm::Interface;
 
 Carousel::Carousel(CarouselDirection dir) {

@@ -7,8 +7,7 @@
 namespace Impacto {
 namespace Profile {
 
-namespace Game {
-void Configure() {
+void Game::ConfigureImpl() {
   AssertIs(LUA_TTABLE);
   LayerCount = EnsureGetMember<int>("LayerCount");
   GameFeatures = EnsureGetMember<GameFeature>("GameFeatures");
@@ -31,9 +30,6 @@ void Configure() {
   TryGetMember<bool>("UseWaveEffects", UseWaveEffects);
 
   TryGetMember<int>("PlatformId", PlatformId);
-
-  HasInit = true;
 }
-}  // namespace Game
 }  // namespace Profile
 }  // namespace Impacto

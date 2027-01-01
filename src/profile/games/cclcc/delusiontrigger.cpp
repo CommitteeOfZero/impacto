@@ -6,9 +6,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace DelusionTrigger {
 
-void Configure() {
+void DelusionTrigger::ConfigureImpl() {
   if (!TryPushMember("DelusionTrigger")) return;
   AssertIs(LUA_TTABLE);
 
@@ -30,7 +29,6 @@ void Configure() {
   Pop();
 }
 
-}  // namespace DelusionTrigger
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

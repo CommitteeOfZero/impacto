@@ -89,9 +89,9 @@ void Configure() {
 
   UI::CC::TitleMenu* menu = new UI::CC::TitleMenu();
   menu->PressToStartAnimation.DurationIn =
-      Profile::TitleMenu::PressToStartAnimDurationIn;
+      Profile::TitleMenu::Get().PressToStartAnimDurationIn;
   menu->PressToStartAnimation.DurationOut =
-      Profile::TitleMenu::PressToStartAnimDurationOut;
+      Profile::TitleMenu::Get().PressToStartAnimDurationOut;
   menu->PressToStartAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
 
   menu->SmokeAnimation.LoopMode = AnimationLoopMode::Loop;

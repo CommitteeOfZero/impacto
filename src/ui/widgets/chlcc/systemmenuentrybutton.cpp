@@ -10,8 +10,6 @@ namespace UI {
 namespace Widgets {
 namespace CHLCC {
 
-using namespace Profile::CHLCC::SystemMenu;
-
 SystemMenuEntryButton::SystemMenuEntryButton(int id, Sprite const& norm,
                                              Sprite const& focused,
                                              glm::vec4 focusTint,
@@ -20,7 +18,8 @@ SystemMenuEntryButton::SystemMenuEntryButton(int id, Sprite const& norm,
     : Button(id, norm, focused, highlight, pos, hoverBounds),
       FocusTint(focusTint) {
   HighlightOffset = glm::vec2(3.0f, 3.0f);
-  StarAnimation.SetDuration(StarAnimationDuration);
+  StarAnimation.SetDuration(
+      Profile::CHLCC::SystemMenu::Get().StarAnimationDuration);
 }
 
 void SystemMenuEntryButton::Render() {
@@ -39,25 +38,29 @@ void SystemMenuEntryButton::Render() {
 
   const glm::vec2 starAnchor = glm::vec2(Bounds.X, Bounds.Y + Bounds.Height);
 
-  const float rotationAngle =
-      StarAnimationDuration * StarAnimation.Progress * StarRotationSpeed -
-      LeftAngle;
+  const auto& systemMenu = Profile::CHLCC::SystemMenu::Get();
+  const float rotationAngle = systemMenu.StarAnimationDuration *
+                                  StarAnimation.Progress *
+                                  systemMenu.StarRotationSpeed -
+                              systemMenu.LeftAngle;
 
   const glm::vec4 starOpacity =
       glm::vec4({1.0, 1.0, 1.0, 1.0f - StarAnimation.Progress});
 
-  for (int i = 0; i < STAR_COUNT; i++) {
+  for (int i = 0; i < Profile::CHLCC::SystemMenu::STAR_COUNT; i++) {
     const glm::vec2 currentPos =
-        starAnchor + glm::mix(StarsOffsetsStart[i], StarsOffsetsEnd[i],
+        starAnchor + glm::mix(systemMenu.StarsOffsetsStart[i],
+                              systemMenu.StarsOffsetsEnd[i],
                               StarAnimation.Progress);
     // left stars rotate clockwise, right stars rotate counter-clockwise
-    const float currentAngle =
-        i < STAR_COUNT / 2 ? rotationAngle : -rotationAngle;
-    const CornersQuad dest = StarSprite.ScaledBounds()
+    const float currentAngle = i < Profile::CHLCC::SystemMenu::STAR_COUNT / 2
+                                   ? rotationAngle
+                                   : -rotationAngle;
+    const CornersQuad dest = systemMenu.StarSprite.ScaledBounds()
                                  .RotateAroundCenter(currentAngle)
                                  .Translate(currentPos);
 
-    Renderer->DrawSprite(StarSprite, dest, starOpacity);
+    Renderer->DrawSprite(systemMenu.StarSprite, dest, starOpacity);
   }
 }
 glm::vec2 SystemMenuEntryButton::RotatePoint(const glm::vec2& point,

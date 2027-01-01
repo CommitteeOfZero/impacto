@@ -12,8 +12,6 @@ namespace Impacto {
 namespace UI {
 namespace MO6TW {
 
-using namespace Impacto::Profile::SystemMenu;
-using namespace Impacto::Profile::MO6TW::SystemMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::UI::Widgets;
@@ -29,12 +27,14 @@ SystemMenu::SystemMenu() {
 
   auto onClick = [this](auto* btn) { return MenuButtonOnClick(btn); };
 
-  for (int i = 0; i < MenuEntriesNum; i++) {
-    Button* menuButton =
-        new Button(i, MenuEntriesSprites[i], MenuEntriesSprites[i],
-                   MenuEntriesHighlightedSprite,
-                   glm::vec2(*MenuEntriesX,
-                             *MenuEntriesFirstY + (*MenuEntriesYPadding * i)));
+  const auto& systemMenu = Profile::SystemMenu::Get();
+  for (int i = 0; i < systemMenu.MenuEntriesNum; i++) {
+    Button* menuButton = new Button(
+        i, systemMenu.MenuEntriesSprites[i], systemMenu.MenuEntriesSprites[i],
+        Profile::MO6TW::SystemMenu::Get().MenuEntriesHighlightedSprite,
+        glm::vec2(*systemMenu.MenuEntriesX,
+                  *systemMenu.MenuEntriesFirstY +
+                      (*systemMenu.MenuEntriesYPadding * i)));
 
     menuButton->OnClickHandler = onClick;
     MainItems->Add(menuButton, FDIR_DOWN);
@@ -42,8 +42,8 @@ SystemMenu::SystemMenu() {
 
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  FadeAnimation.DurationIn = systemMenu.FadeInDuration;
+  FadeAnimation.DurationOut = systemMenu.FadeOutDuration;
 }
 
 void SystemMenu::Show() {
@@ -57,7 +57,8 @@ void SystemMenu::Show() {
     }
     IsFocused = true;
     UI::FocusedMenu = this;
-    if (LastFocusedButtonId && *LastFocusedButtonId < MenuEntriesNum) {
+    if (LastFocusedButtonId &&
+        *LastFocusedButtonId < Profile::SystemMenu::Get().MenuEntriesNum) {
       CurrentlyFocusedElement = MainItems->Children[*LastFocusedButtonId];
       CurrentlyFocusedElement->HasFocus = true;
     }
@@ -109,8 +110,11 @@ void SystemMenu::Update(float dt) {
 void SystemMenu::Render() {
   if (State != Hidden && ScrWork[SW_SYSMENUALPHA] > 0) {
     glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
-    Renderer->DrawSprite(SystemMenuBackgroundSprite,
-                         glm::vec2(SystemMenuX, SystemMenuY), col);
+    Renderer->DrawSprite(
+        Profile::MO6TW::SystemMenu::Get().SystemMenuBackgroundSprite,
+        glm::vec2(Profile::MO6TW::SystemMenu::Get().SystemMenuX,
+                  Profile::MO6TW::SystemMenu::Get().SystemMenuY),
+        col);
     MainItems->Tint = col;
     MainItems->Render();
   }

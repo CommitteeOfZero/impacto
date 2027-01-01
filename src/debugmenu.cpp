@@ -126,9 +126,10 @@ void ShowSingleWindow() {
                 ImGui::GetIO().Framerate);
     const auto lgcViewPort = Window->GetLogicalViewport();
     const float mouseX = (ImGui::GetIO().MousePos.x - lgcViewPort.X) *
-                         (Profile::Game::DesignWidth / lgcViewPort.Width);
-    const float mouseY = (ImGui::GetIO().MousePos.y - lgcViewPort.Y) *
-                         (Profile::Game::DesignHeight / lgcViewPort.Height);
+                         (Profile::Game::Get().DesignWidth / lgcViewPort.Width);
+    const float mouseY =
+        (ImGui::GetIO().MousePos.y - lgcViewPort.Y) *
+        (Profile::Game::Get().DesignHeight / lgcViewPort.Height);
 
     ImGui::Text("Cursor Pos: (%.1f,%.1f)", mouseX, mouseY);
 
@@ -722,7 +723,7 @@ void ShowScriptDebugger() {
       ImGui::PushID(i);
       auto& thd = Vm::ThreadPool[ScriptDebuggerSelectedThreadId];
       uint32_t returnAddress =
-          (Profile::Vm::UseReturnIds)
+          (Profile::Vm::Get().UseReturnIds)
               ? Vm::ScriptGetRetAddress(thd.ReturnScriptBufferIds[i],
                                         thd.ReturnIds[i])
               : thd.ReturnAddresses[i];

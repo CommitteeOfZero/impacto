@@ -6,7 +6,6 @@ namespace Impacto {
 namespace UI {
 namespace Widgets {
 namespace CHLCC {
-using namespace Impacto::Profile::CHLCC::MusicMenu;
 
 TrackSelectButton::TrackSelectButton(int id, Sprite const& focused,
                                      glm::vec2 pos, glm::vec2 numOffset,
@@ -19,8 +18,8 @@ TrackSelectButton::TrackSelectButton(int id, Sprite const& focused,
   const std::string label = fmt::sprintf("%02d", id + 1);
   TrackNum = Label(label, TrackNumPos, 20, RendererOutlineMode::None, 0);
   HasText = true;
-  Bounds =
-      RectF(pos.x, pos.y, FocusedSprite.Bounds.Width - pos.x, TrackOffset.y);
+  Bounds = RectF(pos.x, pos.y, FocusedSprite.Bounds.Width - pos.x,
+                 Profile::CHLCC::MusicMenu::Get().TrackOffset.y);
 }
 
 void TrackSelectButton::SetTrackText(Vm::BufferOffsetContext strAdr) {
@@ -37,7 +36,8 @@ void TrackSelectButton::Render() {
   if (HasFocus) {
     // adjusts sprite height to prevent visual bug tied to mouse support (1px of
     // out of bounds highlight sprite can be visible)
-    RectF dest = RectF(0, Bounds.Y, FocusedSprite.ScaledWidth(), TrackOffset.y);
+    RectF dest = RectF(0, Bounds.Y, FocusedSprite.ScaledWidth(),
+                       Profile::CHLCC::MusicMenu::Get().TrackOffset.y);
     Renderer->DrawSprite(FocusedSprite, dest);
   }
 

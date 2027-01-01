@@ -1,97 +1,97 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace MO8 {
-namespace OptionsMenu {
+class OptionsMenu : public ProfileBase<OptionsMenu, ProfileId::MO8> {
+ public:
+  Sprite BackgroundSprite;
 
-inline Sprite BackgroundSprite;
+  Sprite NextButtonSprite;
+  Sprite NextButtonHighlightedSprite;
+  glm::vec2 NextButtonPosition{};
+  Sprite BackButtonSprite;
+  Sprite BackButtonHighlightedSprite;
+  glm::vec2 BackButtonPosition{};
 
-inline Sprite NextButtonSprite;
-inline Sprite NextButtonHighlightedSprite;
-inline glm::vec2 NextButtonPosition;
-inline Sprite BackButtonSprite;
-inline Sprite BackButtonHighlightedSprite;
-inline glm::vec2 BackButtonPosition;
+  Sprite SliderTrackSprite;
+  Sprite SliderFillSprite;
+  Sprite SliderThumbSprite;
 
-inline Sprite SliderTrackSprite;
-inline Sprite SliderFillSprite;
-inline Sprite SliderThumbSprite;
+  Sprite ButtonHighlight;
+  glm::vec2 PageLabelPosition{};
+  glm::vec2 ListStartingPosition{};
+  glm::vec2 ListPadding{};
+  glm::vec2 OptionGroupItemsOffset{};
+  glm::vec2 OptionGroupSliderOffset{};
 
-inline Sprite ButtonHighlight;
-inline glm::vec2 PageLabelPosition;
-inline glm::vec2 ListStartingPosition;
-inline glm::vec2 ListPadding;
-inline glm::vec2 OptionGroupItemsOffset;
-inline glm::vec2 OptionGroupSliderOffset;
+  static int constexpr TextSpeedOptionsNumMax = 4;
 
-int constexpr TextSpeedOptionsNumMax = 4;
+  Sprite TextPageLabel;
+  Sprite TextSpeedOptionsLabel;
+  Sprite TextSpeedOptionsLabelH;
+  int TextSpeedOptionsNum{};
+  Sprite TextSpeedOptionsSprites[TextSpeedOptionsNumMax];
+  Sprite TextSpeedOptionsHSprites[TextSpeedOptionsNumMax];
 
-inline Sprite TextPageLabel;
-inline Sprite TextSpeedOptionsLabel;
-inline Sprite TextSpeedOptionsLabelH;
-inline int TextSpeedOptionsNum;
-inline Sprite TextSpeedOptionsSprites[TextSpeedOptionsNumMax];
-inline Sprite TextSpeedOptionsHSprites[TextSpeedOptionsNumMax];
+  static int constexpr AutoModeOptionsNumMax = 3;
 
-int constexpr AutoModeOptionsNumMax = 3;
+  Sprite AutoModeOptionsLabel;
+  Sprite AutoModeOptionsLabelH;
+  int AutoModeOptionsNum{};
+  Sprite AutoModeOptionsSprites[AutoModeOptionsNumMax];
+  Sprite AutoModeOptionsHSprites[AutoModeOptionsNumMax];
 
-inline Sprite AutoModeOptionsLabel;
-inline Sprite AutoModeOptionsLabelH;
-inline int AutoModeOptionsNum;
-inline Sprite AutoModeOptionsSprites[AutoModeOptionsNumMax];
-inline Sprite AutoModeOptionsHSprites[AutoModeOptionsNumMax];
+  static int constexpr SkipModeOptionsNumMax = 3;
 
-int constexpr SkipModeOptionsNumMax = 3;
+  Sprite SkipModeOptionsLabel;
+  Sprite SkipModeOptionsLabelH;
+  int SkipModeOptionsNum{};
+  Sprite SkipModeOptionsSprites[SkipModeOptionsNumMax];
+  Sprite SkipModeOptionsHSprites[SkipModeOptionsNumMax];
 
-inline Sprite SkipModeOptionsLabel;
-inline Sprite SkipModeOptionsLabelH;
-inline int SkipModeOptionsNum;
-inline Sprite SkipModeOptionsSprites[SkipModeOptionsNumMax];
-inline Sprite SkipModeOptionsHSprites[SkipModeOptionsNumMax];
+  static int constexpr SoundOptionsNumMax = 2;
 
-int constexpr SoundOptionsNumMax = 2;
+  int SoundModeOptionsNum{};
+  Sprite SoundPageLabel;
+  Sprite SoundModeOptionsSprites[SoundOptionsNumMax];
+  Sprite SoundModeOptionsHSprites[SoundOptionsNumMax];
 
-inline int SoundModeOptionsNum;
-inline Sprite SoundPageLabel;
-inline Sprite SoundModeOptionsSprites[SoundOptionsNumMax];
-inline Sprite SoundModeOptionsHSprites[SoundOptionsNumMax];
+  Sprite VoiceSyncOptionsLabel;
+  Sprite VoiceSyncOptionsLabelH;
 
-inline Sprite VoiceSyncOptionsLabel;
-inline Sprite VoiceSyncOptionsLabelH;
+  Sprite VoiceSkipOptionsLabel;
+  Sprite VoiceSkipOptionsLabelH;
 
-inline Sprite VoiceSkipOptionsLabel;
-inline Sprite VoiceSkipOptionsLabelH;
+  Sprite VoiceHighlightOptionsLabel;
+  Sprite VoiceHighlightOptionsLabelH;
 
-inline Sprite VoiceHighlightOptionsLabel;
-inline Sprite VoiceHighlightOptionsLabelH;
+  Sprite BgmVolumeLabel;
+  Sprite BgmVolumeLabelH;
+  Sprite VoiceVolumeLabel;
+  Sprite VoiceVolumeLabelH;
+  Sprite SeVolumeLabel;
+  Sprite SeVolumeLabelH;
+  Sprite SystemSeVolumeLabel;
+  Sprite SystemSeVolumeLabelH;
+  Sprite CharacterVoiceVolumeLabel;
+  Sprite CharacterVoiceVolumeLabelH;
 
-inline Sprite BgmVolumeLabel;
-inline Sprite BgmVolumeLabelH;
-inline Sprite VoiceVolumeLabel;
-inline Sprite VoiceVolumeLabelH;
-inline Sprite SeVolumeLabel;
-inline Sprite SeVolumeLabelH;
-inline Sprite SystemSeVolumeLabel;
-inline Sprite SystemSeVolumeLabelH;
-inline Sprite CharacterVoiceVolumeLabel;
-inline Sprite CharacterVoiceVolumeLabelH;
+  Sprite OtherPageLabel;
 
-inline Sprite OtherPageLabel;
+  static int constexpr QuickSaveOptionsNumMax = 3;
 
-int constexpr QuickSaveOptionsNumMax = 3;
+  Sprite QuickSaveOptionsLabel;
+  Sprite QuickSaveOptionsLabelH;
+  int QuickSaveOptionsNum{};
+  Sprite QuickSaveOptionsSprites[QuickSaveOptionsNumMax];
+  Sprite QuickSaveOptionsHSprites[QuickSaveOptionsNumMax];
 
-inline Sprite QuickSaveOptionsLabel;
-inline Sprite QuickSaveOptionsLabelH;
-inline int QuickSaveOptionsNum;
-inline Sprite QuickSaveOptionsSprites[QuickSaveOptionsNumMax];
-inline Sprite QuickSaveOptionsHSprites[QuickSaveOptionsNumMax];
-
-void Configure();
-
-}  // namespace OptionsMenu
+  void ConfigureImpl();
+};
 }  // namespace MO8
 }  // namespace Profile
 }  // namespace Impacto

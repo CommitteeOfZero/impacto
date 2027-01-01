@@ -15,14 +15,13 @@ namespace Impacto {
 namespace UI {
 namespace MO8 {
 
-using namespace Impacto::Profile::SaveMenu;
-using namespace Impacto::Profile::MO8::SaveMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Vm::Interface;
 
 using namespace Impacto::UI::Widgets;
 
-Widget* EntryGrid[RowsPerPage][EntriesPerRow];
+Widget* EntryGrid[Profile::MO8::SaveMenu::RowsPerPage]
+                 [Profile::MO8::SaveMenu::EntriesPerRow];
 
 void SaveMenu::MenuButtonOnClick(Widgets::Button* target) {
   target->Hovered = false;
@@ -36,18 +35,20 @@ void SaveMenu::MenuButtonOnClick(Widgets::Button* target) {
 SaveMenu::SaveMenu() : UI::SaveMenu() {
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  FadeAnimation.DurationIn = Profile::SaveMenu::Get().FadeInDuration;
+  FadeAnimation.DurationOut = Profile::SaveMenu::Get().FadeOutDuration;
 
   PageControls = new Group(this);
   PageControls->FocusLock = false;
   Sprite nullSprite = Sprite();
   nullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
-  auto nextPage = new Button(0, NextButtonSprite, NextButtonHighlightedSprite,
-                             nullSprite, NextButtonPosition);
-  auto previousPage =
-      new Button(0, BackButtonSprite, BackButtonHighlightedSprite, nullSprite,
-                 BackButtonPosition);
+  const auto& saveMenu = Profile::MO8::SaveMenu::Get();
+  auto nextPage = new Button(0, saveMenu.NextButtonSprite,
+                             saveMenu.NextButtonHighlightedSprite, nullSprite,
+                             saveMenu.NextButtonPosition);
+  auto previousPage = new Button(0, saveMenu.BackButtonSprite,
+                                 saveMenu.BackButtonHighlightedSprite,
+                                 nullSprite, saveMenu.BackButtonPosition);
   PageControls->Add(nextPage);
   PageControls->Add(previousPage);
   PageControls->VisibilityState = Shown;
@@ -112,16 +113,20 @@ void SaveMenu::Render() {
   if (State == Hidden) return;
 
   glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
-  Renderer->DrawSprite(SaveMenuBackgroundSprite, glm::vec2(0.0f), col);
+  const auto& saveMenu = Profile::MO8::SaveMenu::Get();
+  Renderer->DrawSprite(saveMenu.SaveMenuBackgroundSprite, glm::vec2(0.0f), col);
   switch (ScrWork[SW_SYSSUBMENUNO]) {
     case 0:
-      Renderer->DrawSprite(QuickLoadTextSprite, MenuTitleTextPos, col);
+      Renderer->DrawSprite(saveMenu.QuickLoadTextSprite,
+                           saveMenu.MenuTitleTextPos, col);
       break;
     case 3:
-      Renderer->DrawSprite(SaveTextSprite, MenuTitleTextPos, col);
+      Renderer->DrawSprite(saveMenu.SaveTextSprite, saveMenu.MenuTitleTextPos,
+                           col);
       break;
     case 4:
-      Renderer->DrawSprite(LoadTextSprite, MenuTitleTextPos, col);
+      Renderer->DrawSprite(saveMenu.LoadTextSprite, saveMenu.MenuTitleTextPos,
+                           col);
       break;
   }
   PageControls->Tint = col;

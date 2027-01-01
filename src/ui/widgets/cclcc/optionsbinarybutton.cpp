@@ -6,7 +6,6 @@
 #include "../../../inputsystem.h"
 #include "../../../audio/audiosystem.h"
 
-using namespace Impacto::Profile::CCLCC::OptionsMenu;
 using namespace Impacto::Vm::Interface;
 
 namespace Impacto {
@@ -24,10 +23,12 @@ OptionsBinaryButton::OptionsBinaryButton(
       FalseSprite(falseLabel),
       BoxSprite(box),
       State(value) {
-  Bounds.Width = BinaryBoxOffset.x + BoxSprite.ScaledWidth();
+  Bounds.Width = Profile::CCLCC::OptionsMenu::Get().BinaryBoxOffset.x +
+                 BoxSprite.ScaledWidth();
   EntryButton.Bounds.Width = Bounds.Width;
 
-  glm::vec2 truePosition = pos + BinaryBoxOffset;
+  glm::vec2 truePosition =
+      pos + Profile::CCLCC::OptionsMenu::Get().BinaryBoxOffset;
   TrueButton =
       ClickArea(0,
                 RectF(truePosition.x, truePosition.y, TrueSprite.ScaledWidth(),

@@ -95,7 +95,9 @@ void Renderer::CreateInstance() {
 
   VkApplicationInfo appInfo = {};
   appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
-  appInfo.pApplicationName = Profile::Game::WindowName.c_str();
+  appInfo.pApplicationName = Profile::Game::IsConfigured()
+                                 ? Profile::Game::Get().WindowName.c_str()
+                                 : "Impacto";
   appInfo.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
   appInfo.pEngineName = "impacto";
   appInfo.engineVersion = VK_MAKE_VERSION(1, 0, 0);
@@ -762,7 +764,7 @@ void Renderer::Init() {
 
   CurrentPipeline = PipelineSprite;
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Scene3D) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Scene3D) {
     Scene = new Scene3D(VkWindow, Device, RenderPass, CommandBuffers);
     Scene->Init();
   }
@@ -813,7 +815,7 @@ void Renderer::Shutdown() {
   if (!IsInit) return;
   IsInit = false;
 
-  if (+Profile::Game::GameFeatures & +GameFeature::Scene3D) {
+  if (+Profile::Game::Get().GameFeatures & +GameFeature::Scene3D) {
     Scene->Shutdown();
   }
 
@@ -1798,8 +1800,9 @@ void Renderer::CaptureScreencap(Sprite& sprite) {
   sprite.Sheet.DesignHeight = static_cast<float>(SwapChainExtent.height);
   sprite.Bounds.Width = sprite.Sheet.DesignWidth;
   sprite.Bounds.Height = sprite.Sheet.DesignHeight;
-  sprite.BaseScale = {Profile::Game::DesignWidth / SwapChainExtent.width,
-                      Profile::Game::DesignHeight / SwapChainExtent.height};
+  sprite.BaseScale = {
+      Profile::Game::Get().DesignWidth / SwapChainExtent.width,
+      Profile::Game::Get().DesignHeight / SwapChainExtent.height};
 
   // Here we go...
   Flush();
@@ -1963,8 +1966,8 @@ void Renderer::SetScissorRect(RectF const& rect) {
       rect.Width != PreviousScissorRect.Width &&
       rect.Height != PreviousScissorRect.Height) {
     float scale =
-        fmin((float)Window->WindowWidth / Profile::Game::DesignWidth,
-             (float)Window->WindowHeight / Profile::Game::DesignHeight);
+        fmin((float)Window->WindowWidth / Profile::Game::Get().DesignWidth,
+             (float)Window->WindowHeight / Profile::Game::Get().DesignHeight);
     float rectX = rect.X * scale;
     float rectY = rect.Y * scale;
     float rectWidth = rect.Width * scale;
@@ -1997,8 +2000,9 @@ void Renderer::DisableScissor() {
 
 glm::vec2 Renderer::DesignToNDC(const glm::vec2 designCoord) const {
   glm::vec2 result;
-  result.x = (designCoord.x / (Profile::Game::DesignWidth * 0.5f)) - 1.0f;
-  result.y = (designCoord.y / (Profile::Game::DesignHeight * 0.5f)) - 1.0f;
+  result.x = (designCoord.x / (Profile::Game::Get().DesignWidth * 0.5f)) - 1.0f;
+  result.y =
+      (designCoord.y / (Profile::Game::Get().DesignHeight * 0.5f)) - 1.0f;
   return result;
 }
 

@@ -1,23 +1,23 @@
 #pragma once
 
 #include "../../ui/ui.h"
+#include "../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace ExtraMenus {
+class ExtraMenus : public ProfileBase<ExtraMenus> {
+ public:
+  Impacto::UI::LibraryMenuType LibraryMenuType =
+      Impacto::UI::LibraryMenuType::None;
+  Impacto::UI::ClearListMenuType ClearListType =
+      Impacto::UI::ClearListMenuType::None;
+  Impacto::UI::AlbumMenuType AlbumType = Impacto::UI::AlbumMenuType::None;
+  Impacto::UI::MusicMenuType MusicType = Impacto::UI::MusicMenuType::None;
+  Impacto::UI::MovieMenuType MovieType = Impacto::UI::MovieMenuType::None;
+  Impacto::UI::ActorsVoiceMenuType ActorsVoiceType =
+      Impacto::UI::ActorsVoiceMenuType::None;
 
-inline Impacto::UI::LibraryMenuType LibraryMenuType =
-    Impacto::UI::LibraryMenuType::None;
-inline Impacto::UI::ClearListMenuType ClearListType =
-    Impacto::UI::ClearListMenuType::None;
-inline Impacto::UI::AlbumMenuType AlbumType = Impacto::UI::AlbumMenuType::None;
-inline Impacto::UI::MusicMenuType MusicType = Impacto::UI::MusicMenuType::None;
-inline Impacto::UI::MovieMenuType MovieType = Impacto::UI::MovieMenuType::None;
-inline Impacto::UI::ActorsVoiceMenuType ActorsVoiceType =
-    Impacto::UI::ActorsVoiceMenuType::None;
-
-void Configure();
-
-}  // namespace ExtraMenus
+  void ConfigureImpl();
+};
 }  // namespace Profile
 }  // namespace Impacto

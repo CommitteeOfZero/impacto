@@ -2,73 +2,73 @@
 
 #include "../../../spritesheet.h"
 #include "../../../ui/buttonprompt.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace TrophyMenu {
+class TrophyMenu : public ProfileBase<TrophyMenu, ProfileId::CHLCC> {
+ public:
+  static int constexpr MaxTrophyPages = 9;
 
-int constexpr inline MaxTrophyPages = 9;
+  uint32_t BackgroundColor{};
+  Sprite CircleSprite;
 
-inline uint32_t BackgroundColor;
-inline Sprite CircleSprite;
+  glm::vec2 MenuTitleTextRightPosition{};
+  glm::vec2 MenuTitleTextLeftPosition{};
+  float MenuTitleTextAngle{};
+  Sprite MenuTitleText;
 
-inline glm::vec2 MenuTitleTextRightPosition;
-inline glm::vec2 MenuTitleTextLeftPosition;
-inline float MenuTitleTextAngle;
-inline Sprite MenuTitleText;
+  glm::vec2 ButtonPromptPosition{};
+  UI::ButtonPrompt ButtonPromptSprite;
 
-inline glm::vec2 ButtonPromptPosition;
-inline UI::ButtonPrompt ButtonPromptSprite;
+  Sprite PlatinumTrophySprite;
+  glm::vec2 PlatinumTrophyPos{};
+  Sprite GoldTrophySprite;
+  glm::vec2 GoldTrophyPos{};
+  Sprite SilverTrophySprite;
+  glm::vec2 SilverTrophyPos{};
+  Sprite BronzeTrophySprite;
+  glm::vec2 BronzeTrophyPos{};
 
-inline Sprite PlatinumTrophySprite;
-inline glm::vec2 PlatinumTrophyPos;
-inline Sprite GoldTrophySprite;
-inline glm::vec2 GoldTrophyPos;
-inline Sprite SilverTrophySprite;
-inline glm::vec2 SilverTrophyPos;
-inline Sprite BronzeTrophySprite;
-inline glm::vec2 BronzeTrophyPos;
+  glm::vec2 RarityCountOffset{};
+  float RarityCountFontSize{};
 
-inline glm::vec2 RarityCountOffset;
-inline float RarityCountFontSize;
+  Sprite DefaultTrophyIconSprite;
+  Sprite TrophyEntryCardSprite;
+  Sprite TrophyEntriesBorderSprite;
+  Sprite TrophyPageCtBoxSprite;
+  glm::vec2 TrophyPageCtPos{};
 
-inline Sprite DefaultTrophyIconSprite;
-inline Sprite TrophyEntryCardSprite;
-inline Sprite TrophyEntriesBorderSprite;
-inline Sprite TrophyPageCtBoxSprite;
-inline glm::vec2 TrophyPageCtPos;
+  size_t EntriesPerPage{};
+  glm::vec2 FirstEntryPos{};
+  float EntryHeight{};
+  glm::vec2 EntryCardOffset{};
+  glm::vec2 EntryNameOffset{};
+  float EntryNameFontSize{};
+  glm::vec2 EntryDescriptionOffset{};
+  float EntryDescriptionFontSize{};
+  glm::vec2 EntryIconOffset{};
+  glm::vec2 EntryRarityIconOffset{};
+  uint32_t EntryDefaultNameTextTableId{};
+  uint32_t EntryDefaultNameStringNum{};
+  size_t EntryLockedTextColorIndex{};
 
-inline size_t EntriesPerPage;
-inline glm::vec2 FirstEntryPos;
-inline float EntryHeight;
-inline glm::vec2 EntryCardOffset;
-inline glm::vec2 EntryNameOffset;
-inline float EntryNameFontSize;
-inline glm::vec2 EntryDescriptionOffset;
-inline float EntryDescriptionFontSize;
-inline glm::vec2 EntryIconOffset;
-inline glm::vec2 EntryRarityIconOffset;
-inline uint32_t EntryDefaultNameTextTableId;
-inline uint32_t EntryDefaultNameStringNum;
-inline size_t EntryLockedTextColorIndex;
+  glm::vec2 CurrentPageNumPos{};
+  Sprite PageNumSeparatorSlash;
+  glm::vec2 PageNumSeparatorPos{};
+  glm::vec2 MaxPageNumPos{};
+  std::array<Sprite, 10> PageNums;
+  std::array<Sprite, 10> ReachablePageNums;
 
-inline glm::vec2 CurrentPageNumPos;
-inline Sprite PageNumSeparatorSlash;
-inline glm::vec2 PageNumSeparatorPos;
-inline glm::vec2 MaxPageNumPos;
-inline std::array<Sprite, 10> PageNums;
-inline std::array<Sprite, 10> ReachablePageNums;
+  uint32_t TrophyCountHintTextTableId{};
+  uint32_t TrophyCountHintStringNum{};
+  glm::vec2 TrophyCountHintLabelPos{};
+  glm::vec2 TrophyCountLabelOffset{};
+  float TrophyCountFontSize{};
 
-inline uint32_t TrophyCountHintTextTableId;
-inline uint32_t TrophyCountHintStringNum;
-inline glm::vec2 TrophyCountHintLabelPos;
-inline glm::vec2 TrophyCountLabelOffset;
-inline float TrophyCountFontSize;
-
-void Configure();
-
-}  // namespace TrophyMenu
+  void ConfigureImpl();
+};
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

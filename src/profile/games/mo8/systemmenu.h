@@ -1,27 +1,27 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace MO8 {
-namespace SystemMenu {
+class SystemMenu : public ProfileBase<SystemMenu, ProfileId::MO8> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  static int constexpr MenuEntriesNumMax = 16;
 
-int constexpr MenuEntriesNumMax = 16;
+  Sprite SystemMenuBackgroundSprite;
+  Sprite MenuEntriesLSprites[MenuEntriesNumMax];
+  int MenuEntriesLNum{};
 
-inline Sprite SystemMenuBackgroundSprite;
-inline Sprite MenuEntriesLSprites[MenuEntriesNumMax];
-inline int MenuEntriesLNum;
+  int ExitMenuButtonId{};
 
-inline int ExitMenuButtonId;
-
-inline float MenuEntriesTargetWidth;
-inline float SystemMenuX;
-inline float SystemMenuY;
-
-}  // namespace SystemMenu
+  float MenuEntriesTargetWidth{};
+  float SystemMenuX{};
+  float SystemMenuY{};
+};
 }  // namespace MO8
 }  // namespace Profile
 }  // namespace Impacto

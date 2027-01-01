@@ -50,9 +50,11 @@ void InitWindow() {
 }
 
 void SetWindowIcon(SDL_Window* window) {
-  const char* const iconPath = (Profile::Game::WindowIconPath.has_value())
-                                   ? Profile::Game::WindowIconPath->c_str()
-                                   : "resources/common/icons/icon.png";
+  const char* const iconPath =
+      (Profile::Game::IsConfigured() &&
+       Profile::Game::Get().WindowIconPath.has_value())
+          ? Profile::Game::Get().WindowIconPath->c_str()
+          : "resources/common/icons/icon.png";
 
   Io::AssetPath asset;
   asset.FileName = iconPath;
@@ -159,15 +161,17 @@ static SDL_Cursor* LoadCursorFromFile(const std::string& path) {
 }
 
 void InitCursors() {
-  if (Profile::Game::CursorArrowPath.has_value()) {
-    CursorArrow = LoadCursorFromFile(*Profile::Game::CursorArrowPath);
+  if (Profile::Game::IsConfigured() &&
+      Profile::Game::Get().CursorArrowPath.has_value()) {
+    CursorArrow = LoadCursorFromFile(*Profile::Game::Get().CursorArrowPath);
   }
   if (!CursorArrow) {
     CursorArrow = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_DEFAULT);
   }
 
-  if (Profile::Game::CursorPointerPath.has_value()) {
-    CursorPointer = LoadCursorFromFile(*Profile::Game::CursorPointerPath);
+  if (Profile::Game::IsConfigured() &&
+      Profile::Game::Get().CursorPointerPath.has_value()) {
+    CursorPointer = LoadCursorFromFile(*Profile::Game::Get().CursorPointerPath);
   }
   if (!CursorPointer) {
     CursorPointer = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_POINTER);
@@ -285,10 +289,11 @@ SDL_Rect BaseWindow::GetDisplayBounds(std::optional<SDL_WindowFlags> flags) {
 RectF BaseWindow::GetViewport() {
   RectF viewport;
 
-  const float designWidth =
-      Profile::Game::HasInit ? Profile::Game::DesignWidth : WindowWidth;
-  const float designHeight =
-      Profile::Game::HasInit ? Profile::Game::DesignHeight : WindowHeight;
+  const bool configured = Profile::Game::IsConfigured();
+  const float designWidth = configured ? Profile::Game::Get().DesignWidth
+                                       : static_cast<float>(WindowWidth);
+  const float designHeight = configured ? Profile::Game::Get().DesignHeight
+                                        : static_cast<float>(WindowHeight);
 
   float scale = fmin((float)WindowWidth / designWidth,
                      (float)WindowHeight / designHeight);
@@ -301,10 +306,16 @@ RectF BaseWindow::GetViewport() {
 
 RectF BaseWindow::GetLogicalViewport() {
   RectF viewport;
-  float scale = fmin((float)LogicalWindowWidth / Profile::Game::DesignWidth,
-                     (float)LogicalWindowHeight / Profile::Game::DesignHeight);
-  viewport.Width = Profile::Game::DesignWidth * scale;
-  viewport.Height = Profile::Game::DesignHeight * scale;
+  const bool configured = Profile::Game::IsConfigured();
+  const float designWidth = configured ? Profile::Game::Get().DesignWidth
+                                       : static_cast<float>(LogicalWindowWidth);
+  const float designHeight = configured
+                                 ? Profile::Game::Get().DesignHeight
+                                 : static_cast<float>(LogicalWindowHeight);
+  float scale = fmin((float)LogicalWindowWidth / designWidth,
+                     (float)LogicalWindowHeight / designHeight);
+  viewport.Width = designWidth * scale;
+  viewport.Height = designHeight * scale;
   viewport.X = ((float)LogicalWindowWidth - viewport.Width) / 2.0f;
   viewport.Y = ((float)LogicalWindowHeight - viewport.Height) / 2.0f;
   return viewport;
@@ -444,9 +455,9 @@ void BaseWindow::LoadSettings() {
     if (gameConfig.ResolutionWidth && gameConfig.ResolutionHeight) {
       LogicalWindowWidth = *gameConfig.ResolutionWidth;
       LogicalWindowHeight = *gameConfig.ResolutionHeight;
-    } else if (Profile::Game::HasInit) {
-      LogicalWindowWidth = static_cast<int>(Profile::Game::DesignWidth);
-      LogicalWindowHeight = static_cast<int>(Profile::Game::DesignHeight);
+    } else if (Profile::Game::IsConfigured()) {
+      LogicalWindowWidth = static_cast<int>(Profile::Game::Get().DesignWidth);
+      LogicalWindowHeight = static_cast<int>(Profile::Game::Get().DesignHeight);
     }
     LogicalWindowWidth =
         static_cast<int>(LogicalWindowWidth / GetPixelDensity(SDLWindow));
@@ -464,7 +475,9 @@ void BaseWindow::ApplyWindowSettings(bool loadSettings) {
   if (loadSettings) LoadSettings();
   SetVSync(VSync);
 
-  SDL_SetWindowTitle(SDLWindow, Profile::Game::WindowName.c_str());
+  SDL_SetWindowTitle(SDLWindow, Profile::Game::IsConfigured()
+                                    ? Profile::Game::Get().WindowName.c_str()
+                                    : "Impacto");
   UpdateDisplayMode();
   Update();
 }

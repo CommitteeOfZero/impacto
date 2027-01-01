@@ -6,9 +6,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace BacklogMenu {
 
-void Configure() {
+void BacklogMenu::ConfigureImpl() {
   BackgroundColor = EnsureGetMember<uint32_t>("BackgroundColor");
   CircleSprite = EnsureGetMember<Sprite>("CircleSprite");
   MenuTitleTextRightPosition =
@@ -28,7 +27,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::BacklogMenuPtr);
 }
 
-}  // namespace BacklogMenu
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

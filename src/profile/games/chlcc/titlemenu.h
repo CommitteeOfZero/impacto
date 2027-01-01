@@ -2,152 +2,151 @@
 
 #include "../../../spritesheet.h"
 #include "../../../games/chlcc/titlemenu.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace TitleMenu {
+class TitleMenu : public ProfileBase<TitleMenu, ProfileId::CHLCC> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  Sprite ExitSprite;
+  Sprite ExitHighlightSprite;
 
-inline Sprite ExitSprite;
-inline Sprite ExitHighlightSprite;
+  int LineNum{};
+  static int constexpr LineEntriesNumMax = 32;
+  Sprite LineSprites[LineEntriesNumMax];
 
-inline int LineNum;
-int constexpr LineEntriesNumMax = 32;
-inline Sprite LineSprites[LineEntriesNumMax];
+  Sprite BackgroundSprite;
 
-inline Sprite BackgroundSprite;
+  Sprite DelusionADVUnderSprite;
+  Sprite DelusionADVSprite;
+  glm::vec2 DelusionADVPosition{};
+  glm::vec2 DelusionADVPopoutOffset{};
 
-inline Sprite DelusionADVUnderSprite;
-inline Sprite DelusionADVSprite;
-inline glm::vec2 DelusionADVPosition;
-inline glm::vec2 DelusionADVPopoutOffset;
+  Sprite SeiraUnderSprite;
+  Sprite SeiraSprite;
+  glm::vec2 SeiraUnderPosition{};
+  glm::vec2 SeiraPosition{};
+  glm::vec2 SeiraPopoutOffset{};
 
-inline Sprite SeiraUnderSprite;
-inline Sprite SeiraSprite;
-inline glm::vec2 SeiraUnderPosition;
-inline glm::vec2 SeiraPosition;
-inline glm::vec2 SeiraPopoutOffset;
+  Sprite CHLogoSprite;
+  glm::vec2 CHLogoPosition{};
 
-inline Sprite CHLogoSprite;
-inline glm::vec2 CHLogoPosition;
+  Sprite LCCLogoUnderSprite;
+  glm::vec2 LCCLogoUnderPosition{};
 
-inline Sprite LCCLogoUnderSprite;
-inline glm::vec2 LCCLogoUnderPosition;
+  Sprite StarLogoSprite;
+  glm::vec2 StarLogoPosition{};
 
-inline Sprite StarLogoSprite;
-inline glm::vec2 StarLogoPosition;
+  Sprite CopyrightTextSprite;
+  glm::vec2 CopyrightTextPosition{};
 
-inline Sprite CopyrightTextSprite;
-inline glm::vec2 CopyrightTextPosition;
+  Sprite SpinningCircleSprite;
+  glm::vec2 SpinningCirclePosition{};
+  float SpinningCircleAnimationDuration{};
+  float SpinningCircleFlashingAnimationDuration{};
 
-inline Sprite SpinningCircleSprite;
-inline glm::vec2 SpinningCirclePosition;
-inline float SpinningCircleAnimationDuration;
-inline float SpinningCircleFlashingAnimationDuration;
+  Sprite ItemHighlightSprite;
+  Sprite ItemLoadHighlightedSprite;
+  Sprite SecondaryItemHighlightSprite;
+  glm::vec2 ItemHighlightOffset{};
+  float ItemPadding{};
+  float ItemYBase{};
+  float ItemFadeInDuration{};
+  float ItemFadeOutDuration{};
 
-inline Sprite ItemHighlightSprite;
-inline Sprite ItemLoadHighlightedSprite;
-inline Sprite SecondaryItemHighlightSprite;
-inline glm::vec2 ItemHighlightOffset;
-inline float ItemPadding;
-inline float ItemYBase;
-inline float ItemFadeInDuration;
-inline float ItemFadeOutDuration;
+  float PrimaryFadeInDuration{};
+  float PrimaryFadeOutDuration{};
 
-inline float PrimaryFadeInDuration;
-inline float PrimaryFadeOutDuration;
+  float SecondaryFadeInDuration{};
+  float SecondaryFadeOutDuration{};
+  float SecondaryItemX{};
+  float SecondaryItemFadeInDuration{};
+  float SecondaryItemFadeOutDuration{};
 
-inline float SecondaryFadeInDuration;
-inline float SecondaryFadeOutDuration;
-inline float SecondaryItemX;
-inline float SecondaryItemFadeInDuration;
-inline float SecondaryItemFadeOutDuration;
+  Sprite ItemLoadQuickSprite;
+  Sprite ItemLoadSprite;
+  Sprite ItemLoadQuickHighlightedSprite;
+  float ItemLoadY{};
+  float ItemLoadQuickY{};
+  float ItemClearListY{};
+  float ItemCGLibraryY{};
+  float ItemSoundLibraryY{};
+  float ItemMovieLibraryY{};
+  float ItemTipsY{};
+  float ItemTrophyY{};
+  float ItemConfigY{};
+  float ItemSystemSaveY{};
 
-inline Sprite ItemLoadQuickSprite;
-inline Sprite ItemLoadSprite;
-inline Sprite ItemLoadQuickHighlightedSprite;
-inline float ItemLoadY;
-inline float ItemLoadQuickY;
-inline float ItemClearListY;
-inline float ItemCGLibraryY;
-inline float ItemSoundLibraryY;
-inline float ItemMovieLibraryY;
-inline float ItemTipsY;
-inline float ItemTrophyY;
-inline float ItemConfigY;
-inline float ItemSystemSaveY;
+  float SecondaryItemHighlightX{};
+  float SecondaryMenuPaddingY{};
+  float SecondaryMenuLoadOffsetY{};
+  float SecondaryMenuLineX{};
+  float SecondaryMenuLoadLineY{};
+  float SecondaryMenuLoadQuickLineY{};
+  float SecondaryMenuExtraClearY{};
+  float SecondaryMenuExtraCGY{};
+  float SecondaryMenuExtraSoundY{};
+  float SecondaryMenuExtraMovieY{};
+  float SecondaryMenuExtraTipsY{};
+  float SecondaryMenuExtraTrophyY{};
+  float SecondaryMenuSystemConfigY{};
+  float SecondaryMenuSystemSaveY{};
 
-inline float SecondaryItemHighlightX;
-inline float SecondaryMenuPaddingY;
-inline float SecondaryMenuLoadOffsetY;
-inline float SecondaryMenuLineX;
-inline float SecondaryMenuLoadLineY;
-inline float SecondaryMenuLoadQuickLineY;
-inline float SecondaryMenuExtraClearY;
-inline float SecondaryMenuExtraCGY;
-inline float SecondaryMenuExtraSoundY;
-inline float SecondaryMenuExtraMovieY;
-inline float SecondaryMenuExtraTipsY;
-inline float SecondaryMenuExtraTrophyY;
-inline float SecondaryMenuSystemConfigY;
-inline float SecondaryMenuSystemSaveY;
+  Sprite IntroBackgroundSprite;
 
-inline Sprite IntroBackgroundSprite;
+  static constexpr size_t IntroHighlightCount = 10;
+  std::array<Sprite, IntroHighlightCount> IntroHighlightSprites;
+  std::array<float, IntroHighlightCount> IntroHighlightPositions{};
+  float IntroPanningAnimationDuration{};
+  float IntroAfterPanningWaitDuration{};
 
-constexpr size_t IntroHighlightCount = 10;
-inline std::array<Sprite, IntroHighlightCount> IntroHighlightSprites;
-inline std::array<float, IntroHighlightCount> IntroHighlightPositions;
-inline float IntroPanningAnimationDuration;
-inline float IntroAfterPanningWaitDuration;
+  Sprite IntroExplodingStarSprite;
+  float IntroExplodingStarAnimationDistance{};
+  float IntroExplodingStarAnimationDuration{};
+  float IntroExplodingStarRotationAnimationDuration{};
 
-inline Sprite IntroExplodingStarSprite;
-inline float IntroExplodingStarAnimationDistance;
-inline float IntroExplodingStarAnimationDuration;
-inline float IntroExplodingStarRotationAnimationDuration;
+  Sprite IntroBouncingStarSprite;
+  float IntroBouncingStarBaseYOffset{};
+  float IntroStarBounceAnimationDuration{};
 
-inline Sprite IntroBouncingStarSprite;
-inline float IntroBouncingStarBaseYOffset;
-inline float IntroStarBounceAnimationDuration;
+  Sprite IntroFallingStarSprite;
+  glm::vec2 IntroFallingStarsAnimationDirection{};
+  float IntroFallingStarsAnimationDistance{};
+  float IntroFallingStarsAnimationDuration{};
+  float IntroFallingStarsRotationAnimationDuration{};
 
-inline Sprite IntroFallingStarSprite;
-inline glm::vec2 IntroFallingStarsAnimationDirection;
-inline float IntroFallingStarsAnimationDistance;
-inline float IntroFallingStarsAnimationDuration;
-inline float IntroFallingStarsRotationAnimationDuration;
+  float IntroCHLogoFadeAnimationStartY{};
+  float IntroLogoFadeAnimationDuration{};
 
-inline float IntroCHLogoFadeAnimationStartY;
-inline float IntroLogoFadeAnimationDuration;
+  static constexpr size_t LCCLogoSpriteCount = 4;
+  static constexpr std::array<size_t, 4> LCCLogoDrawOrder = {1, 2, 0, 3};
+  std::array<glm::vec2, LCCLogoSpriteCount> LCCLogoPositions{};
+  std::array<Sprite, LCCLogoSpriteCount> LCCLogoSprites;
+  float IntroLCCLogoAnimationDuration{};
 
-constexpr size_t LCCLogoSpriteCount = 4;
-constexpr std::array<size_t, 4> LCCLogoDrawOrder = {1, 2, 0, 3};
-inline std::array<glm::vec2, LCCLogoSpriteCount> LCCLogoPositions;
-inline std::array<Sprite, LCCLogoSpriteCount> LCCLogoSprites;
-inline float IntroLCCLogoAnimationDuration;
+  Sprite IntroLogoStarHighlightSprite;
+  glm::vec2 IntroLogoStarHighlightPosition{};
+  float IntroLogoStarHighlightAnimationDuration{};
 
-inline Sprite IntroLogoStarHighlightSprite;
-inline glm::vec2 IntroLogoStarHighlightPosition;
-inline float IntroLogoStarHighlightAnimationDuration;
+  static constexpr size_t IntroDelusionADVMaxSpriteCount = 7;
+  int IntroDelusionADVSpriteCount{};
+  std::array<Sprite, IntroDelusionADVMaxSpriteCount> IntroDelusionADVSprites;
+  std::array<glm::vec2, IntroDelusionADVMaxSpriteCount>
+      IntroDelusionADVPositions{};
+  float IntroDelusionADVAnimationDuration{};
+  float IntroDelusionADVHighlightAnimationDuration{};
 
-constexpr size_t IntroDelusionADVMaxSpriteCount = 7;
-inline int IntroDelusionADVSpriteCount;
-inline std::array<Sprite, IntroDelusionADVMaxSpriteCount>
-    IntroDelusionADVSprites;
-inline std::array<glm::vec2, IntroDelusionADVMaxSpriteCount>
-    IntroDelusionADVPositions;
-inline float IntroDelusionADVAnimationDuration;
-inline float IntroDelusionADVHighlightAnimationDuration;
+  float IntroSeiraAnimationDuration{};
 
-inline float IntroSeiraAnimationDuration;
+  glm::vec2 IntroLogoPopOutOffset{};
+  float IntroLogoPopOutAnimationDuration{};
+  float IntroLogoPopOutAnimationDelay{};
 
-inline glm::vec2 IntroLogoPopOutOffset;
-inline float IntroLogoPopOutAnimationDuration;
-inline float IntroLogoPopOutAnimationDelay;
-
-inline float IntroCopyrightAnimationDuration;
-
-}  // namespace TitleMenu
+  float IntroCopyrightAnimationDuration{};
+};
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

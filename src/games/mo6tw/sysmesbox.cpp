@@ -13,7 +13,6 @@ namespace MO6TW {
 
 using namespace Impacto::UI::Widgets;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::SysMesBox;
 using namespace Impacto::Profile::MO6TW::SysMesBox;
 
 void SysMesBox::AddMessageItems() {
@@ -33,12 +32,14 @@ void SysMesBox::AddMessageItems() {
   for (size_t i = 0; i < Messages.size(); i++) {
     if (Messages[i].Glyphs.empty()) continue;
 
-    Messages[i].MoveTo({TextX - maxWidth / 2.0f, TextMiddleY + i * lineHeight});
+    const auto& sysMesBox = Profile::SysMesBox::Get();
+    Messages[i].MoveTo({sysMesBox.TextX - maxWidth / 2.0f,
+                        sysMesBox.TextMiddleY + i * lineHeight});
 
-    Label* const message =
-        new Label(Messages[i].Glyphs,
-                  {TextX - maxWidth / 2.0f, TextMiddleY + i * lineHeight},
-                  RendererOutlineMode::Full);
+    Label* const message = new Label(Messages[i].Glyphs,
+                                     {sysMesBox.TextX - maxWidth / 2.0f,
+                                      sysMesBox.TextMiddleY + i * lineHeight},
+                                     RendererOutlineMode::Full);
 
     MessageItems->Add(message, FDIR_DOWN);
   }
@@ -76,7 +77,7 @@ void SysMesBox::AddChoiceItems() {
                    SelectionHighlight, Choices[i].Bounds.GetPos());
 
     choice->SetText(Choices[i].Glyphs, Choices[i].Bounds.Width,
-                    Profile::Dialogue::DefaultFontSize,
+                    Profile::Dialogue::Get().DefaultFontSize,
                     RendererOutlineMode::Full);
     choice->OnClickHandler = onClick;
 

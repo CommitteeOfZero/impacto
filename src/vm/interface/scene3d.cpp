@@ -35,7 +35,7 @@ static void UpdateScrWorkAnimations(float dt) {
 static void UpdateRenderableRot(int charId) {
   int pose = ScrWork[30 * charId + SW_MDL1TARDIR] - 30;
 
-  switch (Profile::Vm::GameInstructionSet) {
+  switch (Profile::Vm::Get().GameInstructionSet) {
     default:
       break;
     case InstructionSet::RNE: {
@@ -97,7 +97,7 @@ static void UpdateCamera() {
   glm::vec3 lookatCam;
   float hFovRad;
   int camera = 0;
-  if (Profile::Vm::GameInstructionSet == InstructionSet::RNE)
+  if (Profile::Vm::Get().GameInstructionSet == InstructionSet::RNE)
     camera = !GetFlag(SF_IRUOENABLE);
   posCam = ScrWorkGetVec3(SW_IRUOCAMERAPOSX + 20 * camera,
                           SW_IRUOCAMERAPOSY + 20 * camera,
@@ -106,7 +106,7 @@ static void UpdateCamera() {
                                   SW_IRUOCAMERAROTY + 20 * camera,
                                   SW_CAMSHTARDIR + 20 * camera);
 
-  switch (Profile::Vm::GameInstructionSet) {
+  switch (Profile::Vm::Get().GameInstructionSet) {
     default:
       // Calculations are game-specific, can't do anything reasonable here
       ImpLog(LogLevel::Error, LogChannel::Render,
@@ -173,7 +173,7 @@ static void UpdateCamera() {
                    (1.0f / Renderer->Scene->MainCamera.AspectRatio));
 
   // Update lighting
-  switch (Profile::Vm::GameInstructionSet) {
+  switch (Profile::Vm::Get().GameInstructionSet) {
     default:
       break;
     case InstructionSet::RNE: {

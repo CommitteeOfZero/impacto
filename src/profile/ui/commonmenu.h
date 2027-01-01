@@ -1,16 +1,15 @@
 #pragma once
 
 #include "../../ui/ui.h"
+#include "../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace CommonMenu {
+class CommonMenu : public ProfileBase<CommonMenu> {
+ public:
+  UI::CommonMenuType Type = UI::CommonMenuType::None;
 
-using namespace Impacto::UI;
-inline CommonMenuType Type = CommonMenuType::None;
-
-void Configure();
-
-}  // namespace CommonMenu
+  void ConfigureImpl();
+};
 }  // namespace Profile
 }  // namespace Impacto

@@ -48,7 +48,7 @@ class SysMesBox : public Menu {
   virtual void AddChoiceItems() = 0;
 
   static const TextModeInfo& GetTextModeInfo() {
-    return TextModesInfo[Profile::Dialogue::SystemMesMessageModeIdx];
+    return TextModesInfo[Profile::Dialogue::Get().SystemMesMessageModeIdx];
   }
 
   std::unique_ptr<Widgets::Group> MessageItems;

@@ -6,32 +6,33 @@
 namespace Impacto {
 namespace CC {
 
-using namespace Impacto::Profile::CC::DialogueBox;
-
 NametagDisplay::NametagDisplay() {
-  ShowAnimation.SetDuration(NametagShowDuration);
+  ShowAnimation.SetDuration(
+      Profile::CC::DialogueBox::Get().NametagShowDuration);
   ShowAnimation.SkipOnSkipMode = true;
   ShowAnimation.Reset(AnimationDirection::In);
 }
 
 void NametagDisplay::Render(const NameInfo& nameInfo, const glm::vec4 tint) {
+  const auto& dialogueBox = Profile::CC::DialogueBox::Get();
   if (ShowAnimation.IsOut() || !nameInfo.RenderWindow ||
       !nameInfo.NameId.has_value() ||
-      nameInfo.NameId.value() >= std::ssize(NametagMainSprites)) {
+      nameInfo.NameId.value() >= std::ssize(dialogueBox.NametagMainSprites)) {
     return;
   }
 
-  const Sprite& mainSprite = NametagMainSprites[*nameInfo.NameId];
-  const Sprite& labelSprite = NametagLabelSprites[*nameInfo.NameId];
+  const Sprite& mainSprite = dialogueBox.NametagMainSprites[*nameInfo.NameId];
+  const Sprite& labelSprite = dialogueBox.NametagLabelSprites[*nameInfo.NameId];
 
-  const glm::vec2 mainStartPos = {-mainSprite.ScaledWidth(), NametagMainPos.y};
-  const glm::vec2 mainPos =
-      glm::mix(mainStartPos, NametagMainPos, ShowAnimation.Progress);
+  const glm::vec2 mainStartPos = {-mainSprite.ScaledWidth(),
+                                  dialogueBox.NametagMainPos.y};
+  const glm::vec2 mainPos = glm::mix(mainStartPos, dialogueBox.NametagMainPos,
+                                     ShowAnimation.Progress);
   Renderer->DrawSprite(mainSprite, mainPos, tint);
 
   const RectF labelDest =
       labelSprite.ScaledBounds()
-          .Translate(NametagLabelPos)
+          .Translate(dialogueBox.NametagLabelPos)
           .ScaleAroundCenter({ShowAnimation.Progress, 1.0f});
   Renderer->DrawSprite(labelSprite, labelDest, tint);
 }

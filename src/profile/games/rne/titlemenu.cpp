@@ -39,9 +39,9 @@ void Configure() {
   PreTitleAnimDurationOut = EnsureGetMember<float>("PreTitleAnimDurationOut");
 
   PressToStartAnimation.DurationIn =
-      Profile::TitleMenu::PressToStartAnimDurationIn;
+      Profile::TitleMenu::Get().PressToStartAnimDurationIn;
   PressToStartAnimation.DurationOut =
-      Profile::TitleMenu::PressToStartAnimDurationOut;
+      Profile::TitleMenu::Get().PressToStartAnimDurationOut;
   PressToStartAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
   PreTitleItemsAnimation.DurationIn = PreTitleAnimDurationIn;
   PreTitleItemsAnimation.DurationOut = PreTitleAnimDurationOut;

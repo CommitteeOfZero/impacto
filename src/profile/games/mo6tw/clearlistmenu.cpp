@@ -8,9 +8,8 @@
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace ClearListMenu {
 
-void Configure() {
+void ClearListMenu::ConfigureImpl() {
   BackgroundSprite = EnsureGetMember<Sprite>("BackgroundSprite");
   WindowSprite = EnsureGetMember<Sprite>("WindowSprite");
   WindowPosition = EnsureGetMember<glm::vec2>("WindowPosition");
@@ -108,7 +107,6 @@ void Configure() {
   UI::Menus[drawType].push_back(clearList);
 }
 
-}  // namespace ClearListMenu
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

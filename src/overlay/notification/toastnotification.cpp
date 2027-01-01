@@ -47,8 +47,8 @@ RectF ToastNotificationInterface::GetNotificationRect() {
 
   const float width = NotificationBackgroundSprite.ScaledWidth() * scale;
   const float height = NotificationBackgroundSprite.ScaledHeight() * scale;
-  return RectF(Profile::Game::DesignWidth - width,
-               Profile::Game::DesignHeight - height, width, height);
+  return RectF(Profile::Game::Get().DesignWidth - width,
+               Profile::Game::Get().DesignHeight - height, width, height);
 }
 
 ToastNotificationHandler::ToastNotificationHandler() {

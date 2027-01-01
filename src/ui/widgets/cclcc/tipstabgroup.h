@@ -42,8 +42,8 @@ class TipsTabGroup : public Menu {
 
  private:
   static float GetEntryStride() {
-    using namespace Impacto::Profile::CCLCC::TipsMenu;
-    return TipsEntryBounds.Height + TipsEntryYPadding;
+    return Profile::CCLCC::TipsMenu::Get().TipsEntryBounds.Height +
+           Profile::CCLCC::TipsMenu::Get().TipsEntryYPadding;
   }
 
   Widgets::Group TipsEntriesGroup;

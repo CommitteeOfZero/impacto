@@ -11,9 +11,8 @@
 
 namespace Impacto {
 namespace Profile {
-namespace Dialogue {
 
-static void ConfigureNametag() {
+void Dialogue::ConfigureNametag() {
   OldNametagPositioning =
       TryGetMember<bool>("OldNametagPositioning").value_or(false);
   NametagCurrentType = EnsureGetMember<NametagType>("NametagCurrentType");
@@ -42,11 +41,11 @@ static void ConfigureNametag() {
       break;
 
     case NametagType::CHLCC:
-      CHLCC::DialogueBox::ConfigureNametag();
+      NametagPosition = EnsureGetMember<glm::vec2>("NametagPosition");
+      NametagSprite = EnsureGetMember<Sprite>("NametagSprite");
       break;
 
     case NametagType::CC:
-      CC::DialogueBox::ConfigureNametag();
       break;
 
     default:
@@ -56,7 +55,7 @@ static void ConfigureNametag() {
   }
 }
 
-static void ConfigureWaitIcon() {
+void Dialogue::ConfigureWaitIcon() {
   WaitIconCurrentType = TryGetMember<WaitIconType>("WaitIconCurrentType")
                             .value_or(WaitIconType::None);
   if (WaitIconCurrentType == WaitIconType::None) {
@@ -100,9 +99,9 @@ static void ConfigureWaitIcon() {
   KeyWaitIcon = WaitIcon::Create(nullptr);
 }
 
-static void ConfigureTextModesInfo() {
+void Dialogue::ConfigureTextModesInfo() {
   if (!TryPushMember("TextModesInfo")) return;
-  ForEachProfileArray([](uint32_t) {
+  ForEachProfileArray([this](uint32_t) {
     const size_t index = EnsureGetKey<size_t>();
     if (index >= ProfileTextModesInfoFields.size()) {
       throw std::runtime_error(
@@ -148,7 +147,7 @@ static void ConfigureTextModesInfo() {
   Pop();
 }
 
-void Configure() {
+void Dialogue::ConfigureImpl() {
   EnsurePushMemberOfType("Dialogue", LUA_TTABLE);
 
   ADVBoxSprite = EnsureGetMember<Sprite>("ADVBoxSprite");
@@ -298,6 +297,5 @@ void Configure() {
   Pop();
 }
 
-}  // namespace Dialogue
 }  // namespace Profile
 }  // namespace Impacto

@@ -5,9 +5,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace TipsNotification {
 
-void Configure() {
+void TipsNotification::ConfigureImpl() {
   NotificationBackground = EnsureGetMember<Sprite>("NotificationBackground");
 
   BackgroundPositionX = EnsureGetMember<float>("BackgroundPositionX");
@@ -24,7 +23,6 @@ void Configure() {
       EnsureGetMember<DialogueColorPair>("NotificationTextColor");
 }
 
-}  // namespace TipsNotification
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

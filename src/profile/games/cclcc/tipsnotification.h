@@ -2,28 +2,29 @@
 
 #include "../../../text/text.h"
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace TipsNotification {
+class TipsNotification
+    : public ProfileBase<TipsNotification, ProfileId::CCLCC> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  Sprite NotificationBackground;
 
-inline Sprite NotificationBackground;
+  float BackgroundPositionX{};
+  float BackgroundPositionYOffset{};
+  float NotificationPositionX{};
+  float NotificationPositionYOffset{};
+  float TimerDuration{};
+  float MoveAnimationDuration{};
 
-inline float BackgroundPositionX;
-inline float BackgroundPositionYOffset;
-inline float NotificationPositionX;
-inline float NotificationPositionYOffset;
-inline float TimerDuration;
-inline float MoveAnimationDuration;
-
-inline DialogueColorPair TipNameColor;
-inline DialogueColorPair NotificationTextColor;
-inline float FontSize;
-
-}  // namespace TipsNotification
+  DialogueColorPair TipNameColor{};
+  DialogueColorPair NotificationTextColor{};
+  float FontSize{};
+};
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

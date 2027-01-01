@@ -21,7 +21,6 @@
 
 namespace Impacto {
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::Dialogue;
 
 int StringToken::Read(Vm::Sc3VmThread* ctx) {
   int bytesRead = 0;
@@ -65,7 +64,7 @@ int StringToken::Read(Vm::Sc3VmThread* ctx) {
 
     case STT_SetColor: {
       Type = (StringTokenType)c;
-      if (ColorTagIsUint8) {
+      if (Profile::Dialogue::Get().ColorTagIsUint8) {
         Val_Expr = (*(uint8_t*)(ctx->GetStringIp()));
         ctx->IpOffset += 1;
         bytesRead += 1;
@@ -104,7 +103,7 @@ int StringToken::Read(Vm::Sc3VmThread* ctx) {
 
         Type = STT_Character;
         Val_Int = glyphId;
-        if (Profile::Vm::StringEncodingType ==
+        if (Profile::Vm::Get().StringEncodingType ==
             Profile::Vm::StringUnitEncoding::Uint32) {
           Val_Int = (Val_Int << 16);
           Val_Int |= *ctx->GetStringIp() << 8;
@@ -135,7 +134,7 @@ int StringToken::Read(Vm::Sc3Stream& stream) {
   } else {
     Type = STT_Character;
     Val_Int = (((uint16_t)c & 0x7F) << 8) | stream.ReadU8();
-    if (Profile::Vm::StringEncodingType ==
+    if (Profile::Vm::Get().StringEncodingType ==
         Profile::Vm::StringUnitEncoding::Uint32) {
       Val_Int <<= 16;
       Val_Int |= (uint32_t)stream.ReadU8() << 8;
@@ -166,7 +165,7 @@ void StringToken::AddFlags(const Vm::BufferOffsetContext scrCtx,
 }
 
 uint16_t StringToken::GetValU16() const {
-  assert(Type != STT_Character || Profile::Vm::StringEncodingType ==
+  assert(Type != STT_Character || Profile::Vm::Get().StringEncodingType ==
                                       Profile::Vm::StringUnitEncoding::Uint16);
   return static_cast<uint16_t>(Val_Int);
 }
@@ -207,7 +206,7 @@ size_t TextLayoutPlainLine(Sc3Type auto&& stream,
           token.Val_Expr = ScrWork[SW_SYSMESCOL1 + (255 - token.Val_Expr)];
         }
 
-        currentColors = ColorTable[token.Val_Expr];
+        currentColors = Profile::Dialogue::Get().ColorTable[token.Val_Expr];
       } break;
 
       case STT_Character: {
@@ -361,7 +360,7 @@ size_t TextLayoutPlainString(const std::string_view str,
                                opacity, pos, alignment);
   };
 
-  if (Profile::Vm::StringEncodingType ==
+  if (Profile::Vm::Get().StringEncodingType ==
       Profile::Vm::StringUnitEncoding::Uint32) {
     return layout.template operator()<uint32_t>();
   } else {
@@ -388,7 +387,7 @@ std::vector<ProcessedTextGlyph> TextLayoutPlainString(
                                opacity, pos, alignment);
   };
 
-  if (Profile::Vm::StringEncodingType ==
+  if (Profile::Vm::Get().StringEncodingType ==
       Profile::Vm::StringUnitEncoding::Uint32) {
     return layout.template operator()<uint32_t>();
   } else {
@@ -411,7 +410,7 @@ void TextGetSc3String(std::string_view str, std::span<T> out) {
     const uint16_t sc3Val = Profile::Charset::CharacterToSc3[codePoint];
 
     if constexpr (std::is_same_v<T, uint32_t>) {
-      if (Profile::Vm::StringEncodingType ==
+      if (Profile::Vm::Get().StringEncodingType ==
           Profile::Vm::StringUnitEncoding::Uint32) {
         // rebuild 16 bit LE to 32bit BE
         uint8_t hiByte = ((sc3Val - 0x8000u) >> 8) & 0xFF;
@@ -437,29 +436,27 @@ void InitNamePlateData(Vm::Sc3Stream& stream) {
   do {
     uint16_t id = stream.ReadU16();
     uint32_t stringId;
-    if (Profile::Vm::StringEncodingType ==
-        Profile::Vm::StringUnitEncoding::Uint16) {
+    const auto& vm = Profile::Vm::Get();
+    if (vm.StringEncodingType == Profile::Vm::StringUnitEncoding::Uint16) {
       stringId = stream.ReadU16();
     } else {
       stringId = stream.ReadU32();
     }
 
     uint32_t nameAddr =
-        Profile::Vm::UseMsbStrings
-            ? Vm::MsbGetStrAddress(Profile::Vm::SystemScriptBuffer, stringId)
-            : Vm::ScriptGetStrAddress(Profile::Vm::SystemScriptBuffer,
-                                      stringId);
+        vm.UseMsbStrings
+            ? Vm::MsbGetStrAddress(vm.SystemScriptBuffer, stringId)
+            : Vm::ScriptGetStrAddress(vm.SystemScriptBuffer, stringId);
     Vm::Sc3VmThread dummy;
     dummy.IpOffset = nameAddr;
-    dummy.ScriptBufferId = Profile::Vm::SystemScriptBuffer;
-    dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
+    dummy.ScriptBufferId = vm.SystemScriptBuffer;
+    dummy.UseMSBBuffers = vm.UseMsbStrings;
     size_t nameLength = (TextGetStringLength(&dummy) - 1);
     dummy.IpOffset = nameAddr;
 
     std::vector<uint32_t> vec;
     std::span<const uint8_t> spanned;
-    if (Profile::Vm::StringEncodingType ==
-        Profile::Vm::StringUnitEncoding::Uint16) {
+    if (vm.StringEncodingType == Profile::Vm::StringUnitEncoding::Uint16) {
       vec.reserve(nameLength);
       auto ptr = std::span<const uint16_t>(
           reinterpret_cast<const uint16_t*>(dummy.GetStringIp()), nameLength);

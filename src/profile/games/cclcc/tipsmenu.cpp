@@ -11,9 +11,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace TipsMenu {
 
-void Configure() {
+void TipsMenu::ConfigureImpl() {
   TipsGuideSprite = EnsureGetMember<UI::ButtonPrompt>("TipsGuideSprite");
   TipsHighlightedSprite = EnsureGetMember<Sprite>("TipsHighlightedSprite");
   TipsHighlightedTabSprite =
@@ -72,7 +71,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::TipsMenuPtr);
 }
 
-}  // namespace TipsMenu
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

@@ -104,9 +104,9 @@ VmInstruction(InstScriptLoad) {
   StartInstruction;
   PopExpression(bufferId);
   PopExpression(scriptId);
-  if (Profile::Vm::UseMsbStrings) {
+  if (Profile::Vm::Get().UseMsbStrings) {
     LoadMsb(bufferId, scriptId);
-    if (!Profile::Vm::UseSeparateMsbArchive) scriptId += 1;
+    if (!Profile::Vm::Get().UseSeparateMsbArchive) scriptId += 1;
   }
   LoadScript(bufferId, scriptId);
 }
@@ -115,9 +115,9 @@ VmInstruction(InstScriptLoadNew) {
   PopUint8(type);
   PopExpression(bufferId);
   PopExpression(scriptId);
-  if (Profile::Vm::UseMsbStrings) {
+  if (Profile::Vm::Get().UseMsbStrings) {
     LoadMsb(bufferId, scriptId);
-    if (!Profile::Vm::UseSeparateMsbArchive) scriptId += 1;
+    if (!Profile::Vm::Get().UseSeparateMsbArchive) scriptId += 1;
   }
   if (type == 1) return;
   LoadScript(bufferId, scriptId);
@@ -387,14 +387,14 @@ VmInstruction(InstSave) {
       break;
     }
     case 40: {  // SystemDataCheck
-      if (Profile::Vm::GameInstructionSet == InstructionSet::RNE) {
+      if (Profile::Vm::Get().GameInstructionSet == InstructionSet::RNE) {
         PopExpression(unused1);
         PopExpression(unused2);
         PopExpression(unused3);
         PopExpression(unused4);
       }
 
-      if (Profile::Vm::GameInstructionSet != InstructionSet::LCCSwitch) {
+      if (Profile::Vm::Get().GameInstructionSet != InstructionSet::LCCSwitch) {
         SetFlag(SF_SAVE_UNK1, 1);
       }
       ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
@@ -700,7 +700,7 @@ VmInstruction(InstSystemMes) {
   PopUint8(mode);
   uint32_t sysMesId = thread->Id;
   const bool useMsb = mode & 0x80;
-  switch (Profile::Vm::GameInstructionSet) {
+  switch (Profile::Vm::Get().GameInstructionSet) {
     default:
       break;
     case InstructionSet::Dash:
@@ -1006,29 +1006,30 @@ VmInstruction(InstMSinit) {
   ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
              "STUB instruction MSinit(initType: {:d})\n", initType);
   SaveSystem::SetCheckpointId(0xffff);
+  const auto& vm = Profile::Vm::Get();
   if (initType == 0) {
-    if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TW ||
-        Profile::Vm::GameInstructionSet == InstructionSet::CHLCC) {
+    if (vm.GameInstructionSet == InstructionSet::MO6TW ||
+        vm.GameInstructionSet == InstructionSet::CHLCC) {
       memset(&FlagWork, 0, 500);
       memset(&ScrWork, 0, 24000);
-    } else if (Profile::Vm::GameInstructionSet == InstructionSet::CC) {
+    } else if (vm.GameInstructionSet == InstructionSet::CC) {
       memset(&FlagWork, 0, 1000);
       memset(&ScrWork, 0, 32000);
-    } else if (Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) {
+    } else if (vm.GameInstructionSet == InstructionSet::LCCSwitch) {
       memset(&FlagWork, 0, 800);
       memset(&ScrWork, 0, 32000);
     }
 
     ScrWork[SW_SYSMESALPHA] = 255;
 
-    ScrWork[SW_PLATFORM] = Profile::Game::PlatformId;
+    ScrWork[SW_PLATFORM] = Profile::Game::Get().PlatformId;
   }
 
   if (initType == 0 || initType == 1) {
     ScrWork[SW_GAMESTATE] = 0;
 
     for (int i = 0; i < std::ssize(Backgrounds); i++) {
-      size_t offset = Profile::Vm::ScrWorkBgStructSize * i;
+      size_t offset = vm.ScrWorkBgStructSize * i;
       ScrWork[SW_BG1POSX + offset] = 0;
       ScrWork[SW_BG1POSY + offset] = 0;
       ScrWork[SW_BG1SX + offset] = 0;
@@ -1046,7 +1047,7 @@ VmInstruction(InstMSinit) {
       ScrWork[SW_BG1MASKNO + offset] = 0;
       ScrWork[SW_BG1MASKFADERANGE + offset] = 0;
 
-      if (Profile::Vm::ScrWorkBgEffStructSize > 20) {
+      if (vm.ScrWorkBgEffStructSize > 20) {
         ScrWork[SW_BG1PRI2 + offset] = 0xffff;
         ScrWork[SW_BG1FILTER + offset] = 0xffffff;
 
@@ -1084,7 +1085,7 @@ VmInstruction(InstMSinit) {
 
   if (initType == 2) {
     UI::BacklogMenuPtr->Clear();
-    if (Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) {
+    if (vm.GameInstructionSet == InstructionSet::LCCSwitch) {
       memset(&FlagWork, 0, 200);
       memset(&FlagWork[250], 0, 75);
       memset(&FlagWork[400], 0, 100);
@@ -1094,8 +1095,8 @@ VmInstruction(InstMSinit) {
       memset(&FlagWork[300], 0, 100);
     }
 
-    if (Profile::Vm::GameInstructionSet == InstructionSet::MO6TW ||
-        Profile::Vm::GameInstructionSet == InstructionSet::CHLCC) {
+    if (vm.GameInstructionSet == InstructionSet::MO6TW ||
+        vm.GameInstructionSet == InstructionSet::CHLCC) {
       std::fill(ScrWork.begin(), ScrWork.begin() + 600, 0);
       std::fill(ScrWork.begin() + 1000, ScrWork.begin() + 1700, 0);
       std::fill(ScrWork.begin() + 2300, ScrWork.begin() + 2320, 0);
@@ -1109,16 +1110,16 @@ VmInstruction(InstMSinit) {
 
   for (int i = 0; i < std::ssize(Backgrounds); i++) {
     ScrWork[SW_BG1SURF + i] = i;
-    ScrWork[SW_BG1ALPHA + Profile::Vm::ScrWorkBgStructSize * i] = 256;
-    ScrWork[SW_BG1NO + Profile::Vm::ScrWorkBgStructSize * i] = 0xFFFF;
-    ScrWork[SW_BG1FILTER + Profile::Vm::ScrWorkBgStructSize * i] = 0xFFFFFF;
+    ScrWork[SW_BG1ALPHA + vm.ScrWorkBgStructSize * i] = 256;
+    ScrWork[SW_BG1NO + vm.ScrWorkBgStructSize * i] = 0xFFFF;
+    ScrWork[SW_BG1FILTER + vm.ScrWorkBgStructSize * i] = 0xFFFFFF;
   }
   for (int i = 0; i < std::ssize(Characters2D); i++) {
     ScrWork[SW_CHA1SURF + i] = i;
-    ScrWork[SW_CHA1ALPHA + Profile::Vm::ScrWorkChaStructSize * i] = 256;
+    ScrWork[SW_CHA1ALPHA + vm.ScrWorkChaStructSize * i] = 256;
   }
 
-  if (Profile::Dialogue::HasSpeakerPortraits) {
+  if (Profile::Dialogue::Get().HasSpeakerPortraits) {
     for (int i = 0; i < std::ssize(SpeakerPortraits); i++) {
       ScrWork[SW_FACE1SURF + i] = i;
     }
@@ -1136,13 +1137,13 @@ VmInstruction(InstMSinit) {
   ScrWork[SW_MOVIEALPHA] = 256;
 
   // Virtually all games that use SW_BGMREQNO2
-  if (Profile::Vm::GameInstructionSet == InstructionSet::CC ||
-      Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) {
+  if (vm.GameInstructionSet == InstructionSet::CC ||
+      vm.GameInstructionSet == InstructionSet::LCCSwitch) {
     ScrWork[SW_BGMREQNO2] = 0xFFFF;
   }
 
-  if (Profile::Vm::GameInstructionSet == InstructionSet::RNE ||
-      Profile::Vm::GameInstructionSet == InstructionSet::Dash) {
+  if (vm.GameInstructionSet == InstructionSet::RNE ||
+      vm.GameInstructionSet == InstructionSet::Dash) {
     ScrWork[SW_IRUOCAMERAHFOVCUR] = 40000;
     ScrWork[SW_MAINCAMERAHFOVCUR] = 40000;
     ScrWork[SW_AR_POSX] = 640;
@@ -1154,15 +1155,15 @@ VmInstruction(InstMSinit) {
     ScrWork[SW_AR_ROTMAX] = 19088;
   }
 
-  if (Profile::Vm::GameInstructionSet == InstructionSet::MO7) {
+  if (vm.GameInstructionSet == InstructionSet::MO7) {
     ScrWork[SW_SHORTCUT] = 0xFFFF;
   }
 
-  if (Profile::Vm::GameInstructionSet == InstructionSet::CHLCC) {
+  if (vm.GameInstructionSet == InstructionSet::CHLCC) {
     ScrWork[SW_INTROVOICE] = 999;
   }
 
-  if (Profile::Vm::GameInstructionSet == InstructionSet::LCCSwitch) {
+  if (vm.GameInstructionSet == InstructionSet::LCCSwitch) {
     for (int i = 0; i < 8; i++) {
       ScrWork[SW_PIC_REQ_ARCHIVENO1 + 2 * i] = 0xFFFF;
       ScrWork[SW_PIC_REQ_FILENO1 + 2 * i] = 0xFFFF;
@@ -1292,7 +1293,7 @@ VmInstruction(InstAutoSave) {
     } break;
 
     case 10: {  // SetCheckpointId
-      if (Profile::Vm::UseReturnIds) {
+      if (Profile::Vm::Get().UseReturnIds) {
         PopUint16(checkpointId);
         SaveSystem::SetCheckpointId(checkpointId);
         ImpLogSlow(

@@ -8,7 +8,6 @@
 #include "../../util.h"
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::GameSpecific;
 
 namespace Impacto {
 namespace UI {
@@ -16,22 +15,20 @@ namespace CHLCC {
 
 EyecatchEffect::EyecatchEffect() {
   Texture textureStarsMask{};
-  textureStarsMask.LoadSolidColor(static_cast<int>(Profile::Game::DesignWidth),
-                                  static_cast<int>(Profile::Game::DesignHeight),
-                                  0);
-  SpriteSheet sheetStarsMask(Profile::Game::DesignWidth,
-                             Profile::Game::DesignHeight);
+  const auto& game = Profile::Game::Get();
+  textureStarsMask.LoadSolidColor(static_cast<int>(game.DesignWidth),
+                                  static_cast<int>(game.DesignHeight), 0);
+  SpriteSheet sheetStarsMask(game.DesignWidth, game.DesignHeight);
   sheetStarsMask.Texture = textureStarsMask.Submit();
   sheetStarsMask.IsScreenCap = true;
-  StarsMask = Sprite(sheetStarsMask, 0, 0, Profile::Game::DesignWidth,
-                     Profile::Game::DesignHeight);
+  StarsMask = Sprite(sheetStarsMask, 0, 0, game.DesignWidth, game.DesignHeight);
 }
 
 void EyecatchEffect::RenderMain() {
   if (!ScrWork[SW_EYECATCH_COUNT]) return;
   Renderer->Clear(glm::vec4(0.0f));
-  const auto scaleRatio = glm::vec2{Profile::Game::DesignWidth / 1280.0f,
-                                    Profile::Game::DesignHeight / 720.0f};
+  const auto scaleRatio = glm::vec2{Profile::Game::Get().DesignWidth / 1280.0f,
+                                    Profile::Game::Get().DesignHeight / 720.0f};
   for (int i = 0; i < 4; ++i) {
     int scaleOffset = 2 * i;
     for (int j = 0; j < 7; ++j) {
@@ -42,11 +39,12 @@ void EyecatchEffect::RenderMain() {
             280 / 106;
         const float y = scaleRatio.y * (20.0f + 200 * i);
         const float x = scaleRatio.x * (20.0f + 200 * j);
-        RectF dest{x, y, EyecatchStar.ScaledWidth(),
-                   EyecatchStar.ScaledHeight()};
+        RectF dest{x, y,
+                   Profile::GameSpecific::Get().EyecatchStar.ScaledWidth(),
+                   Profile::GameSpecific::Get().EyecatchStar.ScaledHeight()};
         dest.ScaleAroundCenter(glm::vec2{scale / 256.0f});
-        Renderer->DrawSprite(EyecatchStar, dest, glm::vec4(1.0f),
-                             glm::vec3{1.0f});
+        Renderer->DrawSprite(Profile::GameSpecific::Get().EyecatchStar, dest,
+                             glm::vec4(1.0f), glm::vec3{1.0f});
       }
       scaleOffset += 2;
     }
@@ -68,7 +66,8 @@ void EyecatchEffect::RenderLayer(int layer) {
     } else {
       Renderer->DrawSprite(
           Backgrounds2D[ScrWork[SW_BG1SURF + childBufId]]->BgSprite,
-          RectF{0, 0, Profile::Game::DesignWidth, Profile::Game::DesignHeight},
+          RectF{0, 0, Profile::Game::Get().DesignWidth,
+                Profile::Game::Get().DesignHeight},
           glm::vec4{1.0f});
     }
   }

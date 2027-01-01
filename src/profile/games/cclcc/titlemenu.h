@@ -2,67 +2,67 @@
 
 #include "../../../spritesheet.h"
 #include "../../../games/cclcc/titlemenu.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace TitleMenu {
+class TitleMenu : public ProfileBase<TitleMenu, ProfileId::CCLCC> {
+ public:
+  Sprite BackgroundSprite;
+  Sprite MainBackgroundSprite;
+  Sprite CopyrightTextSprite;
+  Sprite MenuSprite;
+  Sprite ItemHighlightSprite;
+  Sprite ItemHighlightPointerSprite;
+  Sprite LoadSprite;
+  Sprite LoadHighlightSprite;
+  Sprite QuickLoadSprite;
+  Sprite QuickLoadHighlightSprite;
+  Sprite TipsSprite;
+  Sprite TipsHighlightSprite;
+  Sprite LibrarySprite;
+  Sprite LibraryHighlightSprite;
+  Sprite EndingListSprite;
+  Sprite EndingListHighlightSprite;
+  Sprite ExitSprite;
 
-inline Sprite BackgroundSprite;
-inline Sprite MainBackgroundSprite;
-inline Sprite CopyrightTextSprite;
-inline Sprite MenuSprite;
-inline Sprite ItemHighlightSprite;
-inline Sprite ItemHighlightPointerSprite;
-inline Sprite LoadSprite;
-inline Sprite LoadHighlightSprite;
-inline Sprite QuickLoadSprite;
-inline Sprite QuickLoadHighlightSprite;
-inline Sprite TipsSprite;
-inline Sprite TipsHighlightSprite;
-inline Sprite LibrarySprite;
-inline Sprite LibraryHighlightSprite;
-inline Sprite EndingListSprite;
-inline Sprite EndingListHighlightSprite;
-inline Sprite ExitSprite;
+  float PrimaryFadeInDuration{};
+  float PrimaryFadeOutDuration{};
+  float SecondaryFadeInDuration{};
+  float SecondaryFadeOutDuration{};
+  glm::vec2 CopyrightTextPos{};
+  glm::vec2 MenuPos{};
+  glm::vec2 ItemHighlightOffset{};
+  float ItemPadding{};
+  float ItemYBase{};
+  float SecondaryFirstItemHighlightOffsetX{};
+  float SecondarySecondItemHighlightOffsetX{};
+  float SecondaryThirdItemHighlightOffsetX{};
+  float ItemHighlightPointerY{};
+  float TitleAnimationDurationIn{};
+  float TitleAnimationDurationOut{};
+  float ChoiceBlinkAnimationDurationIn{};
+  float SlideItemsAnimationDurationIn{};
+  float SlideItemsAnimationDurationOut{};
+  float HighlightAnimationDurationIn{};
+  float HighlightAnimationDurationOut{};
+  uint32_t ExtraDisabledTint{};
+  int TitleAnimationStartFrame{};
+  int TitleAnimationFrameCount{};
+  int TitleAnimationFileId{};
 
-inline float PrimaryFadeInDuration;
-inline float PrimaryFadeOutDuration;
-inline float SecondaryFadeInDuration;
-inline float SecondaryFadeOutDuration;
-inline glm::vec2 CopyrightTextPos;
-inline glm::vec2 MenuPos;
-inline glm::vec2 ItemHighlightOffset;
-inline float ItemPadding;
-inline float ItemYBase;
-inline float SecondaryFirstItemHighlightOffsetX;
-inline float SecondarySecondItemHighlightOffsetX;
-inline float SecondaryThirdItemHighlightOffsetX;
-inline float ItemHighlightPointerY;
-inline float TitleAnimationDurationIn;
-inline float TitleAnimationDurationOut;
-inline float ChoiceBlinkAnimationDurationIn;
-inline float SlideItemsAnimationDurationIn;
-inline float SlideItemsAnimationDurationOut;
-inline float HighlightAnimationDurationIn;
-inline float HighlightAnimationDurationOut;
-inline uint32_t ExtraDisabledTint;
-inline int TitleAnimationStartFrame;
-inline int TitleAnimationFrameCount;
-inline int TitleAnimationFileId;
+  int NewButtonId{};
+  int LoadButtonId{};
+  int QLoadButtonId{};
+  int TipsButtonId{};
+  int LibraryButtonId{};
+  int EndingListButtonId{};
+  int ConfigButtonId{};
+  int HelpButtonId{};
 
-inline int NewButtonId;
-inline int LoadButtonId;
-inline int QLoadButtonId;
-inline int TipsButtonId;
-inline int LibraryButtonId;
-inline int EndingListButtonId;
-inline int ConfigButtonId;
-inline int HelpButtonId;
-
-void Configure();
-
-}  // namespace TitleMenu
+  void ConfigureImpl();
+};
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

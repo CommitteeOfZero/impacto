@@ -18,7 +18,6 @@ namespace UI {
 namespace CHLCC {
 using namespace Impacto::Profile::CHLCC::CommonMenu;
 
-using namespace Impacto::Profile::CHLCC::AlbumMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::UI::Widgets;
@@ -50,10 +49,11 @@ AlbumMenu::AlbumMenu() : CommonMenu(false) {
   RedBarSprite = InitialRedBarSprite;
   RedBarPosition = InitialRedBarPosition;
 
-  ButtonGuideFade.SetDuration(CgFadeDuration);
+  const auto& albumMenu = Profile::CHLCC::AlbumMenu::Get();
+  ButtonGuideFade.SetDuration(albumMenu.CgFadeDuration);
   ButtonGuideFade.Finish();
 
-  CgViewerWidget = new Widgets::CgViewer(CgFadeDuration);
+  CgViewerWidget = new Widgets::CgViewer(albumMenu.CgFadeDuration);
   CgViewerWidget->OnVariationEndHandler = [this](auto* btn) {
     return OnCgVariationEnd(btn);
   };
@@ -62,18 +62,23 @@ AlbumMenu::AlbumMenu() : CommonMenu(false) {
 
   auto cgOnClick = [this](auto* btn) { return CgOnClick(btn); };
 
-  for (int k = 0; k <= AlbumPages; k++) {
+  for (int k = 0; k <= albumMenu.AlbumPages; k++) {
     auto page = new Group(this);
     for (int i = 0; i < 3; i++) {
       for (int j = 0; j < 3; j++) {
         auto button = new AlbumThumbnailButton(
-            (EntriesPerPage * k + 3 * i + j),
-            (AlbumThumbnails[EntriesPerPage * k + 3 * i + j]),
-            ThumbnailHighlight, ThumbnailHighlight,
-            glm::vec2(ThumbnailTemplatePosition.x + ThumbnailOffset.x * j,
-                      ThumbnailTemplatePosition.y + ThumbnailOffset.y * i),
-            0, 0, VariationUnlocked, VariationLocked, VariationTemplateOffset,
-            LockedCG, SelectionMarkerSprite, SelectionMarkerRelativePos);
+            (albumMenu.EntriesPerPage * k + 3 * i + j),
+            (albumMenu
+                 .AlbumThumbnails[albumMenu.EntriesPerPage * k + 3 * i + j]),
+            albumMenu.ThumbnailHighlight, albumMenu.ThumbnailHighlight,
+            glm::vec2(albumMenu.ThumbnailTemplatePosition.x +
+                          albumMenu.ThumbnailOffset.x * j,
+                      albumMenu.ThumbnailTemplatePosition.y +
+                          albumMenu.ThumbnailOffset.y * i),
+            0, 0, albumMenu.VariationUnlocked, albumMenu.VariationLocked,
+            albumMenu.VariationTemplateOffset, albumMenu.LockedCG,
+            albumMenu.SelectionMarkerSprite,
+            albumMenu.SelectionMarkerRelativePos);
         button->OnClickHandler = cgOnClick;
         page->Add(button);
       }
@@ -87,8 +92,10 @@ void AlbumMenu::Init() {
     return;
   }
 
-  const auto start = AlbumPages * EntriesPerPage;
-  for (int i = start; i < start + EntriesPerPage; i++) {
+  const auto start = Profile::CHLCC::AlbumMenu::Get().AlbumPages *
+                     Profile::CHLCC::AlbumMenu::Get().EntriesPerPage;
+  for (int i = start;
+       i < start + Profile::CHLCC::AlbumMenu::Get().EntriesPerPage; i++) {
     SaveSystem::SetEVStatus(i);
   }
 }
@@ -135,15 +142,18 @@ void AlbumMenu::Hide() {
 
 void AlbumMenu::Render() {
   if (State == Hidden) return;
-  CommonMenu::DrawSubmenu(BackgroundColor, CircleSprite, AlbumMenuTitle,
-                          AlbumMenuTitleAngle, true);
+  const auto& albumMenu = Profile::CHLCC::AlbumMenu::Get();
+  CommonMenu::DrawSubmenu(albumMenu.BackgroundColor, albumMenu.CircleSprite,
+                          albumMenu.AlbumMenuTitle,
+                          albumMenu.AlbumMenuTitleAngle, true);
 
   if (MenuTransition.Progress < 0.22f) return;
 
   DrawPage();
   // show only when CGViewer is hidden, hiding, showing
   if (!CgViewerWidget->IsShown()) {
-    CommonMenu::DrawButtonPrompt(ButtonGuide, ButtonGuidePos);
+    CommonMenu::DrawButtonPrompt(albumMenu.ButtonGuide,
+                                 albumMenu.ButtonGuidePos);
   }
   CgViewerGroup->Render();
 
@@ -153,20 +163,21 @@ void AlbumMenu::Render() {
     float progress = CgViewerWidget->GetVariationFadeProgress();
     float alpha = glm::smoothstep(1.0f, 0.0f, progress);
 
-    UI::DrawButtonPrompt(CgViewerButtonGuideVariation, CgViewerButtonGuidePos,
+    UI::DrawButtonPrompt(albumMenu.CgViewerButtonGuideVariation,
+                         albumMenu.CgViewerButtonGuidePos,
                          glm::vec4(1.0f, 1.0f, 1.0f, alpha));
-    UI::DrawButtonPrompt(CgViewerButtonGuideNoVariation,
-                         CgViewerButtonGuideNoVariationPos,
+    UI::DrawButtonPrompt(albumMenu.CgViewerButtonGuideNoVariation,
+                         albumMenu.CgViewerButtonGuideNoVariationPos,
                          glm::vec4(1.0f, 1.0f, 1.0f, 1.0f - alpha));
   } else {
     float alpha = glm::smoothstep(0.0f, 1.0f, 1.0f - ButtonGuideFade.Progress);
     const bool isOnLastVariation = CgViewerWidget->IsOnLastVariation();
     const ButtonPrompt& prompt = isOnLastVariation
-                                     ? CgViewerButtonGuideNoVariation
-                                     : CgViewerButtonGuideVariation;
-    const glm::vec2& position = isOnLastVariation
-                                    ? CgViewerButtonGuideNoVariationPos
-                                    : CgViewerButtonGuidePos;
+                                     ? albumMenu.CgViewerButtonGuideNoVariation
+                                     : albumMenu.CgViewerButtonGuideVariation;
+    const glm::vec2& position =
+        isOnLastVariation ? albumMenu.CgViewerButtonGuideNoVariationPos
+                          : albumMenu.CgViewerButtonGuidePos;
     UI::DrawButtonPrompt(prompt, position, glm::vec4(1.0f, 1.0f, 1.0f, alpha));
   }
 }
@@ -200,7 +211,8 @@ void AlbumMenu::UpdateInput(float dt) {
       CurrentlyFocusedElement = Pages[CurrentPage]->Children.front();
     };
     if (IsFocused && !ShowCgViewer) {
-      const auto albumPages = AlbumPages + GetFlag(SF_CONGRATULATED);
+      const auto albumPages = Profile::CHLCC::AlbumMenu::Get().AlbumPages +
+                              GetFlag(SF_CONGRATULATED);
       if (Input::MouseWheelDeltaY < 0 ||
           PADinputButtonWentDown & PADcustom[8] || Input::TouchFlickUp ||
           Input::TouchFlickLeft) {
@@ -254,7 +266,9 @@ void AlbumMenu::Update(float dt) {
       UpdateInput(dt);
     }
     TitleFade.Update(dt);
-    CommonMenu::UpdateTitles(AlbumMenuTitleRightPos, AlbumMenuTitleLeftPos);
+    const auto& albumMenu = Profile::CHLCC::AlbumMenu::Get();
+    CommonMenu::UpdateTitles(albumMenu.AlbumMenuTitleRightPos,
+                             albumMenu.AlbumMenuTitleLeftPos);
 
     AlbumThumbnailButton::UpdateFocusedAlphaFade(dt);
 
@@ -263,9 +277,10 @@ void AlbumMenu::Update(float dt) {
       CgViewerGroup->Update(dt);
     } else {
       auto button = static_cast<AlbumThumbnailButton*>(CurrentlyFocusedElement);
-      if (button != nullptr && (button->Id / EntriesPerPage != CurrentPage)) {
+      if (button != nullptr &&
+          (button->Id / albumMenu.EntriesPerPage != CurrentPage)) {
         Pages[CurrentPage]->Hide();
-        CurrentPage = button->Id / EntriesPerPage;
+        CurrentPage = button->Id / albumMenu.EntriesPerPage;
         Pages[CurrentPage]->Show();
         button->HasFocus = true;
         CurrentlyFocusedElement = button;
@@ -279,12 +294,13 @@ void AlbumMenu::UpdatePages() {
   int totalVariations = 0;
   int viewedVariations = 0;
   int lastNonEmptyPage = 0;
-  const int32_t albumPages = AlbumPages + GetFlag(SF_CONGRATULATED);
-  for (int i = 0; i < albumPages * EntriesPerPage; i++) {
+  const auto& albumMenu = Profile::CHLCC::AlbumMenu::Get();
+  const int32_t albumPages = albumMenu.AlbumPages + GetFlag(SF_CONGRATULATED);
+  for (int i = 0; i < albumPages * albumMenu.EntriesPerPage; i++) {
     SaveSystem::GetEVStatus(i, &totalVariations, &viewedVariations);
-    const size_t currentPage = i / EntriesPerPage;
+    const size_t currentPage = i / albumMenu.EntriesPerPage;
     static_cast<AlbumThumbnailButton*>(
-        Pages[currentPage]->Children[i % EntriesPerPage])
+        Pages[currentPage]->Children[i % albumMenu.EntriesPerPage])
         ->UpdateVariations(totalVariations, viewedVariations);
 
     if (viewedVariations > 0) {
@@ -293,56 +309,72 @@ void AlbumMenu::UpdatePages() {
   }
   MaxReachablePage = lastNonEmptyPage + 1;
 
-  for (int i = 0; i < EntriesPerPage * MaxReachablePage; i++) {
+  for (int i = 0; i < albumMenu.EntriesPerPage * MaxReachablePage; i++) {
     int nextChild = ((i + 1) + ((i + 1) % 3 == 0) * 6) %
-                    (EntriesPerPage * MaxReachablePage);
-    Pages[i / EntriesPerPage]->Children[i % EntriesPerPage]->SetFocus(
-        Pages[nextChild / EntriesPerPage]->Children[nextChild % EntriesPerPage],
-        FDIR_RIGHT);
+                    (albumMenu.EntriesPerPage * MaxReachablePage);
+    Pages[i / albumMenu.EntriesPerPage]
+        ->Children[i % albumMenu.EntriesPerPage]
+        ->SetFocus(Pages[nextChild / albumMenu.EntriesPerPage]
+                       ->Children[nextChild % albumMenu.EntriesPerPage],
+                   FDIR_RIGHT);
 
     nextChild = (i - 1) - (i % 3 == 0) * 6;
-    nextChild = (nextChild < 0) * EntriesPerPage * MaxReachablePage + nextChild;
-    Pages[i / EntriesPerPage]->Children[i % EntriesPerPage]->SetFocus(
-        Pages[nextChild / EntriesPerPage]->Children[nextChild % EntriesPerPage],
-        FDIR_LEFT);
+    nextChild = (nextChild < 0) * albumMenu.EntriesPerPage * MaxReachablePage +
+                nextChild;
+    Pages[i / albumMenu.EntriesPerPage]
+        ->Children[i % albumMenu.EntriesPerPage]
+        ->SetFocus(Pages[nextChild / albumMenu.EntriesPerPage]
+                       ->Children[nextChild % albumMenu.EntriesPerPage],
+                   FDIR_LEFT);
+
+    nextChild = (i + 3) % albumMenu.EntriesPerPage +
+                (i / albumMenu.EntriesPerPage) * albumMenu.EntriesPerPage;
+    Pages[i / albumMenu.EntriesPerPage]
+        ->Children[i % albumMenu.EntriesPerPage]
+        ->SetFocus(Pages[i / albumMenu.EntriesPerPage]
+                       ->Children[nextChild % albumMenu.EntriesPerPage],
+                   FDIR_DOWN);
 
     nextChild =
-        (i + 3) % EntriesPerPage + (i / EntriesPerPage) * EntriesPerPage;
-    Pages[i / EntriesPerPage]->Children[i % EntriesPerPage]->SetFocus(
-        Pages[i / EntriesPerPage]->Children[nextChild % EntriesPerPage],
-        FDIR_DOWN);
-
-    nextChild =
-        (i - 3 < EntriesPerPage * (i / EntriesPerPage)) * EntriesPerPage + i -
-        3;
-    Pages[i / EntriesPerPage]->Children[i % EntriesPerPage]->SetFocus(
-        Pages[i / EntriesPerPage]->Children[nextChild % EntriesPerPage],
-        FDIR_UP);
+        (i - 3 < albumMenu.EntriesPerPage * (i / albumMenu.EntriesPerPage)) *
+            albumMenu.EntriesPerPage +
+        i - 3;
+    Pages[i / albumMenu.EntriesPerPage]
+        ->Children[i % albumMenu.EntriesPerPage]
+        ->SetFocus(Pages[i / albumMenu.EntriesPerPage]
+                       ->Children[nextChild % albumMenu.EntriesPerPage],
+                   FDIR_UP);
   }
 }
 
 inline void AlbumMenu::DrawPage() {
   glm::vec2 offset = MenuTransition.GetPageOffset();
-  Renderer->DrawSprite(PageCountLabel, PageLabelPosition + offset);
-  Renderer->DrawSprite(PageNums[CurrentPage + 1], CurrentPageNumPos + offset);
-  Renderer->DrawSprite(PageNumSeparatorSlash,
-                       PageNumSeparatorSlashPos + offset);
-  Renderer->DrawSprite(ReachablePageNums[MaxReachablePage],
-                       MaxPageNumPos + offset);
+  const auto& albumMenu = Profile::CHLCC::AlbumMenu::Get();
+  Renderer->DrawSprite(albumMenu.PageCountLabel,
+                       albumMenu.PageLabelPosition + offset);
+  Renderer->DrawSprite(albumMenu.PageNums[CurrentPage + 1],
+                       albumMenu.CurrentPageNumPos + offset);
+  Renderer->DrawSprite(albumMenu.PageNumSeparatorSlash,
+                       albumMenu.PageNumSeparatorSlashPos + offset);
+  Renderer->DrawSprite(albumMenu.ReachablePageNums[MaxReachablePage],
+                       albumMenu.MaxPageNumPos + offset);
 
   for (int i = 0; i < 3; i++) {
     for (int j = 0; j < 3; j++) {
       Renderer->DrawSprite(
-          CGBox, glm::vec2(CGBoxTemplatePosition.x + ThumbnailOffset.x * i,
-                           CGBoxTemplatePosition.y + ThumbnailOffset.y * j +
-                               offset.y));
+          albumMenu.CGBox,
+          glm::vec2(albumMenu.CGBoxTemplatePosition.x +
+                        albumMenu.ThumbnailOffset.x * i,
+                    albumMenu.CGBoxTemplatePosition.y +
+                        albumMenu.ThumbnailOffset.y * j + offset.y));
     }
   }
 
-  Renderer->DrawSprite(CGList, CGListPosition + offset);
+  Renderer->DrawSprite(albumMenu.CGList, albumMenu.CGListPosition + offset);
   Pages[CurrentPage]->MoveTo(offset);
   Pages[CurrentPage]->Render();
-  SelectAnimation.Draw(SelectDataSprites, SelectDataPos, offset);
+  SelectAnimation.Draw(albumMenu.SelectDataSprites, albumMenu.SelectDataPos,
+                       offset);
 }
 
 }  // namespace CHLCC

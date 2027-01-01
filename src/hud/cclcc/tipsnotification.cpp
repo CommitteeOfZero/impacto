@@ -13,7 +13,6 @@ namespace Impacto {
 namespace CCLCC {
 
 using namespace Impacto::Profile::TipsNotification;
-using namespace Impacto::Profile::CCLCC::TipsNotification;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::UI::Widgets;
 
@@ -21,21 +20,26 @@ TipsNotification::TipsNotification() {
   FadeAnimation.DurationIn = FadeInDuration;
   FadeAnimation.DurationOut = FadeOutDuration;
 
-  Timer.DurationIn = TimerDuration;
+  const auto& tipsNotification = Profile::CCLCC::TipsNotification::Get();
+  Timer.DurationIn = tipsNotification.TimerDuration;
   Timer.LoopMode = AnimationLoopMode::Stop;
 
   auto textBefore = Vm::ScriptGetTextTableStrAddress(
       TextTableId, NotificationTextPart1MessageId);
   TextPartBefore =
-      Label(textBefore, {NotificationPositionX, 0}, FontSize,
-            RendererOutlineMode::BottomRight, NotificationTextColor);
+      Label(textBefore, {tipsNotification.NotificationPositionX, 0},
+            tipsNotification.FontSize, RendererOutlineMode::BottomRight,
+            tipsNotification.NotificationTextColor);
   auto textAfter = Vm::ScriptGetTextTableStrAddress(
       TextTableId, NotificationTextPart2MessageId);
-  TextPartAfter =
-      Label(textAfter, {NotificationPositionX + TextPartBefore.Bounds.Width, 0},
-            FontSize, RendererOutlineMode::BottomRight, NotificationTextColor);
-  TipName = Label("", {NotificationPositionX, 0}, FontSize,
-                  RendererOutlineMode::BottomRight, TipNameColor);
+  TextPartAfter = Label(
+      textAfter,
+      {tipsNotification.NotificationPositionX + TextPartBefore.Bounds.Width, 0},
+      tipsNotification.FontSize, RendererOutlineMode::BottomRight,
+      tipsNotification.NotificationTextColor);
+  TipName = Label("", {tipsNotification.NotificationPositionX, 0},
+                  tipsNotification.FontSize, RendererOutlineMode::BottomRight,
+                  tipsNotification.TipNameColor);
 
   TextPartBefore.OutlineAlphaEnabled = true;
   TextPartAfter.OutlineAlphaEnabled = true;
@@ -53,12 +57,15 @@ void TipsNotification::Update(float dt) {
   auto UpdateNotificationDisplay = [&]() {
     auto tipNameAdr = NotificationQueue.front();
     auto [buffers, tipsScrBufId] = TipsSystem::GetTipsScriptBufferCtx();
+    const auto& tipsNotification = Profile::CCLCC::TipsNotification::Get();
     TipName.SetText(Vm::BufferOffsetContext{.Buffers = buffers,
                                             .BufferId = tipsScrBufId,
                                             .IpOffset = tipNameAdr},
-                    {NotificationPositionX, 0.0f}, FontSize,
-                    RendererOutlineMode::BottomRight, TipNameColor);
-    Timer.DurationIn = TimerDuration + TipName.GetTextLength() * 0.1f;
+                    {tipsNotification.NotificationPositionX, 0.0f},
+                    tipsNotification.FontSize, RendererOutlineMode::BottomRight,
+                    tipsNotification.TipNameColor);
+    Timer.DurationIn =
+        tipsNotification.TimerDuration + TipName.GetTextLength() * 0.1f;
     NotificationQueue.pop();
   };
   if (!NotificationQueue.empty()) {
@@ -79,8 +86,10 @@ void TipsNotification::Render() {
   if (FadeAnimation.IsOut()) return;
   if (FadeAnimation.Progress > 0.0f) {
     float smoothedFade = glm::smoothstep(0.0f, 1.0f, FadeAnimation.Progress);
-    float bgYPos = PositionY - BackgroundPositionYOffset;
-    Renderer->DrawSprite(NotificationBackground, {BackgroundPositionX, bgYPos},
+    const auto& tipsNotification = Profile::CCLCC::TipsNotification::Get();
+    float bgYPos = PositionY - tipsNotification.BackgroundPositionYOffset;
+    Renderer->DrawSprite(tipsNotification.NotificationBackground,
+                         {tipsNotification.BackgroundPositionX, bgYPos},
                          glm::vec4(1.0f, 1.0f, 1.0f, smoothedFade));
     TipName.Tint.a = smoothedFade;
     TextPartBefore.Tint.a = smoothedFade;
@@ -89,9 +98,10 @@ void TipsNotification::Render() {
     TextPartBefore.OutlineAlpha = smoothedFade / 3.0f;
     TextPartAfter.OutlineAlpha = smoothedFade / 3.0f;
 
-    float textYPos = (PositionY + NotificationPositionYOffset);
-    TextPartBefore.MoveTo({NotificationPositionX, textYPos});
-    float tipNameXPos = NotificationPositionX + TextPartBefore.Bounds.Width;
+    float textYPos = (PositionY + tipsNotification.NotificationPositionYOffset);
+    TextPartBefore.MoveTo({tipsNotification.NotificationPositionX, textYPos});
+    float tipNameXPos =
+        tipsNotification.NotificationPositionX + TextPartBefore.Bounds.Width;
     TipName.MoveTo({tipNameXPos, textYPos});
     TextPartAfter.MoveTo({tipNameXPos + TipName.Bounds.Width, textYPos});
 

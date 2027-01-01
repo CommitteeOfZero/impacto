@@ -1,30 +1,31 @@
 #pragma once
 
 #include "../../../text/text.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace TipsNotification {
+class TipsNotification
+    : public ProfileBase<TipsNotification, ProfileId::CHLCC> {
+ public:
+  int HeaderMessageId{};
+  glm::vec2 HeaderPosition{};
+  float HeaderFontSize{};
+  DialogueColorPair HeaderColor{};
 
-inline int HeaderMessageId;
-inline glm::vec2 HeaderPosition;
-inline float HeaderFontSize;
-inline DialogueColorPair HeaderColor;
+  glm::vec2 TextStartPosition{};
+  glm::vec2 TextTargetPosition{};
+  float TextFontSize{};
+  size_t TipNameColorIndex{};
 
-inline glm::vec2 TextStartPosition;
-inline glm::vec2 TextTargetPosition;
-inline float TextFontSize;
-inline size_t TipNameColorIndex;
+  float SlideTime{};
+  float HoldTime{};
 
-inline float SlideTime;
-inline float HoldTime;
+  RectF RenderBounds;
 
-inline RectF RenderBounds;
-
-void Configure();
-
-}  // namespace TipsNotification
+  void ConfigureImpl();
+};
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

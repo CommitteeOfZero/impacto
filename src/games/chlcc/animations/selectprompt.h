@@ -10,7 +10,6 @@
 namespace Impacto {
 namespace UI {
 namespace CHLCC {
-using namespace Impacto::Profile::GameSpecific;
 
 class SelectPromptAnimation : public Animation {
  public:

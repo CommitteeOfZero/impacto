@@ -2,8 +2,8 @@
 #include "profile.h"
 #include "profile_internal.h"
 
-namespace Impacto::Profile::Patch {
-void Configure() {
+namespace Impacto::Profile {
+void Patch::ConfigureImpl() {
   if (TryPushMember("Patch")) {
     DateFormat = TryGetMember<DateFormatType>("DateFormat")
                      .value_or(DateFormatType::YMD);
@@ -16,4 +16,4 @@ void Configure() {
     Pop();
   }
 }
-}  // namespace Impacto::Profile::Patch
+}  // namespace Impacto::Profile

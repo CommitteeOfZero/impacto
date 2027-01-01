@@ -11,7 +11,6 @@
 #include "../../background2d.h"
 #include "../../audio/audiosystem.h"
 
-using namespace Impacto::Profile::CCLCC::LibraryMenu;
 using namespace Impacto::Profile::ScriptVars;
 namespace Impacto::UI::CCLCC {
 
@@ -125,8 +124,8 @@ AlbumThumbnail::AlbumThumbnail(int id, uint8_t gridId,
       GridId(gridId),
       Menu(albumMenu) {
   Id = id;
-  IndexInPage = AlbumData[id].IndexInPage;
-  Page = AlbumData[id].PageNumber;
+  IndexInPage = Profile::CCLCC::LibraryMenu::Get().AlbumData[id].IndexInPage;
+  Page = Profile::CCLCC::LibraryMenu::Get().AlbumData[id].PageNumber;
 };
 
 void AlbumThumbnail::UpdateInput(float dt) {
@@ -176,26 +175,28 @@ void AlbumThumbnail::Render() {
     const bool isClickedThumbnail =
         Menu.CGViewer && &Menu.CGViewer->ClickedThumbnail.get() == this;
     constexpr static float frameTime = 1 / 60.0f;
+    const auto& libraryMenu = Profile::CCLCC::LibraryMenu::Get();
     if (Menu.AlbumPgChangeAnimation.IsPlaying()) {
-      const float itemDuration = AlbumItemFadeDuration / 2;
-      const float changeTime =
-          Menu.AlbumPgChangeAnimation.Progress * AlbumPgChangeDuration;
+      const float itemDuration = libraryMenu.AlbumItemFadeDuration / 2;
+      const float changeTime = Menu.AlbumPgChangeAnimation.Progress *
+                               libraryMenu.AlbumPgChangeDuration;
       const int revId = static_cast<int>(
           Menu.ThumbnailPages[Menu.ActivePage].size() - GridId - 1);
-      const float staggerTime =
-          AlbumPgChangeDuration - (revId * frameTime + itemDuration);
+      const float staggerTime = libraryMenu.AlbumPgChangeDuration -
+                                (revId * frameTime + itemDuration);
       return std::clamp(changeTime - staggerTime, 0.0f, itemDuration) /
              itemDuration;
     } else if (isClickedThumbnail &&
                (Menu.AlbumModeChangeAnimation.IsPlaying() ||
                 Menu.AlbumModeChangeAnimation.IsIn())) {
-      float changeTime =
-          Menu.AlbumModeChangeAnimation.Progress * AlbumModeChangeDuration;
+      float changeTime = Menu.AlbumModeChangeAnimation.Progress *
+                         libraryMenu.AlbumModeChangeDuration;
 
-      if (changeTime < AlbumItemFadeDuration)  // Delay portion
+      if (changeTime < libraryMenu.AlbumItemFadeDuration)  // Delay portion
         return 0.0f;
       else {  // Fade portion
-        return (changeTime - AlbumItemFadeDuration) / AlbumItemFadeDuration;
+        return (changeTime - libraryMenu.AlbumItemFadeDuration) /
+               libraryMenu.AlbumItemFadeDuration;
       }
     }
 
@@ -205,6 +206,7 @@ void AlbumThumbnail::Render() {
   glm::vec4 tint = Tint;
   tint.a *= (1.0f - animProgress);
   if (tint.a <= 0.0f) return;
+  const auto& libraryMenu = Profile::CCLCC::LibraryMenu::Get();
   if (Enabled) {
     for (const auto& spriteInfo : Variants) {
       Sprite thumbnailSprite = spriteInfo.ThumbnailSprite;
@@ -230,24 +232,30 @@ void AlbumThumbnail::Render() {
     if (HasFocus && Menu.AlbumPgChangeAnimation.IsOut() &&
         Menu.AlbumModeChangeAnimation.IsOut()) {
       const glm::vec2 thumbTopLeft =
-          GridPos - glm::vec2(AlbumThumbnailThumbSprite.Bounds.Width / 2, 0);
+          GridPos -
+          glm::vec2(libraryMenu.AlbumThumbnailThumbSprite.Bounds.Width / 2, 0);
       glm::vec4 thumbTint = RgbIntToFloat(
           0x10101 * (uint32_t)(0xFF * Menu.ThumbnailThumbBlink.Progress),
           tint.a);
-      Renderer->DrawSprite(AlbumThumbnailThumbSprite, thumbTopLeft, thumbTint);
+      Renderer->DrawSprite(libraryMenu.AlbumThumbnailThumbSprite, thumbTopLeft,
+                           thumbTint);
     }
   }
-  const auto& pinSprite = AlbumThumbnailPinSprites[IndexInPage];
-  const glm::vec2 pinOffset = animProgress * AlbumThumbnailPinRemoveOffset;
+  const auto& pinSprite = libraryMenu.AlbumThumbnailPinSprites[IndexInPage];
+  const glm::vec2 pinOffset =
+      animProgress * libraryMenu.AlbumThumbnailPinRemoveOffset;
   const glm::vec2 pinTopLeft =
       GridPos - glm::vec2(pinSprite.Bounds.Width / 2, 0) - pinOffset;
   Renderer->DrawSprite(pinSprite, pinTopLeft, tint);
 }
 
 AlbumMenu::AlbumMenu() : LibrarySubmenu() {
-  AlbumPgChangeAnimation.SetDuration(AlbumPgChangeDuration);
-  ThumbnailThumbBlink.SetDuration(AlbumThumbnailThumbBlinkDuration);
-  AlbumModeChangeAnimation.SetDuration(AlbumModeChangeDuration);
+  AlbumPgChangeAnimation.SetDuration(
+      Profile::CCLCC::LibraryMenu::Get().AlbumPgChangeDuration);
+  ThumbnailThumbBlink.SetDuration(
+      Profile::CCLCC::LibraryMenu::Get().AlbumThumbnailThumbBlinkDuration);
+  AlbumModeChangeAnimation.SetDuration(
+      Profile::CCLCC::LibraryMenu::Get().AlbumModeChangeDuration);
   ThumbnailThumbBlink.LoopMode = AnimationLoopMode::ReverseDirection;
 }
 
@@ -279,7 +287,8 @@ void AlbumMenu::Init() {
     }
   };
   size_t index = 0;
-  for (const auto& thumbnailEntry : AlbumData) {
+  for (const auto& thumbnailEntry :
+       Profile::CCLCC::LibraryMenu::Get().AlbumData) {
     uint8_t itemCountInPage = 0;
     if (ThumbnailPages.size() <= thumbnailEntry.PageNumber) {
       ThumbnailPages.resize(thumbnailEntry.PageNumber + 1, {});
@@ -287,7 +296,8 @@ void AlbumMenu::Init() {
     }
     auto& page = ThumbnailPages[thumbnailEntry.PageNumber];
     const glm::vec2 gridDispPosition =
-        AlbumThumbDispPos[thumbnailEntry.IndexInPage];
+        Profile::CCLCC::LibraryMenu::Get()
+            .AlbumThumbDispPos[thumbnailEntry.IndexInPage];
     auto* thumbnailWidget = new AlbumThumbnail(i++, thumbnailEntry.IndexInPage,
                                                gridDispPosition, *this);
     thumbnailWidget->OnClickHandler = [this, thumbnailWidget,
@@ -301,8 +311,10 @@ void AlbumMenu::Init() {
       SetFlag(SF_ALBUMLOAD_COMPLETE, 0);
       CGViewer->ActiveThumbnailIndex = static_cast<int>(index);
       CGViewer->ActiveVariantIndex = 0;
-      CGViewer->PageSwapAnimation.SetDuration(AlbumItemFadeDuration);
-      CGViewer->TransitionDuration.SetDuration(AlbumItemFadeDuration);
+      CGViewer->PageSwapAnimation.SetDuration(
+          Profile::CCLCC::LibraryMenu::Get().AlbumItemFadeDuration);
+      CGViewer->TransitionDuration.SetDuration(
+          Profile::CCLCC::LibraryMenu::Get().AlbumItemFadeDuration);
       IsFocused = false;
       AlbumModeChangeAnimation.StartIn();
       Audio::PlayInGroup(Audio::ACG_SE, "sysse", 2, false, 0);
@@ -362,8 +374,8 @@ void AlbumMenu::UpdateCGViewer(float dt) {
   const int activeSurface = CGViewer->ViewBufId[1];
   const int bufId = ScrWork[SW_BG1SURF + activeSurface];
   const auto* background2D = Backgrounds2D[bufId];
-  const auto heightRatio =
-      Profile::Game::DesignHeight / background2D->BgSprite.Sheet.DesignHeight;
+  const auto heightRatio = Profile::Game::Get().DesignHeight /
+                           background2D->BgSprite.Sheet.DesignHeight;
   if (GetFlag(SF_ALBUMLOAD) && GetFlag(SF_ALBUMLOAD_COMPLETE)) {
     SetFlag(SF_ALBUMLOAD, 0);
     SetFlag(SF_ALBUMLOAD_COMPLETE, 0);
@@ -374,9 +386,9 @@ void AlbumMenu::UpdateCGViewer(float dt) {
     CGViewer->DestRect[1].Width =
         Backgrounds2D[bufId]->BgSprite.ScaledWidth() * heightRatio;
     CGViewer->DestRect[1].X =
-        (Profile::Game::DesignWidth - CGViewer->DestRect[1].Width) / 2;
+        (Profile::Game::Get().DesignWidth - CGViewer->DestRect[1].Width) / 2;
     CGViewer->DestRect[1].Y =
-        (Profile::Game::DesignHeight - CGViewer->DestRect[1].Height) / 2;
+        (Profile::Game::Get().DesignHeight - CGViewer->DestRect[1].Height) / 2;
 
     return;
   }
@@ -452,8 +464,9 @@ void AlbumCGViewer::CGViewerPanZoom(float dt) {
   const int activeSurface = ViewBufId[1];
   const int bufId = ScrWork[SW_BG1SURF + activeSurface];
 
-  const glm::vec2 screenCenter = {Profile::Game::DesignWidth / 2.0f,
-                                  Profile::Game::DesignHeight / 2.0f};
+  const auto& game = Profile::Game::Get();
+  const glm::vec2 screenCenter = {game.DesignWidth / 2.0f,
+                                  game.DesignHeight / 2.0f};
 
   float& x = DestRect[1].X;
   float& y = DestRect[1].Y;
@@ -462,12 +475,11 @@ void AlbumCGViewer::CGViewerPanZoom(float dt) {
 
   glm::vec2 scaleOrigin = screenCenter;
 
-  const bool touchingLeft = w > Profile::Game::DesignWidth && x >= 0;
-  const bool touchingRight =
-      w > Profile::Game::DesignWidth && x + w <= Profile::Game::DesignWidth;
-  const bool touchingTop = h > Profile::Game::DesignHeight && y >= 0;
+  const bool touchingLeft = w > game.DesignWidth && x >= 0;
+  const bool touchingRight = w > game.DesignWidth && x + w <= game.DesignWidth;
+  const bool touchingTop = h > game.DesignHeight && y >= 0;
   const bool touchingBottom =
-      h > Profile::Game::DesignHeight && y + h <= Profile::Game::DesignHeight;
+      h > game.DesignHeight && y + h <= game.DesignHeight;
 
   const bool scrollUp = Input::MouseWheelDeltaY > 0;
   const bool scrollDown = Input::MouseWheelDeltaY < 0;
@@ -492,7 +504,7 @@ void AlbumCGViewer::CGViewerPanZoom(float dt) {
       scaleOrigin = glm::vec2(scaleOrigin.x, y + DestRect[1].Height);
   }
 
-  const bool isWidthSnapped = std::abs(Profile::Game::DesignWidth - w) < 5;
+  const bool isWidthSnapped = std::abs(game.DesignWidth - w) < 5;
   const bool waitSnappedWidth =
       isWidthSnapped && (PADinputButtonIsDown & PADcustom[36] ||
                          PADinputButtonIsDown & PADcustom[37]);
@@ -503,9 +515,9 @@ void AlbumCGViewer::CGViewerPanZoom(float dt) {
   }
 
   const float initScaleFactorOut =
-      (scrollUp || w < Profile::Game::DesignWidth) ? 0.97f : 0.99f;
+      (scrollUp || w < game.DesignWidth) ? 0.97f : 0.99f;
   const float initScaleFactorIn =
-      (scrollDown || w < Profile::Game::DesignWidth) ? 1.03f : 1.01f;
+      (scrollDown || w < game.DesignWidth) ? 1.03f : 1.01f;
   float scaleFactor = zoomingIn    ? initScaleFactorIn
                       : zoomingOut ? initScaleFactorOut
                                    : 1.0f;
@@ -520,16 +532,15 @@ void AlbumCGViewer::CGViewerPanZoom(float dt) {
 
   // Scaling controls
   if (zoomingOut) {  // Zoom out
-    if (h > Profile::Game::DesignHeight &&
+    if (h > game.DesignHeight &&
         !(WasZoomHeld && waitSnappedWidth && SnapWidthHoldTime < 0.2f)) {
       const float nextHeight = h * scaleFactor;
       const float nextWidth = w * scaleFactor;
-      if (nextHeight < Profile::Game::DesignHeight) {  // Max height
-        scaleFactor = Profile::Game::DesignHeight / h;
+      if (nextHeight < game.DesignHeight) {  // Max height
+        scaleFactor = game.DesignHeight / h;
       }
-      if (w > Profile::Game::DesignWidth &&
-          nextWidth < Profile::Game::DesignWidth) {
-        scaleFactor = Profile::Game::DesignWidth / w;  // Snap to width
+      if (w > game.DesignWidth && nextWidth < game.DesignWidth) {
+        scaleFactor = game.DesignWidth / w;  // Snap to width
       }
       DestRect[1].Scale({scaleFactor, scaleFactor}, scaleOrigin);
     }
@@ -543,9 +554,8 @@ void AlbumCGViewer::CGViewerPanZoom(float dt) {
       if (nextScale > maxScale) {  // Max width scaling
         scaleFactor = maxScale / currentScale;
       }
-      if (w < Profile::Game::DesignWidth &&
-          nextWidth > Profile::Game::DesignWidth) {
-        scaleFactor = Profile::Game::DesignWidth / w;  // Snap to width
+      if (w < game.DesignWidth && nextWidth > game.DesignWidth) {
+        scaleFactor = game.DesignWidth / w;  // Snap to width
       }
       DestRect[1].Scale({scaleFactor, scaleFactor}, scaleOrigin);
     }
@@ -569,24 +579,23 @@ void AlbumCGViewer::CGViewerPanZoom(float dt) {
   // --- Clamp or center after zoom and pan ---
 
   // Horizontal adjustment
-  if (w <= Profile::Game::DesignWidth) {
+  if (w <= game.DesignWidth) {
     // Center if smaller
-    x = (Profile::Game::DesignWidth - w) * 0.5f;
+    x = (game.DesignWidth - w) * 0.5f;
   } else {
     // Clamp if larger
     if (x > 0) x = 0;
-    if (x + w < Profile::Game::DesignWidth) x = Profile::Game::DesignWidth - w;
+    if (x + w < game.DesignWidth) x = game.DesignWidth - w;
   }
 
   // Vertical adjustment
-  if (h <= Profile::Game::DesignHeight) {
+  if (h <= game.DesignHeight) {
     // Center if smaller
-    y = (Profile::Game::DesignHeight - h) * 0.5f;
+    y = (game.DesignHeight - h) * 0.5f;
   } else {
     // Clamp if larger
     if (y > 0) y = 0;
-    if (y + h < Profile::Game::DesignHeight)
-      y = Profile::Game::DesignHeight - h;
+    if (y + h < game.DesignHeight) y = game.DesignHeight - h;
   }
 }
 
@@ -668,10 +677,10 @@ void AlbumMenu::Update(float dt) {
 void AlbumMenu::RenderCGViewer() {
   if (!CGViewer) return;
   const glm::vec4 tint(1.0f, 1.0f, 1.0f, CGViewer->TransitionDuration.Progress);
-  Renderer->DrawSprite(
-      Sprite{},
-      RectF{0, 0, Profile::Game::DesignWidth, Profile::Game::DesignHeight},
-      tint);
+  Renderer->DrawSprite(Sprite{},
+                       RectF{0, 0, Profile::Game::Get().DesignWidth,
+                             Profile::Game::Get().DesignHeight},
+                       tint);
   const int fadingSurface = CGViewer->ViewBufId[0];
   const int activeSurface = CGViewer->ViewBufId[1];
   if (CGViewer->PageSwapAnimation.State == AnimationState::Playing) {
@@ -695,8 +704,9 @@ void AlbumMenu::Render() {
       glm::vec4{1.0f, 1.0f, 1.0f, FadeAnimation.Progress};
   const uint8_t dispPrevPg = PrevPage + 1;
   const uint8_t dispActivePg = ActivePage + 1;
-  Renderer->DrawSprite(AlbumPageNumberSprites[dispActivePg / 10],
-                       AlbumPageNumberPositions[0], pgBtnTint);
+  const auto& libraryMenu = Profile::CCLCC::LibraryMenu::Get();
+  Renderer->DrawSprite(libraryMenu.AlbumPageNumberSprites[dispActivePg / 10],
+                       libraryMenu.AlbumPageNumberPositions[0], pgBtnTint);
   if (dispActivePg != dispPrevPg) {
     const float totalProgress =
         static_cast<int>(AlbumPgChangeAnimation.Direction) +
@@ -705,18 +715,18 @@ void AlbumMenu::Render() {
             : (1.0f + (1.0f - AlbumPgChangeAnimation.Progress)) / 2.0f;
     const float alpha = pgBtnTint.a * totalProgress;
     const float prevAlpha = 1.0f - alpha;
-    Renderer->DrawSprite(AlbumPageNumberSprites[dispPrevPg % 10],
-                         AlbumPageNumberPositions[1],
+    Renderer->DrawSprite(libraryMenu.AlbumPageNumberSprites[dispPrevPg % 10],
+                         libraryMenu.AlbumPageNumberPositions[1],
                          pgBtnTint * glm::vec4{1.0f, 1.0f, 1.0f, prevAlpha});
-    Renderer->DrawSprite(AlbumPageNumberSprites[dispActivePg % 10],
-                         AlbumPageNumberPositions[1],
+    Renderer->DrawSprite(libraryMenu.AlbumPageNumberSprites[dispActivePg % 10],
+                         libraryMenu.AlbumPageNumberPositions[1],
                          pgBtnTint * glm::vec4{1.0f, 1.0f, 1.0f, alpha});
 
   } else {
-    Renderer->DrawSprite(AlbumPageNumberSprites[dispActivePg % 10],
-                         AlbumPageNumberPositions[1], pgBtnTint);
+    Renderer->DrawSprite(libraryMenu.AlbumPageNumberSprites[dispActivePg % 10],
+                         libraryMenu.AlbumPageNumberPositions[1], pgBtnTint);
   }
-  Renderer->DrawSprite(AlbumCameraPageIconSprite, AlbumCameraPageIconPosition,
-                       pgBtnTint);
+  Renderer->DrawSprite(libraryMenu.AlbumCameraPageIconSprite,
+                       libraryMenu.AlbumCameraPageIconPosition, pgBtnTint);
 }
 }  // namespace Impacto::UI::CCLCC

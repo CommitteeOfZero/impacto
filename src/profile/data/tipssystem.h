@@ -1,20 +1,20 @@
 #pragma once
 
 #include "../../data/tipssystem.h"
+#include "../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace TipsSystem {
+class TipsSystem : public ProfileBase<TipsSystem> {
+ public:
+  Impacto::TipsSystem::TipsSystemType Type =
+      Impacto::TipsSystem::TipsSystemType::None;
 
-inline Impacto::TipsSystem::TipsSystemType Type =
-    Impacto::TipsSystem::TipsSystemType::None;
+  size_t MaxTipsCount{};
 
-inline size_t MaxTipsCount;
+  std::optional<std::vector<int>> SortCategoryMapping;
 
-inline std::optional<std::vector<int>> SortCategoryMapping;
-
-void Configure();
-
-}  // namespace TipsSystem
+  void ConfigureImpl();
+};
 }  // namespace Profile
 }  // namespace Impacto

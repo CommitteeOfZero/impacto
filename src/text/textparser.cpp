@@ -11,7 +11,6 @@
 
 namespace Impacto {
 
-using namespace Profile::Dialogue;
 using namespace Profile::ScriptVars;
 
 void TextParser::Reset() {
@@ -20,7 +19,7 @@ void TextParser::Reset() {
 
   Name.clear();
   NameCode.clear();
-  NameId = NO_NAME;
+  NameId = Profile::Dialogue::NO_NAME;
 
   AdvanceMethod = DialoguePage::AdvanceMethodType::Skip;
   ParsingState = TextParsingState::Normal;
@@ -36,7 +35,7 @@ void TextParser::Reset() {
   CurrentLineTop = 0.0f;
   CurrentLineTopMargin = 0.0f;
 
-  CurrentColors = ColorTable[0];
+  CurrentColors = Profile::Dialogue::Get().ColorTable[0];
 }
 
 template <>
@@ -73,7 +72,7 @@ void TextParser::ParseStringToken<STT_SetColor>(const StringToken& token) {
                               ? ScrWork[SW_SYSMESCOL1 + (255 - token.Val_Expr)]
                               : token.Val_Expr;
 
-  CurrentColors = ColorTable[colorIdx];
+  CurrentColors = Profile::Dialogue::Get().ColorTable[colorIdx];
 }
 
 template <>
@@ -107,7 +106,8 @@ void TextParser::ParseStringToken<STT_RubyTextEnd>(const StringToken& token) {
 
 template <>
 void TextParser::ParseStringToken<STT_SetFontSize>(const StringToken& token) {
-  FontSize = ModeInfo.TextGlyphSize.y * (token.Val_Int / SetFontSizeRatio);
+  FontSize = ModeInfo.TextGlyphSize.y *
+             (token.Val_Int / Profile::Dialogue::Get().SetFontSizeRatio);
 }
 
 template <>
@@ -178,7 +178,7 @@ void TextParser::ParseStringToken<STT_Character>(const StringToken& token) {
   switch (ParsingState) {
     case TextParsingState::Name: {
       uint32_t val{};
-      if (Profile::Vm::StringEncodingType ==
+      if (Profile::Vm::Get().StringEncodingType ==
           Profile::Vm::StringUnitEncoding::Uint32) {
         val = SDL_Swap32(token.Val_Int | 0x80000000);
       } else {
@@ -191,7 +191,7 @@ void TextParser::ParseStringToken<STT_Character>(const StringToken& token) {
 
     case TextParsingState::RubyAnnotation: {
       uint32_t val{};
-      if (Profile::Vm::StringEncodingType ==
+      if (Profile::Vm::Get().StringEncodingType ==
           Profile::Vm::StringUnitEncoding::Uint32) {
         val = SDL_Swap32(token.Val_Int | 0x80000000);
       } else {
@@ -206,11 +206,13 @@ void TextParser::ParseStringToken<STT_Character>(const StringToken& token) {
       // TODO respect TA_Center
       // TODO what to do about left margin if text alignment is center?
       const uint32_t glyphId = token.Val_Int;
-      const auto& glyph = Glyphs.emplace_back(DialogueFont->PlaceGlyph(
-          glyphId, {ModeInfo.WindowPos.x + CurrentX, 0.0f}, FontSize,
-          CurrentColors, 1.0f));
-      CurrentX += DialogueFont->GetAdvanceWidth(glyphId) * FontSize /
-                  DialogueFont->BitmapEmWidth;
+      const auto& glyph =
+          Glyphs.emplace_back(Profile::Dialogue::Get().DialogueFont->PlaceGlyph(
+              glyphId, {ModeInfo.WindowPos.x + CurrentX, 0.0f}, FontSize,
+              CurrentColors, 1.0f));
+      CurrentX +=
+          Profile::Dialogue::Get().DialogueFont->GetAdvanceWidth(glyphId) *
+          FontSize / Profile::Dialogue::Get().DialogueFont->BitmapEmWidth;
 
       // Line breaking
       if (glyph.DestRect.Right() - ModeInfo.WindowPos.x >
@@ -267,8 +269,8 @@ void TextParser::FinishLine(const size_t nextLineStart, const bool force) {
   // Lay out all ruby chunks on this line (before we change CurrentLineTop and
   // thus can't find where to put them)
   bool hasRuby = false;
-  const float rubyFontSize =
-      ModeInfo.RubyGlyphSize.y * FontSize / DefaultFontSize;
+  const float rubyFontSize = ModeInfo.RubyGlyphSize.y * FontSize /
+                             Profile::Dialogue::Get().DefaultFontSize;
   for (RubyChunk& chunk : RubyChunks) {
     const size_t chunkSize = chunk.RawText.size();
 
@@ -283,7 +285,7 @@ void TextParser::FinishLine(const size_t nextLineStart, const bool force) {
     Vm::Sc3Stream rubyText(nullptr);
     std::vector<uint16_t> chunk16bit;
 
-    if (Profile::Vm::StringEncodingType ==
+    if (Profile::Vm::Get().StringEncodingType ==
         Profile::Vm::StringUnitEncoding::Uint16) {
       chunk16bit.reserve(chunk.RawText.size());
       std::transform(chunk.RawText.begin(), chunk.RawText.end(),
@@ -316,11 +318,13 @@ void TextParser::FinishLine(const size_t nextLineStart, const bool force) {
       for (size_t j = 0; j < chunkSize; j++) {
         pos.x = base[j].DestRect.Center().x;
         TextLayoutPlainLine(rubyText, std::span(chunk.Text.begin() + j, 1),
-                            *DialogueFont, rubyFontSize, CurrentColors, 1.0f,
-                            pos, TextAlignment::Center);
+                            *Profile::Dialogue::Get().DialogueFont,
+                            rubyFontSize, CurrentColors, 1.0f, pos,
+                            TextAlignment::Center);
       }
     } else {
-      TextLayoutPlainLine(rubyText, chunk.Text, *DialogueFont, rubyFontSize,
+      TextLayoutPlainLine(rubyText, chunk.Text,
+                          *Profile::Dialogue::Get().DialogueFont, rubyFontSize,
                           CurrentColors, 1.0f, pos, TextAlignment::Left);
       const float baseWidth = GetTextWidth(base);
       const float nonSpacedWidth =
@@ -416,7 +420,7 @@ void TextParser::FinishName() {
   Vm::Sc3Stream nameStream(nullptr);
   std::vector<uint16_t> name16bit;
 
-  if (Profile::Vm::StringEncodingType ==
+  if (Profile::Vm::Get().StringEncodingType ==
       Profile::Vm::StringUnitEncoding::Uint16) {
     name16bit.reserve(NameCode.size());
     std::transform(NameCode.begin(), NameCode.end(),
@@ -429,15 +433,16 @@ void TextParser::FinishName() {
     nameStream = Vm::Sc3Stream(NameCode.data());
   }
 
-  const float nameWidth = TextGetPlainLineWidth(nameStream, *DialogueFont,
-                                                ModeInfo.NameGlyphSize.y);
+  const auto& dialogue = Profile::Dialogue::Get();
+  const float nameWidth = TextGetPlainLineWidth(
+      nameStream, *dialogue.DialogueFont, ModeInfo.NameGlyphSize.y);
 
   glm::vec2 pos{};
   switch (ModeInfo.NameDispMode) {
     case RelativeToWindow:
       pos = ModeInfo.WindowPos + ModeInfo.NamePos;
 
-      if (OldNametagPositioning) {
+      if (dialogue.OldNametagPositioning) {
         switch (ModeInfo.NameAlignment) {
           case Left:
             break;
@@ -470,7 +475,7 @@ void TextParser::FinishName() {
     case FixedPos:
       pos = ModeInfo.NamePos + glm::vec2(ModeInfo.MaxNameWidth, 0.0f);
 
-      if (OldNametagPositioning) {
+      if (dialogue.OldNametagPositioning) {
         switch (ModeInfo.NameAlignment) {
           case Left:
             break;
@@ -501,14 +506,15 @@ void TextParser::FinishName() {
       break;
   }
 
-  if (Profile::Vm::StringEncodingType ==
+  if (Profile::Vm::Get().StringEncodingType ==
       Profile::Vm::StringUnitEncoding::Uint16) {
     nameStream = Vm::Sc3Stream(name16bit.data());
   } else {
     nameStream = Vm::Sc3Stream(NameCode.data());
   }
-  Name = TextLayoutPlainLine(nameStream, NameCode.size() - 1, *DialogueFont,
-                             ModeInfo.NameGlyphSize.y, ColorTable[0], 1.0f, pos,
+  Name = TextLayoutPlainLine(nameStream, NameCode.size() - 1,
+                             *dialogue.DialogueFont, ModeInfo.NameGlyphSize.y,
+                             dialogue.ColorTable[0], 1.0f, pos,
                              TextAlignment::Left);
   assert(NameCode.size() - 1 == Name.size());
 
@@ -576,9 +582,9 @@ void DialogueTextParser::ParseString(Vm::Sc3VmThread* string) {
   FinishLine(Glyphs.size());
 
   NameId = NameCode.size() <= 1
-               ? NO_NAME
+               ? Profile::Dialogue::NO_NAME
                : GetNameId(std::span(NameCode.begin(), NameCode.end() - 1))
-                     .value_or(NO_NAME);
+                     .value_or(Profile::Dialogue::NO_NAME);
 
   for (size_t glyphIdx = glyphsStart; glyphIdx < Glyphs.size(); glyphIdx++) {
     Glyphs[glyphIdx].Opacity = 0.0f;
@@ -641,7 +647,8 @@ void BacklogTextParser::ParseString(Vm::Sc3VmThread* string) {
     return lut;
   }();
 
-  CurrentColors = ColorTable[REVColor];
+  CurrentColors =
+      Profile::Dialogue::Get().ColorTable[Profile::Dialogue::Get().REVColor];
 
   StringToken token;
   do {
@@ -661,13 +668,14 @@ void BacklogTextParser::ParseString(BacklogPage& page,
   Name.swap(page.Name);
   LastLineStart = Glyphs.size();
 
-  ModeInfo = TextModesInfo[REVMessageModeIdx];
+  ModeInfo = TextModesInfo[Profile::Dialogue::Get().REVMessageModeIdx];
   FontSize = ModeInfo.TextGlyphSize.y;
 
   ParseString(string);
 
   for (ProcessedTextGlyph& glyph : Name) {
-    glyph.Colors = ColorTable[REVNameColor];
+    glyph.Colors = Profile::Dialogue::Get()
+                       .ColorTable[Profile::Dialogue::Get().REVNameColor];
   }
 
   Glyphs.swap(page.Glyphs);
@@ -701,7 +709,8 @@ void TipsTextParser::ParseString(Vm::Sc3VmThread* string) {
     return lut;
   }();
 
-  CurrentColors = ColorTable[TipsColorIndex];
+  CurrentColors = Profile::Dialogue::Get()
+                      .ColorTable[Profile::Dialogue::Get().TipsColorIndex];
 
   StringToken token;
   do {
@@ -718,7 +727,7 @@ void TipsTextParser::ParseString(TipsPage& page, Vm::Sc3VmThread* string) {
   Glyphs.swap(page.Glyphs);
   RubyChunks.swap(page.RubyChunks);
 
-  ModeInfo = TextModesInfo[TipsMessageModeIdx];
+  ModeInfo = TextModesInfo[Profile::Dialogue::Get().TipsMessageModeIdx];
   FontSize = ModeInfo.TextGlyphSize.y;
 
   ParseString(string);
@@ -761,7 +770,7 @@ void SystemMessageTextParser::ParseString(Vm::Sc3VmThread* string) {
     return lut;
   }();
 
-  CurrentColors = ColorTable[0];
+  CurrentColors = Profile::Dialogue::Get().ColorTable[0];
 
   StringToken token;
   do {
@@ -779,7 +788,7 @@ void SystemMessageTextParser::ParseString(TextPage& page,
   Glyphs.swap(page.Glyphs);
   RubyChunks.swap(page.RubyChunks);
 
-  ModeInfo = TextModesInfo[SystemMesMessageModeIdx];
+  ModeInfo = TextModesInfo[Profile::Dialogue::Get().SystemMesMessageModeIdx];
   FontSize = ModeInfo.TextGlyphSize.y;
 
   ParseString(string);

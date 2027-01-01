@@ -1,27 +1,28 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace TipsNotification {
+class TipsNotification
+    : public ProfileBase<TipsNotification, ProfileId::MO6TW> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  glm::vec2 AlertPosition{};
+  int NotificationAlertMessageId{};
+  glm::vec2 FinalNotificationPosition{};
+  glm::vec2 InitialNotificationPosition{};
+  RectF NotificationRenderingBounds;
+  float TimerDuration{};
+  float MoveAnimationDuration{};
 
-inline glm::vec2 AlertPosition;
-inline int NotificationAlertMessageId;
-inline glm::vec2 FinalNotificationPosition;
-inline glm::vec2 InitialNotificationPosition;
-inline RectF NotificationRenderingBounds;
-inline float TimerDuration;
-inline float MoveAnimationDuration;
-
-inline int AlertTextColorIndex;
-inline int TipNameColorIndex;
-inline float FontSize;
-
-}  // namespace TipsNotification
+  int AlertTextColorIndex{};
+  int TipNameColorIndex{};
+  float FontSize{};
+};
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

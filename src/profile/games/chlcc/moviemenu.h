@@ -3,49 +3,49 @@
 #include "../../../spritesheet.h"
 #include "../../../ui/buttonprompt.h"
 #include "../../../spriteanimation.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace MovieMenu {
+class MovieMenu : public ProfileBase<MovieMenu, ProfileId::CHLCC> {
+ public:
+  static int constexpr Movies = 10;
 
-int constexpr Movies = 10;
+  uint32_t BackgroundColor{};
+  Sprite CircleSprite;
+  glm::vec2 MenuTitleTextRightPosition{};
+  glm::vec2 MenuTitleTextLeftPosition{};
+  float MenuTitleTextAngle{};
+  Sprite MenuTitleText;
+  SpriteAnimationDef SelectedMovieAnimation;
+  Sprite SelectedMovieYellowDot;
 
-inline uint32_t BackgroundColor;
-inline Sprite CircleSprite;
-inline glm::vec2 MenuTitleTextRightPosition;
-inline glm::vec2 MenuTitleTextLeftPosition;
-inline float MenuTitleTextAngle;
-inline Sprite MenuTitleText;
-inline SpriteAnimationDef SelectedMovieAnimation;
-inline Sprite SelectedMovieYellowDot;
+  float SelectMovieFadeDuration{};
+  std::vector<Sprite> SelectMovie;
+  std::vector<glm::vec2> SelectMoviePos;
+  glm::vec2 LabelPosition{};
+  Sprite MovieLabel;
+  Sprite MovieList;
+  glm::vec2 BoxPositions[Movies]{};
+  glm::vec2 ListPosition{};
+  Sprite MovieBox;
+  glm::vec2 ThumbnailPositions[Movies]{};
+  Sprite MoviesThumbnails[Movies];
+  Sprite LockedThumbnail;
+  glm::vec2 ButtonPromptPosition{};
+  UI::ButtonPrompt ButtonPromptSprite;
 
-inline float SelectMovieFadeDuration;
-inline std::vector<Sprite> SelectMovie;
-inline std::vector<glm::vec2> SelectMoviePos;
-inline glm::vec2 LabelPosition;
-inline Sprite MovieLabel;
-inline Sprite MovieList;
-inline glm::vec2 BoxPositions[Movies];
-inline glm::vec2 ListPosition;
-inline Sprite MovieBox;
-inline glm::vec2 ThumbnailPositions[Movies];
-inline Sprite MoviesThumbnails[Movies];
-inline Sprite LockedThumbnail;
-inline glm::vec2 ButtonPromptPosition;
-inline UI::ButtonPrompt ButtonPromptSprite;
+  bool MovieExtraVideosEnabled{};
+  SpriteAnimationDef SelectedMovieExtraAnimation;
+  Sprite MovieBoxExtra;
+  Sprite MovieThumbnailExtraOp;
+  Sprite MovieThumbnailExtraOp2;
+  glm::vec2 MovieButtonExtraPromptPosition{};
+  UI::ButtonPrompt MovieButtonExtraPrompt;
 
-inline bool MovieExtraVideosEnabled;
-inline SpriteAnimationDef SelectedMovieExtraAnimation;
-inline Sprite MovieBoxExtra;
-inline Sprite MovieThumbnailExtraOp;
-inline Sprite MovieThumbnailExtraOp2;
-inline glm::vec2 MovieButtonExtraPromptPosition;
-inline UI::ButtonPrompt MovieButtonExtraPrompt;
-
-void Configure();
-
-}  // namespace MovieMenu
+  void ConfigureImpl();
+};
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

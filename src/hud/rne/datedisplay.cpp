@@ -10,7 +10,6 @@
 namespace Impacto {
 namespace RNE {
 
-using namespace Impacto::Profile::DateDisplay;
 using namespace Impacto::Profile::ScriptVars;
 
 void DateDisplay::Update(float dt) {
@@ -36,45 +35,49 @@ void DateDisplay::Render() {
     glm::vec4 col(1.0f);
     col.a = smoothedFade;
 
-    Renderer->DrawSprite(
-        BackgroundSprite,
-        glm::mix(BackgroundStartPos, BackgroundEndPos, smoothedFade), col);
+    const auto& dateDisplay = Profile::DateDisplay::Get();
+    Renderer->DrawSprite(dateDisplay.BackgroundSprite,
+                         glm::mix(dateDisplay.BackgroundStartPos,
+                                  dateDisplay.BackgroundEndPos, smoothedFade),
+                         col);
 
-    glm::vec2 pos(DateStartX, YearWeekY);
-    Renderer->DrawSprite(CloseBracketSprite, pos, col);
+    glm::vec2 pos(dateDisplay.DateStartX, dateDisplay.YearWeekY);
+    Renderer->DrawSprite(dateDisplay.CloseBracketSprite, pos, col);
 
-    pos.x -= WeekSprites[Week].ScaledWidth() + Spacing;
-    Renderer->DrawSprite(WeekSprites[Week], pos, col);
+    pos.x -= dateDisplay.WeekSprites[Week].ScaledWidth() + dateDisplay.Spacing;
+    Renderer->DrawSprite(dateDisplay.WeekSprites[Week], pos, col);
 
-    pos.x -= OpenBracketSprite.ScaledWidth() + Spacing;
-    Renderer->DrawSprite(OpenBracketSprite, pos, col);
+    pos.x -= dateDisplay.OpenBracketSprite.ScaledWidth() + dateDisplay.Spacing;
+    Renderer->DrawSprite(dateDisplay.OpenBracketSprite, pos, col);
 
-    pos.x -= YearNumSprites[Year % 10].ScaledWidth();
-    Renderer->DrawSprite(YearNumSprites[Year % 10], pos, col);
-    pos.x -= YearNumSprites[Year / 10].ScaledWidth();
-    Renderer->DrawSprite(YearNumSprites[Year / 10], pos, col);
-    pos.x -= YearNumSprites[0].ScaledWidth();
-    Renderer->DrawSprite(YearNumSprites[0], pos, col);
-    pos.x -= YearNumSprites[2].ScaledWidth();
-    Renderer->DrawSprite(YearNumSprites[2], pos, col);
+    pos.x -= dateDisplay.YearNumSprites[Year % 10].ScaledWidth();
+    Renderer->DrawSprite(dateDisplay.YearNumSprites[Year % 10], pos, col);
+    pos.x -= dateDisplay.YearNumSprites[Year / 10].ScaledWidth();
+    Renderer->DrawSprite(dateDisplay.YearNumSprites[Year / 10], pos, col);
+    pos.x -= dateDisplay.YearNumSprites[0].ScaledWidth();
+    Renderer->DrawSprite(dateDisplay.YearNumSprites[0], pos, col);
+    pos.x -= dateDisplay.YearNumSprites[2].ScaledWidth();
+    Renderer->DrawSprite(dateDisplay.YearNumSprites[2], pos, col);
 
-    pos.x -= DYSeparatorSprite.ScaledWidth();
-    Renderer->DrawSprite(DYSeparatorSprite, pos, col);
+    pos.x -= dateDisplay.DYSeparatorSprite.ScaledWidth();
+    Renderer->DrawSprite(dateDisplay.DYSeparatorSprite, pos, col);
 
-    pos.y = MonthDayY;
-    pos.x -= DayNumSprites[Day % 10].ScaledWidth() + Spacing;
-    Renderer->DrawSprite(DayNumSprites[Day % 10], pos, col);
-    pos.x -= DayNumSprites[Day / 10].ScaledWidth();
-    Renderer->DrawSprite(DayNumSprites[Day / 10], pos, col);
+    pos.y = dateDisplay.MonthDayY;
+    pos.x -=
+        dateDisplay.DayNumSprites[Day % 10].ScaledWidth() + dateDisplay.Spacing;
+    Renderer->DrawSprite(dateDisplay.DayNumSprites[Day % 10], pos, col);
+    pos.x -= dateDisplay.DayNumSprites[Day / 10].ScaledWidth();
+    Renderer->DrawSprite(dateDisplay.DayNumSprites[Day / 10], pos, col);
 
-    pos.x -= MDSeparatorSprite.ScaledWidth();
-    Renderer->DrawSprite(MDSeparatorSprite, pos, col);
+    pos.x -= dateDisplay.MDSeparatorSprite.ScaledWidth();
+    Renderer->DrawSprite(dateDisplay.MDSeparatorSprite, pos, col);
 
-    pos.x -= MonthNumSprites[Month % 10].ScaledWidth() + Spacing;
-    Renderer->DrawSprite(MonthNumSprites[Month % 10], pos, col);
+    pos.x -= dateDisplay.MonthNumSprites[Month % 10].ScaledWidth() +
+             dateDisplay.Spacing;
+    Renderer->DrawSprite(dateDisplay.MonthNumSprites[Month % 10], pos, col);
     if (Month / 10 != 0) {
-      pos.x -= MonthNumSprites[Month / 10].ScaledWidth();
-      Renderer->DrawSprite(MonthNumSprites[Month / 10], pos, col);
+      pos.x -= dateDisplay.MonthNumSprites[Month / 10].ScaledWidth();
+      Renderer->DrawSprite(dateDisplay.MonthNumSprites[Month / 10], pos, col);
     }
   }
 }

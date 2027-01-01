@@ -29,8 +29,6 @@ namespace Impacto {
 namespace UI {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::ScriptInput;
-using namespace Impacto::Profile::BacklogMenu;
 using namespace Impacto::Vm::Interface;
 
 using namespace Impacto::UI::Widgets;
@@ -50,20 +48,23 @@ void BacklogMenu<EntryType>::MenuButtonOnClick(Widgets::BacklogEntry* target) {
 
 template <typename EntryType>
 BacklogMenu<EntryType>::BacklogMenu()
-    : Entries(MaxEntryCount),
-      ItemsHeight(EntryYPadding),
-      MainScrollbar(0, ScrollbarPosition, 0.0f, 1.0f, &PageY, SBDIR_VERTICAL,
-                    ScrollbarTrack, ScrollbarThumb, glm::vec2(0),
-                    ScrollbarThumbLength, RenderingBounds, -5000) {
+    : Entries(Profile::BacklogMenu::Get().MaxEntryCount),
+      ItemsHeight(Profile::BacklogMenu::Get().EntryYPadding),
+      MainScrollbar(0, Profile::BacklogMenu::Get().ScrollbarPosition, 0.0f,
+                    1.0f, &PageY, SBDIR_VERTICAL,
+                    Profile::BacklogMenu::Get().ScrollbarTrack,
+                    Profile::BacklogMenu::Get().ScrollbarThumb, glm::vec2(0),
+                    Profile::BacklogMenu::Get().ScrollbarThumbLength,
+                    Profile::BacklogMenu::Get().RenderingBounds, -5000) {
   InputConfig = InputRate::RepeatFast;
 
   MainScrollbar.Enabled = false;
-  MainScrollbar.SetScrollAreaBounds(HoverBounds);
+  MainScrollbar.SetScrollAreaBounds(Profile::BacklogMenu::Get().HoverBounds);
 
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  FadeAnimation.DurationIn = Profile::BacklogMenu::Get().FadeInDuration;
+  FadeAnimation.DurationOut = Profile::BacklogMenu::Get().FadeOutDuration;
 }
 
 template <typename EntryType>
@@ -93,11 +94,12 @@ void BacklogMenu<EntryType>::Show() {
     ResetPADHoldTimer(PAD1UP | PAD1DOWN | PAD1RIGHT | PAD1LEFT);
 
     // Set scrollbar back to default position
-    if (ItemsHeight > RenderingBounds.Height) {
+    if (ItemsHeight > Profile::BacklogMenu::Get().RenderingBounds.Height) {
       PageY = MainScrollbar.EndValue;
       MainScrollbar.Update(0.0f);
-      MoveEntriesBottomTo(std::min(RenderingBounds.Top() + ItemsHeight,
-                                   RenderingBounds.Bottom()));
+      MoveEntriesBottomTo(std::min(
+          Profile::BacklogMenu::Get().RenderingBounds.Top() + ItemsHeight,
+          Profile::BacklogMenu::Get().RenderingBounds.Bottom()));
     }
   }
 }
@@ -123,7 +125,8 @@ void BacklogMenu<EntryType>::MoveEntriesBottomTo(const float yPosition) {
 
   const BacklogEntry& newestEntry = Entries.front();
   const glm::vec2 offset = {
-      0.0f, yPosition - (newestEntry.Bounds.Bottom() + EntryYPadding)};
+      0.0f, yPosition - (newestEntry.Bounds.Bottom() +
+                         Profile::BacklogMenu::Get().EntryYPadding)};
 
   for (auto& entry : Entries) {
     entry.Move(offset);
@@ -131,9 +134,11 @@ void BacklogMenu<EntryType>::MoveEntriesBottomTo(const float yPosition) {
 }
 
 static bool IsBeyondShiftedHoverBounds(const Widget* el, float delta, bool up) {
-  if (up) return el->Bounds.Y < HoverBounds.Y + delta;
+  if (up)
+    return el->Bounds.Y < Profile::BacklogMenu::Get().HoverBounds.Y + delta;
 
-  return el->Bounds.Bottom() > HoverBounds.Bottom() + delta;
+  return el->Bounds.Bottom() >
+         Profile::BacklogMenu::Get().HoverBounds.Bottom() + delta;
 }
 
 template <typename EntryType>
@@ -151,7 +156,9 @@ void BacklogMenu<EntryType>::UpdatePageUpDownInput(float dt) {
   const FocusDirection dir = (shouldFire & PAD1LEFT) ? FDIR_UP : FDIR_DOWN;
 
   if (MainScrollbar.Enabled) {
-    const float delta = (dir == FDIR_UP) ? PageUpDownHeight : -PageUpDownHeight;
+    const float delta = (dir == FDIR_UP)
+                            ? Profile::BacklogMenu::Get().PageUpDownHeight
+                            : -Profile::BacklogMenu::Get().PageUpDownHeight;
     PageY += delta;
     MainScrollbar.ClampValue();
 
@@ -175,9 +182,10 @@ void BacklogMenu<EntryType>::UpdatePageUpDownInput(float dt) {
 static bool InVerticalHoverBounds(const Widget* entry) {
   if (entry == nullptr) return false;
 
-  return (HoverBounds.Y <= entry->Bounds.Y &&
+  return (Profile::BacklogMenu::Get().HoverBounds.Y <= entry->Bounds.Y &&
           entry->Bounds.Y + entry->Bounds.Height <=
-              HoverBounds.Y + HoverBounds.Height);
+              Profile::BacklogMenu::Get().HoverBounds.Y +
+                  Profile::BacklogMenu::Get().HoverBounds.Height);
 }
 
 template <typename EntryType>
@@ -192,8 +200,10 @@ void BacklogMenu<EntryType>::UpdateScrollingInput(float dt) {
   const bool focusOnEdge = !InVerticalHoverBounds(nextEl);
 
   // Gradual scrolling
+  const auto& backlogMenu = Profile::BacklogMenu::Get();
   if (MainScrollbar.Enabled && focusOnEdge) {
-    PageY += (dir == FDIR_UP) ? ScrollingSpeed * dt : -ScrollingSpeed * dt;
+    PageY += (dir == FDIR_UP) ? backlogMenu.ScrollingSpeed * dt
+                              : -backlogMenu.ScrollingSpeed * dt;
     MainScrollbar.ClampValue();
   }
 
@@ -202,10 +212,11 @@ void BacklogMenu<EntryType>::UpdateScrollingInput(float dt) {
   if (focusOnEdge) {
     if (nextEl) {
       const float excess = (dir == FDIR_UP)
-                               ? HoverBounds.Y - nextEl->Bounds.Y
+                               ? backlogMenu.HoverBounds.Y - nextEl->Bounds.Y
                                : nextEl->Bounds.Y + nextEl->Bounds.Height -
-                                     HoverBounds.Y - HoverBounds.Height;
-      if (excess < ScrollingSpeed * dt) AdvanceFocus(dir);
+                                     backlogMenu.HoverBounds.Y -
+                                     backlogMenu.HoverBounds.Height;
+      if (excess < backlogMenu.ScrollingSpeed * dt) AdvanceFocus(dir);
     }
   } else {
     ImpLog(LogLevel::Trace, LogChannel::General, "Should Fire: {}", shouldFire);
@@ -233,7 +244,8 @@ void BacklogMenu<EntryType>::UpdateInput(float dt) {
     for (auto& entry : Entries) {
       entry.UpdateInput(dt);
 
-      entry.Hovered &= entry.Bounds.Intersects(HoverBounds);
+      entry.Hovered &=
+          entry.Bounds.Intersects(Profile::BacklogMenu::Get().HoverBounds);
       if (entry.Hovered &&
           (Input::CurrentInputDevice == Input::Device::Mouse ||
            Input::CurrentInputDevice == Input::Device::Touch)) {
@@ -283,7 +295,8 @@ void BacklogMenu<EntryType>::Update(float dt) {
   UpdateInput(dt);
 
   if (MainScrollbar.Enabled) {
-    MoveEntriesBottomTo(PageY + RenderingBounds.Bottom());
+    MoveEntriesBottomTo(PageY +
+                        Profile::BacklogMenu::Get().RenderingBounds.Bottom());
   }
 
   for (auto& entry : Entries) {
@@ -295,7 +308,8 @@ void BacklogMenu<EntryType>::Update(float dt) {
   // Handle entry moving out of hover bounds
   if (CurrentlyFocusedElement &&
       !InVerticalHoverBounds(CurrentlyFocusedElement)) {
-    FocusDirection dir = (CurrentlyFocusedElement->Bounds.Y < HoverBounds.Y)
+    FocusDirection dir = (CurrentlyFocusedElement->Bounds.Y <
+                          Profile::BacklogMenu::Get().HoverBounds.Y)
                              ? FDIR_DOWN
                              : FDIR_UP;
     Widget* newFocusedElement = CurrentlyFocusedElement->GetFocus(dir);
@@ -311,40 +325,46 @@ void BacklogMenu<EntryType>::Update(float dt) {
 
 template <typename EntryType>
 void BacklogMenu<EntryType>::RenderHighlight(const glm::vec2 offset) const {
-  if (EntryHighlightLocation == EntryHighlightLocationType::None ||
+  const auto& backlogMenu = Profile::BacklogMenu::Get();
+  if (backlogMenu.EntryHighlightLocation ==
+          Profile::BacklogMenu::EntryHighlightLocationType::None ||
       CurrentlyFocusedElement == nullptr ||
-      !RenderingBounds.Intersects(CurrentlyFocusedElement->Bounds))
+      !backlogMenu.RenderingBounds.Intersects(CurrentlyFocusedElement->Bounds))
     return;
 
   RectF pos;
   const BacklogEntry& el = *static_cast<BacklogEntry*>(CurrentlyFocusedElement);
 
-  switch (EntryHighlightLocation) {
+  switch (backlogMenu.EntryHighlightLocation) {
     default:
-    case EntryHighlightLocationType::BottomLeftOfEntry: {
+    case Profile::BacklogMenu::EntryHighlightLocationType::BottomLeftOfEntry: {
       const float pageWidth =
-          TextModesInfo[Profile::Dialogue::REVMessageModeIdx].MaxLineWidth;
-      pos =
-          RectF(el.Bounds.X,
-                el.Bounds.Y + el.Bounds.Height - EntryHighlight.ScaledHeight(),
-                pageWidth, EntryHighlight.ScaledHeight());
+          TextModesInfo[Profile::Dialogue::Get().REVMessageModeIdx]
+              .MaxLineWidth;
+      pos = RectF(el.Bounds.X,
+                  el.Bounds.Y + el.Bounds.Height -
+                      backlogMenu.EntryHighlight.ScaledHeight(),
+                  pageWidth, backlogMenu.EntryHighlight.ScaledHeight());
     } break;
-    case EntryHighlightLocationType::TopLineLeftOfScreen:
-      pos = RectF(0.0f, el.Page.Glyphs[0].DestRect.Y - EntryHighlightPadding,
-                  EntryHighlight.ScaledWidth(), EntryHighlight.ScaledHeight());
+    case Profile::BacklogMenu::EntryHighlightLocationType::TopLineLeftOfScreen:
+      pos = RectF(
+          0.0f,
+          el.Page.Glyphs[0].DestRect.Y - backlogMenu.EntryHighlightPadding,
+          backlogMenu.EntryHighlight.ScaledWidth(),
+          backlogMenu.EntryHighlight.ScaledHeight());
       break;
-    case EntryHighlightLocationType::AllLinesLeftOfScreen:
-      pos = RectF(0.0f, el.Bounds.Y - EntryHighlightPadding,
-                  EntryHighlight.ScaledWidth(),
-                  el.Bounds.Height + EntryHighlightPadding * 2);
+    case Profile::BacklogMenu::EntryHighlightLocationType::AllLinesLeftOfScreen:
+      pos = RectF(0.0f, el.Bounds.Y - backlogMenu.EntryHighlightPadding,
+                  backlogMenu.EntryHighlight.ScaledWidth(),
+                  el.Bounds.Height + backlogMenu.EntryHighlightPadding * 2);
       break;
   }
 
-  pos.X += EntryHighlightOffset.x;
-  pos.Y += EntryHighlightOffset.y;
+  pos.X += backlogMenu.EntryHighlightOffset.x;
+  pos.Y += backlogMenu.EntryHighlightOffset.y;
 
   float opacity = glm::smoothstep(0.0f, 1.0f, FadeAnimation.Progress);
-  Renderer->DrawSprite(EntryHighlight, pos + offset,
+  Renderer->DrawSprite(backlogMenu.EntryHighlight, pos + offset,
                        glm::vec4(1.0f, 1.0f, 1.0f, opacity));
 }
 
@@ -359,15 +379,16 @@ void BacklogMenu<EntryType>::AddMessage(Vm::BufferOffsetContext scrCtx,
 
   auto onClick = [this](auto* btn) { return MenuButtonOnClick(btn); };
 
+  const auto& backlogMenu = Profile::BacklogMenu::Get();
   const glm::vec2 entryPos =
       Entries.empty()
-          ? EntriesStart
-          : glm::vec2(EntriesStart.x,
+          ? backlogMenu.EntriesStart
+          : glm::vec2(backlogMenu.EntriesStart.x,
                       Entries.front().Page.Glyphs.back().DestRect.Bottom() +
-                          EntryYPadding);
+                          backlogMenu.EntryYPadding);
 
   if (Entries.full()) {
-    ItemsHeight -= Entries.back().Bounds.Height + EntryYPadding;
+    ItemsHeight -= Entries.back().Bounds.Height + backlogMenu.EntryYPadding;
   }
 
   EntryType* const previousEntry = Entries.empty() ? nullptr : &Entries.front();
@@ -376,7 +397,7 @@ void BacklogMenu<EntryType>::AddMessage(Vm::BufferOffsetContext scrCtx,
   EntryType& backlogEntry = Entries.front();
   backlogEntry.OnClickHandler = onClick;
 
-  ItemsHeight += backlogEntry.Bounds.Height + EntryYPadding;
+  ItemsHeight += backlogEntry.Bounds.Height + backlogMenu.EntryYPadding;
 
   if (previousEntry != nullptr) {
     backlogEntry.SetFocus(previousEntry, FDIR_UP);
@@ -384,13 +405,13 @@ void BacklogMenu<EntryType>::AddMessage(Vm::BufferOffsetContext scrCtx,
   }
   Entries.back().SetFocus(nullptr, FDIR_UP);
 
-  if (ItemsHeight > RenderingBounds.Height) {
-    MainScrollbar.StartValue = ItemsHeight - RenderingBounds.Height;
+  if (ItemsHeight > backlogMenu.RenderingBounds.Height) {
+    MainScrollbar.StartValue = ItemsHeight - backlogMenu.RenderingBounds.Height;
     MainScrollbar.EndValue = 0.0f;
     MainScrollbar.Enabled = true;
     PageY = MainScrollbar.EndValue;
 
-    MoveEntriesBottomTo(RenderingBounds.Bottom());
+    MoveEntriesBottomTo(backlogMenu.RenderingBounds.Bottom());
   } else {
     MainScrollbar.StartValue = 0.0f;
     MainScrollbar.EndValue = 1.0f;
@@ -404,7 +425,7 @@ void BacklogMenu<EntryType>::Clear() {
   Entries.clear();
 
   PageY = 0.0f;
-  ItemsHeight = EntryYPadding;
+  ItemsHeight = Profile::BacklogMenu::Get().EntryYPadding;
 
   MainScrollbar.StartValue = 0.0f;
   MainScrollbar.EndValue = 1.0f;

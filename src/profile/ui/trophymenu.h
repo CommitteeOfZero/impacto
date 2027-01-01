@@ -2,15 +2,15 @@
 
 #include "../../ui/ui.h"
 #include "../../spritesheet.h"
+#include "../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace TrophyMenu {
+class TrophyMenu : public ProfileBase<TrophyMenu> {
+ public:
+  Impacto::UI::TrophyMenuType Type = Impacto::UI::TrophyMenuType::None;
 
-inline Impacto::UI::TrophyMenuType Type = Impacto::UI::TrophyMenuType::None;
-
-void Configure();
-
-}  // namespace TrophyMenu
+  void ConfigureImpl();
+};
 }  // namespace Profile
 }  // namespace Impacto

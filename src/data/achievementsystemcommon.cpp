@@ -7,21 +7,20 @@
 #include "../profile/data/achievementsystem.h"
 #include "../log.h"
 
-using namespace Impacto::Profile::AchievementSystem;
-
 namespace Impacto {
 namespace AchievementSystem {
 
 size_t AchievementSystemCommon::GetAchievementCount() const {
-  return Profile::AchievementSystem::Achievements.size();
+  return Profile::AchievementSystem::Get().Achievements.size();
 }
 
 AchievementError AchievementSystemCommon::MountAchievementFile(
     std::function<void()>& mainThreadCallback) {
   std::vector<QueuedAchievement> queuedAchievements;
-  queuedAchievements.reserve(Profile::AchievementSystem::Achievements.size());
+  queuedAchievements.reserve(
+      Profile::AchievementSystem::Get().Achievements.size());
 
-  for (auto const& def : Profile::AchievementSystem::Achievements) {
+  for (auto const& def : Profile::AchievementSystem::Get().Achievements) {
     QueuedAchievement queued;
     queued.Name = def.Name;
     queued.Description = def.Description;
@@ -49,7 +48,7 @@ AchievementError AchievementSystemCommon::MountAchievementFile(
 
   std::optional<Texture> lockedTexture;
   std::string const& lockedIconPath =
-      Profile::AchievementSystem::LockedIconPath;
+      Profile::AchievementSystem::Get().LockedIconPath;
   if (!lockedIconPath.empty()) {
     Io::Stream* lockedIconStream = nullptr;
     IoError err =

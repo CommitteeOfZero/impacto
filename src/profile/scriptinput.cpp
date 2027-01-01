@@ -9,7 +9,7 @@ namespace Profile {
 template <>
 struct TryGetImpl<ScriptInput::KeyboardPadMapping> {
   static std::optional<ScriptInput::KeyboardPadMapping> Call() {
-    using ScriptInput::KeyboardPadMapping;
+    using KeyboardPadMapping = ScriptInput::KeyboardPadMapping;
     if (!lua_istable(LuaState, -1)) return std::nullopt;
     KeyboardPadMapping kbPadMap;
     uint8_t kbMode{};
@@ -31,10 +31,9 @@ struct TryGetImpl<ScriptInput::InputAxisDir> {
   }
 };
 
-namespace ScriptInput {
 using namespace Impacto::Vm::Interface;
 
-void Configure() {
+void ScriptInput::ConfigureImpl() {
   EnsurePushMemberOfType("Input", LUA_TTABLE);
 
   PADToKBcustom = EnsureGetMember<decltype(PADToKBcustom)>("PADtoKBcustom");
@@ -50,6 +49,5 @@ void Configure() {
   Pop();
 }
 
-}  // namespace ScriptInput
 }  // namespace Profile
 }  // namespace Impacto

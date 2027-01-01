@@ -9,14 +9,14 @@
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace SystemMenu {
 
-void Configure() {
+void SystemMenu::ConfigureImpl() {
   BackgroundColor = EnsureGetMember<uint32_t>("BackgroundColor");
   CircleSprite = EnsureGetMember<Sprite>("CircleSprite");
   FocusTint = EnsureGetMember<uint32_t>("FocusTint");
   GetMemberArray<glm::vec2>(
-      std::span(MenuEntriesPositions, Profile::SystemMenu::MenuEntriesNum),
+      std::span(MenuEntriesPositions,
+                Profile::SystemMenu::Get().MenuEntriesNum),
       "MenuEntriesPositions");
   Background = EnsureGetMember<Sprite>("SystemMenuBackground");
   BackgroundPosition =
@@ -74,7 +74,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::SystemMenuPtr);
 }
 
-}  // namespace SystemMenu
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

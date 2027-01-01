@@ -6,9 +6,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CC {
-namespace BacklogMenu {
 
-void Configure() {
+void BacklogMenu::ConfigureImpl() {
   BacklogHeaderSprite = EnsureGetMember<Sprite>("BacklogHeaderSprite");
   BacklogHeaderPosition = EnsureGetMember<glm::vec2>("BacklogHeaderPosition");
 
@@ -28,7 +27,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::BacklogMenuPtr);
 }
 
-}  // namespace BacklogMenu
 }  // namespace CC
 }  // namespace Profile
 }  // namespace Impacto

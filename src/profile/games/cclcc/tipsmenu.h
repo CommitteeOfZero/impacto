@@ -2,64 +2,64 @@
 
 #include "../../../spritesheet.h"
 #include "../../../ui/buttonprompt.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace TipsMenu {
+class TipsMenu : public ProfileBase<TipsMenu, ProfileId::CCLCC> {
+ public:
+  UI::ButtonPrompt TipsGuideSprite;
+  Sprite TipsHighlightedSprite;
+  Sprite TipsNewSprite;
 
-inline UI::ButtonPrompt TipsGuideSprite;
-inline Sprite TipsHighlightedSprite;
-inline Sprite TipsNewSprite;
+  glm::vec2 TipsGuidePosition{};
 
-inline glm::vec2 TipsGuidePosition;
+  int TipsTextTableIndex{};
+  int TipsTextSortStringIndex{};
+  int TipsTextEntryLockedIndex{};
+  float TipsTextPageHeight{};
 
-inline int TipsTextTableIndex;
-inline int TipsTextSortStringIndex;
-inline int TipsTextEntryLockedIndex;
-inline float TipsTextPageHeight;
+  RectF TipsEntryBounds;
+  float TipsEntryYPadding{};
+  glm::vec2 TipEntryNewOffset{};
+  glm::vec2 TipsEntryNameOffset{};
+  glm::vec2 TipsEntryNumberOffset{};
+  glm::vec2 TipsEntryHighlightOffset{};
+  int TipsEntryNumberFontSize{};
+  int TipsEntryNameFontSize{};
+  RectF TipsTabBounds;
 
-inline RectF TipsEntryBounds;
-inline float TipsEntryYPadding;
-inline glm::vec2 TipEntryNewOffset;
-inline glm::vec2 TipsEntryNameOffset;
-inline glm::vec2 TipsEntryNumberOffset;
-inline glm::vec2 TipsEntryHighlightOffset;
-inline int TipsEntryNumberFontSize;
-inline int TipsEntryNameFontSize;
-inline RectF TipsTabBounds;
+  Sprite TipsHighlightedTabSprite;
+  glm::vec2 TipsTabNameDisplay{};
+  int TipsHighlightedTabAdder{};
 
-inline Sprite TipsHighlightedTabSprite;
-inline glm::vec2 TipsTabNameDisplay;
-inline int TipsHighlightedTabAdder;
+  glm::vec2 CategoryPos{};
+  int CategoryFontSize{};
+  glm::vec2 NamePos{};
+  int NameFontSize{};
+  glm::vec2 PronunciationPos{};
+  int PronunciationFontSize{};
+  glm::vec2 NumberPos{};
+  int NumberFontSize{};
 
-inline glm::vec2 CategoryPos;
-inline int CategoryFontSize;
-inline glm::vec2 NamePos;
-inline int NameFontSize;
-inline glm::vec2 PronunciationPos;
-inline int PronunciationFontSize;
-inline glm::vec2 NumberPos;
-inline int NumberFontSize;
+  uint32_t TipsEntryNameUnreadColor{};
+  uint32_t TipsMenuDarkTextColor{};
 
-inline uint32_t TipsEntryNameUnreadColor;
-inline uint32_t TipsMenuDarkTextColor;
+  Sprite TipsScrollThumbSprite;
+  float TipsScrollThumbLength{};
+  int TipsScrollYStart{};
+  int TipsScrollYEnd{};
+  int TipsScrollEntriesX{};
+  int TipsScrollDetailsX{};
 
-inline Sprite TipsScrollThumbSprite;
-inline float TipsScrollThumbLength;
-inline int TipsScrollYStart;
-inline int TipsScrollYEnd;
-inline int TipsScrollEntriesX;
-inline int TipsScrollDetailsX;
+  SpriteSheet TipsMaskSheet;
 
-inline SpriteSheet TipsMaskSheet;
+  float TransitionInDuration{};
+  float TransitionOutDuration{};
 
-inline float TransitionInDuration;
-inline float TransitionOutDuration;
-
-void Configure();
-
-}  // namespace TipsMenu
+  void ConfigureImpl();
+};
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

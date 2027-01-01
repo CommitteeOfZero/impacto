@@ -12,7 +12,6 @@ namespace Impacto {
 namespace UI {
 namespace MO6TW {
 
-using namespace Impacto::Profile::MO6TW::ActorsVoiceMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::UI::Widgets;
@@ -26,23 +25,25 @@ void ActorsVoiceMenu::VoiceButtonOnClick(Button* target) {
 ActorsVoiceMenu::ActorsVoiceMenu() {
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  const auto& actorsVoiceMenu = Profile::MO6TW::ActorsVoiceMenu::Get();
+  FadeAnimation.DurationIn = actorsVoiceMenu.FadeInDuration;
+  FadeAnimation.DurationOut = actorsVoiceMenu.FadeOutDuration;
 
   MainItems = new Group(this);
 
   auto onClick = [this](auto* btn) { return VoiceButtonOnClick(btn); };
 
-  auto pos = InitialItemPosition;
+  auto pos = actorsVoiceMenu.InitialItemPosition;
 
-  for (int i = 0; i < ActorsVoiceCount; i++) {
+  for (int i = 0; i < Profile::MO6TW::ActorsVoiceMenu::ActorsVoiceCount; i++) {
     auto button = new Widgets::MO6TW::ActorsVoiceButton(
-        i, UnlockedSprites[i], LockedSprites[i], UnlockedHighlightedSprites[i],
-        LockedHighlightedSprites[i], pos);
+        i, actorsVoiceMenu.UnlockedSprites[i], actorsVoiceMenu.LockedSprites[i],
+        actorsVoiceMenu.UnlockedHighlightedSprites[i],
+        actorsVoiceMenu.LockedHighlightedSprites[i], pos);
     button->OnClickHandler = onClick;
 
     MainItems->Add(button, FDIR_DOWN);
-    pos += ItemOffset;
+    pos += actorsVoiceMenu.ItemOffset;
   }
 }
 
@@ -110,11 +111,14 @@ void ActorsVoiceMenu::Render() {
   if (State == Hidden) return;
 
   glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
-  Renderer->DrawSprite(BackgroundSprite, glm::vec2(0.0f, 0.0f), col);
+  Renderer->DrawSprite(Profile::MO6TW::ActorsVoiceMenu::Get().BackgroundSprite,
+                       glm::vec2(0.0f, 0.0f), col);
   MainItems->Tint = col;
   MainItems->Render();
   if (ScrWork[SW_ACTORVOICE_CUR] != 255) {
-    Renderer->DrawSprite(Backgrounds2D[CharacterBackgroundBufferId]->BgSprite,
+    Renderer->DrawSprite(Backgrounds2D[Profile::MO6TW::ActorsVoiceMenu::Get()
+                                           .CharacterBackgroundBufferId]
+                             ->BgSprite,
                          glm::vec2(0.0f, 0.0f), col);
   }
 }

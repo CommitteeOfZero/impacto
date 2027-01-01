@@ -25,10 +25,7 @@ namespace CHLCC {
 
 using namespace Impacto::Profile::CHLCC::CommonMenu;
 
-using namespace Impacto::Profile::TrophyMenu;
-using namespace Impacto::Profile::CHLCC::TrophyMenu;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::GameSpecific;
 
 using namespace Impacto::Vm::Interface;
 
@@ -37,12 +34,17 @@ using namespace Impacto::UI::Widgets::CHLCC;
 
 TrophyMenu::TrophyMenu() : CommonMenu(true) {
   TrophyCountHintLabel.Enabled = false;
-  TrophyCountHintLabel.MoveTo(TrophyCountHintLabelPos);
+  const auto& trophyMenu = Profile::CHLCC::TrophyMenu::Get();
+  TrophyCountHintLabel.MoveTo(trophyMenu.TrophyCountHintLabelPos);
 
-  BronzeCountLabel.MoveTo(BronzeTrophyPos + RarityCountOffset);
-  SilverCountLabel.MoveTo(SilverTrophyPos + RarityCountOffset);
-  GoldCountLabel.MoveTo(GoldTrophyPos + RarityCountOffset);
-  PlatinumCountLabel.MoveTo(PlatinumTrophyPos + RarityCountOffset);
+  BronzeCountLabel.MoveTo(trophyMenu.BronzeTrophyPos +
+                          trophyMenu.RarityCountOffset);
+  SilverCountLabel.MoveTo(trophyMenu.SilverTrophyPos +
+                          trophyMenu.RarityCountOffset);
+  GoldCountLabel.MoveTo(trophyMenu.GoldTrophyPos +
+                        trophyMenu.RarityCountOffset);
+  PlatinumCountLabel.MoveTo(trophyMenu.PlatinumTrophyPos +
+                            trophyMenu.RarityCountOffset);
 }
 
 void TrophyMenu::UpdateRarityCounts() {
@@ -53,7 +55,7 @@ void TrophyMenu::UpdateRarityCounts() {
   const size_t totalCount =
       AchievementSystem::Implementation->GetAchievementCount();
 
-  switch (Profile::AchievementSystem::Type) {
+  switch (Profile::AchievementSystem::Get().Type) {
     case AchievementDataType::Common:
     case AchievementDataType::CHLCC:
     case AchievementDataType::CCLCC: {
@@ -77,7 +79,8 @@ void TrophyMenu::UpdateRarityCounts() {
   const auto setCount = [&unlockedCounts](Label& label,
                                           AchievementRarity rarity) {
     label.SetText(fmt::format("{:d}", unlockedCounts[rarity]),
-                  label.Bounds.GetPos(), RarityCountFontSize,
+                  label.Bounds.GetPos(),
+                  Profile::CHLCC::TrophyMenu::Get().RarityCountFontSize,
                   RendererOutlineMode::Full, 0);
   };
 
@@ -88,10 +91,11 @@ void TrophyMenu::UpdateRarityCounts() {
 
   TrophyCountLabel.SetText(
       fmt::format("{:d}/{:d}", totalUnlocked, totalCount),
-      TrophyCountHintLabelPos +
+      Profile::CHLCC::TrophyMenu::Get().TrophyCountHintLabelPos +
           glm::vec2(TrophyCountHintLabel.Bounds.Width, 0.0f) +
-          TrophyCountLabelOffset,
-      RarityCountFontSize, RendererOutlineMode::Full, 0);
+          Profile::CHLCC::TrophyMenu::Get().TrophyCountLabelOffset,
+      Profile::CHLCC::TrophyMenu::Get().RarityCountFontSize,
+      RendererOutlineMode::Full, 0);
 }
 
 void TrophyMenu::Show() {
@@ -108,9 +112,10 @@ void TrophyMenu::Show() {
     IsFocused = true;
     FocusedMenu = this;
 
-    for (size_t i = 0; i < MaxTrophyPages; i++) {
-      for (size_t j = 0; j < EntriesPerPage; j++) {
-        const size_t index = i * EntriesPerPage + j;
+    const auto& trophyMenu = Profile::CHLCC::TrophyMenu::Get();
+    for (size_t i = 0; i < Profile::CHLCC::TrophyMenu::MaxTrophyPages; i++) {
+      for (size_t j = 0; j < trophyMenu.EntriesPerPage; j++) {
+        const size_t index = i * trophyMenu.EntriesPerPage + j;
         if (index >= AchievementSystem::Implementation->GetAchievementCount())
           break;
         TrophyMenuEntry* entry = new TrophyMenuEntry(index);
@@ -120,11 +125,12 @@ void TrophyMenu::Show() {
     MainItems[CurrentPage].Show();
     if (!TrophyCountHintLabel.Enabled) {
       TrophyCountHintLabel.Enabled = true;
-      TrophyCountHintLabel.SetText(
-          Vm::ScriptGetTextTableStrAddress(TrophyCountHintTextTableId,
-                                           TrophyCountHintStringNum),
-          TrophyCountHintLabelPos, TrophyCountFontSize,
-          RendererOutlineMode::Full, 0);
+      TrophyCountHintLabel.SetText(Vm::ScriptGetTextTableStrAddress(
+                                       trophyMenu.TrophyCountHintTextTableId,
+                                       trophyMenu.TrophyCountHintStringNum),
+                                   trophyMenu.TrophyCountHintLabelPos,
+                                   trophyMenu.TrophyCountFontSize,
+                                   RendererOutlineMode::Full, 0);
     }
     UpdateRarityCounts();
   }
@@ -148,14 +154,16 @@ void TrophyMenu::Hide() {
 
 void TrophyMenu::Render() {
   if (State == Hidden) return;
-  DrawSubmenu(BackgroundColor, CircleSprite, MenuTitleText, MenuTitleTextAngle,
-              true);
+  const auto& trophyMenu = Profile::CHLCC::TrophyMenu::Get();
+  DrawSubmenu(trophyMenu.BackgroundColor, trophyMenu.CircleSprite,
+              trophyMenu.MenuTitleText, trophyMenu.MenuTitleTextAngle, true);
 
   if (MenuTransition.Progress < 0.22f) return;
 
   glm::vec2 offset = MenuTransition.GetPageOffset();
 
-  DrawButtonPrompt(ButtonPromptSprite, ButtonPromptPosition);
+  DrawButtonPrompt(trophyMenu.ButtonPromptSprite,
+                   trophyMenu.ButtonPromptPosition);
 
   TrophyCountHintLabel.Move(offset);
   TrophyCountHintLabel.Render();
@@ -165,10 +173,14 @@ void TrophyMenu::Render() {
   TrophyCountLabel.Render();
   TrophyCountLabel.Move(-offset);
 
-  Renderer->DrawSprite(PlatinumTrophySprite, offset + PlatinumTrophyPos);
-  Renderer->DrawSprite(GoldTrophySprite, offset + GoldTrophyPos);
-  Renderer->DrawSprite(SilverTrophySprite, offset + SilverTrophyPos);
-  Renderer->DrawSprite(BronzeTrophySprite, offset + BronzeTrophyPos);
+  Renderer->DrawSprite(trophyMenu.PlatinumTrophySprite,
+                       offset + trophyMenu.PlatinumTrophyPos);
+  Renderer->DrawSprite(trophyMenu.GoldTrophySprite,
+                       offset + trophyMenu.GoldTrophyPos);
+  Renderer->DrawSprite(trophyMenu.SilverTrophySprite,
+                       offset + trophyMenu.SilverTrophyPos);
+  Renderer->DrawSprite(trophyMenu.BronzeTrophySprite,
+                       offset + trophyMenu.BronzeTrophyPos);
 
   for (Label* countLabel : {&BronzeCountLabel, &SilverCountLabel,
                             &GoldCountLabel, &PlatinumCountLabel}) {
@@ -177,17 +189,21 @@ void TrophyMenu::Render() {
     countLabel->Move(-offset);
   }
 
-  Renderer->DrawSprite(TrophyPageCtBoxSprite, offset + TrophyPageCtPos);
-  Renderer->DrawSprite(PageNums[CurrentPage + 1], offset + CurrentPageNumPos);
-  Renderer->DrawSprite(PageNumSeparatorSlash, offset + PageNumSeparatorPos);
-  Renderer->DrawSprite(ReachablePageNums[MaxTrophyPages],
-                       offset + MaxPageNumPos);
+  Renderer->DrawSprite(trophyMenu.TrophyPageCtBoxSprite,
+                       offset + trophyMenu.TrophyPageCtPos);
+  Renderer->DrawSprite(trophyMenu.PageNums[CurrentPage + 1],
+                       offset + trophyMenu.CurrentPageNumPos);
+  Renderer->DrawSprite(trophyMenu.PageNumSeparatorSlash,
+                       offset + trophyMenu.PageNumSeparatorPos);
+  Renderer->DrawSprite(
+      trophyMenu.ReachablePageNums[Profile::CHLCC::TrophyMenu::MaxTrophyPages],
+      offset + trophyMenu.MaxPageNumPos);
 
   MainItems[CurrentPage].Move(offset);
   MainItems[CurrentPage].Render();
   MainItems[CurrentPage].Move(-offset);
 
-  Renderer->DrawSprite(TrophyEntriesBorderSprite, offset);
+  Renderer->DrawSprite(trophyMenu.TrophyEntriesBorderSprite, offset);
 }
 
 void TrophyMenu::UpdateInput(float dt) {
@@ -245,7 +261,8 @@ void TrophyMenu::Update(float dt) {
       TitleFade.StartIn();
     }
     TitleFade.Update(dt);
-    UpdateTitles(MenuTitleTextRightPosition, MenuTitleTextLeftPosition);
+    UpdateTitles(Profile::CHLCC::TrophyMenu::Get().MenuTitleTextRightPosition,
+                 Profile::CHLCC::TrophyMenu::Get().MenuTitleTextLeftPosition);
   }
 }
 

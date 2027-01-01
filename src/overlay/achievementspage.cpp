@@ -78,7 +78,7 @@ void ShowAchievementsPage() {
       std::string dateText = fmt::format(
           "{} {:%H:%M:%S}",
           fmt::format(
-              fmt::runtime(Profile::Patch::DateFormat.FormattedString()),
+              fmt::runtime(Profile::Patch::Get().DateFormat.FormattedString()),
               unlockDate),
           unlockDate);
       const ImVec2 padding = ImGui::GetStyle().WindowPadding;

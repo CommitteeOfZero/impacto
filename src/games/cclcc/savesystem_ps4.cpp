@@ -27,7 +27,6 @@ using namespace Impacto::Vm;
 using namespace Impacto::Effects;
 using namespace Impacto::Profile::SaveSystem;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::Vm;
 using namespace Impacto::Profile::ConfigSystem;
 
 static constexpr CCLCC::SaveLayout Ps4Layout{
@@ -299,8 +298,10 @@ void SaveSystem::LoadScrWork() {
   ScrWork[SW_SVSCRNO3] = ScrWork[SW_SCRIPTNO4];
   ScrWork[SW_SVSCRNO4] = ScrWork[SW_SCRIPTNO5];
   for (int i = 0; i < 8; i++) {
-    ScrWork[SW_SVBGNO1 + i] = ScrWork[SW_BG1NO + i * ScrWorkBgStructSize];
-    ScrWork[SW_SVCHANO1 + i] = ScrWork[SW_CHA1NO + i * ScrWorkChaStructSize];
+    ScrWork[SW_SVBGNO1 + i] =
+        ScrWork[SW_BG1NO + i * Profile::Vm::Get().ScrWorkBgStructSize];
+    ScrWork[SW_SVCHANO1 + i] =
+        ScrWork[SW_CHA1NO + i * Profile::Vm::Get().ScrWorkChaStructSize];
   }
 }
 void SaveSystem::UpdateWorkingSaveEntry(CCLCC::SaveFileEntry* entry) {

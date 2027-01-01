@@ -27,7 +27,6 @@ using namespace Impacto::Vm;
 using namespace Impacto::Effects;
 using namespace Impacto::Profile::SaveSystem;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::Vm;
 using namespace Impacto::Profile::ConfigSystem;
 using namespace Impacto::UI::CCLCC;
 

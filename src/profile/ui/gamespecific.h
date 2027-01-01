@@ -2,31 +2,31 @@
 
 #include "../../ui/ui.h"
 #include "../../ui/buttonprompt.h"
+#include "../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace GameSpecific {
+class GameSpecific : public ProfileBase<GameSpecific> {
+ public:
+  Impacto::UI::GameSpecificType GameSpecificType =
+      Impacto::UI::GameSpecificType::None;
 
-inline Impacto::UI::GameSpecificType GameSpecificType =
-    Impacto::UI::GameSpecificType::None;
+  std::optional<std::vector<UI::ButtonPrompt>> UIButtonGuideSprites;
+  std::optional<RectF> UIButtonGuideEndDisp;
+  Sprite MonitorScanline;
 
-inline std::optional<std::vector<UI::ButtonPrompt>> UIButtonGuideSprites;
-inline std::optional<RectF> UIButtonGuideEndDisp;
-inline Sprite MonitorScanline;
+  std::vector<Sprite> ButterflySprites;
+  uint8_t ButterflyFrameCount{};
+  float ButterflyFlapFrameDuration{};
+  float ButterflyFadeDuration{};
 
-inline std::vector<Sprite> ButterflySprites;
-inline uint8_t ButterflyFrameCount;
-inline float ButterflyFlapFrameDuration;
-inline float ButterflyFadeDuration;
+  Sprite BubbleSpriteSmall;
+  Sprite BubbleSpriteBig;
+  float BubbleFadeDuration{};
 
-inline Sprite BubbleSpriteSmall;
-inline Sprite BubbleSpriteBig;
-inline float BubbleFadeDuration;
+  Sprite EyecatchStar;
 
-inline Sprite EyecatchStar;
-
-void Configure();
-
-}  // namespace GameSpecific
+  void ConfigureImpl();
+};
 }  // namespace Profile
 }  // namespace Impacto

@@ -7,7 +7,6 @@ namespace Impacto {
 namespace UI {
 namespace CHLCC {
 
-using namespace Impacto::Profile::Game;
 using namespace Impacto::Profile::CHLCC::CommonMenu;
 
 MenuTransitionAnimation::MenuTransitionAnimation() {
@@ -29,10 +28,11 @@ glm::vec2 MenuTransitionAnimation::GetPageOffset() const {
         (Progress - startProgress) / (endProgress - startProgress);
     const float angle = progress * std::numbers::pi_v<float> * 0.5f;
 
-    position = {0.0f, (std::sin(angle) - 1.0f) * DesignHeight};
+    position = {0.0f,
+                (std::sin(angle) - 1.0f) * Profile::Game::Get().DesignHeight};
 
   } else if (Progress <= startProgress) {
-    position = {0.0f, -DesignHeight};
+    position = {0.0f, -Profile::Game::Get().DesignHeight};
   }
   return position;
 }

@@ -5,7 +5,6 @@
 #include "../../../vm/interface/input.h"
 #include "../../../audio/audiosystem.h"
 
-using namespace Impacto::Profile::CCLCC::OptionsMenu;
 using namespace Impacto::Vm::Interface;
 
 namespace Impacto {
@@ -21,8 +20,11 @@ OptionsEntry::OptionsEntry(const Sprite& label, glm::vec2 pos,
       Highlight(highlight),
       LabelSprite(label),
       HighlightTint(highlightTint) {
-  Bounds = RectF(pos.x, pos.y, LabelOffset.x + LabelSprite.ScaledWidth(),
-                 LabelOffset.y + LabelSprite.ScaledHeight());
+  Bounds = RectF(pos.x, pos.y,
+                 Profile::CCLCC::OptionsMenu::Get().LabelOffset.x +
+                     LabelSprite.ScaledWidth(),
+                 Profile::CCLCC::OptionsMenu::Get().LabelOffset.y +
+                     LabelSprite.ScaledHeight());
 
   std::function<void(ClickArea*)> onClick = [this](auto* btn) {
     return EntryButtonOnClick(btn);
@@ -33,19 +35,21 @@ OptionsEntry::OptionsEntry(const Sprite& label, glm::vec2 pos,
 void OptionsEntry::Render() {
   HighlightTint.a = Tint.a;
 
+  const auto& optionsMenu = Profile::CCLCC::OptionsMenu::Get();
   if (HasFocus) {
-    RectF highlightBoundBox(Bounds.X, Bounds.Y, EntryDimensions.x,
-                            EntryDimensions.y);
+    RectF highlightBoundBox(Bounds.X, Bounds.Y, optionsMenu.EntryDimensions.x,
+                            optionsMenu.EntryDimensions.y);
     Renderer->DrawQuad(highlightBoundBox, HighlightTint);
     Renderer->DrawQuad(
         RectF(highlightBoundBox.X + 2.0f, highlightBoundBox.Y + 2.0f,
               highlightBoundBox.Width - 4.0f, highlightBoundBox.Height - 4.0f),
         glm::vec4(1.0f, 1.0f, 1.0f, Tint.a));
 
-    Renderer->DrawSprite(PointerSprite, Bounds.GetPos() + PointerOffset, Tint);
+    Renderer->DrawSprite(optionsMenu.PointerSprite,
+                         Bounds.GetPos() + optionsMenu.PointerOffset, Tint);
   }
 
-  Renderer->DrawSprite(LabelSprite, Bounds.GetPos() + LabelOffset,
+  Renderer->DrawSprite(LabelSprite, Bounds.GetPos() + optionsMenu.LabelOffset,
                        Selected ? Tint : glm::vec4(0.0f, 0.0f, 0.0f, Tint.a));
 }
 

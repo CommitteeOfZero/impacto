@@ -4,9 +4,8 @@
 
 namespace Impacto {
 namespace Profile {
-namespace Vm {
 
-void Configure() {
+void Vm::ConfigureImpl() {
   EnsurePushMemberOfType("Vm", LUA_TTABLE);
 
   StartScript = EnsureGetMember<uint32_t>("StartScript");
@@ -29,7 +28,7 @@ void Configure() {
   ScrWorkBgStructSize = EnsureGetMember<int>("ScrWorkBgStructSize");
   ScrWorkBgOffsetStructSize = EnsureGetMember<int>("ScrWorkBgOffsetStructSize");
 
-  if (Game::ScreenCaptureCount > 0) {
+  if (Profile::Game::Get().ScreenCaptureCount > 0) {
     ScrWorkCaptureEffectInfoStructSize =
         EnsureGetMember<int>("ScrWorkCaptureEffectInfoStructSize");
     TryGetMember<int>("ScrWorkCaptureStructSize", ScrWorkCaptureStructSize);
@@ -52,6 +51,5 @@ void Configure() {
   Pop();
 }
 
-}  // namespace Vm
 }  // namespace Profile
 }  // namespace Impacto

@@ -9,7 +9,6 @@ namespace Impacto {
 namespace UI {
 namespace MO6TW {
 
-using namespace Impacto::Profile::BacklogMenu;
 using namespace Impacto::Profile::MO6TW::BacklogMenu;
 
 void BacklogMenu::Render() {
@@ -18,13 +17,15 @@ void BacklogMenu::Render() {
   const float opacity = glm::smoothstep(0.0f, 1.0f, FadeAnimation.Progress);
   const glm::vec4 col(1.0f, 1.0f, 1.0f, opacity);
 
-  Renderer->DrawSprite(BacklogBackground, glm::vec2(0.0f), col);
+  Renderer->DrawSprite(Profile::BacklogMenu::Get().BacklogBackground,
+                       glm::vec2(0.0f), col);
   RenderHighlight();
 
   Renderer->EnableScissor();
-  Renderer->SetScissorRect(RenderingBounds);
+  Renderer->SetScissorRect(Profile::BacklogMenu::Get().RenderingBounds);
   for (auto& entry : Entries) {
-    if (!entry.Bounds.Intersects(RenderingBounds)) continue;
+    if (!entry.Bounds.Intersects(Profile::BacklogMenu::Get().RenderingBounds))
+      continue;
 
     entry.Tint = col;
     entry.Render();

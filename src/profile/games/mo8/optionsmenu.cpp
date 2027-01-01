@@ -10,9 +10,8 @@
 namespace Impacto {
 namespace Profile {
 namespace MO8 {
-namespace OptionsMenu {
 
-void Configure() {
+void OptionsMenu::ConfigureImpl() {
   auto drawType = EnsureGetMember<Game::DrawComponentType>("DrawType");
 
   BackgroundSprite = EnsureGetMember<Sprite>("BackgroundSprite");
@@ -132,7 +131,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::OptionsMenuPtr);
 }
 
-}  // namespace OptionsMenu
 }  // namespace MO8
 }  // namespace Profile
 }  // namespace Impacto

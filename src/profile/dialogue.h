@@ -12,133 +12,9 @@
 #include "../spriteanimation.h"
 
 #include "../text/textpage.h"
+#include "profilebase.h"
 
-namespace Impacto {
-namespace Profile {
-namespace Dialogue {
-enum class TextModeInfoFieldFlags : uint32_t;
-}
-}  // namespace Profile
-}  // namespace Impacto
-
-namespace magic_enum::customize {
-template <>
-struct enum_range<Impacto::Profile::Dialogue::TextModeInfoFieldFlags> {
-  constexpr static bool is_flags = true;
-};
-}  // namespace magic_enum::customize
-
-namespace Impacto {
-namespace Profile {
-namespace Dialogue {
-
-using namespace Impacto::Fonts;
-
-constexpr uint32_t NO_NAME = 0xffffffff;
-
-inline Sprite ADVBoxSprite;
-inline glm::vec2 ADVBoxPos;
-
-inline float FadeOutDuration;
-inline float FadeInDuration;
-
-inline float TextFadeInDuration = 0.0f;
-inline float TextFadeOutDuration = 0.0f;
-
-inline DialogueBoxType DialogueBoxCurrentType = DialogueBoxType::None;
-
-inline float NVLBoxMaxOpacity;
-
-enum class NametagType : int {
-  None,
-  Sprite,
-  TwoPiece,
-  ThreePiece,
-  CHLCC,
-  CC,
-};
-inline size_t REVMessageModeIdx;
-inline int REVColor;
-inline int REVNameColor;
-inline RendererOutlineMode REVOutlineMode = RendererOutlineMode::Full;
-inline RendererOutlineMode REVNameOutlineMode = RendererOutlineMode::Full;
-
-inline size_t TipsMessageModeIdx;
-inline int TipsColorIndex = 0;
-
-inline size_t SystemMesMessageModeIdx;
-
-inline glm::vec2 KeyWaitIconPos;
-inline glm::vec2 WaitIconOffset;
-inline Sprite WaitIconSprite;
-inline float WaitIconAnimationDuration;
-inline std::optional<SpriteAnimationDef> WaitIconSpriteAnimationDef;
-inline std::optional<FixedSpriteAnimationDef> WaitIconFixedSpriteAnimationDef;
-inline WaitIconType WaitIconCurrentType = WaitIconType::None;
-inline bool WaitIconDrawableWithoutTextbox = true;
-
-inline Sprite AutoIconSprite;
-inline std::optional<SpriteAnimationDef> AutoIconSpriteAnimationDef;
-inline std::optional<FixedSpriteAnimationDef> AutoIconFixedSpriteAnimationDef;
-inline glm::vec2 AutoIconOffset;
-inline float AutoIconRotationDuration;
-inline AutoIconDisplay::AutoIconType AutoIconCurrentType =
-    AutoIconDisplay::AutoIconType::None;
-
-inline Sprite SkipIconSprite;
-inline std::optional<SpriteAnimationDef> SkipIconSpriteAnimationDef;
-inline std::optional<FixedSpriteAnimationDef> SkipIconFixedSpriteAnimationDef;
-inline glm::vec2 SkipIconOffset;
-inline float SkipIconRotationDuration;
-inline SkipIconDisplay::SkipIconType SkipIconCurrentType =
-    SkipIconDisplay::SkipIconType::None;
-
-inline Sprite AutoSkipArrowsSprite;
-
-inline Fonts::Font* DialogueFont;
-inline float SetFontSizeRatio;
-inline float DefaultFontSize;
-
-inline std::vector<DialogueColorPair> ColorTable;
-
-inline int MaxPageSize;
-inline int PageCount;
-
-inline bool ColorTagIsUint8;
-
-inline bool OldNametagPositioning = false;
-inline NametagType NametagCurrentType = NametagType::None;
-
-inline glm::vec2 NametagPosition{};
-inline Sprite NametagSprite;
-inline Sprite NametagLeftSprite;
-inline Sprite NametagMiddleSprite;
-inline Sprite NametagRightSprite;
-inline float NametagMiddleBaseWidth = 0.0f;
-
-inline bool HasSpeakerPortraits = false;
-inline float SpeakerPortraitBaseOffsetX = 250.0f;
-inline float SpeakerPortraitBaseOffsetY = 600.0f;
-
-inline bool HasAutoButton = false;
-inline Sprite AutoButtonSprite;
-inline Sprite AutoButtonActiveSprite;
-inline glm::vec2 AutoButtonPosition;
-
-inline bool HasSkipButton = false;
-inline Sprite SkipButtonSprite;
-inline Sprite SkipButtonActiveSprite;
-inline glm::vec2 SkipButtonPosition;
-
-inline bool HasBacklogButton = false;
-inline Sprite BacklogButtonSprite;
-inline Sprite BacklogButtonActiveSprite;
-inline glm::vec2 BacklogButtonPosition;
-
-inline bool HasMenuButton = false;
-inline Sprite MenuButtonSprite;
-inline Sprite MenuButtonActiveSprite;
-inline glm::vec2 MenuButtonPosition;
+namespace Impacto::Profile {
 
 enum class TextModeInfoFieldFlags : uint32_t {
   None = 0,
@@ -163,12 +39,134 @@ enum class TextModeInfoFieldFlags : uint32_t {
   NameLengthL = 1 << 18,
   All = 0xFFFFFFFF,
 };
-inline std::array<magic_enum::containers::bitset<TextModeInfoFieldFlags>,
-                  TextModesInfo.size()>
-    ProfileTextModesInfoFields;
+}  // namespace Impacto::Profile
 
-void Configure();
+namespace magic_enum::customize {
+template <>
+struct enum_range<Impacto::Profile::TextModeInfoFieldFlags> {
+  constexpr static bool is_flags = true;
+};
+}  // namespace magic_enum::customize
 
-}  // namespace Dialogue
-}  // namespace Profile
-}  // namespace Impacto
+namespace Impacto::Profile {
+class Dialogue : public ProfileBase<Dialogue> {
+ public:
+  using TextModeInfoFieldFlags = Profile::TextModeInfoFieldFlags;
+
+  static constexpr uint32_t NO_NAME = 0xffffffff;
+
+  Sprite ADVBoxSprite;
+  glm::vec2 ADVBoxPos{};
+
+  float FadeOutDuration{};
+  float FadeInDuration{};
+
+  float TextFadeInDuration = 0.0f;
+  float TextFadeOutDuration = 0.0f;
+
+  DialogueBoxType DialogueBoxCurrentType = DialogueBoxType::None;
+
+  float NVLBoxMaxOpacity{};
+
+  enum class NametagType : int {
+    None,
+    Sprite,
+    TwoPiece,
+    ThreePiece,
+    CHLCC,
+    CC,
+  };
+  size_t REVMessageModeIdx{};
+  int REVColor{};
+  int REVNameColor{};
+  RendererOutlineMode REVOutlineMode = RendererOutlineMode::Full;
+  RendererOutlineMode REVNameOutlineMode = RendererOutlineMode::Full;
+
+  size_t TipsMessageModeIdx{};
+  int TipsColorIndex = 0;
+
+  size_t SystemMesMessageModeIdx{};
+
+  glm::vec2 KeyWaitIconPos{};
+  glm::vec2 WaitIconOffset{};
+  Sprite WaitIconSprite;
+  float WaitIconAnimationDuration{};
+  std::optional<SpriteAnimationDef> WaitIconSpriteAnimationDef;
+  std::optional<FixedSpriteAnimationDef> WaitIconFixedSpriteAnimationDef;
+  WaitIconType WaitIconCurrentType = WaitIconType::None;
+  bool WaitIconDrawableWithoutTextbox = true;
+
+  Sprite AutoIconSprite;
+  std::optional<SpriteAnimationDef> AutoIconSpriteAnimationDef;
+  std::optional<FixedSpriteAnimationDef> AutoIconFixedSpriteAnimationDef;
+  glm::vec2 AutoIconOffset{};
+  float AutoIconRotationDuration{};
+  AutoIconDisplay::AutoIconType AutoIconCurrentType =
+      AutoIconDisplay::AutoIconType::None;
+
+  Sprite SkipIconSprite;
+  std::optional<SpriteAnimationDef> SkipIconSpriteAnimationDef;
+  std::optional<FixedSpriteAnimationDef> SkipIconFixedSpriteAnimationDef;
+  glm::vec2 SkipIconOffset{};
+  float SkipIconRotationDuration{};
+  SkipIconDisplay::SkipIconType SkipIconCurrentType =
+      SkipIconDisplay::SkipIconType::None;
+
+  Sprite AutoSkipArrowsSprite;
+
+  Fonts::Font* DialogueFont{};
+  float SetFontSizeRatio{};
+  float DefaultFontSize{};
+
+  std::vector<DialogueColorPair> ColorTable;
+
+  int MaxPageSize{};
+  int PageCount{};
+
+  bool ColorTagIsUint8{};
+
+  bool OldNametagPositioning = false;
+  NametagType NametagCurrentType = NametagType::None;
+
+  glm::vec2 NametagPosition{};
+  Sprite NametagSprite;
+  Sprite NametagLeftSprite;
+  Sprite NametagMiddleSprite;
+  Sprite NametagRightSprite;
+  float NametagMiddleBaseWidth = 0.0f;
+
+  bool HasSpeakerPortraits = false;
+  float SpeakerPortraitBaseOffsetX = 250.0f;
+  float SpeakerPortraitBaseOffsetY = 600.0f;
+
+  bool HasAutoButton = false;
+  Sprite AutoButtonSprite;
+  Sprite AutoButtonActiveSprite;
+  glm::vec2 AutoButtonPosition{};
+
+  bool HasSkipButton = false;
+  Sprite SkipButtonSprite;
+  Sprite SkipButtonActiveSprite;
+  glm::vec2 SkipButtonPosition{};
+
+  bool HasBacklogButton = false;
+  Sprite BacklogButtonSprite;
+  Sprite BacklogButtonActiveSprite;
+  glm::vec2 BacklogButtonPosition{};
+
+  bool HasMenuButton = false;
+  Sprite MenuButtonSprite;
+  Sprite MenuButtonActiveSprite;
+  glm::vec2 MenuButtonPosition{};
+  std::array<magic_enum::containers::bitset<TextModeInfoFieldFlags>,
+             TextModesInfo.size()>
+      ProfileTextModesInfoFields;
+
+  void ConfigureImpl();
+
+ private:
+  void ConfigureNametag();
+  void ConfigureWaitIcon();
+  void ConfigureTextModesInfo();
+};
+}  // namespace Impacto::Profile

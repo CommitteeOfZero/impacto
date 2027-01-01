@@ -37,8 +37,8 @@ void SystemMessageButton::Render() {
   }
 
   if (HasText) {
-    Profile::Dialogue::DialogueFont->DrawProcessedText(Text, Tint.a,
-                                                       OutlineMode);
+    Profile::Dialogue::Get().DialogueFont->DrawProcessedText(Text, Tint.a,
+                                                             OutlineMode);
   }
 }
 

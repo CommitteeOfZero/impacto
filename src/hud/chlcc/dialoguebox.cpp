@@ -13,8 +13,6 @@ namespace Impacto {
 namespace CHLCC {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::Dialogue;
-using namespace Impacto::Profile::CHLCC::DialogueBox;
 
 void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
                          glm::vec4 tint) {
@@ -25,10 +23,12 @@ void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
   switch (mode) {
     case DPM_ADV: {
       tint = {1.0f, 1.0f, 1.0f, tint.a};
-      const Sprite advBoxSprite = ScrWork[SW_MESWINDOW_COLOR] == 1
-                                      ? SecondaryADVBoxSprite
-                                      : ADVBoxSprite;
-      Renderer->DrawSprite(advBoxSprite, ADVBoxPos + posOfs, tint);
+      const Sprite advBoxSprite =
+          ScrWork[SW_MESWINDOW_COLOR] == 1
+              ? Profile::CHLCC::DialogueBox::Get().SecondaryADVBoxSprite
+              : Profile::Dialogue::Get().ADVBoxSprite;
+      Renderer->DrawSprite(advBoxSprite,
+                           Profile::Dialogue::Get().ADVBoxPos + posOfs, tint);
 
       NametagDisplayInst->Render(nameInfo, tint);
     } break;
@@ -36,20 +36,23 @@ void DialogueBox::Render(const DialoguePageMode mode, const NameInfo& nameInfo,
     case DPM_REV: {
       const glm::vec2 pos =
           (ScrWork[SW_MESWIN0TYPE +
-                   ParentPage.get().Id * Profile::Vm::ScrWorkMesStructSize] &
+                   ParentPage.get().Id *
+                       Profile::Vm::Get().ScrWorkMesStructSize] &
                    +MesWinTypeBit::UseScrWorkPos
                ? GetScrWorkPos()
                : ParentPage.get().GetTextModeInfo().WindowPos) +
-          ErinBoxPos - posOfs;
+          Profile::CHLCC::DialogueBox::Get().ErinBoxPos - posOfs;
 
-      Renderer->DrawSprite(ErinBoxSprite, pos, {1.0f, 1.0f, 1.0f, tint.a});
+      Renderer->DrawSprite(Profile::CHLCC::DialogueBox::Get().ErinBoxSprite,
+                           pos, {1.0f, 1.0f, 1.0f, tint.a});
     } break;
 
     case DPM_NVL: {
-      glm::vec4 nvlBoxTint(0.0f, 0.0f, 0.0f, tint.a * NVLBoxMaxOpacity);
-      Renderer->DrawQuad(
-          RectF(0, 0, Profile::Game::DesignWidth, Profile::Game::DesignHeight),
-          nvlBoxTint);
+      glm::vec4 nvlBoxTint(0.0f, 0.0f, 0.0f,
+                           tint.a * Profile::Dialogue::Get().NVLBoxMaxOpacity);
+      Renderer->DrawQuad(RectF(0, 0, Profile::Game::Get().DesignWidth,
+                               Profile::Game::Get().DesignHeight),
+                         nvlBoxTint);
     } break;
 
     default:

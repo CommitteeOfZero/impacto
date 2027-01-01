@@ -72,11 +72,11 @@ void CgViewer::UpdateInput(float dt) {
 
   Scale = std::clamp(Scale, MinScale[CurrentVariation], MaxScale);
 
+  const auto& game = Profile::Game::Get();
   if ((PADinputButtonIsDown & (PAD1LEFT | PAD1RIGHT | PAD1UP | PAD1DOWN)) ||
       isLMBDown) {
     const glm::vec2 halfScreen =
-        glm::vec2(Profile::Game::DesignWidth, Profile::Game::DesignHeight) *
-        0.5f;
+        glm::vec2(game.DesignWidth, game.DesignHeight) * 0.5f;
 
     auto currentSize = glm::vec2(0.0f);
     if (HorizontalRendering[CurrentVariation]) {
@@ -145,10 +145,10 @@ void CgViewer::UpdateInput(float dt) {
       Position[CurrentVariation] =
           HorizontalRendering[CurrentVariation]
               ? glm::vec2(0.0f,
-                          (Profile::Game::DesignHeight -
+                          (game.DesignHeight -
                            CgSprites[CurrentVariation][0].ScaledHeight()) /
                               2)
-              : glm::vec2((Profile::Game::DesignWidth -
+              : glm::vec2((game.DesignWidth -
                            CgSprites[CurrentVariation][0].ScaledWidth()) /
                               2,
                           0.0f);
@@ -170,8 +170,8 @@ void CgViewer::Update(float dt) {
   } else if (FadeAnimation.IsOut() && State == Hiding) {
     State = Hidden;
   }
-  RectF screen = RectF(0.0f, 0.0f, Profile::Game::DesignWidth,
-                       Profile::Game::DesignHeight);
+  RectF screen = RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+                       Profile::Game::Get().DesignHeight);
   auto pointBefore = screen.Center() - Position[CurrentVariation];
   auto pointAfter = pointBefore * (Scale / PrevScale);
   auto diff = pointAfter - pointBefore;
@@ -190,8 +190,8 @@ void CgViewer::Render() {
     col.a = glm::smoothstep(0.0f, 1.0f, FadeAnimation.Progress);
   }
 
-  Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::DesignWidth,
-                           Profile::Game::DesignHeight),
+  Renderer->DrawQuad(RectF(0.0f, 0.0f, Profile::Game::Get().DesignWidth,
+                           Profile::Game::Get().DesignHeight),
                      glm::vec4(0.0f, 0.0f, 0.0f, col.a));
 
   if (State != Shown || CurrentVariation == 0) {
@@ -230,9 +230,9 @@ void CgViewer::RenderVariation(size_t variation, glm::vec4 col) const {
     }
     Renderer->DrawSprite(CgSprites[variation][i], pos, glm::vec4(1.0f));
   }
-  Sprite linkedSprite = Sprite(
-      SpriteSheet(Profile::Game::DesignWidth, Profile::Game::DesignHeight),
-      0.0f, 0.0f, Profile::Game::DesignWidth, Profile::Game::DesignHeight);
+  const auto& game = Profile::Game::Get();
+  Sprite linkedSprite = Sprite(SpriteSheet(game.DesignWidth, game.DesignHeight),
+                               0.0f, 0.0f, game.DesignWidth, game.DesignHeight);
   linkedSprite.Sheet.Texture = Renderer->GetFramebufferTexture(1);
   linkedSprite.Sheet.IsScreenCap = true;
   Renderer->SetFramebuffer(0);
@@ -295,17 +295,17 @@ void CgViewer::LoadCgSprites(
           CgSprites[variationIdx][i].Bounds.Y++;
       }
     }
-    MinScale[variationIdx] = sideways
-                                 ? Profile::Game::DesignWidth / totalWidth
-                                 : Profile::Game::DesignHeight / totalHeight;
+    const auto& game = Profile::Game::Get();
+    MinScale[variationIdx] = sideways ? game.DesignWidth / totalWidth
+                                      : game.DesignHeight / totalHeight;
     HorizontalRendering[variationIdx] = sideways;
     CgSprites[variationIdx][0].BaseScale.x = MinScale[variationIdx];
     CgSprites[variationIdx][0].BaseScale.y = MinScale[variationIdx];
     Position[variationIdx] =
-        sideways ? glm::vec2(0.0f, (Profile::Game::DesignHeight -
+        sideways ? glm::vec2(0.0f, (game.DesignHeight -
                                     CgSprites[variationIdx][0].ScaledHeight()) /
                                        2)
-                 : glm::vec2((Profile::Game::DesignWidth -
+                 : glm::vec2((game.DesignWidth -
                               CgSprites[variationIdx][0].ScaledWidth()) /
                                  2,
                              0.0f);

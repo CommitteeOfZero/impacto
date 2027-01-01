@@ -15,7 +15,6 @@ namespace Impacto {
 namespace UI {
 namespace MO6TW {
 
-using namespace Impacto::Profile::MO6TW::MusicMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::UI::Widgets;
@@ -31,8 +30,9 @@ void MusicMenu::MusicButtonOnClick(Button* target) {
 MusicMenu::MusicMenu() {
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  const auto& musicMenu = Profile::MO6TW::MusicMenu::Get();
+  FadeAnimation.DurationIn = musicMenu.FadeInDuration;
+  FadeAnimation.DurationOut = musicMenu.FadeOutDuration;
 
   MainItems = new Group(this);
   MainItems->WrapFocus = false;
@@ -41,50 +41,56 @@ MusicMenu::MusicMenu() {
   Timer = new Group(this);
   Timer->FocusLock = false;
 
-  BackgroundItems->Add(new Label(ItemsWindow, ItemsWindowPosition));
-  BackgroundItems->Add(new Label(PlaybackWindow, PlaybackWindowPosition));
+  BackgroundItems->Add(
+      new Label(musicMenu.ItemsWindow, musicMenu.ItemsWindowPosition));
+  BackgroundItems->Add(
+      new Label(musicMenu.PlaybackWindow, musicMenu.PlaybackWindowPosition));
   NullSprite = Sprite();
   NullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
-  Thumbnail = new Label(NullSprite, ThumbnailPosition);
+  Thumbnail = new Label(NullSprite, musicMenu.ThumbnailPosition);
   BackgroundItems->Add(Thumbnail);
-  CurrentlyPlaying = new Label(NullSprite, CurrentlyPlayingLabelPosition);
+  CurrentlyPlaying =
+      new Label(NullSprite, musicMenu.CurrentlyPlayingLabelPosition);
   BackgroundItems->Add(CurrentlyPlaying);
-  PlaybackModeLabel =
-      new Label(PlaybackModeLabels[PlaybackMode], PlaybackModeLabelPosition);
+  PlaybackModeLabel = new Label(musicMenu.PlaybackModeLabels[PlaybackMode],
+                                musicMenu.PlaybackModeLabelPosition);
   BackgroundItems->Add(PlaybackModeLabel);
 
   auto onClick = [this](auto* btn) { return MusicButtonOnClick(btn); };
 
-  MainItems->RenderingBounds = ItemsWindowRenderingBounds;
-  MainItems->HoverBounds = ItemsWindowRenderingBounds;
-  auto pos = MusicListInitialPosition;
-  for (int i = 0; i < MusicTrackCount; i++) {
-    auto button = new Button(i, ItemNames[i], ItemNames[i],
-                             Profile::BacklogMenu::EntryHighlight, pos);
-    button->HighlightOffset = ItemNameHighlightOffset;
-    button->LockedSprite = LockedItem;
+  MainItems->RenderingBounds = musicMenu.ItemsWindowRenderingBounds;
+  MainItems->HoverBounds = musicMenu.ItemsWindowRenderingBounds;
+  auto pos = musicMenu.MusicListInitialPosition;
+  for (int i = 0; i < Profile::MO6TW::MusicMenu::MusicTrackCount; i++) {
+    auto button = new Button(i, musicMenu.ItemNames[i], musicMenu.ItemNames[i],
+                             Profile::BacklogMenu::Get().EntryHighlight, pos);
+    button->HighlightOffset = musicMenu.ItemNameHighlightOffset;
+    button->LockedSprite = musicMenu.LockedItem;
     button->OnClickHandler = onClick;
     MainItems->Add(button, FDIR_DOWN);
 
-    pos += MusicListMargin;
+    pos += musicMenu.MusicListMargin;
   }
 
-  MusicListY = ScrollbarStart;
-  float totalHeight = MusicListMargin.y * (MusicTrackCount + 1);
-  MainItems->Bounds =
-      RectF(MusicListInitialPosition.x, MusicListInitialPosition.y,
-            ItemNames[0].ScaledWidth(), totalHeight);
-  auto scrollbar = new Scrollbar(
-      0, ScrollbarPosition, ScrollbarStart,
-      ScrollbarStart - totalHeight + ItemsWindowRenderingBounds.Height,
-      &MusicListY, SBDIR_VERTICAL, ScrollbarTrack, ScrollbarThumb);
+  MusicListY = musicMenu.ScrollbarStart;
+  float totalHeight = musicMenu.MusicListMargin.y *
+                      (Profile::MO6TW::MusicMenu::MusicTrackCount + 1);
+  MainItems->Bounds = RectF(musicMenu.MusicListInitialPosition.x,
+                            musicMenu.MusicListInitialPosition.y,
+                            musicMenu.ItemNames[0].ScaledWidth(), totalHeight);
+  auto scrollbar =
+      new Scrollbar(0, musicMenu.ScrollbarPosition, musicMenu.ScrollbarStart,
+                    musicMenu.ScrollbarStart - totalHeight +
+                        musicMenu.ItemsWindowRenderingBounds.Height,
+                    &MusicListY, SBDIR_VERTICAL, musicMenu.ScrollbarTrack,
+                    musicMenu.ScrollbarThumb);
   scrollbar->SetScrollAreaBounds(MainItems->HoverBounds);
   BackgroundItems->Add(scrollbar);
 
-  pos = TimerInitialPosition;
+  pos = musicMenu.TimerInitialPosition;
   for (int i = 0; i < 8; i++) {
     Timer->Add(new Label(NullSprite, pos));
-    pos += TimerMargin;
+    pos += musicMenu.TimerMargin;
   }
 }
 
@@ -130,11 +136,11 @@ void MusicMenu::UpdateInput(float dt) {
         MainItems->HasFocus) {
       auto focusedEl = CurrentlyFocusedElement;
       if (focusedEl->Bounds.Y < MainItems->RenderingBounds.Y) {
-        MusicListY += MusicListMargin.y;
+        MusicListY += Profile::MO6TW::MusicMenu::Get().MusicListMargin.y;
       } else if (focusedEl->Bounds.Y + focusedEl->Bounds.Height >
                  MainItems->RenderingBounds.Y +
                      MainItems->RenderingBounds.Height) {
-        MusicListY -= MusicListMargin.y;
+        MusicListY -= Profile::MO6TW::MusicMenu::Get().MusicListMargin.y;
       }
     }
 
@@ -147,7 +153,8 @@ void MusicMenu::UpdateInput(float dt) {
       } else {
         Audio::Channels[Audio::AC_BGM0]->SetLooping(false);
       }
-      PlaybackModeLabel->SetSprite(PlaybackModeLabels[PlaybackMode]);
+      PlaybackModeLabel->SetSprite(
+          Profile::MO6TW::MusicMenu::Get().PlaybackModeLabels[PlaybackMode]);
     }
 
     if (PADinputButtonWentDown & PAD1X) {
@@ -185,7 +192,7 @@ void MusicMenu::Update(float dt) {
         trackId = -1;
       } else {
         trackId = GetNextTrackId(CurrentlyPlayingTrackId + 1);
-        if (trackId == MusicTrackCount) {
+        if (trackId == Profile::MO6TW::MusicMenu::MusicTrackCount) {
           if (PlaybackMode == MPM_RepeatPlaylist) {
             trackId = GetNextTrackId(0);
           } else if (PlaybackMode == MPM_Playlist) {
@@ -202,7 +209,8 @@ void MusicMenu::Render() {
   if (State == Hidden) return;
 
   glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
-  Renderer->DrawSprite(BackgroundSprite, glm::vec2(0.0f, 0.0f), col);
+  Renderer->DrawSprite(Profile::MO6TW::MusicMenu::Get().BackgroundSprite,
+                       glm::vec2(0.0f, 0.0f), col);
   BackgroundItems->Tint = col;
   BackgroundItems->Render();
   MainItems->Tint = col;
@@ -214,7 +222,8 @@ void MusicMenu::Render() {
 void MusicMenu::UpdateMusicEntries() {
   for (auto el : MainItems->Children) {
     auto button = static_cast<Button*>(el);
-    button->IsLocked = !SaveSystem::GetBgmFlag(Playlist[button->Id]);
+    button->IsLocked = !SaveSystem::GetBgmFlag(
+        Profile::MO6TW::MusicMenu::Get().Playlist[button->Id]);
   }
 }
 
@@ -230,8 +239,11 @@ void MusicMenu::UpdateMusicTimer() {
         fmt::format("{:02d}:{:02d}:{:02d}", hours, minutes, seconds);
     for (int i = 0; i < 8; i++) {
       auto label = static_cast<Label*>(Timer->Children.at(i));
-      label->SetSprite(time[i] == ':' ? TimerChars[TimerCharCount - 1]
-                                      : TimerChars[time[i] - '0']);
+      label->SetSprite(
+          time[i] == ':'
+              ? Profile::MO6TW::MusicMenu::Get()
+                    .TimerChars[Profile::MO6TW::MusicMenu::TimerCharCount - 1]
+              : Profile::MO6TW::MusicMenu::Get().TimerChars[time[i] - '0']);
     }
   }
 }
@@ -246,17 +258,19 @@ void MusicMenu::SwitchToTrack(int id) {
     return;
   }
 
-  Audio::Channels[Audio::AC_BGM0]->Play("bgm", Playlist[id],
-                                        PlaybackMode == MPM_RepeatOne, 0.5f);
-  Thumbnail->SetSprite(Thumbnails[id]);
-  CurrentlyPlaying->SetSprite(ItemNames[id]);
+  Audio::Channels[Audio::AC_BGM0]->Play(
+      "bgm", Profile::MO6TW::MusicMenu::Get().Playlist[id],
+      PlaybackMode == MPM_RepeatOne, 0.5f);
+  Thumbnail->SetSprite(Profile::MO6TW::MusicMenu::Get().Thumbnails[id]);
+  CurrentlyPlaying->SetSprite(Profile::MO6TW::MusicMenu::Get().ItemNames[id]);
   Timer->Show();
 }
 
 inline int MusicMenu::GetNextTrackId(int id) {
-  while (!SaveSystem::GetBgmFlag(Playlist[id])) {
+  while (
+      !SaveSystem::GetBgmFlag(Profile::MO6TW::MusicMenu::Get().Playlist[id])) {
     id += 1;
-    if (id == MusicTrackCount) {
+    if (id == Profile::MO6TW::MusicMenu::MusicTrackCount) {
       if (PlaybackMode == MPM_RepeatPlaylist) {
         id = 0;
       } else if (PlaybackMode == MPM_Playlist) {

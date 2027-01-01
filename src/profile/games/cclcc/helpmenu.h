@@ -1,22 +1,22 @@
 #pragma once
 
 #include "../../../spritesheet.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace HelpMenu {
+class HelpMenu : public ProfileBase<HelpMenu, ProfileId::CCLCC> {
+ public:
+  std::vector<Sprite> ManualPages;
 
-inline std::vector<Sprite> ManualPages;
+  float FadeInDuration{};
+  float FadeOutDuration{};
+  float NextPageInDuration{};
+  float NextPageOutDuration{};
 
-inline float FadeInDuration;
-inline float FadeOutDuration;
-inline float NextPageInDuration;
-inline float NextPageOutDuration;
-
-void Configure();
-
-}  // namespace HelpMenu
+  void ConfigureImpl();
+};
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

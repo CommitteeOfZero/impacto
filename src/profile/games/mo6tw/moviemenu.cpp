@@ -10,9 +10,8 @@
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace MovieMenu {
 
-void Configure() {
+void MovieMenu::ConfigureImpl() {
   BackgroundSprite = EnsureGetMember<Sprite>("BackgroundSprite");
 
   FirstOPTopPartSprite = EnsureGetMember<Sprite>("FirstOPTopPartSprite");
@@ -57,7 +56,6 @@ void Configure() {
   UI::Menus[drawType].push_back(new UI::MO6TW::MovieMenu());
 }
 
-}  // namespace MovieMenu
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

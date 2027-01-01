@@ -2,7 +2,6 @@
 #include "../../profile/ui/gamespecific.h"
 #include "../../profile/game.h"
 
-using namespace Impacto::Profile::GameSpecific;
 using namespace Impacto::Profile::ScriptVars;
 
 namespace Impacto {
@@ -10,7 +9,8 @@ namespace UI {
 namespace CHLCC {
 
 Butterfly::Butterfly() {
-  Flap.DurationIn = ButterflyFlapFrameDuration * ButterflyFrameCount;
+  Flap.DurationIn = Profile::GameSpecific::Get().ButterflyFlapFrameDuration *
+                    Profile::GameSpecific::Get().ButterflyFrameCount;
   Flap.LoopMode = AnimationLoopMode::Loop;
   Init();
 }
@@ -26,7 +26,8 @@ void Butterfly::Init(bool loop) {
   Velocity.y = -std::cos(angle) * Size * 0.25f;
 
   const float maxFrames =
-      std::floor(ButterflyFlapFrameDuration * ButterflyFrameCount * 60);
+      std::floor(Profile::GameSpecific::Get().ButterflyFlapFrameDuration *
+                 Profile::GameSpecific::Get().ButterflyFrameCount * 60);
   const int randomProgress = CALCrnd(static_cast<int>(maxFrames));
   Flap.Progress = randomProgress / maxFrames;
   Flap.StartIn();
@@ -42,25 +43,26 @@ void Butterfly::Update(float dt) {
 }
 
 ButterflyEffect::ButterflyEffect() {
-  FadeAnimation.DurationIn = ButterflyFadeDuration;
+  FadeAnimation.DurationIn = Profile::GameSpecific::Get().ButterflyFadeDuration;
 }
 
 void Butterfly::Render(float alphaMultiplier) {
-  const uint8_t butterflyIndex =
-      static_cast<uint8_t>(Flap.Progress * ButterflyFrameCount);
+  const uint8_t butterflyIndex = static_cast<uint8_t>(
+      Flap.Progress * Profile::GameSpecific::Get().ButterflyFrameCount);
   const float sizeF = static_cast<float>(Size);
   RectF dest{Position.x - sizeF / 2.0f, Position.y - sizeF / 2.0f, sizeF,
              sizeF};
-  dest.Scale({Profile::Game::DesignWidth / 1280.0f,
-              Profile::Game::DesignHeight / 720.0f},
+  dest.Scale({Profile::Game::Get().DesignWidth / 1280.0f,
+              Profile::Game::Get().DesignHeight / 720.0f},
              {0.0f, 0.0f});
   const float alpha = (ScrWork[SW_BUTTERFLY_ALPHA] * alphaMultiplier) *
                       (Size / 148.0f + 1 / 2.0f) / 256.0f;
   constexpr static auto butterflyFrameSpriteMap =
       std::to_array({0, 1, 2, 1, 0, 3, 4, 3});
   Renderer->DrawSprite(
-      ButterflySprites[butterflyFrameSpriteMap[butterflyIndex]], dest,
-      {glm::vec3{1.0f}, alpha});
+      Profile::GameSpecific::Get()
+          .ButterflySprites[butterflyFrameSpriteMap[butterflyIndex]],
+      dest, {glm::vec3{1.0f}, alpha});
 }
 
 void ButterflyEffect::Init() {

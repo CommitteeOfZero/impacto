@@ -18,12 +18,12 @@ namespace Impacto {
 namespace UI {
 namespace CCLCC {
 
-using namespace Impacto::Profile::SaveMenu;
-using namespace Impacto::Profile::CCLCC::SaveMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::UI::Widgets::CCLCC;
 
-Widget* EntryGrid[Pages][RowsPerPage][EntriesPerRow];
+Widget* EntryGrid[Profile::CCLCC::SaveMenu::Pages]
+                 [Profile::CCLCC::SaveMenu::RowsPerPage]
+                 [Profile::CCLCC::SaveMenu::EntriesPerRow];
 
 void SaveMenu::MenuButtonOnClick(Widgets::Button* target) {
   Impacto::SaveSystem::SaveType saveType =
@@ -52,7 +52,7 @@ void SaveMenu::MenuButtonOnClick(Widgets::Button* target) {
 
 SaveMenu::SaveMenu() : UI::SaveMenu(), CommonMenu(FadeAnimation) {
   PageAnimation.LoopMode = AnimationLoopMode::Stop;
-  PageAnimation.DurationIn = PageSwapDuration;
+  PageAnimation.DurationIn = Profile::CCLCC::SaveMenu::Get().PageSwapDuration;
 }
 
 void SaveMenu::Show() {
@@ -66,7 +66,8 @@ void SaveMenu::Show() {
         magic_enum::enum_cast<SaveMenuPageType>(ScrWork[SW_SYSMENUCNO] - 2);
   }
 
-  CommonMenu::OnShow(FadeInDuration, FadeOutDuration, FadeAnimation);
+  CommonMenu::OnShow(Profile::SaveMenu::Get().FadeInDuration,
+                     Profile::SaveMenu::Get().FadeOutDuration, FadeAnimation);
 
   if (State != Showing) {
     HasCleared = false;
@@ -78,23 +79,28 @@ void SaveMenu::Show() {
             ? SaveSystem::SaveType::Quick
             : SaveSystem::SaveType::Full;
 
-    for (int p = 0; p < Pages; ++p) {
+    for (int p = 0; p < Profile::CCLCC::SaveMenu::Pages; ++p) {
       MainItems[p] = new Widgets::Group(this);
       MainItems[p]->WrapFocus = false;
       MainItems[p]->FocusLock = false;
 
-      for (int i = 0; i < RowsPerPage; i++) {
+      for (int i = 0; i < Profile::CCLCC::SaveMenu::RowsPerPage; i++) {
         // Start on right col
-        for (int j = EntriesPerRow - 1; j >= 0; j--) {
+        for (int j = Profile::CCLCC::SaveMenu::EntriesPerRow - 1; j >= 0; j--) {
+          const auto& saveMenu = Profile::CCLCC::SaveMenu::Get();
           glm::vec2 buttonPos =
-              (j == 0)
-                  ? glm::vec2{EntryStartXL, EntryStartYL + (i * EntryYPadding)}
-                  : glm::vec2{EntryStartXR, EntryStartYR + (i * EntryYPadding)};
+              (j == 0) ? glm::vec2{saveMenu.EntryStartXL,
+                                   saveMenu.EntryStartYL +
+                                       (i * saveMenu.EntryYPadding)}
+                       : glm::vec2{saveMenu.EntryStartXR,
+                                   saveMenu.EntryStartYR +
+                                       (i * saveMenu.EntryYPadding)};
           SaveEntryButton* saveEntryButton = new SaveEntryButton(
-              id, EntryHighlightedBoxSprite[*ActiveMenuType],
-              EntryHighlightedTextSprite[*ActiveMenuType], p, buttonPos,
-              SlotLockedSprite[*ActiveMenuType], saveType,
-              NoDataSprite[*ActiveMenuType], BrokenDataSprite[*ActiveMenuType]);
+              id, saveMenu.EntryHighlightedBoxSprite[*ActiveMenuType],
+              saveMenu.EntryHighlightedTextSprite[*ActiveMenuType], p,
+              buttonPos, saveMenu.SlotLockedSprite[*ActiveMenuType], saveType,
+              saveMenu.NoDataSprite[*ActiveMenuType],
+              saveMenu.BrokenDataSprite[*ActiveMenuType]);
 
           saveEntryButton->OnClickHandler = onClick;
           id++;
@@ -106,23 +112,28 @@ void SaveMenu::Show() {
         }
       }
     }
-    for (int p = 0; p < Pages; ++p) {
-      for (int j = EntriesPerRow - 1; j >= 0; j--) {
-        for (int i = 0; i < RowsPerPage; i++) {
+    for (int p = 0; p < Profile::CCLCC::SaveMenu::Pages; ++p) {
+      for (int j = Profile::CCLCC::SaveMenu::EntriesPerRow - 1; j >= 0; j--) {
+        for (int i = 0; i < Profile::CCLCC::SaveMenu::RowsPerPage; i++) {
           // Right to left, top to bottom, page wrap
           if (i == 0) {
-            int nextPage = (p == 0) ? Pages - 1 : p - 1;
+            int nextPage =
+                (p == 0) ? Profile::CCLCC::SaveMenu::Pages - 1 : p - 1;
             EntryGrid[p][i][j]->SetFocus(
-                EntryGrid[nextPage][RowsPerPage - 1][j], FDIR_UP);
-            EntryGrid[nextPage][RowsPerPage - 1][j]->SetFocus(
-                EntryGrid[p][i][j], FDIR_DOWN);
+                EntryGrid[nextPage][Profile::CCLCC::SaveMenu::RowsPerPage - 1]
+                         [j],
+                FDIR_UP);
+            EntryGrid[nextPage][Profile::CCLCC::SaveMenu::RowsPerPage - 1][j]
+                ->SetFocus(EntryGrid[p][i][j], FDIR_DOWN);
             EntryGrid[p][i][j]->SetFocus(EntryGrid[p][i + 1][j], FDIR_DOWN);
             EntryGrid[p][i + 1][j]->SetFocus(EntryGrid[p][i][j], FDIR_UP);
             if (j == 1) {
               EntryGrid[p][i][j]->SetFocus(
-                  EntryGrid[nextPage][RowsPerPage - 1][0], FDIR_RIGHT);
-              EntryGrid[nextPage][RowsPerPage - 1][0]->SetFocus(
-                  EntryGrid[p][i][j], FDIR_LEFT);
+                  EntryGrid[nextPage][Profile::CCLCC::SaveMenu::RowsPerPage - 1]
+                           [0],
+                  FDIR_RIGHT);
+              EntryGrid[nextPage][Profile::CCLCC::SaveMenu::RowsPerPage - 1][0]
+                  ->SetFocus(EntryGrid[p][i][j], FDIR_LEFT);
               EntryGrid[p][i][j]->SetFocus(EntryGrid[p][i][j - 1], FDIR_LEFT);
               EntryGrid[p][i][j - 1]->SetFocus(EntryGrid[p][i][j], FDIR_RIGHT);
             } else {
@@ -133,8 +144,8 @@ void SaveMenu::Show() {
               EntryGrid[p][i + 1][j + 1]->SetFocus(EntryGrid[p][i][j],
                                                    FDIR_RIGHT);
             }
-          } else if (i == RowsPerPage - 1) {
-            int nextPage = (p + 1) % Pages;
+          } else if (i == Profile::CCLCC::SaveMenu::RowsPerPage - 1) {
+            int nextPage = (p + 1) % Profile::CCLCC::SaveMenu::Pages;
             EntryGrid[p][i][j]->SetFocus(EntryGrid[nextPage][0][j], FDIR_DOWN);
             EntryGrid[nextPage][0][j]->SetFocus(EntryGrid[p][i][j], FDIR_UP);
             EntryGrid[p][i][j]->SetFocus(EntryGrid[p][i - 1][j], FDIR_UP);
@@ -155,7 +166,7 @@ void SaveMenu::Show() {
                                                    FDIR_LEFT);
             }
           } else {
-            int nextCol = (j + 1) % EntriesPerRow;
+            int nextCol = (j + 1) % Profile::CCLCC::SaveMenu::EntriesPerRow;
             int nextRow = j == 0 ? i + 1 : i;
             int prevRow = j == 1 ? i - 1 : i;
             EntryGrid[p][i][j]->SetFocus(EntryGrid[p][nextRow][nextCol],
@@ -175,11 +186,12 @@ void SaveMenu::Show() {
       }
     }
     const int newestSaveId = SaveSystem::GetNewestSaveId(saveType);
-    CurrentPage = newestSaveId / EntriesPerPage;
+    CurrentPage = newestSaveId / Profile::CCLCC::SaveMenu::EntriesPerPage;
     PrevPage = CurrentPage;
     MainItems[CurrentPage]->Show();
     CurrentlyFocusedElement =
-        MainItems[CurrentPage]->Children[newestSaveId % EntriesPerPage];
+        MainItems[CurrentPage]
+            ->Children[newestSaveId % Profile::CCLCC::SaveMenu::EntriesPerPage];
     CurrentlyFocusedElement->HasFocus = true;
     if (UI::FocusedMenu != 0) {
       LastFocusedMenu = UI::FocusedMenu;
@@ -209,7 +221,7 @@ void SaveMenu::UpdateInput(float dt) {
     PrevPage = CurrentPage;
     const int focusedEntry =
         static_cast<Widgets::Button*>(CurrentlyFocusedElement)->Id %
-        EntriesPerPage;
+        Profile::CCLCC::SaveMenu::EntriesPerPage;
     CurrentlyFocusedElement->HasFocus = false;
     CurrentlyFocusedElement->Hovered = false;
     CurrentPage = nextPage;
@@ -222,11 +234,12 @@ void SaveMenu::UpdateInput(float dt) {
     MainItems[CurrentPage]->UpdateInput(dt);
     if (Input::MouseWheelDeltaY < 0 || PADinputButtonWentDown & PADcustom[8] ||
         Input::TouchFlickUp) {
-      updatePage((CurrentPage + 1) % Pages);
+      updatePage((CurrentPage + 1) % Profile::CCLCC::SaveMenu::Pages);
       IsFocused = false;
     } else if (Input::MouseWheelDeltaY > 0 ||
                PADinputButtonWentDown & PADcustom[7] || Input::TouchFlickDown) {
-      updatePage((CurrentPage - 1 + Pages) % Pages);
+      updatePage((CurrentPage - 1 + Profile::CCLCC::SaveMenu::Pages) %
+                 Profile::CCLCC::SaveMenu::Pages);
       IsFocused = false;
     } else {
       if (PADinputButtonRepeatAccelDown &
@@ -336,7 +349,7 @@ void SaveMenu::Update(float dt) {
     }
   }
   if (State == Hidden && !HasCleared) {
-    for (int p = 0; p < Pages; ++p) {
+    for (int p = 0; p < Profile::CCLCC::SaveMenu::Pages; ++p) {
       MainItems[p]->Clear();
       delete MainItems[p];
       MainItems[p] = nullptr;
@@ -367,58 +380,64 @@ void SaveMenu::Render() {
 
   if (OpenedAsDirect) CommonMenu::DrawBgSprite<false>(State, FadeAnimation);
 
-  Renderer->DrawSprite(MenuTextSprite[*ActiveMenuType],
-                       MenuTextPosition + transitionOffset, col);
+  const auto& saveMenu = Profile::CCLCC::SaveMenu::Get();
+  Renderer->DrawSprite(saveMenu.MenuTextSprite[*ActiveMenuType],
+                       saveMenu.MenuTextPosition + transitionOffset, col);
   MainItems[CurrentPage]->Tint = col;
   if (PageAnimation.State == AnimationState::Playing) {
-    bool isNextBelow = ((PrevPage + 1) % Pages) == CurrentPage;
-    const float currentYPos = (1.0f - PageAnimation.Progress) *
-                              (isNextBelow ? Profile::Game::DesignHeight
-                                           : -Profile::Game::DesignHeight);
-    const float prevYPos = isNextBelow
-                               ? currentYPos - Profile::Game::DesignHeight
-                               : currentYPos + Profile::Game::DesignHeight;
+    bool isNextBelow =
+        ((PrevPage + 1) % Profile::CCLCC::SaveMenu::Pages) == CurrentPage;
+    const auto& game = Profile::Game::Get();
+    const float currentYPos =
+        (1.0f - PageAnimation.Progress) *
+        (isNextBelow ? game.DesignHeight : -game.DesignHeight);
+    const float prevYPos = isNextBelow ? currentYPos - game.DesignHeight
+                                       : currentYPos + game.DesignHeight;
     const glm::vec2 currentOffset{0, currentYPos};
     const glm::vec2 prevOffset{0, prevYPos};
 
     Renderer->DrawSprite(
-        EntrySlotsSprite[*ActiveMenuType],
-        SlotsBackgroundPosition + transitionOffset + prevOffset, col);
+        saveMenu.EntrySlotsSprite[*ActiveMenuType],
+        saveMenu.SlotsBackgroundPosition + transitionOffset + prevOffset, col);
     Renderer->DrawSprite(
-        EntrySlotsSprite[*ActiveMenuType],
-        SlotsBackgroundPosition + transitionOffset + currentOffset, col);
+        saveMenu.EntrySlotsSprite[*ActiveMenuType],
+        saveMenu.SlotsBackgroundPosition + transitionOffset + currentOffset,
+        col);
     MainItems[PrevPage]->MoveTo(transitionOffset + prevOffset);
     MainItems[CurrentPage]->MoveTo(transitionOffset + currentOffset);
     MainItems[PrevPage]->Render();
     MainItems[CurrentPage]->Render();
 
     const glm::vec2 prevPgNumPos =
-        PageNumberPosition + transitionOffset + prevOffset;
+        saveMenu.PageNumberPosition + transitionOffset + prevOffset;
     const glm::vec2 curPgNumPos =
-        PageNumberPosition + transitionOffset + currentOffset;
-    Renderer->DrawSprite(PageNumSprite[*ActiveMenuType][PrevPage], prevPgNumPos,
-                         col);
-    Renderer->DrawSprite(PageNumSprite[*ActiveMenuType][CurrentPage],
+        saveMenu.PageNumberPosition + transitionOffset + currentOffset;
+    Renderer->DrawSprite(saveMenu.PageNumSprite[*ActiveMenuType][PrevPage],
+                         prevPgNumPos, col);
+    Renderer->DrawSprite(saveMenu.PageNumSprite[*ActiveMenuType][CurrentPage],
                          curPgNumPos, col);
   } else {
-    Renderer->DrawSprite(EntrySlotsSprite[*ActiveMenuType],
-                         SlotsBackgroundPosition + transitionOffset, col);
+    Renderer->DrawSprite(saveMenu.EntrySlotsSprite[*ActiveMenuType],
+                         saveMenu.SlotsBackgroundPosition + transitionOffset,
+                         col);
     MainItems[CurrentPage]->MoveTo(transitionOffset);
     MainItems[CurrentPage]->Render();
-    Renderer->DrawSprite(PageNumSprite[*ActiveMenuType][CurrentPage],
-                         PageNumberPosition + transitionOffset, col);
+    Renderer->DrawSprite(saveMenu.PageNumSprite[*ActiveMenuType][CurrentPage],
+                         saveMenu.PageNumberPosition + transitionOffset, col);
   }
 
   if (ScrWork[SW_SYSSUBMENUNO] == 0 || ScrWork[SW_SYSSUBMENUNO] == 3 ||
       ScrWork[SW_SYSSUBMENUNO] == 4) {
     CommonMenu::DrawOverlay();
     if (GetFlag(SF_TITLEMODE)) {
-      CommonMenu::DrawSmoke(Profile::CCLCC::SystemMenu::SmokeOpacityNormal *
-                            (1.0f - FadeAnimation.Progress));
+      CommonMenu::DrawSmoke(
+          Profile::CCLCC::SystemMenu::Get().SmokeOpacityNormal *
+          (1.0f - FadeAnimation.Progress));
     }
   }
 
-  UI::DrawButtonPrompt(ButtonGuideSprite[*ActiveMenuType], GuidePosition, col);
+  UI::DrawButtonPrompt(saveMenu.ButtonGuideSprite[*ActiveMenuType],
+                       saveMenu.GuidePosition, col);
 }
 
 void SaveMenu::RefreshCurrentEntryInfo() {

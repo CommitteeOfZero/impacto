@@ -67,7 +67,7 @@ constexpr PADinput& operator^=(PADinput& input, PADinput other) {
   return input;
 }
 
-inline std::span<uint32_t> PADcustom;
+inline std::span<const uint32_t> PADcustom;
 
 enum class InputDownType {
   IsDown = 0,

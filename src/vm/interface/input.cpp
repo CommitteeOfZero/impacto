@@ -14,7 +14,6 @@ namespace Impacto {
 namespace Vm {
 namespace Interface {
 
-using namespace Impacto::Profile::ScriptInput;
 using namespace Impacto::Profile::ScriptVars;
 
 uint32_t GetPadInputButtonDown(InputDownType downType) {
@@ -38,9 +37,9 @@ uint32_t GetPadInputButtonDown(InputDownType downType) {
 
 void UpdatePADcustomType(int type) {
   if (type == 0) {
-    PADcustom = PADcustomA;
+    PADcustom = Profile::ScriptInput::Get().PADcustomA;
   } else {
-    PADcustom = PADcustomB;
+    PADcustom = Profile::ScriptInput::Get().PADcustomB;
   }
 }
 
@@ -52,10 +51,11 @@ static float PADAccel2Clock = 0.0f;
 enum class PADInputType { WentDown, IsDown };
 
 static void UpdateFromPADCode(PADinput PADcode, PADInputType type) {
-  const auto KBcustomMappings = PADToKBcustom.find(PADcode);
-  const auto GPcode = PADToController.find(PADcode);
-  const auto GPAcode = PADToControllerAxis.find(PADcode);
-  const auto MScode = PADToMouse.find(PADcode);
+  const auto& scriptInput = Profile::ScriptInput::Get();
+  const auto KBcustomMappings = scriptInput.PADToKBcustom.find(PADcode);
+  const auto GPcode = scriptInput.PADToController.find(PADcode);
+  const auto GPAcode = scriptInput.PADToControllerAxis.find(PADcode);
+  const auto MScode = scriptInput.PADToMouse.find(PADcode);
 
   const auto& axisDownLightArr = type == PADInputType::WentDown
                                      ? Input::ControllerAxisWentDownLight
@@ -79,7 +79,7 @@ static void UpdateFromPADCode(PADinput PADcode, PADInputType type) {
                                                        : PADinputMouseIsDown;
 
   const auto padToKbPred = [&kbDownArr, &type](auto const& kbMapping) {
-    using Profile::ScriptInput::KeyboardPadMapping;
+    using KeyboardPadMapping = Profile::ScriptInput::KeyboardPadMapping;
     using enum KeyboardPadMapping::InputMode;
     KeyboardPadMapping::InputMode mask =
         (type == PADInputType::WentDown) ? Tap : Held;
@@ -89,14 +89,14 @@ static void UpdateFromPADCode(PADinput PADcode, PADInputType type) {
   };
 
   const bool isKbDown =
-      KBcustomMappings != PADToKBcustom.end() &&
+      KBcustomMappings != scriptInput.PADToKBcustom.end() &&
       std::any_of(KBcustomMappings->second.begin(),
                   KBcustomMappings->second.end(), padToKbPred);
 
   const bool isGpDown =
-      GPcode != PADToController.end() && gpDownArr[GPcode->second];
+      GPcode != scriptInput.PADToController.end() && gpDownArr[GPcode->second];
   const auto checkAxis = [&](auto axisDownArr) {
-    if (GPAcode != PADToControllerAxis.end()) {
+    if (GPAcode != Profile::ScriptInput::Get().PADToControllerAxis.end()) {
       if (axisDownArr[GPAcode->second.first] &&
           Input::ControllerAxisValue[GPAcode->second.first] *
                   (float)GPAcode->second.second >
@@ -124,7 +124,7 @@ static void UpdateFromPADCode(PADinput PADcode, PADInputType type) {
 
   const bool isGPAxisDown = checkAxis(axisDownLightArr);
   const bool isMsDown =
-      MScode != PADToMouse.end() && mouseDownArr[MScode->second];
+      MScode != scriptInput.PADToMouse.end() && mouseDownArr[MScode->second];
   if (isGPAxisDown &&
       Input::ControllerAxisValue[GPAcode->second.first] >
           (float)GPAcode->second.second * Input::ControllerAxisLightThreshold)
@@ -237,7 +237,8 @@ void UpdatePADInput() {
     });
   }
 
-  for (auto const& [PADcode, mouseButton] : PADToMouse) {
+  for (auto const& [PADcode, mouseButton] :
+       Profile::ScriptInput::Get().PADToMouse) {
     if (mouseButton == SDL_BUTTON_LEFT) {
       if (Input::TouchTapCount == 1) PADinputMouseWentDown |= PADcode;
       if (Input::TouchHeldDown) PADinputMouseIsDown |= PADcode;

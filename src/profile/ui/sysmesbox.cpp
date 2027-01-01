@@ -9,11 +9,10 @@
 
 namespace Impacto {
 namespace Profile {
-namespace SysMesBox {
 
 using namespace Impacto::UI;
 
-void Configure() {
+void SysMesBox::ConfigureImpl() {
   if (TryPushMember("SysMesBoxDisplay")) {
     AssertIs(LUA_TTABLE);
 
@@ -44,6 +43,5 @@ void Configure() {
   }
 }
 
-}  // namespace SysMesBox
 }  // namespace Profile
 }  // namespace Impacto

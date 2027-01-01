@@ -14,7 +14,6 @@ namespace Impacto {
 namespace UI {
 namespace CHLCC {
 using namespace Impacto::Profile::CHLCC::CommonMenu;
-using namespace Impacto::Profile::CHLCC::MovieMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::Vm::Interface;
@@ -36,12 +35,12 @@ constexpr std::array<MovieButtonEntry, 10> MovieButtonMap{{
 
 static bool IsExtraMoviesPresent() {
   static bool isPresent = [] {
-    if (!MovieExtraVideosEnabled) return false;
+    if (!Profile::CHLCC::MovieMenu::Get().MovieExtraVideosEnabled) return false;
     std::map<uint32_t, std::string> listing;
     Io::VfsListFiles("movie", listing);
     // There are 11 videos in the base game: the 10 ones in this menu + the
     // smoke one. If there's more than that, it means the PSP videos are in.
-    return listing.size() > Movies + 1;
+    return listing.size() > Profile::CHLCC::MovieMenu::Movies + 1;
   }();
   return isPresent;
 }
@@ -69,12 +68,14 @@ MovieMenu::MovieMenu() : CommonMenu(false) {
   MovieItems = new Widgets::Group(this);
 
   for (int i = 0; i < 10; i++) {
-    glm::vec2 thumbnailPosition(ThumbnailPositions[i].x,
-                                ThumbnailPositions[i].y);
-    glm::vec2 boxPosition(BoxPositions[i].x, BoxPositions[i].y);
+    const auto& movieMenu = Profile::CHLCC::MovieMenu::Get();
+    glm::vec2 thumbnailPosition(movieMenu.ThumbnailPositions[i].x,
+                                movieMenu.ThumbnailPositions[i].y);
+    glm::vec2 boxPosition(movieMenu.BoxPositions[i].x,
+                          movieMenu.BoxPositions[i].y);
     MovieMenuEntryButton* movieMenuEntryButton = new MovieMenuEntryButton(
-        i, MoviesThumbnails[i], LockedThumbnail, thumbnailPosition, boxPosition,
-        IsExtraMovieModeOn);
+        i, movieMenu.MoviesThumbnails[i], movieMenu.LockedThumbnail,
+        thumbnailPosition, boxPosition, IsExtraMovieModeOn);
     movieMenuEntryButton->OnClickHandler = onClick;
     MovieItems->Add(movieMenuEntryButton, FDIR_DOWN);
   }
@@ -163,8 +164,10 @@ void MovieMenu::Hide() {
 
 void MovieMenu::Render() {
   if (State == Hidden) return;
-  CommonMenu::DrawSubmenu(BackgroundColor, CircleSprite, MenuTitleText,
-                          MenuTitleTextAngle, true);
+  const auto& movieMenu = Profile::CHLCC::MovieMenu::Get();
+  CommonMenu::DrawSubmenu(movieMenu.BackgroundColor, movieMenu.CircleSprite,
+                          movieMenu.MenuTitleText, movieMenu.MenuTitleTextAngle,
+                          true);
 
   if (MenuTransition.Progress <= 0.22f) return;
 
@@ -172,10 +175,11 @@ void MovieMenu::Render() {
 
   MovieItems->MoveTo(pageOffset);
   MovieItems->Render();
-  glm::vec2 listPosition = ListPosition + pageOffset;
-  Renderer->DrawSprite(MovieList, listPosition);
+  glm::vec2 listPosition = movieMenu.ListPosition + pageOffset;
+  Renderer->DrawSprite(movieMenu.MovieList, listPosition);
   DrawButtonPrompt();
-  SelectAnimation.Draw(SelectMovie, SelectMoviePos, pageOffset);
+  SelectAnimation.Draw(movieMenu.SelectMovie, movieMenu.SelectMoviePos,
+                       pageOffset);
 }
 
 void MovieMenu::UpdateInput(float dt) {
@@ -231,18 +235,21 @@ void MovieMenu::Update(float dt) {
     }
     MovieItems->Update(dt);
     TitleFade.Update(dt);
-    UpdateTitles(MenuTitleTextRightPosition, MenuTitleTextLeftPosition);
+    UpdateTitles(Profile::CHLCC::MovieMenu::Get().MenuTitleTextRightPosition,
+                 Profile::CHLCC::MovieMenu::Get().MenuTitleTextLeftPosition);
   }
 }
 
 void MovieMenu::DrawButtonPrompt() {
   // If ExtraMovieMode is usable, change the button prompt to indicate the
   // PAD1Y action is available.
+  const auto& movieMenu = Profile::CHLCC::MovieMenu::Get();
   const ButtonPrompt& finalButtonPromptSprite =
-      IsExtraMoviesPresent() ? MovieButtonExtraPrompt : ButtonPromptSprite;
+      IsExtraMoviesPresent() ? movieMenu.MovieButtonExtraPrompt
+                             : movieMenu.ButtonPromptSprite;
   const glm::vec2 finalButtonPromptPosition =
-      IsExtraMoviesPresent() ? MovieButtonExtraPromptPosition
-                             : ButtonPromptPosition;
+      IsExtraMoviesPresent() ? movieMenu.MovieButtonExtraPromptPosition
+                             : movieMenu.ButtonPromptPosition;
 
   CommonMenu::DrawButtonPrompt(finalButtonPromptSprite,
                                finalButtonPromptPosition);

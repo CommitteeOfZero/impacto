@@ -43,7 +43,7 @@ class Label final : public Widget {
   Label(LabelStringType auto str, glm::vec2 pos, float fontSize,
         RendererOutlineMode outlineMode, size_t colorIndex)
       : Label(str, pos, fontSize, outlineMode,
-              Profile::Dialogue::ColorTable[colorIndex]) {}
+              Profile::Dialogue::Get().ColorTable[colorIndex]) {}
 
   void UpdateInput(float dt) override {}
   void Render() override;
@@ -71,7 +71,7 @@ class Label final : public Widget {
                RendererOutlineMode outlineMode, size_t colorIndex = 10,
                TextAlignment alignment = TextAlignment::Left) {
     SetText(str, pos, fontSize, outlineMode,
-            Profile::Dialogue::ColorTable[colorIndex], alignment);
+            Profile::Dialogue::Get().ColorTable[colorIndex], alignment);
   }
 
   void ClearText() {

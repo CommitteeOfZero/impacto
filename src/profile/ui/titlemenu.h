@@ -2,28 +2,28 @@
 
 #include "../../ui/ui.h"
 #include "../../spritesheet.h"
+#include "../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace TitleMenu {
+class TitleMenu : public ProfileBase<TitleMenu> {
+ public:
+  static int constexpr MenuEntriesNumMax = 32;
 
-int constexpr MenuEntriesNumMax = 32;
+  Impacto::UI::TitleMenuType Type = Impacto::UI::TitleMenuType::None;
 
-inline Impacto::UI::TitleMenuType Type = Impacto::UI::TitleMenuType::None;
+  Sprite PressToStartSprite;
+  Sprite MenuEntriesSprites[MenuEntriesNumMax];
+  Sprite MenuEntriesHSprites[MenuEntriesNumMax];
 
-inline Sprite PressToStartSprite;
-inline Sprite MenuEntriesSprites[MenuEntriesNumMax];
-inline Sprite MenuEntriesHSprites[MenuEntriesNumMax];
+  int MenuEntriesNum{};
 
-inline int MenuEntriesNum;
+  float PressToStartAnimDurationIn{};
+  float PressToStartAnimDurationOut{};
 
-inline float PressToStartAnimDurationIn;
-inline float PressToStartAnimDurationOut;
+  glm::vec2 PressToStartPos{};
 
-inline glm::vec2 PressToStartPos;
-
-void Configure();
-
-}  // namespace TitleMenu
+  void ConfigureImpl();
+};
 }  // namespace Profile
 }  // namespace Impacto

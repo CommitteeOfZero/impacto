@@ -3,57 +3,55 @@
 #include "../../../spritesheet.h"
 #include "../../../ui/buttonprompt.h"
 #include "../../../games/cclcc/commonmenu.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace SystemMenu {
+class SystemMenu : public ProfileBase<SystemMenu, ProfileId::CCLCC> {
+ public:
+  static constexpr int MenuEntriesNumMax = 16;
 
-using namespace Impacto::UI::CCLCC;
+  Sprite SystemMenuBG;
+  Sprite SystemMenuFrame;
+  float ItemsFadeInDuration{};
+  float ItemsFadeOutDuration{};
+  float FadeInDirectDuration{};
+  float FadeOutDirectDuration{};
 
-constexpr inline int MenuEntriesNumMax = 16;
+  Sprite OverlaySprite;
 
-inline Sprite SystemMenuBG;
-inline Sprite SystemMenuFrame;
-inline float ItemsFadeInDuration;
-inline float ItemsFadeOutDuration;
-inline float FadeInDirectDuration;
-inline float FadeOutDirectDuration;
+  glm::vec2 MenuEntriesPositions[MenuEntriesNumMax]{};
+  RectF MenuEntriesButtonBounds[MenuEntriesNumMax];
+  float MenuEntriesFadeXOffset{};
 
-inline Sprite OverlaySprite;
+  UI::ButtonPrompt MenuButtonGuide;
+  glm::vec2 MenuButtonGuidePos{};
+  float MenuButtonGuideFadeXOffset{};
 
-inline glm::vec2 MenuEntriesPositions[MenuEntriesNumMax];
-inline RectF MenuEntriesButtonBounds[MenuEntriesNumMax];
-inline float MenuEntriesFadeXOffset;
+  glm::vec2 BGDispOffsetTopLeft{};
+  glm::vec2 BGDispOffsetBottomLeft{};
+  glm::vec2 BGDispOffsetTopRight{};
+  glm::vec2 BGDispOffsetBottomRight{};
 
-inline UI::ButtonPrompt MenuButtonGuide;
-inline glm::vec2 MenuButtonGuidePos;
-inline float MenuButtonGuideFadeXOffset;
+  glm::vec2 FrameOffsetTopLeft{};
+  glm::vec2 FrameOffsetBottomLeft{};
+  glm::vec2 FrameOffsetTopRight{};
+  glm::vec2 FrameOffsetBottomRight{};
 
-inline glm::vec2 BGDispOffsetTopLeft;
-inline glm::vec2 BGDispOffsetBottomLeft;
-inline glm::vec2 BGDispOffsetTopRight;
-inline glm::vec2 BGDispOffsetBottomRight;
+  glm::vec3 AngleMultiplier{};
+  glm::vec2 BGRandPosRange{};
 
-inline glm::vec2 FrameOffsetTopLeft;
-inline glm::vec2 FrameOffsetBottomLeft;
-inline glm::vec2 FrameOffsetTopRight;
-inline glm::vec2 FrameOffsetBottomRight;
+  glm::vec2 BGTranslationOffset{};
 
-inline glm::vec3 AngleMultiplier;
-inline glm::vec2 BGRandPosRange;
+  float SmokeOpacityNormal{};
+  float SmokeOpacitySystemMenu{};
+  glm::vec2 SmokePosition{};
+  std::array<Sprite, UI::CCLCC::SmokeLayerCount> SmokeSprites;
+  std::array<float, UI::CCLCC::SmokeLayerCount> SmokeAnimationDurations{};
 
-inline glm::vec2 BGTranslationOffset;
-
-inline float SmokeOpacityNormal;
-inline float SmokeOpacitySystemMenu;
-inline glm::vec2 SmokePosition;
-inline std::array<Sprite, SmokeLayerCount> SmokeSprites;
-inline std::array<float, SmokeLayerCount> SmokeAnimationDurations;
-
-void Configure();
-
-}  // namespace SystemMenu
+  void ConfigureImpl();
+};
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

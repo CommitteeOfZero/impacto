@@ -5,9 +5,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace TipsNotification {
 
-void Configure() {
+void TipsNotification::ConfigureImpl() {
   HeaderMessageId = EnsureGetMember<int>("HeaderMessageId");
   HeaderPosition = EnsureGetMember<glm::vec2>("HeaderPosition");
   HeaderFontSize = EnsureGetMember<float>("HeaderFontSize");
@@ -24,7 +23,6 @@ void Configure() {
   RenderBounds = EnsureGetMember<RectF>("RenderBounds");
 }
 
-}  // namespace TipsNotification
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

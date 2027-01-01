@@ -13,11 +13,9 @@ namespace Impacto {
 namespace UI {
 namespace CHLCC {
 
-using namespace Impacto::Profile::CHLCC::BacklogMenu;
 using namespace Impacto::Profile::CHLCC::CommonMenu;
 using namespace Impacto::UI::Widgets::CHLCC;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::BacklogMenu;
 
 BacklogMenu::BacklogMenu() : CommonMenu(true) {}
 
@@ -52,29 +50,35 @@ void BacklogMenu::Hide() {
 
 void BacklogMenu::Render() {
   if (State == Hidden) return;
-  CommonMenu::DrawSubmenu(BackgroundColor, CircleSprite, MenuTitleText,
-                          MenuTitleTextAngle);
+  const auto& backlogMenu = Profile::CHLCC::BacklogMenu::Get();
+  CommonMenu::DrawSubmenu(backlogMenu.BackgroundColor, backlogMenu.CircleSprite,
+                          backlogMenu.MenuTitleText,
+                          backlogMenu.MenuTitleTextAngle);
 
   if (MenuTransition.Progress < 0.22f) return;
 
   float yOffset = 0;
 
   yOffset = MenuTransition.GetPageOffset().y;
-  Renderer->DrawSprite(BacklogBackground, {0.0f, 0.0f + yOffset});
-  CommonMenu::DrawButtonPrompt(ButtonPromptSprite, ButtonPromptPosition);
+  const auto& backlogMenuProfile = Profile::BacklogMenu::Get();
+  Renderer->DrawSprite(backlogMenuProfile.BacklogBackground,
+                       {0.0f, 0.0f + yOffset});
+  CommonMenu::DrawButtonPrompt(backlogMenu.ButtonPromptSprite,
+                               backlogMenu.ButtonPromptPosition);
 
   if (MenuTransition.Progress > 0.34f) {
     Renderer->EnableScissor();
-    Renderer->SetScissorRect(BacklogBackground.Bounds);
-    Renderer->DrawSprite(MenuTitleText, LeftTitlePos);
+    Renderer->SetScissorRect(backlogMenuProfile.BacklogBackground.Bounds);
+    Renderer->DrawSprite(backlogMenu.MenuTitleText, LeftTitlePos);
     Renderer->DisableScissor();
     RenderHighlight({0.0f, yOffset});
   }
 
   Renderer->EnableScissor();
-  Renderer->SetScissorRect(RectF(RenderingBounds).Translate({0.0f, yOffset}));
+  Renderer->SetScissorRect(
+      RectF(backlogMenuProfile.RenderingBounds).Translate({0.0f, yOffset}));
   for (auto& entry : Entries) {
-    if (!entry.Bounds.Intersects(RenderingBounds)) continue;
+    if (!entry.Bounds.Intersects(backlogMenuProfile.RenderingBounds)) continue;
 
     entry.Move({0.0f, yOffset});
     entry.Render();
@@ -124,7 +128,9 @@ void BacklogMenu::Update(float dt) {
       TitleFade.StartIn();
     }
     TitleFade.Update(dt);
-    UpdateTitles(MenuTitleTextRightPosition, MenuTitleTextLeftPosition, false);
+    UpdateTitles(Profile::CHLCC::BacklogMenu::Get().MenuTitleTextRightPosition,
+                 Profile::CHLCC::BacklogMenu::Get().MenuTitleTextLeftPosition,
+                 false);
   }
 }
 }  // namespace CHLCC

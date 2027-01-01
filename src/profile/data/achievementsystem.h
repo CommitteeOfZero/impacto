@@ -6,43 +6,43 @@
 
 #include "../../data/achievementsystem.h"
 #include "../../data/achievementsystemcommon.h"
+#include "../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace AchievementSystem {
+class AchievementSystem : public ProfileBase<AchievementSystem> {
+ public:
+  Impacto::AchievementSystem::AchievementDataType Type =
+      Impacto::AchievementSystem::AchievementDataType::None;
 
-inline Impacto::AchievementSystem::AchievementDataType Type =
-    Impacto::AchievementSystem::AchievementDataType::None;
+  std::string AchievementDataPath;
+  std::string LockedIconPath;
 
-inline std::string AchievementDataPath;
-inline std::string LockedIconPath;
+  // Common
+  // technically it's possible for a game to not have a platinum/100% on console
+  std::optional<size_t> PlatinumId;
+  std::optional<size_t> AllTipsId;
+  std::optional<size_t> AllBGMsId;
 
-// Common
-// technically it's possible for a game to not have a platinum/100% on console
-inline std::optional<size_t> PlatinumId;
-inline std::optional<size_t> AllTipsId;
-inline std::optional<size_t> AllBGMsId;
+  struct CGAchievement {
+    size_t AchievementId;
+    size_t CGsRequired;
+  };
+  std::vector<CGAchievement> CGAchievements;
 
-struct CGAchievement {
-  size_t AchievementId;
-  size_t CGsRequired;
+  // CHLCC
+  size_t SpeedKingId{};
+
+  struct AchievementDef {
+    std::string Name;
+    std::string Description;
+    bool Hidden;
+    Impacto::AchievementSystem::AchievementRarity Rarity;
+    std::string IconPath;
+  };
+  std::vector<AchievementDef> Achievements;
+
+  void ConfigureImpl();
 };
-inline std::vector<CGAchievement> CGAchievements;
-
-// CHLCC
-inline size_t SpeedKingId;
-
-struct AchievementDef {
-  std::string Name;
-  std::string Description;
-  bool Hidden;
-  Impacto::AchievementSystem::AchievementRarity Rarity;
-  std::string IconPath;
-};
-inline std::vector<AchievementDef> Achievements;
-
-void Configure();
-
-}  // namespace AchievementSystem
 }  // namespace Profile
 }  // namespace Impacto

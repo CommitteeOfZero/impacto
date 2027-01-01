@@ -9,41 +9,40 @@ namespace UI {
 namespace Widgets {
 namespace CC {
 
-using namespace Impacto::Profile::BacklogMenu;
-using namespace Impacto::Profile::CC::BacklogMenu;
-
 void BacklogEntry::Render() {
   if (AudioId.has_value()) {
     const glm::vec2 textPos = Page.Name.empty()
                                   ? Page.Glyphs[0].DestRect.GetPos()
                                   : Page.Name[0].DestRect.GetPos();
 
-    RectF bounds =
-        RectF(textPos.x - VoiceIcon.ScaledWidth() + VoiceIconOffset.x,
-              textPos.y + VoiceIconOffset.y, VoiceIcon.ScaledWidth(),
-              VoiceIcon.ScaledHeight());
+    const auto& backlogMenu = Profile::BacklogMenu::Get();
+    RectF bounds = RectF(textPos.x - backlogMenu.VoiceIcon.ScaledWidth() +
+                             backlogMenu.VoiceIconOffset.x,
+                         textPos.y + backlogMenu.VoiceIconOffset.y,
+                         backlogMenu.VoiceIcon.ScaledWidth(),
+                         backlogMenu.VoiceIcon.ScaledHeight());
     Sprite mask;
-    mask.Sheet = BacklogMaskSheet;
+    mask.Sheet = Profile::CC::BacklogMenu::Get().BacklogMaskSheet;
     mask.Bounds = bounds;
 
-    Renderer->DrawMaskedSpriteOverlay(VoiceIcon, mask, bounds,
+    Renderer->DrawMaskedSpriteOverlay(backlogMenu.VoiceIcon, mask, bounds,
                                       (int)(Tint.a * 255), 256, glm::mat4(1.0f),
                                       Tint, false, false);
   }
 
-  Profile::Dialogue::DialogueFont->DrawProcessedText(
-      Page.Name, Tint.a, Profile::Dialogue::REVNameOutlineMode,
-      &BacklogMaskSheet);
+  Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
+      Page.Name, Tint.a, Profile::Dialogue::Get().REVNameOutlineMode,
+      &Profile::CC::BacklogMenu::Get().BacklogMaskSheet);
 
   for (RubyChunk& chunk : Page.RubyChunks) {
-    Profile::Dialogue::DialogueFont->DrawProcessedText(
-        chunk.Text, Tint.a, Profile::Dialogue::REVOutlineMode,
-        &BacklogMaskSheet);
+    Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
+        chunk.Text, Tint.a, Profile::Dialogue::Get().REVOutlineMode,
+        &Profile::CC::BacklogMenu::Get().BacklogMaskSheet);
   }
 
-  Profile::Dialogue::DialogueFont->DrawProcessedText(
-      Page.Glyphs, Tint.a, Profile::Dialogue::REVOutlineMode,
-      &BacklogMaskSheet);
+  Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
+      Page.Glyphs, Tint.a, Profile::Dialogue::Get().REVOutlineMode,
+      &Profile::CC::BacklogMenu::Get().BacklogMaskSheet);
 }
 
 }  // namespace CC

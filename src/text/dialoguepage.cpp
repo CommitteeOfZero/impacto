@@ -21,7 +21,6 @@
 #include "../audio/audiochannel.h"
 
 namespace Impacto {
-using namespace Impacto::Profile::Dialogue;
 using namespace Impacto::Profile::ScriptVars;
 
 DialoguePage::State DialoguePage::GetState() const {
@@ -48,18 +47,18 @@ void DialoguePage::Init() {
   AutoIconDisplay::Init();
   SkipIconDisplay::Init();
 
-  DialoguePages.reserve(PageCount);
-  for (int pageId = 0; pageId < PageCount; pageId++) {
+  DialoguePages.reserve(Profile::Dialogue::Get().PageCount);
+  for (int pageId = 0; pageId < Profile::Dialogue::Get().PageCount; pageId++) {
     DialoguePage& page = DialoguePages.emplace_back(pageId);
 
-    page.Glyphs.reserve(MaxPageSize);
+    page.Glyphs.reserve(Profile::Dialogue::Get().MaxPageSize);
 
-    page.FadeAnimation.DurationIn = FadeInDuration;
-    page.FadeAnimation.DurationOut = FadeOutDuration;
+    page.FadeAnimation.DurationIn = Profile::Dialogue::Get().FadeInDuration;
+    page.FadeAnimation.DurationOut = Profile::Dialogue::Get().FadeOutDuration;
     page.FadeAnimation.SkipOnSkipMode = true;
 
     page.Typewriter.DurationIn = 1.0f;
-    page.Typewriter.DurationOut = TextFadeOutDuration;
+    page.Typewriter.DurationOut = Profile::Dialogue::Get().TextFadeOutDuration;
     page.Typewriter.SkipOnSkipMode = true;
   }
 }
@@ -82,7 +81,7 @@ void DialoguePage::Clear() {
 void DialoguePage::AddString(Vm::Sc3VmThread* ctx, std::optional<int> voiceId,
                              bool acted, int animId, int charId) {
   CurrentStringAddress = {
-      Profile::Vm::UseMsbStrings ? Vm::MsbBuffers : Vm::ScriptBuffers,
+      Profile::Vm::Get().UseMsbStrings ? Vm::MsbBuffers : Vm::ScriptBuffers,
       ctx->ScriptBufferId, ctx->IpOffset};
   AudioId = voiceId;
 
@@ -95,8 +94,9 @@ void DialoguePage::AddString(Vm::Sc3VmThread* ctx, std::optional<int> voiceId,
 
   DialogueTextParserInst.ParseString(*this, ctx);
 
-  RenderName =
-      ScrWork[SW_MESNAMEID0 + Id] != static_cast<int>(NO_NAME) || !Name.empty();
+  RenderName = ScrWork[SW_MESNAMEID0 + Id] !=
+                   static_cast<int>(Profile::Dialogue::NO_NAME) ||
+               !Name.empty();
 
   // resetting typewriter for a new line and setting new params
   Typewriter.Reset(AnimationDirection::In);
@@ -189,12 +189,13 @@ void DialoguePage::Render(const float alpha,
   opacityTint.a = glm::smoothstep(0.0f, 1.0f, FadeAnimation.Progress) * alpha;
 
   const int winType =
-      ScrWork[SW_MESWIN0TYPE + Profile::Vm::ScrWorkMesStructSize * Id];
+      ScrWork[SW_MESWIN0TYPE + Profile::Vm::Get().ScrWorkMesStructSize * Id];
   const bool windowIsVisible = (winType & +MesWinTypeBit::DontDrawWindow) == 0;
   if (windowIsVisible) {
     const NameInfo nameInfo{
         .RenderWindow = RenderName,
-        .NameId = ScrWork[SW_MESNAMEID0 + Id] == static_cast<int>(NO_NAME)
+        .NameId = ScrWork[SW_MESNAMEID0 + Id] ==
+                          static_cast<int>(Profile::Dialogue::NO_NAME)
                       ? std::nullopt
                       : std::optional(ScrWork[SW_MESNAMEID0 + Id]),
         .Name = Name,
@@ -208,27 +209,28 @@ void DialoguePage::Render(const float alpha,
 
   glm::vec2 pos = glm::vec2(ScrWork[SW_MESWIN0POSX_OFS + 2 * Id],
                             ScrWork[SW_MESWIN0POSY_OFS + 2 * Id]);
-  if (ScrWork[SW_MESWIN0TYPE + Profile::Vm::ScrWorkMesStructSize * Id] &
+  if (ScrWork[SW_MESWIN0TYPE + Profile::Vm::Get().ScrWorkMesStructSize * Id] &
       +MesWinTypeBit::UseScrWorkPos) {
     pos += DialogueBoxInst.get()->GetScrWorkPos() - GetTextModeInfo().WindowPos;
   }
 
+  const auto& dialogueProfile = Profile::Dialogue::Get();
   if ((winType & 1 << 5) == 0) {
     if (RenderName) {
-      DialogueFont->DrawProcessedText(Name, opacityTint.a, opacityTint.a,
-                                      outlineMode, pos);
+      dialogueProfile.DialogueFont->DrawProcessedText(
+          Name, opacityTint.a, opacityTint.a, outlineMode, pos);
     }
 
-    DialogueFont->DrawProcessedText(Glyphs, opacityTint.a, opacityTint.a,
-                                    outlineMode, pos);
+    dialogueProfile.DialogueFont->DrawProcessedText(
+        Glyphs, opacityTint.a, opacityTint.a, outlineMode, pos);
     for (const RubyChunk& chunk : RubyChunks) {
-      DialogueFont->DrawProcessedText(chunk.Text, opacityTint.a, opacityTint.a,
-                                      outlineMode, pos);
+      dialogueProfile.DialogueFont->DrawProcessedText(
+          chunk.Text, opacityTint.a, opacityTint.a, outlineMode, pos);
     }
   }
 
   if ((winType & 1 << 7) == 0 &&
-      (WaitIconDrawableWithoutTextbox || windowIsVisible)) {
+      (dialogueProfile.WaitIconDrawableWithoutTextbox || windowIsVisible)) {
     const glm::vec2 waitIconPos =
         pos +
         (Glyphs.empty() ? glm::vec2() : Glyphs.back().DestRect.BottomRight());
@@ -245,7 +247,7 @@ void DialoguePage::Show() { FadeAnimation.StartIn(true); }
 
 void DialoguePage::PushBacklogEntry() {
   if (!CurrentStringAddress.has_value() || GetFlag(SF_REVADDDISABLE) ||
-      (ScrWork[SW_MESWIN0TYPE + Profile::Vm::ScrWorkMesStructSize * Id] &
+      (ScrWork[SW_MESWIN0TYPE + Profile::Vm::Get().ScrWorkMesStructSize * Id] &
        +MesWinTypeBit::DontAddToBacklog)) {
     return;
   }

@@ -17,8 +17,6 @@ namespace CCLCC {
 
 using namespace Impacto::TipsSystem;
 
-using namespace Impacto::Profile::CCLCC::TipsMenu;
-
 TipsEntryButton::TipsEntryButton(int tipId, int dispId, RectF const& dest,
                                  Sprite const& highlight, bool isNew)
     : Button(dispId, Sprite(), highlight, highlight, {dest.X, dest.Y}),
@@ -28,33 +26,37 @@ TipsEntryButton::TipsEntryButton(int tipId, int dispId, RectF const& dest,
   Enabled = true;
   HighlightOffset = {0, 0};
   PrevUnreadState = TipEntryRecord->IsUnread && !TipEntryRecord->IsLocked;
-  TextLayoutPlainString(fmt::format("{:03d}.", dispId), TipNumber,
-                        *Profile::Dialogue::DialogueFont,
-                        (float)TipsEntryNumberFontSize,
-                        {TipsMenuDarkTextColor, 0}, 1.0f,
-                        glm::vec2(Bounds.X, Bounds.Y) + TipsEntryNumberOffset,
-                        TextAlignment::Left);
+  const auto& tipsMenu = Profile::CCLCC::TipsMenu::Get();
+  TextLayoutPlainString(
+      fmt::format("{:03d}.", dispId), TipNumber,
+      *Profile::Dialogue::Get().DialogueFont,
+      (float)tipsMenu.TipsEntryNumberFontSize,
+      {tipsMenu.TipsMenuDarkTextColor, 0}, 1.0f,
+      glm::vec2(Bounds.X, Bounds.Y) + tipsMenu.TipsEntryNumberOffset,
+      TextAlignment::Left);
   Vm::Sc3VmThread dummy;
   dummy.ScriptBufferId = TipsSystem::GetTipsScriptBufferCtx().BufferId;
-  dummy.UseMSBBuffers = Profile::Vm::UseMsbStrings;
-  glm::vec2 nameDest = glm::vec2(Bounds.X, Bounds.Y) + TipsEntryNameOffset;
+  dummy.UseMSBBuffers = Profile::Vm::Get().UseMsbStrings;
+  glm::vec2 nameDest =
+      glm::vec2(Bounds.X, Bounds.Y) + tipsMenu.TipsEntryNameOffset;
   dummy.IpOffset = TipEntryRecord->StringAdr[1];
   HasText = true;
 
-  uint32_t initColorName =
-      PrevUnreadState ? TipsEntryNameUnreadColor : TipsMenuDarkTextColor;
-  Text = TextLayoutPlainLine(&dummy, 255, *Profile::Dialogue::DialogueFont,
-                             (float)TipsEntryNameFontSize, {initColorName, 0},
-                             1.0f, nameDest, TextAlignment::Left);
+  uint32_t initColorName = PrevUnreadState ? tipsMenu.TipsEntryNameUnreadColor
+                                           : tipsMenu.TipsMenuDarkTextColor;
+  Text = TextLayoutPlainLine(
+      &dummy, 255, *Profile::Dialogue::Get().DialogueFont,
+      (float)tipsMenu.TipsEntryNameFontSize, {initColorName, 0}, 1.0f, nameDest,
+      TextAlignment::Left);
 
   auto [buffers, bufferId, lockedStrAddr] = Vm::ScriptGetTextTableStrAddress(
-      TipsTextTableIndex, TipsTextEntryLockedIndex);
+      tipsMenu.TipsTextTableIndex, tipsMenu.TipsTextEntryLockedIndex);
   Vm::Sc3Stream lockedStrStream(&buffers[bufferId][lockedStrAddr]);
   TipLockedText = TextLayoutPlainLine(
-      lockedStrStream, std::nullopt, *Profile::Dialogue::DialogueFont,
-      (float)TipsEntryNameFontSize, {initColorName, 0}, 1.0f, nameDest,
+      lockedStrStream, std::nullopt, *Profile::Dialogue::Get().DialogueFont,
+      (float)tipsMenu.TipsEntryNameFontSize, {initColorName, 0}, 1.0f, nameDest,
       TextAlignment::Left);
-  HighlightOffset = TipsEntryHighlightOffset;
+  HighlightOffset = tipsMenu.TipsEntryHighlightOffset;
   Bounds = dest;
   HoverBounds = dest;
 }
@@ -64,7 +66,9 @@ void TipsEntryButton::Update(float dt) {
   bool curUnreadState = TipEntryRecord->IsUnread && !TipEntryRecord->IsLocked;
   if (PrevUnreadState != curUnreadState) {
     uint32_t colorName =
-        curUnreadState ? TipsEntryNameUnreadColor : TipsMenuDarkTextColor;
+        curUnreadState
+            ? Profile::CCLCC::TipsMenu::Get().TipsEntryNameUnreadColor
+            : Profile::CCLCC::TipsMenu::Get().TipsMenuDarkTextColor;
     for (ProcessedTextGlyph& glyph : Text) {
       glyph.Colors = {colorName, 0};
     }
@@ -78,7 +82,7 @@ void TipsEntryButton::Update(float dt) {
 }
 
 void TipsEntryButton::UpdateInput(float dt) {
-  if (TipsTabBounds.Contains(Bounds)) {
+  if (Profile::CCLCC::TipsMenu::Get().TipsTabBounds.Contains(Bounds)) {
     Button::UpdateInput(dt);
   } else {
     Hovered = false;
@@ -95,18 +99,20 @@ void TipsEntryButton::Render() {
     Renderer->DrawSprite(HighlightSprite, dest, Tint);
   }
 
-  Profile::Dialogue::DialogueFont->DrawProcessedText(TipNumber, Tint.a,
-                                                     RendererOutlineMode::None);
+  Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
+      TipNumber, Tint.a, RendererOutlineMode::None);
   if (TipEntryRecord->IsLocked) {
-    Profile::Dialogue::DialogueFont->DrawProcessedText(
+    Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
         TipLockedText, Tint.a, RendererOutlineMode::None);
   } else {
-    Profile::Dialogue::DialogueFont->DrawProcessedText(
+    Profile::Dialogue::Get().DialogueFont->DrawProcessedText(
         Text, Tint.a, RendererOutlineMode::None);
     if (IsNewState) {
-      Renderer->DrawSprite(TipsNewSprite,
-                           glm::vec2{Bounds.X, Bounds.Y} + TipEntryNewOffset,
-                           Tint);
+      Renderer->DrawSprite(
+          Profile::CCLCC::TipsMenu::Get().TipsNewSprite,
+          glm::vec2{Bounds.X, Bounds.Y} +
+              Profile::CCLCC::TipsMenu::Get().TipEntryNewOffset,
+          Tint);
     }
   }
 }

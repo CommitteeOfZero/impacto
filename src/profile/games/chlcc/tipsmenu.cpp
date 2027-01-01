@@ -11,9 +11,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace TipsMenu {
 
-void Configure() {
+void TipsMenu::ConfigureImpl() {
   BackgroundColor = EnsureGetMember<uint32_t>("BackgroundColor");
   CircleSprite = EnsureGetMember<Sprite>("CircleSprite");
   MenuTitleTextRightPosition =
@@ -110,7 +109,6 @@ void Configure() {
   UI::Menus[drawType].push_back(UI::TipsMenuPtr);
 }
 
-}  // namespace TipsMenu
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto
