@@ -17,7 +17,6 @@ namespace UI {
 namespace CCLCC {
 
 using namespace Impacto::Profile::OptionsMenu;
-using namespace Impacto::Profile::CCLCC::OptionsMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Profile::ConfigSystem;
 using namespace Impacto::UI::Widgets;
@@ -27,33 +26,39 @@ using namespace Impacto::Vm::Interface;
 std::unique_ptr<Group> OptionsMenu::CreateBasicPage(
     const std::function<void(OptionsEntry*)>& select,
     const std::function<void(Widget*)>& highlight) {
-  const glm::vec4 highlightTint(HighlightColor, 1.0f);
+  const auto& optionsMenu = Profile::CCLCC::OptionsMenu::Get();
+  const glm::vec4 highlightTint(optionsMenu.HighlightColor, 1.0f);
   std::unique_ptr<Group> basicPage = std::make_unique<Group>(this);
 
   basicPage->Add(
-      new OptionsBinaryButton(ShowTipsNotification, BinaryBoxSprite, OnSprite,
-                              OffSprite, LabelSprites[0], EntriesStartPosition,
-                              highlightTint, select, highlight),
+      new OptionsBinaryButton(ShowTipsNotification, optionsMenu.BinaryBoxSprite,
+                              optionsMenu.OnSprite, optionsMenu.OffSprite,
+                              optionsMenu.LabelSprites[0],
+                              optionsMenu.EntriesStartPosition, highlightTint,
+                              select, highlight),
       FDIR_DOWN);
+  basicPage->Add(new OptionsBinaryButton(
+                     AdvanceTextOnDirectionalInput, optionsMenu.BinaryBoxSprite,
+                     optionsMenu.OnSprite, optionsMenu.OffSprite,
+                     optionsMenu.LabelSprites[1],
+                     optionsMenu.EntriesStartPosition +
+                         glm::vec2(0.0f, optionsMenu.EntriesVerticalOffset),
+                     highlightTint, select, highlight),
+                 FDIR_DOWN);
+  basicPage->Add(new OptionsBinaryButton(
+                     DirectionalInputForTrigger, optionsMenu.BinaryBoxSprite,
+                     optionsMenu.OnSprite, optionsMenu.OffSprite,
+                     optionsMenu.LabelSprites[2],
+                     optionsMenu.EntriesStartPosition +
+                         glm::vec2(0.0f, optionsMenu.EntriesVerticalOffset * 2),
+                     highlightTint, select, highlight),
+                 FDIR_DOWN);
   basicPage->Add(
       new OptionsBinaryButton(
-          AdvanceTextOnDirectionalInput, BinaryBoxSprite, OnSprite, OffSprite,
-          LabelSprites[1],
-          EntriesStartPosition + glm::vec2(0.0f, EntriesVerticalOffset),
-          highlightTint, select, highlight),
-      FDIR_DOWN);
-  basicPage->Add(
-      new OptionsBinaryButton(
-          DirectionalInputForTrigger, BinaryBoxSprite, OnSprite, OffSprite,
-          LabelSprites[2],
-          EntriesStartPosition + glm::vec2(0.0f, EntriesVerticalOffset * 2),
-          highlightTint, select, highlight),
-      FDIR_DOWN);
-  basicPage->Add(
-      new OptionsBinaryButton(
-          TriggerStopSkip, BinaryBoxSprite, OnSprite, OffSprite,
-          LabelSprites[3],
-          EntriesStartPosition + glm::vec2(0.0f, EntriesVerticalOffset * 3),
+          TriggerStopSkip, optionsMenu.BinaryBoxSprite, optionsMenu.OnSprite,
+          optionsMenu.OffSprite, optionsMenu.LabelSprites[3],
+          optionsMenu.EntriesStartPosition +
+              glm::vec2(0.0f, optionsMenu.EntriesVerticalOffset * 3),
           highlightTint, select, highlight),
       FDIR_DOWN);
 
@@ -63,26 +68,29 @@ std::unique_ptr<Group> OptionsMenu::CreateBasicPage(
 std::unique_ptr<Group> OptionsMenu::CreateTextPage(
     const std::function<void(OptionsEntry*)>& select,
     const std::function<void(Widget*)>& highlight) {
-  const glm::vec4 highlightTint(HighlightColor, 1.0f);
+  const auto& optionsMenu = Profile::CCLCC::OptionsMenu::Get();
+  const glm::vec4 highlightTint(optionsMenu.HighlightColor, 1.0f);
   std::unique_ptr<Group> textPage = std::make_unique<Group>(this);
 
   textPage->Add(new OptionsSlider(
                     TextSpeed, TextSpeedBounds[0], TextSpeedBounds[1],
-                    SliderTrackSprite, LabelSprites[4], EntriesStartPosition,
-                    highlightTint, SliderSpeed, select, highlight),
+                    optionsMenu.SliderTrackSprite, optionsMenu.LabelSprites[4],
+                    optionsMenu.EntriesStartPosition, highlightTint,
+                    optionsMenu.SliderSpeed, select, highlight),
+                FDIR_DOWN);
+  textPage->Add(new OptionsSlider(
+                    AutoSpeed, AutoSpeedBounds[0], AutoSpeedBounds[1],
+                    optionsMenu.SliderTrackSprite, optionsMenu.LabelSprites[5],
+                    optionsMenu.EntriesStartPosition +
+                        glm::vec2(0.0f, optionsMenu.EntriesVerticalOffset),
+                    highlightTint, optionsMenu.SliderSpeed, select, highlight),
                 FDIR_DOWN);
   textPage->Add(
-      new OptionsSlider(
-          AutoSpeed, AutoSpeedBounds[0], AutoSpeedBounds[1], SliderTrackSprite,
-          LabelSprites[5],
-          EntriesStartPosition + glm::vec2(0.0f, EntriesVerticalOffset),
-          highlightTint, SliderSpeed, select, highlight),
-      FDIR_DOWN);
-  textPage->Add(
       new OptionsBinaryButton(
-          SkipRead, BinaryBoxSprite, SkipReadSprite, SkipAllSprite,
-          LabelSprites[6],
-          EntriesStartPosition + glm::vec2(0.0f, EntriesVerticalOffset * 2),
+          SkipRead, optionsMenu.BinaryBoxSprite, optionsMenu.SkipReadSprite,
+          optionsMenu.SkipAllSprite, optionsMenu.LabelSprites[6],
+          optionsMenu.EntriesStartPosition +
+              glm::vec2(0.0f, optionsMenu.EntriesVerticalOffset * 2),
           highlightTint, select, highlight),
       FDIR_DOWN);
 
@@ -92,47 +100,54 @@ std::unique_ptr<Group> OptionsMenu::CreateTextPage(
 std::unique_ptr<Group> OptionsMenu::CreateSoundPage(
     const std::function<void(OptionsEntry*)>& select,
     const std::function<void(Widget*)>& highlight) {
-  const glm::vec4 highlightTint(HighlightColor, 1.0f);
+  const auto& optionsMenu = Profile::CCLCC::OptionsMenu::Get();
+  const glm::vec4 highlightTint(optionsMenu.HighlightColor, 1.0f);
   std::unique_ptr<Group> soundPage = std::make_unique<Group>(this);
 
-  soundPage->Add(new OptionsSlider(Audio::GroupVolumes[Audio::ACG_Voice], 0.0f,
-                                   1.0f, SliderTrackSprite, LabelSprites[7],
-                                   SoundEntriesStartPosition, highlightTint,
-                                   SliderSpeed, select, highlight),
+  soundPage->Add(new OptionsSlider(
+                     Audio::GroupVolumes[Audio::ACG_Voice], 0.0f, 1.0f,
+                     optionsMenu.SliderTrackSprite, optionsMenu.LabelSprites[7],
+                     optionsMenu.SoundEntriesStartPosition, highlightTint,
+                     optionsMenu.SliderSpeed, select, highlight),
                  FDIR_DOWN);
   soundPage->Add(
-      new OptionsSlider(Audio::GroupVolumes[Audio::ACG_BGM], 0.0f, 0.5f,
-                        SliderTrackSprite, LabelSprites[8],
-                        SoundEntriesStartPosition +
-                            glm::vec2(0.0f, SoundEntriesVerticalOffset),
-                        highlightTint, SliderSpeed, select, highlight),
+      new OptionsSlider(
+          Audio::GroupVolumes[Audio::ACG_BGM], 0.0f, 0.5f,
+          optionsMenu.SliderTrackSprite, optionsMenu.LabelSprites[8],
+          optionsMenu.SoundEntriesStartPosition +
+              glm::vec2(0.0f, optionsMenu.SoundEntriesVerticalOffset),
+          highlightTint, optionsMenu.SliderSpeed, select, highlight),
       FDIR_DOWN);
   soundPage->Add(
-      new OptionsSlider(Audio::GroupVolumes[Audio::ACG_SE], 0.0f, 1.0f,
-                        SliderTrackSprite, LabelSprites[9],
-                        SoundEntriesStartPosition +
-                            glm::vec2(0.0f, SoundEntriesVerticalOffset * 2),
-                        highlightTint, SliderSpeed, select, highlight),
+      new OptionsSlider(
+          Audio::GroupVolumes[Audio::ACG_SE], 0.0f, 1.0f,
+          optionsMenu.SliderTrackSprite, optionsMenu.LabelSprites[9],
+          optionsMenu.SoundEntriesStartPosition +
+              glm::vec2(0.0f, optionsMenu.SoundEntriesVerticalOffset * 2),
+          highlightTint, optionsMenu.SliderSpeed, select, highlight),
       FDIR_DOWN);
   soundPage->Add(
-      new OptionsSlider(Audio::GroupVolumes[Audio::ACG_Movie], 0.0f, 1.0f,
-                        SliderTrackSprite, LabelSprites[10],
-                        SoundEntriesStartPosition +
-                            glm::vec2(0.0f, SoundEntriesVerticalOffset * 3),
-                        highlightTint, SliderSpeed, select, highlight),
+      new OptionsSlider(
+          Audio::GroupVolumes[Audio::ACG_Movie], 0.0f, 1.0f,
+          optionsMenu.SliderTrackSprite, optionsMenu.LabelSprites[10],
+          optionsMenu.SoundEntriesStartPosition +
+              glm::vec2(0.0f, optionsMenu.SoundEntriesVerticalOffset * 3),
+          highlightTint, optionsMenu.SliderSpeed, select, highlight),
       FDIR_DOWN);
   soundPage->Add(
       new OptionsBinaryButton(
-          SyncVoice, BinaryBoxSprite, YesSprite, NoSprite, LabelSprites[11],
-          SoundEntriesStartPosition +
-              glm::vec2(0.0f, SoundEntriesVerticalOffset * 4),
+          SyncVoice, optionsMenu.BinaryBoxSprite, optionsMenu.YesSprite,
+          optionsMenu.NoSprite, optionsMenu.LabelSprites[11],
+          optionsMenu.SoundEntriesStartPosition +
+              glm::vec2(0.0f, optionsMenu.SoundEntriesVerticalOffset * 4),
           highlightTint, select, highlight),
       FDIR_DOWN);
   soundPage->Add(
       new OptionsBinaryButton(
-          SkipVoice, BinaryBoxSprite, YesSprite, NoSprite, LabelSprites[12],
-          SoundEntriesStartPosition +
-              glm::vec2(0.0f, SoundEntriesVerticalOffset * 5),
+          SkipVoice, optionsMenu.BinaryBoxSprite, optionsMenu.YesSprite,
+          optionsMenu.NoSprite, optionsMenu.LabelSprites[12],
+          optionsMenu.SoundEntriesStartPosition +
+              glm::vec2(0.0f, optionsMenu.SoundEntriesVerticalOffset * 5),
           highlightTint, select, highlight),
       FDIR_DOWN);
 
@@ -142,20 +157,23 @@ std::unique_ptr<Group> OptionsMenu::CreateSoundPage(
 std::unique_ptr<Group> OptionsMenu::CreateVoicePage(
     const std::function<void(OptionsEntry*)>& select,
     const std::function<void(Widget*)>& highlight) {
-  const glm::vec4 highlightTint(HighlightColor, 1.0f);
+  const auto& optionsMenu = Profile::CCLCC::OptionsMenu::Get();
+  const glm::vec4 highlightTint(optionsMenu.HighlightColor, 1.0f);
   std::unique_ptr<Group> voicePage = std::make_unique<Group>(this);
 
   constexpr int columns = 3;
   constexpr int entries = 12;
   for (int i = 0; i < entries; i++) {
     const glm::vec2 pos =
-        VoicePosition +
-        VoiceEntriesOffset * glm::vec2(i % columns, i / columns);
+        optionsMenu.VoicePosition +
+        optionsMenu.VoiceEntriesOffset * glm::vec2(i % columns, i / columns);
 
     Widget* widget = new OptionsVoiceSlider(
-        VoiceVolume[i], 0.0f, 1.0f, VoiceMuted[i], VoiceSliderTrackSprite,
-        NametagSprites[i], PortraitSprites[2 * i], PortraitSprites[2 * i + 1],
-        pos, highlightTint, SliderSpeed, select, highlight);
+        VoiceVolume[i], 0.0f, 1.0f, VoiceMuted[i],
+        optionsMenu.VoiceSliderTrackSprite, optionsMenu.NametagSprites[i],
+        optionsMenu.PortraitSprites[2 * i],
+        optionsMenu.PortraitSprites[2 * i + 1], pos, highlightTint,
+        optionsMenu.SliderSpeed, select, highlight);
     voicePage->Add(widget, FDIR_RIGHT);
   }
 
@@ -194,10 +212,12 @@ std::unique_ptr<Group> OptionsMenu::CreateVoicePage(
 OptionsMenu::OptionsMenu()
     : UI::OptionsMenu(),
       CommonMenu(FadeAnimation),
-      PoleAnimation(Profile::CCLCC::OptionsMenu::PoleAnimation.Instantiate()) {
-  PageButtons.reserve(PageCount);
-  for (int i = 0; i < PageCount; i++) {
-    PageButtons.emplace_back(i, PagePanelHoverBounds[i]);
+      PoleAnimation(
+          Profile::CCLCC::OptionsMenu::Get().PoleAnimation.Instantiate()) {
+  PageButtons.reserve(Profile::CCLCC::OptionsMenu::PageCount);
+  for (int i = 0; i < Profile::CCLCC::OptionsMenu::PageCount; i++) {
+    PageButtons.emplace_back(
+        i, Profile::CCLCC::OptionsMenu::Get().PagePanelHoverBounds[i]);
   }
 
   std::function<void(OptionsEntry*)> select = [this](auto* btn) {
@@ -207,7 +227,7 @@ OptionsMenu::OptionsMenu()
     return Highlight(btn);
   };
 
-  Pages.reserve(PageCount);
+  Pages.reserve(Profile::CCLCC::OptionsMenu::PageCount);
   Pages.emplace_back(CreateBasicPage(select, highlight));
   Pages.emplace_back(CreateTextPage(select, highlight));
   Pages.emplace_back(CreateSoundPage(select, highlight));
@@ -272,9 +292,12 @@ void OptionsMenu::Update(float dt) {
 
   if (!FadeAnimation.IsIn() && !FadeAnimation.IsOut()) {
     const float bgPosY =
-        OpenedAsDirect ? BackgroundPosition.y
-                       : glm::mix(BackgroundFadeStartPosition.y,
-                                  BackgroundPosition.y, FadeAnimation.Progress);
+        OpenedAsDirect
+            ? Profile::CCLCC::OptionsMenu::Get().BackgroundPosition.y
+            : glm::mix(Profile::CCLCC::OptionsMenu::Get()
+                           .BackgroundFadeStartPosition.y,
+                       Profile::CCLCC::OptionsMenu::Get().BackgroundPosition.y,
+                       FadeAnimation.Progress);
 
     const glm::vec2 backgroundPosition = glm::vec2(0.0f, bgPosY);
     for (std::unique_ptr<Group>& page : Pages) {
@@ -346,32 +369,38 @@ void OptionsMenu::Render() {
   const glm::vec4 col(1.0f, 1.0f, 1.0f,
                       glm::smoothstep(0.0f, 1.0f, FadeAnimation.Progress));
 
-  const glm::vec2 backgroundAnimationOffset = glm::vec2(
-      0.0f, transitionProgress * BackgroundPosition.y +
-                (1.0f - transitionProgress) * BackgroundFadeStartPosition.y);
+  const auto& optionsMenu = Profile::CCLCC::OptionsMenu::Get();
+  const glm::vec2 backgroundAnimationOffset =
+      glm::vec2(0.0f, transitionProgress * optionsMenu.BackgroundPosition.y +
+                          (1.0f - transitionProgress) *
+                              optionsMenu.BackgroundFadeStartPosition.y);
   const glm::vec2 pagePanelPosition =
-      PagePanelPosition * transitionProgress +
-      (1.0f - transitionProgress) * PagePanelFadeStartPosition;
+      optionsMenu.PagePanelPosition * transitionProgress +
+      (1.0f - transitionProgress) * optionsMenu.PagePanelFadeStartPosition;
   const glm::vec2 guidePosition =
-      GuidePosition * transitionProgress +
-      (1.0f - transitionProgress) * GuideFadeStartPosition;
+      optionsMenu.GuidePosition * transitionProgress +
+      (1.0f - transitionProgress) * optionsMenu.GuideFadeStartPosition;
 
   if (OpenedAsDirect) CommonMenu::DrawBgSprite<false>(State, FadeAnimation);
 
-  Renderer->DrawSprite(BackgroundSprite,
-                       BackgroundPosition + backgroundAnimationOffset, col);
-  Renderer->DrawSprite(HeaderSprite, HeaderPosition + backgroundAnimationOffset,
+  Renderer->DrawSprite(
+      optionsMenu.BackgroundSprite,
+      optionsMenu.BackgroundPosition + backgroundAnimationOffset, col);
+  Renderer->DrawSprite(optionsMenu.HeaderSprite,
+                       optionsMenu.HeaderPosition + backgroundAnimationOffset,
                        col);
 
-  Renderer->DrawSprite(PageHeaderSprites[CurrentPage],
-                       PageHeaderPosition + backgroundAnimationOffset, col);
+  Renderer->DrawSprite(
+      optionsMenu.PageHeaderSprites[CurrentPage],
+      optionsMenu.PageHeaderPosition + backgroundAnimationOffset, col);
   Pages[CurrentPage]->Tint = col;
   Pages[CurrentPage]->Render();
 
   Renderer->DrawSprite(PoleAnimation.CurrentSprite(), pagePanelPosition, col);
   if (PoleAnimation.IsIn()) {
-    Renderer->DrawSprite(PagePanelSprites[2 * CurrentPage],
-                         PagePanelPosition + PagePanelIconOffsets[CurrentPage],
+    Renderer->DrawSprite(optionsMenu.PagePanelSprites[2 * CurrentPage],
+                         optionsMenu.PagePanelPosition +
+                             optionsMenu.PagePanelIconOffsets[CurrentPage],
                          col);
   }
 
@@ -383,8 +412,9 @@ void OptionsMenu::Render() {
     }
   }
 
-  const ButtonPrompt& guidePrompt =
-      CurrentPage == +PageType::Voice ? VoiceGuideSprite : GuideSprite;
+  const ButtonPrompt& guidePrompt = CurrentPage == +PageType::Voice
+                                        ? optionsMenu.VoiceGuideSprite
+                                        : optionsMenu.GuideSprite;
   UI::DrawButtonPrompt(guidePrompt, guidePosition, col);
 }
 

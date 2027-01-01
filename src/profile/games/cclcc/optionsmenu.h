@@ -3,79 +3,79 @@
 #include "../../../spritesheet.h"
 #include "../../../ui/buttonprompt.h"
 #include "../../../spriteanimation.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CCLCC {
-namespace OptionsMenu {
+class OptionsMenu : public ProfileBase<OptionsMenu, ProfileId::CCLCC> {
+ public:
+  static int constexpr PageCount = 4;
+  static int constexpr PagePanelSpriteCount = PageCount * 2;
+  static int constexpr LabelCount = 13;
+  static int constexpr NametagCount = 13;
+  static int constexpr PortraitCount = NametagCount * 2;
 
-int constexpr PageCount = 4;
-int constexpr PagePanelSpriteCount = PageCount * 2;
-int constexpr LabelCount = 13;
-int constexpr NametagCount = 13;
-int constexpr PortraitCount = NametagCount * 2;
+  Sprite BackgroundSprite;
+  glm::vec2 BackgroundPosition{};
+  glm::vec2 BackgroundFadeStartPosition{};
 
-inline Sprite BackgroundSprite;
-inline glm::vec2 BackgroundPosition;
-inline glm::vec2 BackgroundFadeStartPosition;
+  glm::vec3 HighlightColor{};
 
-inline glm::vec3 HighlightColor;
+  Sprite PointerSprite;
+  glm::vec2 PointerOffset{};
 
-inline Sprite PointerSprite;
-inline glm::vec2 PointerOffset;
+  Sprite HeaderSprite;
+  glm::vec2 HeaderPosition{};
+  Sprite PageHeaderSprites[PageCount];
+  glm::vec2 PageHeaderPosition{};
 
-inline Sprite HeaderSprite;
-inline glm::vec2 HeaderPosition;
-inline Sprite PageHeaderSprites[PageCount];
-inline glm::vec2 PageHeaderPosition;
+  Sprite PagePanelSprite;
+  glm::vec2 PagePanelPosition{};
+  glm::vec2 PagePanelFadeStartPosition{};
+  Sprite PagePanelSprites[PagePanelSpriteCount];
+  glm::vec2 PagePanelIconOffsets[PagePanelSpriteCount]{};
+  SpriteAnimationDef PoleAnimation;
+  RectF PagePanelHoverBounds[PageCount];
 
-inline Sprite PagePanelSprite;
-inline glm::vec2 PagePanelPosition;
-inline glm::vec2 PagePanelFadeStartPosition;
-inline Sprite PagePanelSprites[PagePanelSpriteCount];
-inline glm::vec2 PagePanelIconOffsets[PagePanelSpriteCount];
-inline SpriteAnimationDef PoleAnimation;
-inline RectF PagePanelHoverBounds[PageCount];
+  Sprite SliderTrackSprite;
+  glm::vec2 SliderTrackOffset{};
+  Sprite VoiceSliderTrackSprite;
+  glm::vec2 VoiceSliderOffset{};
+  Sprite BinaryBoxSprite;
+  glm::vec2 BinaryBoxOffset{};
+  float SliderSpeed{};
 
-inline Sprite SliderTrackSprite;
-inline glm::vec2 SliderTrackOffset;
-inline Sprite VoiceSliderTrackSprite;
-inline glm::vec2 VoiceSliderOffset;
-inline Sprite BinaryBoxSprite;
-inline glm::vec2 BinaryBoxOffset;
-inline float SliderSpeed;
+  Sprite SkipReadSprite;
+  Sprite SkipAllSprite;
+  Sprite OnSprite;
+  Sprite OffSprite;
+  Sprite YesSprite;
+  Sprite NoSprite;
 
-inline Sprite SkipReadSprite;
-inline Sprite SkipAllSprite;
-inline Sprite OnSprite;
-inline Sprite OffSprite;
-inline Sprite YesSprite;
-inline Sprite NoSprite;
+  UI::ButtonPrompt GuideSprite;
+  UI::ButtonPrompt VoiceGuideSprite;
+  glm::vec2 GuidePosition{};
+  glm::vec2 GuideFadeStartPosition{};
 
-inline UI::ButtonPrompt GuideSprite;
-inline UI::ButtonPrompt VoiceGuideSprite;
-inline glm::vec2 GuidePosition;
-inline glm::vec2 GuideFadeStartPosition;
+  glm::vec2 EntriesStartPosition{};
+  int EntriesVerticalOffset{};
+  glm::vec2 SoundEntriesStartPosition{};
+  int SoundEntriesVerticalOffset{};
+  glm::vec2 VoiceEntriesOffset{};
+  glm::vec2 EntryDimensions{};
+  glm::vec2 VoiceEntryDimensions{};
 
-inline glm::vec2 EntriesStartPosition;
-inline int EntriesVerticalOffset;
-inline glm::vec2 SoundEntriesStartPosition;
-inline int SoundEntriesVerticalOffset;
-inline glm::vec2 VoiceEntriesOffset;
-inline glm::vec2 EntryDimensions;
-inline glm::vec2 VoiceEntryDimensions;
+  Sprite LabelSprites[LabelCount];
+  glm::vec2 LabelOffset{};
+  Sprite NametagSprites[NametagCount];
+  glm::vec2 NametagOffset{};
+  Sprite PortraitSprites[PortraitCount];
+  glm::vec2 PortraitOffset{};
+  glm::vec2 VoicePosition{};
 
-inline Sprite LabelSprites[LabelCount];
-inline glm::vec2 LabelOffset;
-inline Sprite NametagSprites[NametagCount];
-inline glm::vec2 NametagOffset;
-inline Sprite PortraitSprites[PortraitCount];
-inline glm::vec2 PortraitOffset;
-inline glm::vec2 VoicePosition;
-
-void Configure();
-
-}  // namespace OptionsMenu
+  void ConfigureImpl();
+};
 }  // namespace CCLCC
 }  // namespace Profile
 }  // namespace Impacto

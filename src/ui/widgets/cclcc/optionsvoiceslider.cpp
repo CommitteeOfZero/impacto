@@ -5,7 +5,6 @@
 #include "../../../vm/interface/input.h"
 #include "../../../audio/audiosystem.h"
 
-using namespace Impacto::Profile::CCLCC::OptionsMenu;
 using namespace Impacto::Vm::Interface;
 
 namespace Impacto {
@@ -21,21 +20,23 @@ OptionsVoiceSlider::OptionsVoiceSlider(
     std::function<void(Widget*)> highlight)
     : OptionsSlider(
           volume, min, max, box, label, pos, highlightTint,
-          RectF(pos.x + VoiceSliderOffset.x, pos.y + VoiceSliderOffset.y,
+          RectF(pos.x + Profile::CCLCC::OptionsMenu::Get().VoiceSliderOffset.x,
+                pos.y + Profile::CCLCC::OptionsMenu::Get().VoiceSliderOffset.y,
                 box.ScaledWidth(), box.ScaledHeight()),
           sliderSpeed, select, highlight),
       Portrait(portrait),
       MutedPortrait(mutedPortrait),
       Muted(muted) {
-  Bounds =
-      RectF(Bounds.X, Bounds.Y, VoiceEntryDimensions.x, VoiceEntryDimensions.y);
+  const auto& optionsMenu = Profile::CCLCC::OptionsMenu::Get();
+  Bounds = RectF(Bounds.X, Bounds.Y, optionsMenu.VoiceEntryDimensions.x,
+                 optionsMenu.VoiceEntryDimensions.y);
   EntryButton.Bounds = Bounds;
 
   std::function<void(ClickArea*)> onClick = [this](auto* btn) {
     return MuteButtonOnClick(btn);
   };
-  const RectF muteButtonBounds(Bounds.GetPos().x + PortraitOffset.x,
-                               Bounds.GetPos().y + PortraitOffset.y,
+  const RectF muteButtonBounds(Bounds.GetPos().x + optionsMenu.PortraitOffset.x,
+                               Bounds.GetPos().y + optionsMenu.PortraitOffset.y,
                                portrait.ScaledWidth(), portrait.ScaledHeight());
   MuteButton = ClickArea(0, muteButtonBounds, onClick);
 }
@@ -43,9 +44,11 @@ OptionsVoiceSlider::OptionsVoiceSlider(
 void OptionsVoiceSlider::Render() {
   HighlightTint.a = Tint.a;
 
+  const auto& optionsMenu = Profile::CCLCC::OptionsMenu::Get();
   if (HasFocus) {
-    RectF highlightBoundBox(Bounds.X, Bounds.Y, VoiceEntryDimensions.x,
-                            VoiceEntryDimensions.y);
+    RectF highlightBoundBox(Bounds.X, Bounds.Y,
+                            optionsMenu.VoiceEntryDimensions.x,
+                            optionsMenu.VoiceEntryDimensions.y);
     Renderer->DrawQuad(highlightBoundBox, HighlightTint);
     Renderer->DrawQuad(
         RectF(highlightBoundBox.X + 2.0f, highlightBoundBox.Y + 2.0f,
@@ -54,16 +57,17 @@ void OptionsVoiceSlider::Render() {
   }
 
   Renderer->DrawSprite(Muted ? MutedPortrait : Portrait,
-                       Bounds.GetPos() + PortraitOffset, Tint);
-  Renderer->DrawSprite(LabelSprite, Bounds.GetPos() + NametagOffset,
+                       Bounds.GetPos() + optionsMenu.PortraitOffset, Tint);
+  Renderer->DrawSprite(LabelSprite, Bounds.GetPos() + optionsMenu.NametagOffset,
                        Selected ? Tint : glm::vec4(0.0f, 0.0f, 0.0f, Tint.a));
 
-  RectF highlightBounds(Bounds.X + VoiceSliderOffset.x,
-                        Bounds.Y + VoiceSliderOffset.y,
+  RectF highlightBounds(Bounds.X + optionsMenu.VoiceSliderOffset.x,
+                        Bounds.Y + optionsMenu.VoiceSliderOffset.y,
                         Slider.GetNormalizedValue() * BoxSprite.ScaledWidth(),
                         BoxSprite.ScaledHeight());
   Renderer->DrawQuad(highlightBounds, HighlightTint);
-  Renderer->DrawSprite(BoxSprite, Bounds.GetPos() + VoiceSliderOffset, Tint);
+  Renderer->DrawSprite(BoxSprite,
+                       Bounds.GetPos() + optionsMenu.VoiceSliderOffset, Tint);
 }
 
 void OptionsVoiceSlider::Update(float dt) {
