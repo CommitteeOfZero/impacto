@@ -8,8 +8,6 @@ namespace UI {
 namespace Widgets {
 namespace MO6TW {
 
-using namespace Impacto::Profile::MO6TW::MovieMenu;
-
 ImageThumbnailButton::ImageThumbnailButton(int id, Sprite const& norm,
                                            Sprite const& disabled,
                                            Sprite const& focusedTopLeft,
@@ -30,7 +28,8 @@ ImageThumbnailButton::ImageThumbnailButton(int id, Sprite const& norm,
 
   HighlightAnimation.Direction = AnimationDirection::In;
   HighlightAnimation.LoopMode = AnimationLoopMode::Loop;
-  HighlightAnimation.SetDuration(HighlightAnimationDuration);
+  HighlightAnimation.SetDuration(
+      Profile::MO6TW::MovieMenu::Get().HighlightAnimationDuration);
   HighlightAnimation.StartIn();
 }
 
@@ -66,27 +65,30 @@ void ImageThumbnailButton::Render() {
   }
   if (HasFocus) {
     auto offset = 2.0f * glm::step(0.5f, HighlightAnimation.Progress);
+    const auto& movieMenu = Profile::MO6TW::MovieMenu::Get();
     Renderer->DrawSprite(
         HighlightTopLeft,
-        glm::vec2(Bounds.X - HighlightTopLeftOffset.x + offset,
-                  Bounds.Y - HighlightTopLeftOffset.y + offset),
+        glm::vec2(Bounds.X - movieMenu.HighlightTopLeftOffset.x + offset,
+                  Bounds.Y - movieMenu.HighlightTopLeftOffset.y + offset),
         Tint);
     Renderer->DrawSprite(
         HighlightTopRight,
-        glm::vec2(Bounds.X + Bounds.Width - HighlightTopRightOffset.x - offset,
-                  Bounds.Y - HighlightTopRightOffset.y + offset),
+        glm::vec2(Bounds.X + Bounds.Width -
+                      movieMenu.HighlightTopRightOffset.x - offset,
+                  Bounds.Y - movieMenu.HighlightTopRightOffset.y + offset),
         Tint);
     Renderer->DrawSprite(
         HighlightBottomLeft,
-        glm::vec2(
-            Bounds.X - HighlightBottomLeftOffset.x + offset,
-            Bounds.Y + Bounds.Height - HighlightBottomLeftOffset.y - offset),
+        glm::vec2(Bounds.X - movieMenu.HighlightBottomLeftOffset.x + offset,
+                  Bounds.Y + Bounds.Height -
+                      movieMenu.HighlightBottomLeftOffset.y - offset),
         Tint);
     Renderer->DrawSprite(
         HighlightBottomRight,
-        glm::vec2(
-            Bounds.X + Bounds.Width - HighlightBottomRightOffset.x - offset,
-            Bounds.Y + Bounds.Height - HighlightBottomRightOffset.y - offset),
+        glm::vec2(Bounds.X + Bounds.Width -
+                      movieMenu.HighlightBottomRightOffset.x - offset,
+                  Bounds.Y + Bounds.Height -
+                      movieMenu.HighlightBottomRightOffset.y - offset),
         Tint);
   }
 }

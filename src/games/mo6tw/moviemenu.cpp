@@ -10,7 +10,6 @@ namespace Impacto {
 namespace UI {
 namespace MO6TW {
 
-using namespace Impacto::Profile::MO6TW::MovieMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::UI::Widgets;
@@ -25,56 +24,65 @@ void MovieMenu::MovieButtonOnClick(Button* target) {
 MovieMenu::MovieMenu() {
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  const auto& movieMenu = Profile::MO6TW::MovieMenu::Get();
+  FadeAnimation.DurationIn = movieMenu.FadeInDuration;
+  FadeAnimation.DurationOut = movieMenu.FadeOutDuration;
 
   MainItems = new Group(this);
   MainItems->WrapFocus = false;
 
   auto onClick = [this](auto* btn) { return MovieButtonOnClick(btn); };
 
-  auto pos = InitialItemPosition;
+  auto pos = movieMenu.InitialItemPosition;
 
   Sprite nullSprite = Sprite();
   nullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
   auto firstOp = new Widgets::MO6TW::ImageThumbnailButton(
-      0, FirstOPTopPartSprite, FirstOPBottomPartSprite, nullSprite,
-      SelectionHighlightTopLeft, SelectionHighlightTopRight,
-      SelectionHighlightBottomLeft, SelectionHighlightBottomRight, pos);
+      0, movieMenu.FirstOPTopPartSprite, movieMenu.FirstOPBottomPartSprite,
+      nullSprite, movieMenu.SelectionHighlightTopLeft,
+      movieMenu.SelectionHighlightTopRight,
+      movieMenu.SelectionHighlightBottomLeft,
+      movieMenu.SelectionHighlightBottomRight, pos);
   firstOp->OnClickHandler = onClick;
   MainItems->Add(firstOp, FDIR_RIGHT);
 
-  pos.x += ItemOffset.x;
+  pos.x += movieMenu.ItemOffset.x;
 
   auto secondOp = new Widgets::MO6TW::ImageThumbnailButton(
-      1, SecondOPTopPartSprite, SecondOPBottomPartSprite, nullSprite,
-      SelectionHighlightTopLeft, SelectionHighlightTopRight,
-      SelectionHighlightBottomLeft, SelectionHighlightBottomRight, pos);
+      1, movieMenu.SecondOPTopPartSprite, movieMenu.SecondOPBottomPartSprite,
+      nullSprite, movieMenu.SelectionHighlightTopLeft,
+      movieMenu.SelectionHighlightTopRight,
+      movieMenu.SelectionHighlightBottomLeft,
+      movieMenu.SelectionHighlightBottomRight, pos);
   secondOp->OnClickHandler = onClick;
   MainItems->Add(secondOp, FDIR_RIGHT);
 
-  pos.x += ItemOffset.x;
+  pos.x += movieMenu.ItemOffset.x;
 
   int row = 1;
-  int totalRows = ItemCount / ItemsPerRow + (ItemCount % ItemsPerRow != 0);
-  for (int i = 2; i < ItemCount; i++) {
+  int totalRows = movieMenu.ItemCount / movieMenu.ItemsPerRow +
+                  (movieMenu.ItemCount % movieMenu.ItemsPerRow != 0);
+  for (int i = 2; i < movieMenu.ItemCount; i++) {
     auto item = new Widgets::MO6TW::ImageThumbnailButton(
-        i, UnlockedMovieThumbnailSprites[i - 2],
-        LockedMovieThumbnailSprites[i - 2], SelectionHighlightTopLeft,
-        SelectionHighlightTopRight, SelectionHighlightBottomLeft,
-        SelectionHighlightBottomRight, pos);
+        i, movieMenu.UnlockedMovieThumbnailSprites[i - 2],
+        movieMenu.LockedMovieThumbnailSprites[i - 2],
+        movieMenu.SelectionHighlightTopLeft,
+        movieMenu.SelectionHighlightTopRight,
+        movieMenu.SelectionHighlightBottomLeft,
+        movieMenu.SelectionHighlightBottomRight, pos);
     item->OnClickHandler = onClick;
     MainItems->Add(item, FDIR_RIGHT);
     if (row != 1) {
-      item->SetFocus(MainItems->Children.at(i - ItemsPerRow), FDIR_UP);
+      item->SetFocus(MainItems->Children.at(i - movieMenu.ItemsPerRow),
+                     FDIR_UP);
     }
 
-    if ((i + 1) % ItemsPerRow == 0) {
+    if ((i + 1) % movieMenu.ItemsPerRow == 0) {
       row += 1;
-      pos.x = InitialItemPosition.x;
-      pos.y += ItemOffset.y;
+      pos.x = movieMenu.InitialItemPosition.x;
+      pos.y += movieMenu.ItemOffset.y;
     } else {
-      pos.x += ItemOffset.x;
+      pos.x += movieMenu.ItemOffset.x;
     }
   }
 
@@ -83,15 +91,15 @@ MovieMenu::MovieMenu() {
   for (const auto& el : MainItems->Children) {
     if (row != totalRows) {
       Widget* focusTarget;
-      if ((idx + ItemsPerRow) > MainItems->Children.size() - 1)
+      if ((idx + movieMenu.ItemsPerRow) > MainItems->Children.size() - 1)
         focusTarget = MainItems->Children.back();
       else
-        focusTarget = MainItems->Children.at(idx + ItemsPerRow);
+        focusTarget = MainItems->Children.at(idx + movieMenu.ItemsPerRow);
       el->SetFocus(focusTarget, FDIR_DOWN);
     }
 
     idx += 1;
-    if (idx % ItemsPerRow == 0) {
+    if (idx % movieMenu.ItemsPerRow == 0) {
       row += 1;
     }
   }
@@ -159,7 +167,8 @@ void MovieMenu::Render() {
   if (State == Hidden) return;
 
   glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
-  Renderer->DrawSprite(BackgroundSprite, glm::vec2(0.0f, 0.0f), col);
+  Renderer->DrawSprite(Profile::MO6TW::MovieMenu::Get().BackgroundSprite,
+                       glm::vec2(0.0f, 0.0f), col);
   MainItems->Tint = col;
   MainItems->Render();
 }
