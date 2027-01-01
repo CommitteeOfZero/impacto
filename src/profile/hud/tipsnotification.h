@@ -2,22 +2,27 @@
 
 #include "../sprites.h"
 #include "../../hud/tipsnotification.h"
+#include "../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace TipsNotification {
 
-inline int TextTableId;
-inline int NotificationTextPart1MessageId;
-inline int NotificationTextPart2MessageId;
+class TipsNotification : public ProfileBase<TipsNotification> {
+ public:
+  Impacto::TipsNotification::TipsNotificationType Type =
+      Impacto::TipsNotification::TipsNotificationType::None;
 
-inline float FadeInDuration;
-inline float FadeOutDuration;
+  int TextTableId{};
+  int NotificationTextPart1MessageId{};
+  int NotificationTextPart2MessageId{};
 
-void Configure();
+  float FadeInDuration{};
+  float FadeOutDuration{};
 
-void CreateInstance();
+  void ConfigureImpl();
 
-}  // namespace TipsNotification
+  static void CreateInstance();
+};
+
 }  // namespace Profile
 }  // namespace Impacto
