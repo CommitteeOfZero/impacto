@@ -9,13 +9,10 @@
 
 namespace Impacto {
 namespace Profile {
-namespace TipsNotification {
 
 using namespace Impacto::TipsNotification;
 
-TipsNotificationType Type = TipsNotificationType::None;
-
-void Configure() {
+void TipsNotification::ConfigureImpl() {
   EnsurePushMemberOfType("TipsNotification", LUA_TTABLE);
 
   Type = EnsureGetMember<TipsNotificationType>("Type");
@@ -47,8 +44,8 @@ void Configure() {
   Pop();
 }
 
-void CreateInstance() {
-  switch (Type) {
+void TipsNotification::CreateInstance() {
+  switch (Get().Type) {
     case TipsNotificationType::MO6TW:
       Impacto::TipsNotification::Implementation =
           std::make_unique<Impacto::MO6TW::TipsNotification>();
@@ -66,6 +63,5 @@ void CreateInstance() {
   }
 }
 
-}  // namespace TipsNotification
 }  // namespace Profile
 }  // namespace Impacto

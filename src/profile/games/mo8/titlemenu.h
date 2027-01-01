@@ -2,46 +2,45 @@
 
 #include "../../../spritesheet.h"
 #include "../../../games/mo8/titlemenu.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace MO8 {
-namespace TitleMenu {
+class TitleMenu : public ProfileBase<TitleMenu, ProfileId::MO8> {
+ public:
+  void ConfigureImpl();
 
-void Configure();
+  Sprite BackgroundSprite;
+  Sprite LogoSprite;
 
-inline Sprite BackgroundSprite;
-inline Sprite LogoSprite;
+  float LogoPositionX{};
+  float LogoPositionY{};
 
-inline float LogoPositionX;
-inline float LogoPositionY;
+  int NewGameSpriteIndex{};
+  int ContinueSpriteIndex{};
+  int OptionSpriteIndex{};
+  int GallerySpriteIndex{};
+  int AlbumSpriteIndex{};
+  int MusicSpriteIndex{};
+  int ClearListSpriteIndex{};
+  int WarningSpriteIndex{};
+  int AdditionalSpriteIndex{};
+  int DLCSpriteIndex{};
+  int LoadSpriteIndex{};
+  int QuickLoadSpriteIndex{};
 
-inline int NewGameSpriteIndex;
-inline int ContinueSpriteIndex;
-inline int OptionSpriteIndex;
-inline int GallerySpriteIndex;
-inline int AlbumSpriteIndex;
-inline int MusicSpriteIndex;
-inline int ClearListSpriteIndex;
-inline int WarningSpriteIndex;
-inline int AdditionalSpriteIndex;
-inline int DLCSpriteIndex;
-inline int LoadSpriteIndex;
-inline int QuickLoadSpriteIndex;
+  float MenuEntriesX{};
+  float MenuEntriesFirstY{};
+  float MenuEntriesYPadding{};
+  float MenuEntriesGalleryFirstY{};
 
-inline float MenuEntriesX;
-inline float MenuEntriesFirstY;
-inline float MenuEntriesYPadding;
-inline float MenuEntriesGalleryFirstY;
+  bool PressToStartAnimated{};
+  bool HasAdditional{};
 
-inline bool PressToStartAnimated;
-inline bool HasAdditional;
-
-inline Animation PressToStartAnimation;
-inline float PrimaryFadeAnimDuration;
-inline float ItemFadeAnimDuration;
-
-}  // namespace TitleMenu
+  float PrimaryFadeAnimDuration{};
+  float ItemFadeAnimDuration{};
+};
 }  // namespace MO8
 }  // namespace Profile
 }  // namespace Impacto

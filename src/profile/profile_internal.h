@@ -287,15 +287,15 @@ inline const auto& GetEntityMap() {
   using decayedT = std::decay_t<T>;
   using namespace std::literals::string_view_literals;
   if constexpr (std::is_same_v<decayedT, Sprite>) {
-    return Sprites;
+    return Sprites::Get().SpriteMap;
   } else if constexpr (std::is_same_v<decayedT, SpriteSheet>) {
-    return SpriteSheets;
+    return Sprites::Get().SpriteSheets;
   } else if constexpr (std::is_same_v<decayedT, Font*>) {
-    return Fonts;
+    return Fonts::Get().FontMap;
   } else if constexpr (std::is_same_v<decayedT, SpriteAnimationDef>) {
-    return Animations;
+    return Animations::Get().SpriteAnimations;
   } else if constexpr (std::is_same_v<decayedT, FixedSpriteAnimationDef>) {
-    return FixedSpriteAnimations;
+    return Animations::Get().FixedSpriteAnimations;
   } else {
     static_assert(sizeof(T*) == 0, "Not a valid Entity type");
   }

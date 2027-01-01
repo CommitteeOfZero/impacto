@@ -15,6 +15,7 @@
 #include "../../inputsystem.h"
 #include "../../profile/game.h"
 
+#include "../../data/configsystem.h"
 #include "../../profile/configsystem.h"
 #include "../../audio/audiosystem.h"
 
@@ -22,9 +23,8 @@ namespace Impacto {
 namespace UI {
 namespace CHLCC {
 
-using namespace Impacto::Profile::CHLCC::CommonMenu;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::ConfigSystem;
+using namespace Impacto::ConfigSystem;
 
 using namespace Impacto::Vm::Interface;
 
@@ -194,12 +194,12 @@ static std::unique_ptr<Widgets::Group> CreateVoicePage(
     const glm::vec2 topRight =
         highlightBounds.GetPos() + glm::vec2(highlightBounds.Width, 0.0f);
 
-    voicePage->Add(
-        new OptionsSlider(
-            Profile::ConfigSystem::VoiceVolume[i], 0.0f, 1.0f,
-            optionsMenu.SliderBarBaseSprite, optionsMenu.SliderBarFillSprite,
-            topRight, highlightBounds, highlight, optionsMenu.VoiceMutedSprite),
-        FDIR_DOWN);
+    voicePage->Add(new OptionsSlider(ConfigSystem::VoiceVolume[i], 0.0f, 1.0f,
+                                     optionsMenu.SliderBarBaseSprite,
+                                     optionsMenu.SliderBarFillSprite, topRight,
+                                     highlightBounds, highlight,
+                                     optionsMenu.VoiceMutedSprite),
+                   FDIR_DOWN);
   }
 
   return voicePage;
@@ -470,27 +470,28 @@ void OptionsMenu::GoToPage(size_t pageNumber) {
 }
 
 void OptionsMenu::ResetToDefault() {
+  const auto& defaults = Profile::ConfigSystem::Get();
   switch (CurrentPage) {
     case static_cast<size_t>(PageType::Text): {
-      TriggerStopSkip = Default::TriggerStopSkip;
-      ShowTipsNotification = Default::ShowTipsNotification;
-      AutoQuickSave = Default::AutoQuickSave;
-      ControllerType = Default::ControllerType;
-      ImageSize = Default::ImageSize;
+      TriggerStopSkip = defaults.TriggerStopSkip;
+      ShowTipsNotification = defaults.ShowTipsNotification;
+      AutoQuickSave = defaults.AutoQuickSave;
+      ControllerType = defaults.ControllerType;
+      ImageSize = defaults.ImageSize;
 
-      TextSpeed = Default::TextSpeed;
-      AutoSpeed = Default::AutoSpeed;
-      SkipRead = Default::SkipRead;
+      TextSpeed = defaults.TextSpeed;
+      AutoSpeed = defaults.AutoSpeed;
+      SkipRead = defaults.SkipRead;
     } break;
 
     case static_cast<size_t>(PageType::Sound): {
-      std::ranges::copy(Default::GroupVolumes, Audio::GroupVolumes.begin());
-      SyncVoice = Default::SyncVoice;
-      SkipVoice = Default::SkipVoice;
+      std::ranges::copy(defaults.GroupVolumes, Audio::GroupVolumes.begin());
+      SyncVoice = defaults.SyncVoice;
+      SkipVoice = defaults.SkipVoice;
     } break;
 
     case static_cast<size_t>(PageType::Voice): {
-      std::ranges::copy(Default::VoiceVolume, VoiceVolume.begin());
+      std::ranges::copy(defaults.VoiceVolume, VoiceVolume.begin());
     } break;
 
     default:

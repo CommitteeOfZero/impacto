@@ -7,19 +7,19 @@
 
 namespace Impacto {
 namespace Profile {
-namespace MapSystem {
 
-void Configure() {
+void MapSystem::ConfigureImpl() {
   if (!TryPushMember("MapSystem")) return;
   AssertIs(LUA_TTABLE);
   CCLCC::MapSystem::Configure();
   Pop();
 }
-void CreateInstance() {
+
+void MapSystem::CreateInstance() {
   if (!Impacto::UI::MapSystem::MapSystemPtr) {
     Impacto::UI::MapSystem::MapSystemPtr = new Impacto::UI::CCLCC::MapSystem;
   }
 }
-}  // namespace MapSystem
+
 }  // namespace Profile
 }  // namespace Impacto

@@ -13,7 +13,6 @@ namespace UI {
 namespace Widgets {
 namespace CHLCC {
 
-using namespace Impacto::Profile::CHLCC::SaveMenu;
 using namespace Impacto::SaveSystem;
 
 glm::vec4 SaveEntryButton::FocusedAlpha = glm::vec4(1.0f);
@@ -94,7 +93,7 @@ void SaveEntryButton::AddSceneTitleText(Vm::BufferOffsetContext strAdr,
       Profile::Dialogue::Get().ColorTable[colorIndex], 1.0f, {0.0f, 0.0f},
       TextAlignment::Left);
 
-  SquishText(text, MaxTitleWidth, 0.0f);
+  SquishText(text, Profile::CHLCC::SaveMenu::Get().MaxTitleWidth, 0.0f);
   SceneTitle.SetText(std::move(text), Bounds.GetPos() + relativeTitlePosition,
                      outlineMode);
 }
@@ -114,7 +113,7 @@ void SaveEntryButton::AddPlayTimeText(std::string_view str, float fontSize,
       str, *Profile::Dialogue::Get().DialogueFont, fontSize,
       Profile::Dialogue::Get().ColorTable[IsLocked ? 69 : 0], 1.0f,
       {0.0f, 0.0f}, TextAlignment::Right);
-  SquishText(text, MaxDateTimeWidth, 0.0f);
+  SquishText(text, Profile::CHLCC::SaveMenu::Get().MaxDateTimeWidth, 0.0f);
 
   PlayTime.SetText(std::move(text), Bounds.GetPos() + relativePosition,
                    outlineMode, TextAlignment::Right);
@@ -135,7 +134,7 @@ void SaveEntryButton::AddSaveDateText(std::string_view str, float fontSize,
       str, *Profile::Dialogue::Get().DialogueFont, fontSize,
       Profile::Dialogue::Get().ColorTable[IsLocked ? 69 : 0], 1.0f,
       {0.0f, 0.0f}, TextAlignment::Right);
-  SquishText(text, MaxDateTimeWidth, 0.0f);
+  SquishText(text, Profile::CHLCC::SaveMenu::Get().MaxDateTimeWidth, 0.0f);
 
   SaveDate.SetText(std::move(text), Bounds.GetPos() + relativePosition,
                    outlineMode, TextAlignment::Right);
@@ -148,7 +147,7 @@ void SaveEntryButton::AddSaveHourText(std::string_view str, float fontSize,
       str, *Profile::Dialogue::Get().DialogueFont, fontSize,
       Profile::Dialogue::Get().ColorTable[IsLocked ? 69 : 0], 1.0f,
       {0.0f, 0.0f}, TextAlignment::Right);
-  SquishText(text, MaxDateTimeWidth, 0.0f);
+  SquishText(text, Profile::CHLCC::SaveMenu::Get().MaxDateTimeWidth, 0.0f);
 
   SaveHour.SetText(std::move(text), Bounds.GetPos() + relativePosition,
                    outlineMode, TextAlignment::Right);
@@ -198,13 +197,13 @@ void SaveEntryButton::RefreshInfo(const SaveSystem::SaveType entryType) {
   const Sprite entrySprite = [] {
     switch (*UI::SaveMenuPtr->ActiveMenuType) {
       case SaveMenuPageType::QuickLoad:
-        return QuickLoadEntrySprite;
+        return Profile::CHLCC::SaveMenu::Get().QuickLoadEntrySprite;
         break;
       case SaveMenuPageType::Save:
-        return SaveEntrySprite;
+        return Profile::CHLCC::SaveMenu::Get().SaveEntrySprite;
         break;
       case SaveMenuPageType::Load:
-        return LoadEntrySprite;
+        return Profile::CHLCC::SaveMenu::Get().LoadEntrySprite;
         break;
 
       default:
@@ -216,29 +215,33 @@ void SaveEntryButton::RefreshInfo(const SaveSystem::SaveType entryType) {
 
   IsLocked = SaveSystem::GetSaveFlags(entryType, Id) & WriteProtect;
 
-  AddNormalSpriteLabel(entrySprite, EntryPositions[Id % 6]);
-  AddSelectionMarkerLabel(SelectionMarkerSprite,
-                          {EntryPositions[Id % 6].x - SelectionMarkerOffset.x,
-                           EntryPositions[Id % 6].y + SelectionMarkerOffset.y});
+  const auto& saveMenu = Profile::CHLCC::SaveMenu::Get();
+  AddNormalSpriteLabel(entrySprite, saveMenu.EntryPositions[Id % 6]);
+  AddSelectionMarkerLabel(
+      saveMenu.SelectionMarkerSprite,
+      {saveMenu.EntryPositions[Id % 6].x - saveMenu.SelectionMarkerOffset.x,
+       saveMenu.EntryPositions[Id % 6].y + saveMenu.SelectionMarkerOffset.y});
   AddEntryNumberHintText(Vm::ScriptGetTextTableStrAddress(0, 6), 18,
                          RendererOutlineMode::BottomRight,
-                         EntryNumberHintTextRelativePos);
+                         saveMenu.EntryNumberHintTextRelativePos);
   AddEntryNumberText(fmt::format("{:02}", Id + 1), 18,
                      RendererOutlineMode::BottomRight,
-                     EntryNumberTextRelativePos);
+                     saveMenu.EntryNumberTextRelativePos);
 
-  FocusedSpriteLabel.MoveTo(EntryPositions[Id % 6]);
-  LockedSymbol.MoveTo(EntryPositions[Id % 6] + LockedSymbolRelativePos);
+  FocusedSpriteLabel.MoveTo(saveMenu.EntryPositions[Id % 6]);
+  LockedSymbol.MoveTo(saveMenu.EntryPositions[Id % 6] +
+                      saveMenu.LockedSymbolRelativePos);
 
   switch (SaveSystem::GetSaveStatus(entryType, Id)) {
     case 0: {  // No data
       EntryActive = false;
 
       AddSceneTitleText(Vm::ScriptGetTextTableStrAddress(0, 1), 24,
-                        RendererOutlineMode::BottomRight, NoDataTextRelativePos,
-                        0);
-      AddThumbnail(Profile::SaveMenu::Get().EmptyThumbnailSprite,
-                   EntryPositions[Id % 6] + ThumbnailRelativePos);
+                        RendererOutlineMode::BottomRight,
+                        saveMenu.NoDataTextRelativePos, 0);
+      AddThumbnail(
+          Profile::SaveMenu::Get().EmptyThumbnailSprite,
+          saveMenu.EntryPositions[Id % 6] + saveMenu.ThumbnailRelativePos);
     } break;
 
     case 1: {  // Filled
@@ -247,10 +250,10 @@ void SaveEntryButton::RefreshInfo(const SaveSystem::SaveType entryType) {
       AddSceneTitleText(Vm::ScriptGetTextTableStrAddress(
                             1, SaveSystem::GetSaveTitle(entryType, Id)),
                         24, RendererOutlineMode::BottomRight,
-                        SceneTitleTextRelativePos, IsLocked ? 69 : 0);
+                        saveMenu.SceneTitleTextRelativePos, IsLocked ? 69 : 0);
       AddPlayTimeHintText(Vm::ScriptGetTextTableStrAddress(0, 2), 18,
                           RendererOutlineMode::BottomRight,
-                          PlayTimeHintTextRelativePos);
+                          saveMenu.PlayTimeHintTextRelativePos);
 
       const uint32_t time = SaveSystem::GetSavePlayTime(entryType, Id);
       const uint32_t hours = time / 3600;
@@ -258,23 +261,25 @@ void SaveEntryButton::RefreshInfo(const SaveSystem::SaveType entryType) {
       const uint32_t seconds = (time % 3600) % 60;
       AddPlayTimeText(fmt::format("{:d}:{:02}:{:02}", hours, minutes, seconds),
                       18, RendererOutlineMode::BottomRight,
-                      PlayTimeTextRelativePos);
+                      saveMenu.PlayTimeTextRelativePos);
 
       AddSaveDateHintText(Vm::ScriptGetTextTableStrAddress(0, 3), 18,
                           RendererOutlineMode::BottomRight,
-                          SaveDateHintTextRelativePos);
+                          saveMenu.SaveDateHintTextRelativePos);
       const tm& date = SaveSystem::GetSaveDate(entryType, Id);
       AddSaveDateText(
           fmt::format(
               fmt::runtime(Profile::Patch::Get().DateFormat.FormattedString()),
               date),
-          18, RendererOutlineMode::BottomRight, SaveDateTextRelativePos);
+          18, RendererOutlineMode::BottomRight,
+          saveMenu.SaveDateTextRelativePos);
       AddSaveHourText(fmt::format("{:%H:%M:%S}", date), 18,
                       RendererOutlineMode::BottomRight,
-                      SaveHourTextRelativePos);
+                      saveMenu.SaveHourTextRelativePos);
 
-      AddThumbnail(SaveSystem::GetSaveThumbnail(entryType, Id),
-                   EntryPositions[Id % 6] + ThumbnailRelativePos);
+      AddThumbnail(
+          SaveSystem::GetSaveThumbnail(entryType, Id),
+          saveMenu.EntryPositions[Id % 6] + saveMenu.ThumbnailRelativePos);
     } break;
 
     default:
@@ -285,10 +290,11 @@ void SaveEntryButton::RefreshInfo(const SaveSystem::SaveType entryType) {
       EntryActive = false;
 
       AddSceneTitleText(Vm::ScriptGetTextTableStrAddress(0, 0), 24,
-                        RendererOutlineMode::BottomRight, NoDataTextRelativePos,
-                        53);
-      AddThumbnail(Profile::SaveMenu::Get().EmptyThumbnailSprite,
-                   EntryPositions[Id % 6] + ThumbnailRelativePos);
+                        RendererOutlineMode::BottomRight,
+                        saveMenu.NoDataTextRelativePos, 53);
+      AddThumbnail(
+          Profile::SaveMenu::Get().EmptyThumbnailSprite,
+          saveMenu.EntryPositions[Id % 6] + saveMenu.ThumbnailRelativePos);
     } break;
   }
 }

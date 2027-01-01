@@ -8,7 +8,6 @@
 #include "../../profile/scriptvars.h"
 #include "../../profile/vm.h"
 #include "../../renderer/renderer.h"
-#include "../../profile/configsystem.h"
 #include "../../effects/wave.h"
 #include "../../audio/audiosystem.h"
 
@@ -25,9 +24,7 @@ namespace CCLCC_PS4 {
 
 using namespace Impacto::Vm;
 using namespace Impacto::Effects;
-using namespace Impacto::Profile::SaveSystem;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::ConfigSystem;
 
 static constexpr CCLCC::SaveLayout Ps4Layout{
     .ConfigOffset = 0x8AC,
@@ -60,7 +57,7 @@ static constexpr CCLCC::SaveLayout Ps4Layout{
 SaveError SaveSystem::CheckSaveFile() const {
   std::error_code ec;
 
-  IoError existsState = Io::PathExists(SaveFilePath);
+  IoError existsState = Io::PathExists(Profile::SaveSystem::Get().SaveFilePath);
   if (existsState == IoError_NotFound) {
     return SaveError::NotFound;
   } else if (existsState == IoError_Fail) {
@@ -70,7 +67,7 @@ SaveError SaveSystem::CheckSaveFile() const {
     return SaveError::Failed;
   }
 
-  auto saveFileSize = Io::GetFileSize(SaveFilePath);
+  auto saveFileSize = Io::GetFileSize(Profile::SaveSystem::Get().SaveFilePath);
   if (saveFileSize == IoError_Fail) {
     ImpLog(LogLevel::Error, LogChannel::IO,
            "Failed to get save file size, error: \"{:s}\"\n", ec.message());
@@ -80,7 +77,8 @@ SaveError SaveSystem::CheckSaveFile() const {
   }
 
   Io::FilePermissionsFlags perms;
-  IoError permsState = Io::GetFilePermissions(SaveFilePath, perms);
+  IoError permsState =
+      Io::GetFilePermissions(Profile::SaveSystem::Get().SaveFilePath, perms);
   using enum Io::FilePermissionsFlags;
   if (permsState == IoError_Fail) {
     ImpLog(LogLevel::Error, LogChannel::IO,
@@ -106,7 +104,8 @@ void SaveSystem::LoadEntry(SaveType type, int id) {
 
 SaveError SaveSystem::MountSaveFile(std::vector<QueuedTexture>& textures) {
   Io::Stream* stream;
-  IoError err = Io::PhysicalFileStream::Create(SaveFilePath, &stream);
+  IoError err = Io::PhysicalFileStream::Create(
+      Profile::SaveSystem::Get().SaveFilePath, &stream);
   switch (err) {
     case IoError_NotFound:
       return SaveError::NotFound;
@@ -177,7 +176,8 @@ SaveError SaveSystem::WriteSaveFile() {
   using CF = Io::PhysicalFileStream::CreateFlagsMode;
   Io::Stream* stream;
   IoError err = Io::PhysicalFileStream::Create(
-      SaveFilePath, &stream, CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
+      Profile::SaveSystem::Get().SaveFilePath, &stream,
+      CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
   if (err != IoError_OK) {
     ImpLog(LogLevel::Error, LogChannel::IO,
            "Failed to open save file for writing\n");

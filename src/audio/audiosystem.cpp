@@ -3,7 +3,7 @@
 #include "../log.h"
 #include "../profile/game.h"
 #include "../profile/scriptvars.h"
-#include "../profile/configsystem.h"
+#include "../data/configsystem.h"
 #include "../text/dialoguepage.h"
 
 #ifndef IMPACTO_DISABLE_OPENAL
@@ -259,9 +259,9 @@ void AudioUpdate(float dt) {
                                  ? charId
                                  : ScrWork[SW_CHARACTERIDMAPPING + charId];
     const float voiceVolumeModifier =
-        Profile::ConfigSystem::VoiceMuted[mappedCharId]
+        ConfigSystem::VoiceMuted[mappedCharId]
             ? 0.0f
-            : Profile::ConfigSystem::VoiceVolume[mappedCharId];
+            : ConfigSystem::VoiceVolume[mappedCharId];
     Channels[i]->SetVolume(voiceVolumeModifier);
   }
 

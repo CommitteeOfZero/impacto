@@ -1,6 +1,6 @@
 #include "datedisplay.h"
 
-#include "../profile/configsystem.h"
+#include "../data/configsystem.h"
 #include "../profile/hud/tipsnotification.h"
 
 namespace Impacto {
@@ -16,7 +16,7 @@ void Render() {
 }
 
 void AddTip(int tipId) {
-  if (Implementation && Profile::ConfigSystem::ShowTipsNotification)
+  if (Implementation && ConfigSystem::ShowTipsNotification)
     Implementation->AddTip(tipId);
 }
 

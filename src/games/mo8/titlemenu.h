@@ -22,6 +22,7 @@ class TitleMenu : public Menu {
   void GalleryButtonOnClick(Widgets::Button* target);
 
   Animation PrimaryFadeAnimation;
+  Animation PressToStartAnimation;
 
   Animation MainItemsHideAnimation;
   Animation ContinueItemsShowAnimation;

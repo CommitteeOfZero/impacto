@@ -1,5 +1,6 @@
 #include "optionsmenu.h"
 
+#include "../../data/configsystem.h"
 #include "../../profile/configsystem.h"
 #include "../../profile/game.h"
 #include "../../profile/ui/optionsmenu.h"
@@ -17,7 +18,7 @@ namespace UI {
 namespace CCLCC {
 
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::ConfigSystem;
+using namespace Impacto::ConfigSystem;
 using namespace Impacto::UI::Widgets;
 using namespace Impacto::UI::Widgets::CCLCC;
 using namespace Impacto::Vm::Interface;
@@ -71,14 +72,17 @@ std::unique_ptr<Group> OptionsMenu::CreateTextPage(
   const glm::vec4 highlightTint(optionsMenu.HighlightColor, 1.0f);
   std::unique_ptr<Group> textPage = std::make_unique<Group>(this);
 
+  const auto& configDefaults = Profile::ConfigSystem::Get();
+  textPage->Add(
+      new OptionsSlider(
+          TextSpeed, configDefaults.TextSpeedBounds[0],
+          configDefaults.TextSpeedBounds[1], optionsMenu.SliderTrackSprite,
+          optionsMenu.LabelSprites[4], optionsMenu.EntriesStartPosition,
+          highlightTint, optionsMenu.SliderSpeed, select, highlight),
+      FDIR_DOWN);
   textPage->Add(new OptionsSlider(
-                    TextSpeed, TextSpeedBounds[0], TextSpeedBounds[1],
-                    optionsMenu.SliderTrackSprite, optionsMenu.LabelSprites[4],
-                    optionsMenu.EntriesStartPosition, highlightTint,
-                    optionsMenu.SliderSpeed, select, highlight),
-                FDIR_DOWN);
-  textPage->Add(new OptionsSlider(
-                    AutoSpeed, AutoSpeedBounds[0], AutoSpeedBounds[1],
+                    AutoSpeed, configDefaults.AutoSpeedBounds[0],
+                    configDefaults.AutoSpeedBounds[1],
                     optionsMenu.SliderTrackSprite, optionsMenu.LabelSprites[5],
                     optionsMenu.EntriesStartPosition +
                         glm::vec2(0.0f, optionsMenu.EntriesVerticalOffset),
@@ -440,29 +444,30 @@ void OptionsMenu::Highlight(Widget* toHighlight) {
 }
 
 void OptionsMenu::ResetToDefault() {
+  const auto& defaults = Profile::ConfigSystem::Get();
   switch (CurrentPage) {
     case +PageType::Basic: {
-      ShowTipsNotification = Default::ShowTipsNotification;
-      AdvanceTextOnDirectionalInput = Default::AdvanceTextOnDirectionalInput;
-      DirectionalInputForTrigger = Default::DirectionalInputForTrigger;
-      TriggerStopSkip = Default::TriggerStopSkip;
+      ShowTipsNotification = defaults.ShowTipsNotification;
+      AdvanceTextOnDirectionalInput = defaults.AdvanceTextOnDirectionalInput;
+      DirectionalInputForTrigger = defaults.DirectionalInputForTrigger;
+      TriggerStopSkip = defaults.TriggerStopSkip;
       break;
     }
     case +PageType::Text: {
-      TextSpeed = Default::TextSpeed;
-      AutoSpeed = Default::AutoSpeed;
-      SkipRead = Default::SkipRead;
+      TextSpeed = defaults.TextSpeed;
+      AutoSpeed = defaults.AutoSpeed;
+      SkipRead = defaults.SkipRead;
       break;
     }
     case +PageType::Sound: {
-      std::ranges::copy(Default::GroupVolumes, Audio::GroupVolumes.begin());
-      SyncVoice = Default::SyncVoice;
-      SkipVoice = Default::SkipVoice;
+      std::ranges::copy(defaults.GroupVolumes, Audio::GroupVolumes.begin());
+      SyncVoice = defaults.SyncVoice;
+      SkipVoice = defaults.SkipVoice;
       break;
     }
     case +PageType::Voice: {
-      std::ranges::copy(Default::VoiceMuted, VoiceMuted.begin());
-      std::ranges::copy(Default::VoiceVolume, VoiceVolume.begin());
+      std::ranges::copy(defaults.VoiceMuted, VoiceMuted.begin());
+      std::ranges::copy(defaults.VoiceVolume, VoiceVolume.begin());
       break;
     }
     default:

@@ -793,14 +793,15 @@ static void ShowSprite(const Sprite* sprite) {
 void ShowObjects() {
   ImGui::PushItemWidth(10.0f * ImGui::GetFontSize());
 
+  const auto& sprites = Profile::Sprites::Get();
   if (SpritesBySpriteSheet.size() == 0) {
-    for (const auto& sprite : Profile::Sprites) {
+    for (const auto& sprite : sprites.SpriteMap) {
       SpritesBySpriteSheet[sprite.second.Sheet.Texture].push_back(sprite.first);
     }
   }
 
   if (ImGui::TreeNode("SpriteSheets")) {
-    for (const auto& spriteSheet : Profile::SpriteSheets) {
+    for (const auto& spriteSheet : sprites.SpriteSheets) {
       if (ImGui::TreeNode(spriteSheet.first.c_str())) {
         ImGui::PushID(spriteSheet.second.Texture);
         float texWidth = spriteSheet.second.DesignWidth * 0.4f;
@@ -823,7 +824,7 @@ void ShowObjects() {
         if (ImGui::TreeNode("Sprites")) {
           for (const auto& spriteName :
                SpritesBySpriteSheet[spriteSheet.second.Texture]) {
-            const auto& sprite = Profile::Sprites[spriteName];
+            const auto& sprite = sprites.SpriteMap.at(spriteName);
             if (ImGui::TreeNode(spriteName.c_str())) {
               ShowSprite(&sprite);
               ImGui::Spacing();

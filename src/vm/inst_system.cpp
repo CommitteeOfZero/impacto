@@ -21,6 +21,7 @@
 #include "../profile/ui/backlogmenu.h"
 #include "../hud/saveicondisplay.h"
 #include "interface/input.h"
+#include "../data/configsystem.h"
 #include "../data/savesystem.h"
 #include "../data/achievementsystem.h"
 #include "../ui/ui.h"
@@ -659,7 +660,7 @@ VmInstruction(InstVoiceTableLoadNew) {
 }
 VmInstruction(InstSetPadCustom) {
   StartInstruction;
-  Interface::UpdatePADcustomType(Profile::ConfigSystem::ControllerType);
+  Interface::UpdatePADcustomType(ConfigSystem::ControllerType);
   ImpLogSlow(LogLevel::Warning, LogChannel::VMStub,
              "STUB instruction SetPadCustom()\n");
 }
@@ -1213,7 +1214,7 @@ VmInstruction(InstDebugData) {
              "STUB instruction DebugData(arg1: {:d})\n", arg1);
 }
 VmInstruction(InstAutoSave) {
-  using namespace Profile::ConfigSystem;
+  using namespace Impacto::ConfigSystem;
   const auto quickSave = [](const int saveType) {
     auto quicksaveEntries = SaveSystem::GetQuickSaveOpenSlot();
     if (quicksaveEntries) {
@@ -1344,7 +1345,7 @@ VmInstruction(InstAutoSave) {
   }
 }
 VmInstruction(InstAutoSaveOld) {
-  using namespace Impacto::Profile::ConfigSystem;
+  using namespace Impacto::ConfigSystem;
   const auto quickSave = [](const int saveType) {
     auto quicksaveId = SaveSystem::GetQuickSaveOpenSlot();
     if (quicksaveId) {

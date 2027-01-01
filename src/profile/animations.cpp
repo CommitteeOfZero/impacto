@@ -5,7 +5,7 @@
 namespace Impacto {
 namespace Profile {
 
-void LoadAnimations() {
+void Animations::ConfigureImpl() {
   {
     EnsurePushMemberOfType("Animations", LUA_TTABLE);
 
@@ -13,7 +13,7 @@ void LoadAnimations() {
     while (PushNextTableElement() != 0) {
       std::string name(EnsureGetKey<std::string>());
 
-      SpriteAnimationDef& animation = Animations[name];
+      SpriteAnimationDef& animation = SpriteAnimations[name];
       animation.Duration = EnsureGetMember<float>("Duration");
       animation.Frames = EnsureGetMember<std::vector<Sprite>>("Frames");
 

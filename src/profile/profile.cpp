@@ -194,7 +194,7 @@ static void DefineEnums() {
   DefineEnum<OpacityCurve>(LuaState);
   DefineEnum<LKMVersion>(LuaState);
   DefineEnum<ShaderProgramType>(LuaState);
-  DefineEnum<ConfigSystem::AutoQuickSaveType>(LuaState);
+  DefineEnum<Impacto::ConfigSystem::AutoQuickSaveType>(LuaState);
   DefineEnum<UI::GameSpecificType>(LuaState);
   DefineEnum<Patch::DateFormatType>(LuaState);
   DefineEnum<SubtitleAssBackendType>(LuaState);

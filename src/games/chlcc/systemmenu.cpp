@@ -1,4 +1,5 @@
 #include "systemmenu.h"
+#include "savemenu.h"
 
 #include "../../profile/game.h"
 #include "../../renderer/renderer.h"
@@ -20,7 +21,6 @@ namespace Impacto {
 namespace UI {
 namespace CHLCC {
 
-using namespace Impacto::Profile::CHLCC::CommonMenu;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::Vm::Interface;
 using namespace Impacto::UI::Widgets::CHLCC;
@@ -365,12 +365,13 @@ void SystemMenu::UpdateTitles() {
 
   if (MenuTransition.Progress <= 0.34f) return;
 
-  RedTitleLabelPos = RedBarLabelPosition;
+  RedTitleLabelPos = Profile::CHLCC::CommonMenu::Get().RedBarLabelPosition;
 
   if (MenuTransition.Progress >= 0.73f) return;
 
   RedTitleLabelPos +=
-      glm::mix(DiagonalTitlesOffsetStart, DiagonalTitlesOffsetEnd,
+      glm::mix(Profile::CHLCC::CommonMenu::Get().DiagonalTitlesOffsetStart,
+               Profile::CHLCC::CommonMenu::Get().DiagonalTitlesOffsetEnd,
                MenuTransition.Progress);
 }
 
@@ -380,8 +381,10 @@ void SystemMenu::UpdateRightTitle() {
   RightTitlePos = Profile::CHLCC::SystemMenu::Get().MainMenuLabelRightPosition;
 
   if (SubItemsTransition.Progress >= 0.73f) return;
-  RightTitlePos += glm::mix(DiagonalTitlesOffsetStart, DiagonalTitlesOffsetEnd,
-                            SubItemsTransition.Progress);
+  RightTitlePos +=
+      glm::mix(Profile::CHLCC::CommonMenu::Get().DiagonalTitlesOffsetStart,
+               Profile::CHLCC::CommonMenu::Get().DiagonalTitlesOffsetEnd,
+               SubItemsTransition.Progress);
 }
 
 glm::vec4 SystemMenu::GetCurrentBgColor() {
@@ -391,7 +394,7 @@ glm::vec4 SystemMenu::GetCurrentBgColor() {
     if (GetFlag(SF_BACKLOGMENU)) {
       CurrentColor = Profile::CHLCC::BacklogMenu::Get().BackgroundColor;
     } else if (GetFlag(SF_SAVEMENU)) {
-      CurrentColor = Profile::CHLCC::SaveMenu::BackgroundColor;
+      CurrentColor = static_cast<SaveMenu*>(UI::SaveMenuPtr)->BackgroundColor;
     } else if (GetFlag(SF_OPTIONMENU)) {
       CurrentColor = Profile::CHLCC::OptionsMenu::Get().BackgroundColor;
     } else if (GetFlag(SF_TIPSMENU)) {

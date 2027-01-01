@@ -5,8 +5,8 @@
 
 namespace Impacto {
 namespace Profile {
-namespace Vfs {
-void Configure() {
+
+void Vfs::ConfigureImpl() {
   EnsurePushMemberOfType("Vfs", LUA_TTABLE);
 
   {
@@ -38,6 +38,6 @@ void Configure() {
 
   Pop();
 }
-}  // namespace Vfs
+
 }  // namespace Profile
 }  // namespace Impacto

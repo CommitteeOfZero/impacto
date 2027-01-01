@@ -12,7 +12,7 @@
 #include "../profile/scriptvars.h"
 #include "../profile/scriptinput.h"
 #include "../profile/dialogue.h"
-#include "../profile/configsystem.h"
+#include "../data/configsystem.h"
 #include "../profile/ui/backlogmenu.h"
 #include "../profile/ui/systemmenu.h"
 #include "../profile/games/mo6tw/backlogmenu.h"
@@ -36,10 +36,9 @@ using namespace Impacto::UI::Widgets;
 template <typename EntryType>
 void BacklogMenu<EntryType>::MenuButtonOnClick(Widgets::BacklogEntry* target) {
   if (target->AudioId.has_value()) {
-    const float volume =
-        Profile::ConfigSystem::VoiceMuted[target->CharacterId]
-            ? 0.0f
-            : Profile::ConfigSystem::VoiceVolume[target->CharacterId];
+    const float volume = ConfigSystem::VoiceMuted[target->CharacterId]
+                             ? 0.0f
+                             : ConfigSystem::VoiceVolume[target->CharacterId];
     Audio::Channels[Audio::AC_REV]->SetVolume(volume);
     Audio::Channels[Audio::AC_REV]->Play("voice", *target->AudioId, false,
                                          0.0f);

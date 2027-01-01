@@ -10,11 +10,10 @@
 namespace Impacto {
 namespace Profile {
 namespace RNE {
-namespace TitleMenu {
 
-void Configure() {
+void TitleMenu::ConfigureImpl() {
   EnsurePushMemberOfType("Background", LUA_TTABLE);
-  BackgroundAnimation = RNE::ParseTileBackground();
+  Animation* backgroundAnimation = RNE::ParseTileBackground();
   Pop();
 
   LineSprite = EnsureGetMember<Sprite>("LineSprite");
@@ -38,21 +37,21 @@ void Configure() {
   PreTitleAnimDurationIn = EnsureGetMember<float>("PreTitleAnimDurationIn");
   PreTitleAnimDurationOut = EnsureGetMember<float>("PreTitleAnimDurationOut");
 
-  PressToStartAnimation.DurationIn =
-      Profile::TitleMenu::Get().PressToStartAnimDurationIn;
-  PressToStartAnimation.DurationOut =
-      Profile::TitleMenu::Get().PressToStartAnimDurationOut;
-  PressToStartAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
-  PreTitleItemsAnimation.DurationIn = PreTitleAnimDurationIn;
-  PreTitleItemsAnimation.DurationOut = PreTitleAnimDurationOut;
-
   auto drawType = EnsureGetMember<Game::DrawComponentType>("DrawType");
 
-  UI::TitleMenuPtr = new UI::RNE::TitleMenu();
+  UI::RNE::TitleMenu* menu = new UI::RNE::TitleMenu();
+  menu->BackgroundAnimation = backgroundAnimation;
+  menu->PressToStartAnimation.DurationIn =
+      Profile::TitleMenu::Get().PressToStartAnimDurationIn;
+  menu->PressToStartAnimation.DurationOut =
+      Profile::TitleMenu::Get().PressToStartAnimDurationOut;
+  menu->PressToStartAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
+  menu->PreTitleItemsAnimation.DurationIn = PreTitleAnimDurationIn;
+  menu->PreTitleItemsAnimation.DurationOut = PreTitleAnimDurationOut;
+  UI::TitleMenuPtr = menu;
   UI::Menus[drawType].push_back(UI::TitleMenuPtr);
 }
 
-}  // namespace TitleMenu
 }  // namespace RNE
 }  // namespace Profile
 }  // namespace Impacto

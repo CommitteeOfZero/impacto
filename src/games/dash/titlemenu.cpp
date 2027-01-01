@@ -17,7 +17,6 @@ namespace Impacto {
 namespace UI {
 namespace Dash {
 
-using namespace Impacto::Profile::Dash::TitleMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 TitleMenu::TitleMenu() {}
@@ -63,7 +62,8 @@ void TitleMenu::Render() {
   if (State != Hidden && GetFlag(SF_TITLEMODE)) {
     glm::vec4 col = glm::vec4(1.0f);
     col.a = glm::smoothstep(0.0f, 1.0f, PressToStartAnimation.Progress);
-    Renderer->DrawSprite(BackgroundSprite, glm::vec2(0.0f));
+    Renderer->DrawSprite(Profile::Dash::TitleMenu::Get().BackgroundSprite,
+                         glm::vec2(0.0f));
     Renderer->DrawSprite(Profile::TitleMenu::Get().PressToStartSprite,
                          Profile::TitleMenu::Get().PressToStartPos, col);
   }

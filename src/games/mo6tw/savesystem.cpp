@@ -13,7 +13,6 @@ namespace Impacto {
 namespace MO6TW {
 
 using namespace Impacto::Vm;
-using namespace Impacto::Profile::SaveSystem;
 using namespace Impacto::Profile::ScriptVars;
 
 SaveFileEntry* WorkingSaveEntry = 0;
@@ -74,7 +73,8 @@ void SaveSystem::SaveSystemData() {
 SaveError SaveSystem::MountSaveFile(std::vector<QueuedTexture>& textures) {
   Io::PhysicalFileStream* stream;
   Io::Stream* instream;
-  IoError err = Io::PhysicalFileStream::Create(SaveFilePath, &instream);
+  IoError err = Io::PhysicalFileStream::Create(
+      Profile::SaveSystem::Get().SaveFilePath, &instream);
   switch (err) {
     case IoError_NotFound:
       return SaveError::NotFound;
@@ -273,7 +273,8 @@ SaveError SaveSystem::WriteSaveFile() {
   Io::Stream* instream;
   {
     IoError err = Io::PhysicalFileStream::Create(
-        SaveFilePath, &instream, CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
+        Profile::SaveSystem::Get().SaveFilePath, &instream,
+        CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
     if (err != IoError_OK) {
       ImpLog(LogLevel::Error, LogChannel::IO, "Failed to create save file\n");
       return SaveError::Failed;
@@ -569,8 +570,12 @@ void SaveSystem::GetReadMessagesCount(int* totalMessageCount,
   *totalMessageCount = 0;
   *readMessageCount = 0;
 
-  for (size_t scriptId = 0; scriptId < StoryScriptIDs.size(); scriptId++) {
-    ScriptMessageDataPair script = ScriptMessageData[StoryScriptIDs[scriptId]];
+  for (size_t scriptId = 0;
+       scriptId < Profile::SaveSystem::Get().StoryScriptIDs.size();
+       scriptId++) {
+    ScriptMessageDataPair script =
+        Profile::SaveSystem::Get().ScriptMessageData
+            [Profile::SaveSystem::Get().StoryScriptIDs[scriptId]];
     *totalMessageCount += script.LineCount;
 
     for (size_t lineId = 0; lineId < script.LineCount; lineId++) {
@@ -581,12 +586,12 @@ void SaveSystem::GetReadMessagesCount(int* totalMessageCount,
 
 void SaveSystem::GetViewedEVsCount(int* totalEVCount,
                                    int* viewedEVCount) const {
-  for (int i = 0; i < MaxAlbumEntries; i++) {
-    if (AlbumEvData[i][0] == 0xFFFF) break;
-    for (int j = 0; j < MaxAlbumSubEntries; j++) {
-      if (AlbumEvData[i][j] == 0xFFFF) break;
+  for (int i = 0; i < Profile::SaveSystem::MaxAlbumEntries; i++) {
+    if (Profile::SaveSystem::Get().AlbumEvData[i][0] == 0xFFFF) break;
+    for (int j = 0; j < Profile::SaveSystem::MaxAlbumSubEntries; j++) {
+      if (Profile::SaveSystem::Get().AlbumEvData[i][j] == 0xFFFF) break;
       *totalEVCount += 1;
-      *viewedEVCount += EVFlags[AlbumEvData[i][j]];
+      *viewedEVCount += EVFlags[Profile::SaveSystem::Get().AlbumEvData[i][j]];
     }
   }
 }
@@ -595,10 +600,11 @@ void SaveSystem::GetEVStatus(int evId, int* totalVariations,
                              int* viewedVariations) const {
   *totalVariations = 0;
   *viewedVariations = 0;
-  for (int i = 0; i < MaxAlbumSubEntries; i++) {
-    if (AlbumEvData[evId][i] == 0xFFFF) break;
+  for (int i = 0; i < Profile::SaveSystem::MaxAlbumSubEntries; i++) {
+    if (Profile::SaveSystem::Get().AlbumEvData[evId][i] == 0xFFFF) break;
     *totalVariations += 1;
-    *viewedVariations += EVFlags[AlbumEvData[evId][i]];
+    *viewedVariations +=
+        EVFlags[Profile::SaveSystem::Get().AlbumEvData[evId][i]];
   }
 }
 
@@ -606,8 +612,9 @@ void SaveSystem::SetEVStatus(int id) { EVFlags[id] = true; }
 
 bool SaveSystem::GetEVVariationIsUnlocked(size_t evId,
                                           size_t variationIdx) const {
-  if (AlbumEvData[evId][variationIdx] == 0xFFFF) return false;
-  return EVFlags[AlbumEvData[evId][variationIdx]];
+  if (Profile::SaveSystem::Get().AlbumEvData[evId][variationIdx] == 0xFFFF)
+    return false;
+  return EVFlags[Profile::SaveSystem::Get().AlbumEvData[evId][variationIdx]];
 }
 
 bool SaveSystem::GetBgmFlag(int id) const { return BGMFlags[id]; }

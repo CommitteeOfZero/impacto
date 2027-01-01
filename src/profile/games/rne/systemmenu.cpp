@@ -10,11 +10,10 @@
 namespace Impacto {
 namespace Profile {
 namespace RNE {
-namespace SystemMenu {
 
-void Configure() {
+void SystemMenu::ConfigureImpl() {
   EnsurePushMemberOfType("Background", LUA_TTABLE);
-  BackgroundAnimation = RNE::ParseTileBackground();
+  Animation* backgroundAnimation = RNE::ParseTileBackground();
   RNE::ParseTileBackground();
   Pop();
 
@@ -47,22 +46,20 @@ void Configure() {
   ButtonBackgroundSprStartX =
       EnsureGetMember<float>("ButtonBackgroundSprStartX");
 
-  SkyMoveAnimation.DurationIn = SkyMoveDurationIn;
-  SkyMoveAnimation.DurationOut = SkyMoveDurationOut;
-
-  EntriesMoveAnimation.DurationIn = EntriesMoveDurationIn;
-  EntriesMoveAnimation.DurationOut = EntriesMoveDurationOut;
-
-  HighlightAnimation.DurationIn = HighlightDurationIn;
-  HighlightAnimation.DurationOut = HighlightDurationOut;
-
   auto drawType = EnsureGetMember<Game::DrawComponentType>("DrawType");
 
-  UI::SystemMenuPtr = new UI::RNE::SystemMenu();
+  UI::RNE::SystemMenu* menu = new UI::RNE::SystemMenu();
+  menu->BackgroundAnimation = backgroundAnimation;
+  menu->SkyMoveAnimation.DurationIn = SkyMoveDurationIn;
+  menu->SkyMoveAnimation.DurationOut = SkyMoveDurationOut;
+  menu->EntriesMoveAnimation.DurationIn = EntriesMoveDurationIn;
+  menu->EntriesMoveAnimation.DurationOut = EntriesMoveDurationOut;
+  menu->HighlightAnimation.DurationIn = HighlightDurationIn;
+  menu->HighlightAnimation.DurationOut = HighlightDurationOut;
+  UI::SystemMenuPtr = menu;
   UI::Menus[drawType].push_back(UI::SystemMenuPtr);
 }
 
-}  // namespace SystemMenu
 }  // namespace RNE
 }  // namespace Profile
 }  // namespace Impacto

@@ -2,14 +2,11 @@
 
 #include "../../ui/backlogmenu.h"
 #include "../../profile/ui/backlogmenu.h"
-#include "../../profile/games/mo6tw/backlogmenu.h"
 #include "../../profile/games/mo6tw/systemmenu.h"
 
 namespace Impacto {
 namespace UI {
 namespace MO6TW {
-
-using namespace Impacto::Profile::MO6TW::BacklogMenu;
 
 void BacklogMenu::Render() {
   if (State == Hidden) return;

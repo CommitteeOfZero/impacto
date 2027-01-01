@@ -8,7 +8,7 @@
 #include "../../mem.h"
 #include "../../profile/games/chlcc/delusiontrigger.h"
 #include "../../profile/scriptvars.h"
-#include "../../profile/configsystem.h"
+#include "../../data/configsystem.h"
 #include "../../profile/vm.h"
 #include "../../profile/game.h"
 #include "../../profile/patch.h"
@@ -42,7 +42,7 @@ DelusionTrigger::DelusionTrigger() : DelusionState(ScrWork[SW_DELUSION_STATE]) {
 }
 
 void DelusionTrigger::Show() {
-  if (Profile::ConfigSystem::TriggerStopSkip) SkipModeEnabled = false;
+  if (ConfigSystem::TriggerStopSkip) SkipModeEnabled = false;
   if (State != Shown && State != Showing) {
     State = Showing;
     DelusionState = DS_Neutral;

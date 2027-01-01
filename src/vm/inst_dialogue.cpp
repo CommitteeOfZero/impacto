@@ -4,7 +4,7 @@
 
 #include "expression.h"
 #include "../profile/scriptvars.h"
-#include "../profile/configsystem.h"
+#include "../data/configsystem.h"
 #include "../profile/dialogue.h"
 #include "../mem.h"
 #include "../log.h"
@@ -109,7 +109,7 @@ static bool InstMesSyncMain(int pageId, SyncType type) {
         if (!GetFlag(SF_UIHIDDEN) && GetFlag(SF_MESSKIP)) {
           currentPage.AutoWaitTime = 0.0f;
 
-          if (Profile::ConfigSystem::SkipVoice) {
+          if (ConfigSystem::SkipVoice) {
             Audio::Channels[Audio::AC_VOICE0]->Stop(0.0f);
           }
         }
@@ -121,7 +121,7 @@ static bool InstMesSyncMain(int pageId, SyncType type) {
                                   audioState == Audio::ACS_FadingOut;
         if (currentPage.AutoWaitTime == 0.0f &&
             (!audioPlaying || GetFlag(SF_MESSKIP))) {
-          if (Profile::ConfigSystem::SkipVoice) {
+          if (ConfigSystem::SkipVoice) {
             Audio::Channels[Audio::AC_VOICE0]->Stop(0.0f);
           }
 
@@ -658,7 +658,7 @@ VmInstruction(InstMesMain) {
   if (!GetFlag(SF_UIHIDDEN) && GetFlag(SF_MESSKIP)) {
     currentPage.AutoWaitTime = 0.0f;
 
-    if (Profile::ConfigSystem::SkipVoice) {
+    if (ConfigSystem::SkipVoice) {
       Audio::Channels[Audio::AC_VOICE0]->Stop(0.0f);
     }
   }
@@ -670,7 +670,7 @@ VmInstruction(InstMesMain) {
                             audioState == Audio::ACS_FadingOut;
   if (currentPage.AutoWaitTime == 0.0f &&
       (!audioPlaying || GetFlag(SF_MESSKIP))) {
-    if (Profile::ConfigSystem::SkipVoice) {
+    if (ConfigSystem::SkipVoice) {
       Audio::Channels[Audio::AC_VOICE0]->Stop(0.0f);
     }
 
@@ -1336,16 +1336,15 @@ void ChkMesSkip(float dt) {
       touchHoldTimeS = 0.0f;
     }
 
-    if (SkipModeEnabled && (!Profile::ConfigSystem::SkipRead ||
-                            GetFlag(SF_MESREAD) || swipeSkipAll)) {
+    if (SkipModeEnabled &&
+        (!ConfigSystem::SkipRead || GetFlag(SF_MESREAD) || swipeSkipAll)) {
       mesSkip = true;
       mesAllSkip = true;
     }
 
     if (SkipModeEnabled && skipState != SkipState::ForceSkip) {
-      skipState = Profile::ConfigSystem::SkipRead && !swipeSkipAll
-                      ? SkipState::SkipRead
-                      : SkipState::SkipAll;
+      skipState = ConfigSystem::SkipRead && !swipeSkipAll ? SkipState::SkipRead
+                                                          : SkipState::SkipAll;
     }
   }
 

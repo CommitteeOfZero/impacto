@@ -13,7 +13,6 @@
 namespace Impacto {
 namespace SaveSystem {
 
-using namespace Impacto::Profile::SaveSystem;
 using namespace Impacto::Profile::ScriptVars;
 
 void Init() { Impacto::Profile::SaveSystem::Configure(); }
@@ -229,24 +228,27 @@ void SetTipStatus(size_t tipId, bool isLocked, bool isUnread, bool isNew) {
 
 std::optional<size_t> GetLineBitOffset(const size_t scriptId,
                                        const size_t lineId) {
-  if (ScriptMessageData.size() < scriptId) {
+  const auto& saveSystem = Profile::SaveSystem::Get();
+  if (saveSystem.ScriptMessageData.size() < scriptId) {
     ImpLog(LogLevel::Error, LogChannel::General, "Script ID {:d} out of bounds",
            scriptId);
     return std::nullopt;
   }
 
-  const bool isAdded = lineId >= ScriptMessageData[scriptId].LineCount;
-  if (isAdded && !AddedLinesData.has_value()) {
+  const bool isAdded =
+      lineId >= saveSystem.ScriptMessageData[scriptId].LineCount;
+  if (isAdded && !saveSystem.AddedLinesData.has_value()) {
     ImpLog(LogLevel::Warning, LogChannel::General,
            "Encountered an added line without AddedLineData being supplied in "
            "the profile.");
     return std::nullopt;
   }
 
-  return isAdded ? AddedLinesData->BitFieldOffset +
-                       AddedLinesData->AddedLinesPerScript * scriptId +
-                       (lineId - ScriptMessageData[scriptId].LineCount)
-                 : ScriptMessageData[scriptId].SaveDataOffset + lineId;
+  return isAdded
+             ? saveSystem.AddedLinesData->BitFieldOffset +
+                   saveSystem.AddedLinesData->AddedLinesPerScript * scriptId +
+                   (lineId - saveSystem.ScriptMessageData[scriptId].LineCount)
+             : saveSystem.ScriptMessageData[scriptId].SaveDataOffset + lineId;
 }
 
 void SetLineRead(const size_t scriptId, const size_t lineId) {
@@ -257,7 +259,7 @@ void SetLineRead(const size_t scriptId, const size_t lineId) {
   }
 
   const std::vector<std::pair<size_t, size_t>> equivalentLines =
-      GetEquivalentLines(scriptId, lineId);
+      Profile::SaveSystem::Get().GetEquivalentLines(scriptId, lineId);
   for (const auto& [curScriptId, curLineId] : equivalentLines) {
     Implementation->SetLineRead(curScriptId, curLineId);
   }
@@ -271,7 +273,7 @@ bool IsLineRead(const size_t scriptId, const size_t lineId) {
   }
 
   const std::vector<std::pair<size_t, size_t>> equivalentLines =
-      GetEquivalentLines(scriptId, lineId);
+      Profile::SaveSystem::Get().GetEquivalentLines(scriptId, lineId);
   return std::ranges::any_of(
       equivalentLines, [](std::pair<size_t, size_t> line) {
         return Implementation->IsLineRead(line.first, line.second);

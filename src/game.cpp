@@ -56,7 +56,7 @@
 #include "profile/animations.h"
 #include "profile/vm.h"
 #include "profile/scriptvars.h"
-#include "profile/configsystem.h"
+#include "data/configsystem.h"
 #include "profile/hud/saveicon.h"
 #include "profile/ui/commonmenu.h"
 #include "profile/ui/selectionmenu.h"
@@ -142,10 +142,11 @@ void InitGameProfile() {
 #ifndef IMPACTO_DISABLE_IMGUI
   if (+Profile::Game::Get().GameFeatures & +GameFeature::Overlay) {
     Profile::Overlay::Configure();
+    Overlay::ToastNotificationHandlerInst.Init();
   }
 #endif
 
-  Profile::ConfigSystem::Configure();
+  ConfigSystem::Init();
 
   if (+Profile::Game::Get().GameFeatures & +GameFeature::Audio) {
     Audio::AudioInit();
@@ -164,11 +165,11 @@ void InitGameProfile() {
   FlagWork = {};
 
   if (+Profile::Game::Get().GameFeatures & +GameFeature::Renderer2D) {
-    Profile::LoadSpritesheets();
+    Profile::Sprites::Configure();
     Profile::ButtonPromptIcons::Configure();
     Profile::Charset::Configure();
-    Profile::LoadFonts();
-    Profile::LoadAnimations();
+    Profile::Fonts::Configure();
+    Profile::Animations::Configure();
     DialoguePage::Init();
 
     Profile::BgEff::Configure();
@@ -237,7 +238,7 @@ void Shutdown() {
     const auto gameFeatures = Profile::Game::Get().GameFeatures;
 #ifndef IMPACTO_DISABLE_IMGUI
     if (+gameFeatures & +GameFeature::Overlay) {
-      Profile::Overlay::ToastNotification::NotificationFont.reset();
+      Overlay::ToastNotificationHandlerInst.Shutdown();
     }
 #endif
 

@@ -2,7 +2,7 @@
 
 #include "menu.h"
 #include "widgets/group.h"
-#include "../profile/configsystem.h"
+#include "../data/configsystem.h"
 
 namespace Impacto {
 namespace UI {
@@ -14,7 +14,7 @@ class OptionsMenu : public Menu {
   virtual void Update(float dt) override;
   virtual void UpdateInput(float dt) override;
   virtual void ResetToDefault() {
-    Profile::ConfigSystem::ResetToDefault();
+    ConfigSystem::ResetToDefault();
     UpdateValues();
   }
 

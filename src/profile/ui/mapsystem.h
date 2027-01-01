@@ -2,15 +2,17 @@
 
 #include "../sprites.h"
 #include "../../ui/mapsystem.h"
+#include "../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
-namespace MapSystem {
 
-void Configure();
+class MapSystem : public ProfileBase<MapSystem> {
+ public:
+  void ConfigureImpl();
 
-void CreateInstance();
+  static void CreateInstance();
+};
 
-}  // namespace MapSystem
 }  // namespace Profile
 }  // namespace Impacto

@@ -1,9 +1,14 @@
 #pragma once
 
+#include "profilebase.h"
+
 namespace Impacto {
 namespace Profile {
-namespace Vfs {
-void Configure();
-}
+
+class Vfs : public ProfileBase<Vfs> {
+ public:
+  void ConfigureImpl();
+};
+
 }  // namespace Profile
 }  // namespace Impacto

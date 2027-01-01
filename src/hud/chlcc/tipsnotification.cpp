@@ -8,13 +8,13 @@
 namespace Impacto {
 namespace CHLCC {
 
-using namespace Impacto::Profile::TipsNotification;
 using namespace Impacto::UI::Widgets;
 
 TipsNotification::TipsNotification() {
+  const auto& baseTipsNotification = Profile::TipsNotification::Get();
   const auto& tipsNotification = Profile::CHLCC::TipsNotification::Get();
   const auto headerText = Vm::ScriptGetTextTableStrAddress(
-      TextTableId, tipsNotification.HeaderMessageId);
+      baseTipsNotification.TextTableId, tipsNotification.HeaderMessageId);
   Header =
       Label(headerText, tipsNotification.HeaderPosition,
             tipsNotification.HeaderFontSize, RendererOutlineMode::BottomRight,
@@ -22,14 +22,16 @@ TipsNotification::TipsNotification() {
   Header.OutlineAlphaEnabled = true;
 
   const auto beforeText = Vm::ScriptGetTextTableStrAddress(
-      TextTableId, NotificationTextPart1MessageId);
+      baseTipsNotification.TextTableId,
+      baseTipsNotification.NotificationTextPart1MessageId);
   TextPartBefore =
       Label(beforeText, tipsNotification.TextStartPosition,
             tipsNotification.TextFontSize, RendererOutlineMode::BottomRight, 0);
   TextPartBefore.OutlineAlphaEnabled = true;
 
   const auto afterText = Vm::ScriptGetTextTableStrAddress(
-      TextTableId, NotificationTextPart2MessageId);
+      baseTipsNotification.TextTableId,
+      baseTipsNotification.NotificationTextPart2MessageId);
   TextPartAfter =
       Label(afterText,
             tipsNotification.TextStartPosition +
@@ -45,8 +47,8 @@ TipsNotification::TipsNotification() {
             static_cast<int>(tipsNotification.TipNameColorIndex));
   TipName.OutlineAlphaEnabled = true;
 
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  FadeAnimation.DurationIn = baseTipsNotification.FadeInDuration;
+  FadeAnimation.DurationOut = baseTipsNotification.FadeOutDuration;
 
   FadeOutAnimation = FadeAnimation;
 

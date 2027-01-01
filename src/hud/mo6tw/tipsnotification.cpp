@@ -13,14 +13,14 @@
 namespace Impacto {
 namespace MO6TW {
 
-using namespace Impacto::Profile::TipsNotification;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::UI;
 using namespace Impacto::UI::Widgets;
 
 TipsNotification::TipsNotification() {
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  const auto& baseTipsNotification = Profile::TipsNotification::Get();
+  FadeAnimation.DurationIn = baseTipsNotification.FadeInDuration;
+  FadeAnimation.DurationOut = baseTipsNotification.FadeOutDuration;
 
   const auto& tipsNotification = Profile::MO6TW::TipsNotification::Get();
   Timer.DurationIn = tipsNotification.TimerDuration;
@@ -37,20 +37,23 @@ TipsNotification::TipsNotification() {
   Notification->HasFocus = false;
 
   auto textAlert = Vm::ScriptGetTextTableStrAddress(
-      TextTableId, tipsNotification.NotificationAlertMessageId);
+      baseTipsNotification.TextTableId,
+      tipsNotification.NotificationAlertMessageId);
   TextAlert = new Label(textAlert, tipsNotification.AlertPosition,
                         tipsNotification.FontSize, RendererOutlineMode::Full,
                         tipsNotification.AlertTextColorIndex);
   AlertTitle->Add(TextAlert);
 
   auto textBefore = Vm::ScriptGetTextTableStrAddress(
-      TextTableId, NotificationTextPart1MessageId);
+      baseTipsNotification.TextTableId,
+      baseTipsNotification.NotificationTextPart1MessageId);
   TextPartBefore =
       new Label(textBefore, tipsNotification.FinalNotificationPosition,
                 tipsNotification.FontSize, RendererOutlineMode::Full, 0);
   Notification->Add(TextPartBefore);
   auto textAfter = Vm::ScriptGetTextTableStrAddress(
-      TextTableId, NotificationTextPart2MessageId);
+      baseTipsNotification.TextTableId,
+      baseTipsNotification.NotificationTextPart2MessageId);
   TextPartAfter =
       new Label(textAfter,
                 glm::vec2(tipsNotification.FinalNotificationPosition.x +

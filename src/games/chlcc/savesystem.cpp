@@ -7,6 +7,7 @@
 #include "../../profile/data/savesystem.h"
 #include "../../profile/scriptvars.h"
 #include "../../renderer/renderer.h"
+#include "../../data/configsystem.h"
 #include "../../profile/configsystem.h"
 #include "../../data/tipssystem.h"
 #include "../../effects/wave.h"
@@ -20,9 +21,8 @@ namespace CHLCC {
 
 using namespace Impacto::Vm;
 using namespace Impacto::Effects;
-using namespace Impacto::Profile::SaveSystem;
 using namespace Impacto::Profile::ScriptVars;
-using namespace Impacto::Profile::ConfigSystem;
+using namespace Impacto::ConfigSystem;
 
 SaveFileEntry* WorkingSaveEntry = nullptr;
 
@@ -133,40 +133,43 @@ void SaveSystem::InitializeSystemData() {
   Io::MemoryStream stream =
       Io::MemoryStream(SystemData.data(), SystemData.size(), false);
 
+  const auto& defaults = Profile::ConfigSystem::Get();
   // Config settings
   stream.Seek(0x76c, SEEK_SET);
-  Io::WriteLE(&stream, (Uint8)(Default::GroupVolumes[Audio::ACG_Voice] *
+  Io::WriteLE(&stream, (Uint8)(defaults.GroupVolumes[Audio::ACG_Voice] *
                                128));  // VOICE2vol
-  Io::WriteLE(&stream, (Uint8)(Default::GroupVolumes[Audio::ACG_Voice] *
+  Io::WriteLE(&stream, (Uint8)(defaults.GroupVolumes[Audio::ACG_Voice] *
                                128));  // VOICEvol
-  Io::WriteLE(&stream, (Uint8)(Default::GroupVolumes[Audio::ACG_BGM] * 256));
+  Io::WriteLE(&stream, (Uint8)(defaults.GroupVolumes[Audio::ACG_BGM] * 256));
   Io::WriteLE(&stream,
-              (Uint8)(Default::GroupVolumes[Audio::ACG_SE] * 128));  // SEvol
-  Io::WriteLE(&stream, (Uint8)(Default::GroupVolumes[Audio::ACG_SE] * 0.75f *
+              (Uint8)(defaults.GroupVolumes[Audio::ACG_SE] * 128));  // SEvol
+  Io::WriteLE(&stream, (Uint8)(defaults.GroupVolumes[Audio::ACG_SE] * 0.75f *
                                128));  // SYSSEvol
-  Io::WriteLE(&stream, (Uint8)(Default::GroupVolumes[Audio::ACG_Movie] * 128));
-  Io::WriteLE(&stream, TextSpeedToSettingIndex(Default::TextSpeed));
-  Io::WriteLE(&stream, AutoSpeedToSettingIndex(Default::AutoSpeed));
-  Io::WriteLE(&stream, Default::SyncVoice);
-  Io::WriteLE(&stream, !Default::SkipRead);
-  Io::WriteLE(&stream, AutoQuickSaveSettingToIndex(Default::AutoQuickSave));
+  Io::WriteLE(&stream, (Uint8)(defaults.GroupVolumes[Audio::ACG_Movie] * 128));
+  Io::WriteLE(&stream, TextSpeedToSettingIndex(defaults.TextSpeed));
+  Io::WriteLE(&stream, AutoSpeedToSettingIndex(defaults.AutoSpeed));
+  Io::WriteLE(&stream, defaults.SyncVoice);
+  Io::WriteLE(&stream, !defaults.SkipRead);
+  Io::WriteLE(&stream, AutoQuickSaveSettingToIndex(defaults.AutoQuickSave));
 
   stream.Seek(0x77c, SEEK_SET);
-  Io::WriteLE(&stream, Default::SkipVoice);
-  Io::WriteLE(&stream, Default::ShowTipsNotification);
-  Io::WriteLE(&stream, Default::ControllerType);
-  Io::WriteLE(&stream, Default::TriggerStopSkip);
-  Io::WriteLE(&stream, (Uint8)(Default::ImageSize * 128));
+  Io::WriteLE(&stream, defaults.SkipVoice);
+  Io::WriteLE(&stream, defaults.ShowTipsNotification);
+  Io::WriteLE(&stream, defaults.ControllerType);
+  Io::WriteLE(&stream, defaults.TriggerStopSkip);
+  Io::WriteLE(&stream, (Uint8)(defaults.ImageSize * 128));
 
   stream.Seek(0x794, SEEK_SET);
-  static_assert(Default::VoiceMuted.size() >= 32);
+  static_assert(
+      std::tuple_size_v<decltype(Profile::ConfigSystem::VoiceMuted)> >= 32);
   for (size_t i = 0; i < 32; i++) {
-    Io::WriteLE(&stream, !Default::VoiceMuted[i]);
+    Io::WriteLE(&stream, !defaults.VoiceMuted[i]);
   }
 
-  static_assert(Default::VoiceVolume.size() >= 20);
+  static_assert(
+      std::tuple_size_v<decltype(Profile::ConfigSystem::VoiceVolume)> >= 20);
   for (size_t i = 0; i < 20; i++) {
-    Io::WriteLE(&stream, (Uint8)(Default::VoiceVolume[i] * 128));
+    Io::WriteLE(&stream, (Uint8)(defaults.VoiceVolume[i] * 128));
   }
 
   std::for_each_n(QuickSaveEntries, MaxSaveEntries,
@@ -227,10 +230,12 @@ SaveError SaveSystem::CheckSaveFile() const {
     return SaveError::OK;
   };
 
-  SaveError error = checkFile(SaveFilePath, SaveFileSize, "save file");
+  SaveError error = checkFile(Profile::SaveSystem::Get().SaveFilePath,
+                              SaveFileSize, "save file");
   if (error != SaveError::OK) return error;
 
-  error = checkFile(*ThumbnailFilePath, ThumbnailFileSize, "thumbnail file");
+  error = checkFile(*Profile::SaveSystem::Get().ThumbnailFilePath,
+                    ThumbnailFileSize, "thumbnail file");
 
   return error;
 }
@@ -510,7 +515,8 @@ SaveError SaveSystem::LoadSystemData() {
 
 SaveError SaveSystem::MountSaveFile(std::vector<QueuedTexture>& textures) {
   Io::Stream* stream;
-  IoError err = Io::PhysicalFileStream::Create(SaveFilePath, &stream);
+  IoError err = Io::PhysicalFileStream::Create(
+      Profile::SaveSystem::Get().SaveFilePath, &stream);
   switch (err) {
     case IoError_NotFound:
       return SaveError::NotFound;
@@ -625,7 +631,8 @@ SaveError SaveSystem::MountSaveFile(std::vector<QueuedTexture>& textures) {
 
   // Load thumbnails
 
-  err = Io::PhysicalFileStream::Create(*ThumbnailFilePath, &stream);
+  err = Io::PhysicalFileStream::Create(
+      *Profile::SaveSystem::Get().ThumbnailFilePath, &stream);
   switch (err) {
     case IoError_NotFound:
       return SaveError::NotFound;
@@ -728,7 +735,8 @@ SaveError SaveSystem::WriteSaveFile() {
   using CF = Io::PhysicalFileStream::CreateFlagsMode;
   Io::Stream* stream;
   IoError err = Io::PhysicalFileStream::Create(
-      SaveFilePath, &stream, CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
+      Profile::SaveSystem::Get().SaveFilePath, &stream,
+      CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
   if (err != IoError_OK) {
     ImpLog(LogLevel::Error, LogChannel::IO,
            "Failed to open save file for writing\n");
@@ -802,9 +810,9 @@ SaveError SaveSystem::WriteSaveFile() {
   // Write thumbnails
 
   Io::Stream* thumbnailsStream;
-  err =
-      Io::PhysicalFileStream::Create(*ThumbnailFilePath, &thumbnailsStream,
-                                     CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
+  err = Io::PhysicalFileStream::Create(
+      *Profile::SaveSystem::Get().ThumbnailFilePath, &thumbnailsStream,
+      CF::CREATE | CF::CREATE_DIRS | CF::WRITE);
   if (err != IoError_OK) {
     ImpLog(LogLevel::Error, LogChannel::IO,
            "Failed to open thumbnail file for writing\n");
@@ -1092,8 +1100,11 @@ void SaveSystem::GetReadMessagesCount(int* totalMessageCount,
   *totalMessageCount = 0;
   *readMessageCount = 0;
 
-  for (size_t scriptId = 0; scriptId < ScriptMessageData.size(); scriptId++) {
-    ScriptMessageDataPair script = ScriptMessageData[scriptId];
+  for (size_t scriptId = 0;
+       scriptId < Profile::SaveSystem::Get().ScriptMessageData.size();
+       scriptId++) {
+    ScriptMessageDataPair script =
+        Profile::SaveSystem::Get().ScriptMessageData[scriptId];
     *totalMessageCount += script.LineCount;
 
     for (size_t lineId = 0; lineId < script.LineCount; lineId++) {
@@ -1104,12 +1115,12 @@ void SaveSystem::GetReadMessagesCount(int* totalMessageCount,
 
 void SaveSystem::GetViewedEVsCount(int* totalEVCount,
                                    int* viewedEVCount) const {
-  for (int i = 0; i < MaxAlbumEntries; i++) {
-    if (AlbumEvData[i][0] == 0xFFFF) break;
-    for (int j = 0; j < MaxAlbumSubEntries; j++) {
-      if (AlbumEvData[i][j] == 0xFFFF) break;
+  for (int i = 0; i < Profile::SaveSystem::MaxAlbumEntries; i++) {
+    if (Profile::SaveSystem::Get().AlbumEvData[i][0] == 0xFFFF) break;
+    for (int j = 0; j < Profile::SaveSystem::MaxAlbumSubEntries; j++) {
+      if (Profile::SaveSystem::Get().AlbumEvData[i][j] == 0xFFFF) break;
       *totalEVCount += 1;
-      *viewedEVCount += EVFlags[AlbumEvData[i][j]];
+      *viewedEVCount += EVFlags[Profile::SaveSystem::Get().AlbumEvData[i][j]];
     }
   }
 }
@@ -1117,10 +1128,11 @@ void SaveSystem::GetEVStatus(int evId, int* totalVariations,
                              int* viewedVariations) const {
   *totalVariations = 0;
   *viewedVariations = 0;
-  for (int i = 0; i < MaxAlbumSubEntries; i++) {
-    if (AlbumEvData[evId][i] == 0xFFFF) break;
+  for (int i = 0; i < Profile::SaveSystem::MaxAlbumSubEntries; i++) {
+    if (Profile::SaveSystem::Get().AlbumEvData[evId][i] == 0xFFFF) break;
     *totalVariations += 1;
-    *viewedVariations += EVFlags[AlbumEvData[evId][i]];
+    *viewedVariations +=
+        EVFlags[Profile::SaveSystem::Get().AlbumEvData[evId][i]];
   }
 }
 
@@ -1128,8 +1140,9 @@ void SaveSystem::SetEVStatus(int id) { EVFlags[id] = true; }
 
 bool SaveSystem::GetEVVariationIsUnlocked(size_t evId,
                                           size_t variationIdx) const {
-  if (AlbumEvData[evId][variationIdx] == 0xFFFF) return false;
-  return EVFlags[AlbumEvData[evId][variationIdx]];
+  if (Profile::SaveSystem::Get().AlbumEvData[evId][variationIdx] == 0xFFFF)
+    return false;
+  return EVFlags[Profile::SaveSystem::Get().AlbumEvData[evId][variationIdx]];
 }
 
 bool SaveSystem::GetBgmFlag(int id) const { return BGMFlags[id]; }

@@ -29,8 +29,9 @@ class CgViewer : public Widget {
 
   void RenderVariation(size_t index, glm::vec4 col) const;
 
-  void LoadCgSprites(size_t evId, std::string mountPoint,
-                     uint16_t loadIds[][Profile::SaveSystem::MaxCGSprites]);
+  void LoadCgSprites(
+      size_t evId, std::string mountPoint,
+      const uint16_t loadIds[][Profile::SaveSystem::MaxCGSprites]);
 
   bool IsOnLastVariation() const;
   std::function<void(CgViewer*)> OnVariationEndHandler;

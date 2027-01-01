@@ -4,9 +4,8 @@
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace CommonMenu {
 
-void Configure() {
+void CommonMenu::ConfigureImpl() {
   TitleFadeInDuration = EnsureGetMember<float>("TitleFadeInDuration");
   TitleFadeOutDuration = EnsureGetMember<float>("TitleFadeOutDuration");
 
@@ -45,7 +44,6 @@ void Configure() {
       EnsureGetMember<glm::vec2>("DiagonalTitlesOffsetEnd");
 }
 
-}  // namespace CommonMenu
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

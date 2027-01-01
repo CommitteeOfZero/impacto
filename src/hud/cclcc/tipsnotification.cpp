@@ -12,26 +12,28 @@
 namespace Impacto {
 namespace CCLCC {
 
-using namespace Impacto::Profile::TipsNotification;
 using namespace Impacto::Profile::ScriptVars;
 using namespace Impacto::UI::Widgets;
 
 TipsNotification::TipsNotification() {
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  const auto& baseTipsNotification = Profile::TipsNotification::Get();
+  FadeAnimation.DurationIn = baseTipsNotification.FadeInDuration;
+  FadeAnimation.DurationOut = baseTipsNotification.FadeOutDuration;
 
   const auto& tipsNotification = Profile::CCLCC::TipsNotification::Get();
   Timer.DurationIn = tipsNotification.TimerDuration;
   Timer.LoopMode = AnimationLoopMode::Stop;
 
   auto textBefore = Vm::ScriptGetTextTableStrAddress(
-      TextTableId, NotificationTextPart1MessageId);
+      baseTipsNotification.TextTableId,
+      baseTipsNotification.NotificationTextPart1MessageId);
   TextPartBefore =
       Label(textBefore, {tipsNotification.NotificationPositionX, 0},
             tipsNotification.FontSize, RendererOutlineMode::BottomRight,
             tipsNotification.NotificationTextColor);
   auto textAfter = Vm::ScriptGetTextTableStrAddress(
-      TextTableId, NotificationTextPart2MessageId);
+      baseTipsNotification.TextTableId,
+      baseTipsNotification.NotificationTextPart2MessageId);
   TextPartAfter = Label(
       textAfter,
       {tipsNotification.NotificationPositionX + TextPartBefore.Bounds.Width, 0},

@@ -6,16 +6,14 @@
 namespace Impacto {
 namespace Profile {
 namespace MO6TW {
-namespace BacklogMenu {
 
-void Configure() {
+void BacklogMenu::ConfigureImpl() {
   auto drawType = EnsureGetMember<Game::DrawComponentType>("DrawType");
 
   UI::BacklogMenuPtr = new UI::MO6TW::BacklogMenu();
   UI::Menus[drawType].push_back(UI::BacklogMenuPtr);
 }
 
-}  // namespace BacklogMenu
 }  // namespace MO6TW
 }  // namespace Profile
 }  // namespace Impacto

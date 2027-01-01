@@ -20,6 +20,11 @@ class SystemMenu : public Menu {
 
   void MenuButtonOnClick(Widgets::Button* target);
 
+  Animation* BackgroundAnimation = nullptr;
+  Animation SkyMoveAnimation;
+  Animation EntriesMoveAnimation;
+  Animation HighlightAnimation;
+
  private:
   Widgets::Group* MainItems;
   Animation FadeAnimation;

@@ -7,8 +7,6 @@
 
 namespace Impacto::Overlay {
 
-using namespace Profile::Overlay::ToastNotification;
-
 void BuildTextLine(std::vector<ProcessedTextGlyph>& appendBuffer,
                    const std::string_view text, float fontSize,
                    const float left, const float baselineY,
@@ -23,7 +21,9 @@ void BuildTextLine(std::vector<ProcessedTextGlyph>& appendBuffer,
     glyphs = NotificationFont->ShapeLine(text, fontSize, width);
   }
 
-  const DialogueColorPair colors{color, TextColors.OutlineColor};
+  const DialogueColorPair colors{
+      color,
+      Profile::Overlay::ToastNotification::Get().TextColors.OutlineColor};
 
   appendBuffer.reserve(appendBuffer.size() + glyphs.size());
   glm::vec2 pen{left, baselineY};
@@ -44,9 +44,11 @@ void BuildTextLine(std::vector<ProcessedTextGlyph>& appendBuffer,
 
 RectF ToastNotificationInterface::GetNotificationRect() {
   const float scale = GetScale();
+  const auto& bgSprite =
+      Profile::Overlay::ToastNotification::Get().NotificationBackgroundSprite;
 
-  const float width = NotificationBackgroundSprite.ScaledWidth() * scale;
-  const float height = NotificationBackgroundSprite.ScaledHeight() * scale;
+  const float width = bgSprite.ScaledWidth() * scale;
+  const float height = bgSprite.ScaledHeight() * scale;
   return RectF(Profile::Game::Get().DesignWidth - width,
                Profile::Game::Get().DesignHeight - height, width, height);
 }
@@ -54,6 +56,17 @@ RectF ToastNotificationInterface::GetNotificationRect() {
 ToastNotificationHandler::ToastNotificationHandler() {
   ShowAnimation.SetDuration(0.5f);
   ShowAnimation.LoopMode = AnimationLoopMode::Stop;
+}
+
+void ToastNotificationHandler::Init() {
+  NotificationFont.emplace(Profile::Overlay::ToastNotification::Get().FontPath,
+                           "overlay toast notification font");
+}
+
+void ToastNotificationHandler::Shutdown() {
+  CurrentNotification.reset();
+  PendingNotifications.clear();
+  NotificationFont.reset();
 }
 
 void ToastNotificationHandler::Render() {
@@ -84,7 +97,8 @@ void ToastNotificationHandler::Update(const float dt) {
     ShowAnimation.Update(dt);
 
     if (ShowAnimation.IsIn()) {
-      if (TimeHeld <= DisplayDuration) {
+      if (TimeHeld <=
+          Profile::Overlay::ToastNotification::Get().DisplayDuration) {
         TimeHeld += dt;
       } else {
         ShowAnimation.StartOut();
@@ -104,17 +118,21 @@ TextToastNotification::TextToastNotification(
     const std::span<const std::string_view> lines,
     std::function<void()> onClick)
     : OnClick(onClick) {
+  const auto& toastNotification = Profile::Overlay::ToastNotification::Get();
   const RectF rect = GetNotificationRect();
   ProcessedTextScale = GetScale();
 
   const float availableWidth =
-      rect.Width - TextPadding * ProcessedTextScale * 2.0f;
+      rect.Width - toastNotification.TextPadding * ProcessedTextScale * 2.0f;
 
   float baselineY = 0.0f;
   for (const std::string_view line : lines) {
-    BuildTextLine(ProcessedText, line, TextSize * ProcessedTextScale, 0.0f,
-                  baselineY, availableWidth, TextColors.TextColor);
-    baselineY += (TextSize + TextLineGap) * ProcessedTextScale;
+    BuildTextLine(ProcessedText, line,
+                  toastNotification.TextSize * ProcessedTextScale, 0.0f,
+                  baselineY, availableWidth,
+                  toastNotification.TextColors.TextColor);
+    baselineY += (toastNotification.TextSize + toastNotification.TextLineGap) *
+                 ProcessedTextScale;
   }
 }
 
@@ -126,15 +144,17 @@ TextToastNotification::TextToastNotification(
       }) {}
 
 void TextToastNotification::Render(const Animation& animation) {
+  const auto& toastNotification = Profile::Overlay::ToastNotification::Get();
   RectF rect = GetNotificationRect();
   rect.Y += rect.Height * (1.0f - animation.Progress);
 
-  Renderer->DrawSprite(NotificationBackgroundSprite, rect);
+  Renderer->DrawSprite(toastNotification.NotificationBackgroundSprite, rect);
 
   if (!ProcessedText.empty()) {
     const float scale = GetScale();
-    const glm::vec2 offset = {TextPadding * scale,
-                              (TextPadding + TextSize) * scale};
+    const glm::vec2 offset = {
+        toastNotification.TextPadding * scale,
+        (toastNotification.TextPadding + toastNotification.TextSize) * scale};
     const glm::mat4 transformation = TransformationMatrix(
         glm::vec2(0.0f), glm::vec2(GetScale() / ProcessedTextScale),
         glm::vec2(0.0f), 0.0f, rect.GetPos() + offset);

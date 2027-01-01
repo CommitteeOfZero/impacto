@@ -52,7 +52,7 @@ static std::vector<float> EnsureGetAdvanceWidths(const std::string_view name,
   return advanceWidths;
 }
 
-void LoadFonts() {
+void Fonts::ConfigureImpl() {
   EnsurePushMemberOfType("Fonts", LUA_TTABLE);
 
   PushInitialIndex();
@@ -86,7 +86,7 @@ void LoadFonts() {
         }
 
         if (fontType == SingleSheet) {
-          Fonts[name] = new SingleSheetFont(
+          FontMap[name] = new SingleSheetFont(
               *bitmapEmWidth, *bitmapEmHeight, foregroundOpacityCurve,
               outlineOpacityCurve, sheet, gridSize,
               EnsureGetAdvanceWidths(name, *bitmapEmWidth));
@@ -98,7 +98,7 @@ void LoadFonts() {
           const float intensityShift = EnsureGetMember<float>("IntensityShift");
           const float alphaShift = EnsureGetMember<float>("AlphaShift");
 
-          Fonts[name] = new EdgeDetectedSingleSheetFont(
+          FontMap[name] = new EdgeDetectedSingleSheetFont(
               *bitmapEmWidth, *bitmapEmHeight, foregroundOpacityCurve, sheet,
               gridSize, EnsureGetAdvanceWidths(name, *bitmapEmWidth),
               differenceFactor, intensityShift, alphaShift);
@@ -128,7 +128,7 @@ void LoadFonts() {
         }
 
         if (fontType == SeparateOutlineSheet) {
-          Fonts[name] = new SeparateOutlineSheetFont(
+          FontMap[name] = new SeparateOutlineSheetFont(
               *bitmapEmWidth, *bitmapEmHeight, foregroundOpacityCurve,
               outlineOpacityCurve, foregroundSheet, foregroundGridSize,
               outlineSheet, outlineGridSize,
@@ -142,7 +142,7 @@ void LoadFonts() {
           const glm::vec2 outlineOffset =
               EnsureGetMember<glm::vec2>("OutlineOffset");
 
-          Fonts[name] = new LanguageBarrierFont(
+          FontMap[name] = new LanguageBarrierFont(
               *bitmapEmWidth, *bitmapEmHeight, foregroundOpacityCurve,
               outlineOpacityCurve, foregroundSheet, foregroundGridSize,
               outlineSheet, outlineGridSize,
@@ -173,7 +173,7 @@ void LoadFonts() {
         const SpriteSheet sheet = EnsureGetMember<SpriteSheet>("Sheet");
         Io::AssetPath binaryPath = EnsureGetMember<Io::AssetPath>("BinaryPath");
 
-        Fonts[name] = new EdgeDetectedSingleVariableWidthSheetFont(
+        FontMap[name] = new EdgeDetectedSingleVariableWidthSheetFont(
             *bitmapEmWidth, *bitmapEmHeight, foregroundOpacityCurve, sheet,
             binaryPath, differenceFactor, intensityShift, alphaShift);
       } break;

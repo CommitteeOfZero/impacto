@@ -2,76 +2,73 @@
 
 #include "../../../spritesheet.h"
 #include "../../../ui/buttonprompt.h"
+#include "../../profilebase.h"
 
 namespace Impacto {
 namespace Profile {
 namespace CHLCC {
-namespace SaveMenu {
+class SaveMenu : public ProfileBase<SaveMenu, ProfileId::CHLCC> {
+ public:
+  static int constexpr Pages = 8;
+  static int constexpr EntriesPerPage = 6;
 
-int constexpr Pages = 8;
-int constexpr EntriesPerPage = 6;
+  float EntryStartX{};
+  float EntryXPadding{};
+  float EntryStartY{};
+  float EntryYPadding{};
 
-inline float EntryStartX;
-inline float EntryXPadding;
-inline float EntryStartY;
-inline float EntryYPadding;
+  uint32_t SaveBackgroundColor{};
+  uint32_t LoadBackgroundColor{};
+  uint32_t QuickLoadBackgroundColor{};
+  Sprite SaveCircle;
+  Sprite LoadCircle;
+  Sprite QuickLoadCircle;
+  Sprite QuickLoadTextSprite;
+  Sprite LoadTextSprite;
+  Sprite SaveTextSprite;
+  glm::vec2 MenuTitleTextLeftPos{};
+  glm::vec2 MenuTitleTextRightPos{};
+  float MenuTitleTextAngle{};
 
-inline uint32_t BackgroundColor;
-inline uint32_t SaveBackgroundColor;
-inline uint32_t LoadBackgroundColor;
-inline uint32_t QuickLoadBackgroundColor;
-inline Sprite CircleSprite;
-inline Sprite SaveCircle;
-inline Sprite LoadCircle;
-inline Sprite QuickLoadCircle;
-inline Sprite MenuTitleTextSprite;
-inline Sprite QuickLoadTextSprite;
-inline Sprite LoadTextSprite;
-inline Sprite SaveTextSprite;
-inline glm::vec2 MenuTitleTextLeftPos;
-inline glm::vec2 MenuTitleTextRightPos;
-inline float MenuTitleTextAngle;
+  glm::vec2 SaveListPosition{};
+  Sprite SaveListSprite;
+  glm::vec2 EntryPositions[EntriesPerPage]{};
+  Sprite QuickLoadEntrySprite;
+  Sprite SaveEntrySprite;
+  Sprite LoadEntrySprite;
+  Sprite SelectionMarkerSprite;
+  glm::vec2 SelectionMarkerOffset{};
+  Sprite EntryHighlightedSprite;
+  Sprite LockedSymbolSprite;
+  glm::vec2 LockedSymbolRelativePos{};
+  glm::vec2 ThumbnailRelativePos{};
+  glm::vec2 PageNumBackgroundPos{};
+  Sprite PageNumBackgroundSprite;
+  glm::vec2 CurrentPageNumPos{};
+  Sprite BigDigits[10];
+  glm::vec2 PageNumSeparatorSlashPos{};
+  Sprite PageNumSeparatorSlashSprite;
+  glm::vec2 MaxPageNumPos{};
+  Sprite MaxPageNumSprite;
+  glm::vec2 ButtonPromptPosition{};
+  UI::ButtonPrompt ButtonPromptSprite;
+  std::vector<glm::vec2> SelectDataTextPositions;
+  std::vector<Sprite> SelectDataTextSprites;
 
-inline glm::vec2 SaveListPosition;
-inline Sprite SaveListSprite;
-inline glm::vec2 EntryPositions[EntriesPerPage];
-inline Sprite QuickLoadEntrySprite;
-inline Sprite SaveEntrySprite;
-inline Sprite LoadEntrySprite;
-inline Sprite SelectionMarkerSprite;
-inline glm::vec2 SelectionMarkerOffset;
-inline Sprite EntryHighlightedSprite;
-inline Sprite LockedSymbolSprite;
-inline glm::vec2 LockedSymbolRelativePos;
-inline glm::vec2 ThumbnailRelativePos;
-inline glm::vec2 PageNumBackgroundPos;
-inline Sprite PageNumBackgroundSprite;
-inline glm::vec2 CurrentPageNumPos;
-inline Sprite BigDigits[10];
-inline glm::vec2 PageNumSeparatorSlashPos;
-inline Sprite PageNumSeparatorSlashSprite;
-inline glm::vec2 MaxPageNumPos;
-inline Sprite MaxPageNumSprite;
-inline glm::vec2 ButtonPromptPosition;
-inline UI::ButtonPrompt ButtonPromptSprite;
-inline std::vector<glm::vec2> SelectDataTextPositions;
-inline std::vector<Sprite> SelectDataTextSprites;
+  glm::vec2 EntryNumberHintTextRelativePos{};
+  glm::vec2 EntryNumberTextRelativePos{};
+  glm::vec2 SceneTitleTextRelativePos{};
+  glm::vec2 NoDataTextRelativePos{};
+  glm::vec2 PlayTimeHintTextRelativePos{};
+  glm::vec2 PlayTimeTextRelativePos{};
+  glm::vec2 SaveDateHintTextRelativePos{};
+  glm::vec2 SaveDateTextRelativePos{};
+  glm::vec2 SaveHourTextRelativePos{};
+  float MaxTitleWidth{};
+  float MaxDateTimeWidth{};
 
-inline glm::vec2 EntryNumberHintTextRelativePos;
-inline glm::vec2 EntryNumberTextRelativePos;
-inline glm::vec2 SceneTitleTextRelativePos;
-inline glm::vec2 NoDataTextRelativePos;
-inline glm::vec2 PlayTimeHintTextRelativePos;
-inline glm::vec2 PlayTimeTextRelativePos;
-inline glm::vec2 SaveDateHintTextRelativePos;
-inline glm::vec2 SaveDateTextRelativePos;
-inline glm::vec2 SaveHourTextRelativePos;
-inline float MaxTitleWidth;
-inline float MaxDateTimeWidth;
-
-void Configure();
-
-}  // namespace SaveMenu
+  void ConfigureImpl();
+};
 }  // namespace CHLCC
 }  // namespace Profile
 }  // namespace Impacto

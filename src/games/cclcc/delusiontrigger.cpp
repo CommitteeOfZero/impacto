@@ -6,7 +6,7 @@
 #include "../../inputsystem.h"
 #include "../../profile/scriptvars.h"
 #include "../../src/video/videosystem.h"
-#include "../../profile/configsystem.h"
+#include "../../data/configsystem.h"
 #include "../../background2d.h"
 #include "../../renderer/window.h"
 #include "../../text/dialoguepage.h"
@@ -34,7 +34,7 @@ DelusionTrigger::DelusionTrigger() : DelusionState(ScrWork[SW_DELUSION_STATE]) {
 
 bool DelusionTrigger::Show(int bgOverlayBgBufferId, int circlesBgBufferId,
                            int availableDelusions) {
-  if (Profile::ConfigSystem::TriggerStopSkip) SkipModeEnabled = false;
+  if (ConfigSystem::TriggerStopSkip) SkipModeEnabled = false;
   if (GetFlag(SF_MOVIEPLAY) && GetFlag(SF_MOVIE_DRAWWAIT)) {
     return false;
   }
