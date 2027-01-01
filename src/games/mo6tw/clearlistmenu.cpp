@@ -18,7 +18,6 @@ namespace Impacto {
 namespace UI {
 namespace MO6TW {
 
-using namespace Impacto::Profile::MO6TW::ClearListMenu;
 using namespace Impacto::Profile::ScriptVars;
 
 using namespace Impacto::Vm::Interface;
@@ -32,12 +31,13 @@ void ClearListMenu::ArrowRightOnClick(Button* target) { MainItems->Next(); }
 ClearListMenu::ClearListMenu() {
   FadeAnimation.Direction = AnimationDirection::In;
   FadeAnimation.LoopMode = AnimationLoopMode::Stop;
-  FadeAnimation.DurationIn = FadeInDuration;
-  FadeAnimation.DurationOut = FadeOutDuration;
+  const auto& clearListMenu = Profile::MO6TW::ClearListMenu::Get();
+  FadeAnimation.DurationIn = clearListMenu.FadeInDuration;
+  FadeAnimation.DurationOut = clearListMenu.FadeOutDuration;
 
   ArrowsAnimation.Direction = AnimationDirection::In;
   ArrowsAnimation.LoopMode = AnimationLoopMode::ReverseDirection;
-  ArrowsAnimation.SetDuration(ArrowsAnimationDuration);
+  ArrowsAnimation.SetDuration(clearListMenu.ArrowsAnimationDuration);
   ArrowsAnimation.StartIn();
 
   MainItems = new Carousel(
@@ -54,12 +54,14 @@ ClearListMenu::ClearListMenu() {
   Sprite nullSprite = Sprite();
   nullSprite.Bounds = RectF(0.0f, 0.0f, 0.0f, 0.0f);
   auto arrowLeft =
-      new Button(0, ArrowLeft, ArrowLeft, nullSprite, ArrowLeftPosition);
+      new Button(0, clearListMenu.ArrowLeft, clearListMenu.ArrowLeft,
+                 nullSprite, clearListMenu.ArrowLeftPosition);
   arrowLeft->OnClickHandler = [this](auto* btn) {
     return ArrowLeftOnClick(btn);
   };
   auto arrowRight =
-      new Button(1, ArrowRight, ArrowRight, nullSprite, ArrowRightPosition);
+      new Button(1, clearListMenu.ArrowRight, clearListMenu.ArrowRight,
+                 nullSprite, clearListMenu.ArrowRightPosition);
   arrowRight->OnClickHandler = [this](auto* btn) {
     return ArrowRightOnClick(btn);
   };
@@ -120,11 +122,13 @@ void ClearListMenu::UpdateInput(float dt) {
         SceneTitleItems->HasFocus) {
       auto focusedEl = CurrentlyFocusedElement;
       if (focusedEl->Bounds.Y < SceneTitleItems->RenderingBounds.Y) {
-        SceneListY += SceneListTextMargin.y;
+        SceneListY +=
+            Profile::MO6TW::ClearListMenu::Get().SceneListTextMargin.y;
       } else if (focusedEl->Bounds.Y + focusedEl->Bounds.Height >
                  SceneTitleItems->RenderingBounds.Y +
                      SceneTitleItems->RenderingBounds.Height) {
-        SceneListY -= SceneListTextMargin.y;
+        SceneListY -=
+            Profile::MO6TW::ClearListMenu::Get().SceneListTextMargin.y;
       }
     }
   }
@@ -163,7 +167,8 @@ void ClearListMenu::Render() {
   if (State == Hidden) return;
 
   glm::vec4 col(1.0f, 1.0f, 1.0f, FadeAnimation.Progress);
-  Renderer->DrawSprite(BackgroundSprite, glm::vec2(0.0f, 0.0f), col);
+  Renderer->DrawSprite(Profile::MO6TW::ClearListMenu::Get().BackgroundSprite,
+                       glm::vec2(0.0f, 0.0f), col);
   MainItems->Tint = col;
   MainItems->Render();
   Arrows->Tint =
@@ -175,74 +180,90 @@ void ClearListMenu::InitMainPage() {
   MainPage = new Group(this);
   MainPage->FocusLock = false;
 
-  MainPage->Add(new Label(ClearListLabel, LabelPosition));
-  MainPage->Add(new Label(EndingsLabel, EndingsLabelPosition));
-  MainPage->Add(new Label(ClearListTextBackground,
-                          EndingsLabelPosition + ClearListTextBGOffset));
-  MainPage->Add(new Label(ScenesLabel, ScenesLabelPosition));
-  MainPage->Add(new Label(ClearListTextBackground,
-                          ScenesLabelPosition + ClearListTextBGOffset));
-  MainPage->Add(new Label(CompletionLabel, CompletionLabelPosition));
-  MainPage->Add(new Label(ClearListTextBackground,
-                          CompletionLabelPosition + ClearListTextBGOffset));
-  MainPage->Add(new Label(AlbumLabel, AlbumLabelPosition));
-  MainPage->Add(new Label(ClearListTextBackground,
-                          AlbumLabelPosition + ClearListTextBGOffset));
-  MainPage->Add(new Label(PlayTimeLabel, PlayTimeLabelPosition));
-  MainPage->Add(new Label(ClearListTextBackground,
-                          PlayTimeLabelPosition + ClearListTextBGOffset));
+  const auto& clearListMenu = Profile::MO6TW::ClearListMenu::Get();
+  MainPage->Add(
+      new Label(clearListMenu.ClearListLabel, clearListMenu.LabelPosition));
+  MainPage->Add(new Label(clearListMenu.EndingsLabel,
+                          clearListMenu.EndingsLabelPosition));
+  MainPage->Add(new Label(clearListMenu.ClearListTextBackground,
+                          clearListMenu.EndingsLabelPosition +
+                              clearListMenu.ClearListTextBGOffset));
+  MainPage->Add(
+      new Label(clearListMenu.ScenesLabel, clearListMenu.ScenesLabelPosition));
+  MainPage->Add(new Label(
+      clearListMenu.ClearListTextBackground,
+      clearListMenu.ScenesLabelPosition + clearListMenu.ClearListTextBGOffset));
+  MainPage->Add(new Label(clearListMenu.CompletionLabel,
+                          clearListMenu.CompletionLabelPosition));
+  MainPage->Add(new Label(clearListMenu.ClearListTextBackground,
+                          clearListMenu.CompletionLabelPosition +
+                              clearListMenu.ClearListTextBGOffset));
+  MainPage->Add(
+      new Label(clearListMenu.AlbumLabel, clearListMenu.AlbumLabelPosition));
+  MainPage->Add(new Label(
+      clearListMenu.ClearListTextBackground,
+      clearListMenu.AlbumLabelPosition + clearListMenu.ClearListTextBGOffset));
+  MainPage->Add(new Label(clearListMenu.PlayTimeLabel,
+                          clearListMenu.PlayTimeLabelPosition));
+  MainPage->Add(new Label(clearListMenu.ClearListTextBackground,
+                          clearListMenu.PlayTimeLabelPosition +
+                              clearListMenu.ClearListTextBGOffset));
 
   Vm::Sc3VmThread dummy;
   uint16_t sc3StringBuffer[10];
   Vm::Sc3Stream sc3StrStream(sc3StringBuffer);
 
-  auto separator =
-      Vm::ScriptGetTextTableStrAddress(SeparatorTable, SeparatorEntry);
+  auto separator = Vm::ScriptGetTextTableStrAddress(
+      clearListMenu.SeparatorTable, clearListMenu.SeparatorEntry);
   dummy.IpOffset = separator.IpOffset;
   dummy.ScriptBufferId = separator.BufferId;
   const auto& dialogue = Profile::Dialogue::Get();
-  SeparatorWidth =
-      TextGetPlainLineWidth(&dummy, *dialogue.DialogueFont, FontSize);
+  SeparatorWidth = TextGetPlainLineWidth(&dummy, *dialogue.DialogueFont,
+                                         clearListMenu.FontSize);
 
   // Ending count
-  TextGetSc3String(fmt::to_string(EndingCount), sc3StringBuffer);
-  EndingCountWidth =
-      TextGetPlainLineWidth(sc3StrStream, *dialogue.DialogueFont, FontSize);
+  TextGetSc3String(fmt::to_string(clearListMenu.EndingCount), sc3StringBuffer);
+  EndingCountWidth = TextGetPlainLineWidth(sc3StrStream, *dialogue.DialogueFont,
+                                           clearListMenu.FontSize);
   sc3StrStream = Vm::Sc3Stream(sc3StringBuffer);
   MainPage->Add(new Label(
       sc3StrStream,
-      glm::vec2(
-          (EndingsLabelPosition.x - EndingCountWidth) + EndingCountPosition.x,
-          EndingCountPosition.y),
-      FontSize, RendererOutlineMode::None, ClearListColorIndex));
+      glm::vec2((clearListMenu.EndingsLabelPosition.x - EndingCountWidth) +
+                    clearListMenu.EndingCountPosition.x,
+                clearListMenu.EndingCountPosition.y),
+      clearListMenu.FontSize, RendererOutlineMode::None,
+      clearListMenu.ClearListColorIndex));
 
-  MainPage->Add(new Label(
-      separator,
-      glm::vec2((EndingsLabelPosition.x - (EndingCountWidth + SeparatorWidth)) +
-                    EndingCountPosition.x,
-                EndingCountPosition.y),
-      FontSize, RendererOutlineMode::None, ClearListColorIndex));
+  MainPage->Add(new Label(separator,
+                          glm::vec2((clearListMenu.EndingsLabelPosition.x -
+                                     (EndingCountWidth + SeparatorWidth)) +
+                                        clearListMenu.EndingCountPosition.x,
+                                    clearListMenu.EndingCountPosition.y),
+                          clearListMenu.FontSize, RendererOutlineMode::None,
+                          clearListMenu.ClearListColorIndex));
 
   UnlockedEndingCount = new Label();
   MainPage->Add(UnlockedEndingCount);
 
   // Scene count
-  TextGetSc3String(fmt::to_string(SceneCount), sc3StringBuffer);
-  SceneCountWidth =
-      TextGetPlainLineWidth(sc3StrStream, *dialogue.DialogueFont, FontSize);
+  TextGetSc3String(fmt::to_string(clearListMenu.SceneCount), sc3StringBuffer);
+  SceneCountWidth = TextGetPlainLineWidth(sc3StrStream, *dialogue.DialogueFont,
+                                          clearListMenu.FontSize);
   sc3StrStream = Vm::Sc3Stream(sc3StringBuffer);
-  MainPage->Add(new Label(sc3StrStream,
-                          glm::vec2((ScenesLabelPosition.x - SceneCountWidth) +
-                                        SceneCountPosition.x,
-                                    SceneCountPosition.y),
-                          FontSize, RendererOutlineMode::None,
-                          ClearListColorIndex));
   MainPage->Add(new Label(
-      separator,
-      glm::vec2((ScenesLabelPosition.x - (SceneCountWidth + SeparatorWidth)) +
-                    SceneCountPosition.x,
-                SceneCountPosition.y),
-      FontSize, RendererOutlineMode::None, ClearListColorIndex));
+      sc3StrStream,
+      glm::vec2((clearListMenu.ScenesLabelPosition.x - SceneCountWidth) +
+                    clearListMenu.SceneCountPosition.x,
+                clearListMenu.SceneCountPosition.y),
+      clearListMenu.FontSize, RendererOutlineMode::None,
+      clearListMenu.ClearListColorIndex));
+  MainPage->Add(new Label(separator,
+                          glm::vec2((clearListMenu.ScenesLabelPosition.x -
+                                     (SceneCountWidth + SeparatorWidth)) +
+                                        clearListMenu.SceneCountPosition.x,
+                                    clearListMenu.SceneCountPosition.y),
+                          clearListMenu.FontSize, RendererOutlineMode::None,
+                          clearListMenu.ClearListColorIndex));
 
   UnlockedSceneCount = new Label();
   MainPage->Add(UnlockedSceneCount);
@@ -256,61 +277,69 @@ void ClearListMenu::InitMainPage() {
   SaveSystem::GetViewedEVsCount(&totalCount, &unlockedCount);
   TextGetSc3String(fmt::to_string(totalCount), sc3StringBuffer);
   sc3StrStream = Vm::Sc3Stream(sc3StringBuffer);
-  AlbumCountWidth =
-      TextGetPlainLineWidth(sc3StrStream, *dialogue.DialogueFont, FontSize);
+  AlbumCountWidth = TextGetPlainLineWidth(sc3StrStream, *dialogue.DialogueFont,
+                                          clearListMenu.FontSize);
   sc3StrStream = Vm::Sc3Stream(sc3StringBuffer);
   MainPage->Add(new Label(
       sc3StrStream,
-      glm::vec2((AlbumLabelPosition.x - AlbumCountWidth) + AlbumCountPosition.x,
-                AlbumCountPosition.y),
-      FontSize, RendererOutlineMode::None, ClearListColorIndex));
+      glm::vec2((clearListMenu.AlbumLabelPosition.x - AlbumCountWidth) +
+                    clearListMenu.AlbumCountPosition.x,
+                clearListMenu.AlbumCountPosition.y),
+      clearListMenu.FontSize, RendererOutlineMode::None,
+      clearListMenu.ClearListColorIndex));
 
-  MainPage->Add(new Label(
-      separator,
-      glm::vec2((AlbumLabelPosition.x - (AlbumCountWidth + SeparatorWidth)) +
-                    AlbumCountPosition.x,
-                AlbumCountPosition.y),
-      FontSize, RendererOutlineMode::None, ClearListColorIndex));
+  MainPage->Add(new Label(separator,
+                          glm::vec2((clearListMenu.AlbumLabelPosition.x -
+                                     (AlbumCountWidth + SeparatorWidth)) +
+                                        clearListMenu.AlbumCountPosition.x,
+                                    clearListMenu.AlbumCountPosition.y),
+                          clearListMenu.FontSize, RendererOutlineMode::None,
+                          clearListMenu.ClearListColorIndex));
 
   UnlockedAlbumCount = new Label();
   MainPage->Add(UnlockedAlbumCount);
 
   // Play time
-  auto secondsText = Vm::ScriptGetTextTableStrAddress(PlayTimeTextTable,
-                                                      PlayTimeSecondsTextEntry);
+  auto secondsText = Vm::ScriptGetTextTableStrAddress(
+      clearListMenu.PlayTimeTextTable, clearListMenu.PlayTimeSecondsTextEntry);
   dummy.SetIp(secondsText);
-  SecondsTextWidth =
-      TextGetPlainLineWidth(&dummy, *dialogue.DialogueFont, FontSize);
-  MainPage->Add(new Label(secondsText,
-                          glm::vec2(PlayTimeLabelPosition.x - SecondsTextWidth +
-                                        PlayTimeSecondsTextPosition.x,
-                                    PlayTimeSecondsTextPosition.y),
-                          FontSize, RendererOutlineMode::None,
-                          ClearListColorIndex));
+  SecondsTextWidth = TextGetPlainLineWidth(&dummy, *dialogue.DialogueFont,
+                                           clearListMenu.FontSize);
+  MainPage->Add(new Label(
+      secondsText,
+      glm::vec2(clearListMenu.PlayTimeLabelPosition.x - SecondsTextWidth +
+                    clearListMenu.PlayTimeSecondsTextPosition.x,
+                clearListMenu.PlayTimeSecondsTextPosition.y),
+      clearListMenu.FontSize, RendererOutlineMode::None,
+      clearListMenu.ClearListColorIndex));
 
-  auto minutesText = Vm::ScriptGetTextTableStrAddress(PlayTimeTextTable,
-                                                      PlayTimeMinutesTextEntry);
+  auto minutesText = Vm::ScriptGetTextTableStrAddress(
+      clearListMenu.PlayTimeTextTable, clearListMenu.PlayTimeMinutesTextEntry);
   dummy.SetIp(minutesText);
-  MinutesTextWidth =
-      TextGetPlainLineWidth(&dummy, *dialogue.DialogueFont, FontSize);
+  MinutesTextWidth = TextGetPlainLineWidth(&dummy, *dialogue.DialogueFont,
+                                           clearListMenu.FontSize);
   MainPage->Add(
       new Label(minutesText,
-                glm::vec2(PlayTimeLabelPosition.x - SecondsTextWidth -
-                              MinutesTextWidth + PlayTimeMinutesTextPosition.x,
-                          PlayTimeMinutesTextPosition.y),
-                FontSize, RendererOutlineMode::None, ClearListColorIndex));
+                glm::vec2(clearListMenu.PlayTimeLabelPosition.x -
+                              SecondsTextWidth - MinutesTextWidth +
+                              clearListMenu.PlayTimeMinutesTextPosition.x,
+                          clearListMenu.PlayTimeMinutesTextPosition.y),
+                clearListMenu.FontSize, RendererOutlineMode::None,
+                clearListMenu.ClearListColorIndex));
 
-  auto hoursText = Vm::ScriptGetTextTableStrAddress(PlayTimeTextTable,
-                                                    PlayTimeHoursTextEntry);
+  auto hoursText = Vm::ScriptGetTextTableStrAddress(
+      clearListMenu.PlayTimeTextTable, clearListMenu.PlayTimeHoursTextEntry);
   dummy.SetIp(hoursText);
-  HoursTextWidth =
-      TextGetPlainLineWidth(&dummy, *dialogue.DialogueFont, FontSize);
+  HoursTextWidth = TextGetPlainLineWidth(&dummy, *dialogue.DialogueFont,
+                                         clearListMenu.FontSize);
   HoursText = new Label(
       hoursText,
-      glm::vec2(PlayTimeLabelPosition.x - SecondsTextWidth - MinutesTextWidth -
-                    HoursTextWidth + PlayTimeHoursTextPosition.x,
-                PlayTimeHoursTextPosition.y),
-      FontSize, RendererOutlineMode::None, ClearListColorIndex);
+      glm::vec2(clearListMenu.PlayTimeLabelPosition.x - SecondsTextWidth -
+                    MinutesTextWidth - HoursTextWidth +
+                    clearListMenu.PlayTimeHoursTextPosition.x,
+                clearListMenu.PlayTimeHoursTextPosition.y),
+      clearListMenu.FontSize, RendererOutlineMode::None,
+      clearListMenu.ClearListColorIndex);
   HoursText->Tint.a = 0.0f;
   MainPage->Add(HoursText);
   PlaySeconds = new Label();
@@ -333,40 +362,44 @@ void ClearListMenu::UpdateEndingCount() {
   Vm::Sc3Stream stream(sc3StringBuffer);
 
   int unlockedEndingCount = 0;
-  for (int i = 0; i < EndingCount; i++) {
+  const auto& clearListMenu = Profile::MO6TW::ClearListMenu::Get();
+  for (int i = 0; i < clearListMenu.EndingCount; i++) {
     unlockedEndingCount += GetFlag(SF_CLR_END1 + i);
   }
   TextGetSc3String(fmt::format("{:2}", unlockedEndingCount), sc3StringBuffer);
   float unlockedEndingCountWidth = TextGetPlainLineWidth(
-      stream, *Profile::Dialogue::Get().DialogueFont, FontSize);
+      stream, *Profile::Dialogue::Get().DialogueFont, clearListMenu.FontSize);
   stream = Vm::Sc3Stream(sc3StringBuffer);
   const glm::vec2 unlockedEndingCountPos = {
-      (EndingsLabelPosition.x -
+      (clearListMenu.EndingsLabelPosition.x -
        (EndingCountWidth + SeparatorWidth + unlockedEndingCountWidth)) +
-          EndingCountPosition.x,
-      EndingCountPosition.y};
-  UnlockedEndingCount->SetText(stream, unlockedEndingCountPos, FontSize,
-                               RendererOutlineMode::None, ClearListColorIndex);
+          clearListMenu.EndingCountPosition.x,
+      clearListMenu.EndingCountPosition.y};
+  UnlockedEndingCount->SetText(
+      stream, unlockedEndingCountPos, clearListMenu.FontSize,
+      RendererOutlineMode::None, clearListMenu.ClearListColorIndex);
 }
 
 void ClearListMenu::UpdateSceneCount() {
   uint16_t sc3StringBuffer[10];
   Vm::Sc3Stream stream(sc3StringBuffer);
   int unlockedSceneCount = 0;
-  for (int i = 0; i < SceneCount; ++i) {
+  const auto& clearListMenu = Profile::MO6TW::ClearListMenu::Get();
+  for (int i = 0; i < clearListMenu.SceneCount; ++i) {
     unlockedSceneCount += GetFlag(SF_SCN_CLR1 + i);
   }
   TextGetSc3String(fmt::to_string(unlockedSceneCount), sc3StringBuffer);
   float unlockedSceneCountWidth = TextGetPlainLineWidth(
-      stream, *Profile::Dialogue::Get().DialogueFont, FontSize);
+      stream, *Profile::Dialogue::Get().DialogueFont, clearListMenu.FontSize);
   stream = Vm::Sc3Stream(sc3StringBuffer);
   const glm::vec2 unlockedSceneCountPos = {
-      (ScenesLabelPosition.x -
+      (clearListMenu.ScenesLabelPosition.x -
        (SceneCountWidth + SeparatorWidth + unlockedSceneCountWidth)) +
-          SceneCountPosition.x,
-      SceneCountPosition.y};
-  UnlockedSceneCount->SetText(stream, unlockedSceneCountPos, FontSize,
-                              RendererOutlineMode::None, ClearListColorIndex);
+          clearListMenu.SceneCountPosition.x,
+      clearListMenu.SceneCountPosition.y};
+  UnlockedSceneCount->SetText(stream, unlockedSceneCountPos,
+                              clearListMenu.FontSize, RendererOutlineMode::None,
+                              clearListMenu.ClearListColorIndex);
 }
 
 void ClearListMenu::UpdateAlbumCount() {
@@ -376,16 +409,18 @@ void ClearListMenu::UpdateAlbumCount() {
   int totalCount = 0, unlockedCount = 0;
   SaveSystem::GetViewedEVsCount(&totalCount, &unlockedCount);
   TextGetSc3String(fmt::to_string(unlockedCount), sc3StringBuffer);
+  const auto& clearListMenu = Profile::MO6TW::ClearListMenu::Get();
   float unlockedAlbumCountWidth = TextGetPlainLineWidth(
-      stream, *Profile::Dialogue::Get().DialogueFont, FontSize);
+      stream, *Profile::Dialogue::Get().DialogueFont, clearListMenu.FontSize);
   stream = Vm::Sc3Stream(sc3StringBuffer);
   const glm::vec2 unlockedAlbumCountPos = {
-      (AlbumLabelPosition.x -
+      (clearListMenu.AlbumLabelPosition.x -
        (AlbumCountWidth + SeparatorWidth + unlockedAlbumCountWidth)) +
-          AlbumCountPosition.x,
-      AlbumCountPosition.y};
-  UnlockedAlbumCount->SetText(stream, unlockedAlbumCountPos, FontSize,
-                              RendererOutlineMode::None, ClearListColorIndex);
+          clearListMenu.AlbumCountPosition.x,
+      clearListMenu.AlbumCountPosition.y};
+  UnlockedAlbumCount->SetText(stream, unlockedAlbumCountPos,
+                              clearListMenu.FontSize, RendererOutlineMode::None,
+                              clearListMenu.ClearListColorIndex);
 }
 
 void ClearListMenu::UpdateCompletionPercentage() {
@@ -397,15 +432,18 @@ void ClearListMenu::UpdateCompletionPercentage() {
   SaveSystem::GetReadMessagesCount(&totalMessageCount, &readMessageCount);
   float readPercentage = readMessageCount / (float)totalMessageCount * 100.0f;
   TextGetSc3String(fmt::format("{:.2f}%", readPercentage), sc3StringBuffer);
+  const auto& clearListMenu = Profile::MO6TW::ClearListMenu::Get();
   float percentageWidth = TextGetPlainLineWidth(
-      stream, *Profile::Dialogue::Get().DialogueFont, FontSize);
+      stream, *Profile::Dialogue::Get().DialogueFont, clearListMenu.FontSize);
   stream = Vm::Sc3Stream(sc3StringBuffer);
 
   const glm::vec2 completionPercentagePos = {
-      CompletionLabelPosition.x - percentageWidth + CompletionPosition.x,
-      CompletionPosition.y};
-  CompletionPercentage->SetText(stream, completionPercentagePos, FontSize,
-                                RendererOutlineMode::None, ClearListColorIndex);
+      clearListMenu.CompletionLabelPosition.x - percentageWidth +
+          clearListMenu.CompletionPosition.x,
+      clearListMenu.CompletionPosition.y};
+  CompletionPercentage->SetText(
+      stream, completionPercentagePos, clearListMenu.FontSize,
+      RendererOutlineMode::None, clearListMenu.ClearListColorIndex);
 }
 
 void ClearListMenu::UpdatePlayTime() {
@@ -417,27 +455,30 @@ void ClearListMenu::UpdatePlayTime() {
   Vm::Sc3Stream stream(sc3StringBuffer);
 
   TextGetSc3String(fmt::format("{:2d}", seconds), sc3StringBuffer);
+  const auto& clearListMenu = Profile::MO6TW::ClearListMenu::Get();
   float secondsWidth = TextGetPlainLineWidth(
-      stream, *Profile::Dialogue::Get().DialogueFont, FontSize);
+      stream, *Profile::Dialogue::Get().DialogueFont, clearListMenu.FontSize);
   stream = Vm::Sc3Stream(sc3StringBuffer);
-  const glm::vec2 playSecondsPos = {PlayTimeLabelPosition.x -
+  const glm::vec2 playSecondsPos = {clearListMenu.PlayTimeLabelPosition.x -
                                         (SecondsTextWidth + secondsWidth) +
-                                        PlayTimeSecondsPosition.x,
-                                    PlayTimeSecondsPosition.y};
-  PlaySeconds->SetText(stream, playSecondsPos, FontSize,
-                       RendererOutlineMode::None, ClearListColorIndex);
+                                        clearListMenu.PlayTimeSecondsPosition.x,
+                                    clearListMenu.PlayTimeSecondsPosition.y};
+  PlaySeconds->SetText(stream, playSecondsPos, clearListMenu.FontSize,
+                       RendererOutlineMode::None,
+                       clearListMenu.ClearListColorIndex);
   TextGetSc3String(fmt::format("{:2d}", minutes), sc3StringBuffer);
   stream = Vm::Sc3Stream(sc3StringBuffer);
   float minutesWidth = TextGetPlainLineWidth(
-      stream, *Profile::Dialogue::Get().DialogueFont, FontSize);
+      stream, *Profile::Dialogue::Get().DialogueFont, clearListMenu.FontSize);
   stream = Vm::Sc3Stream(sc3StringBuffer);
   const glm::vec2 playMinutesPos = {
-      PlayTimeLabelPosition.x -
+      clearListMenu.PlayTimeLabelPosition.x -
           (SecondsTextWidth + MinutesTextWidth + minutesWidth) +
-          PlayTimeMinutesPosition.x,
-      PlayTimeMinutesPosition.y};
-  PlayMinutes->SetText(stream, playMinutesPos, FontSize,
-                       RendererOutlineMode::None, ClearListColorIndex);
+          clearListMenu.PlayTimeMinutesPosition.x,
+      clearListMenu.PlayTimeMinutesPosition.y};
+  PlayMinutes->SetText(stream, playMinutesPos, clearListMenu.FontSize,
+                       RendererOutlineMode::None,
+                       clearListMenu.ClearListColorIndex);
 
   if (hours != 0) {
     HoursText->Tint.a = FadeAnimation.Progress;
@@ -445,14 +486,16 @@ void ClearListMenu::UpdatePlayTime() {
     TextGetSc3String(fmt::format("{:2d}", hours), sc3StringBuffer);
     stream = Vm::Sc3Stream(sc3StringBuffer);
     float hoursWidth = TextGetPlainLineWidth(
-        stream, *Profile::Dialogue::Get().DialogueFont, FontSize);
+        stream, *Profile::Dialogue::Get().DialogueFont, clearListMenu.FontSize);
     stream = Vm::Sc3Stream(sc3StringBuffer);
-    const glm::vec2 playHoursPos = {
-        PlayTimeLabelPosition.x - SecondsTextWidth - MinutesTextWidth -
-            (HoursTextWidth + hoursWidth) + PlayTimeHoursPosition.x,
-        PlayTimeHoursPosition.y};
-    PlayHours->SetText(stream, playHoursPos, FontSize,
-                       RendererOutlineMode::None, ClearListColorIndex);
+    const glm::vec2 playHoursPos = {clearListMenu.PlayTimeLabelPosition.x -
+                                        SecondsTextWidth - MinutesTextWidth -
+                                        (HoursTextWidth + hoursWidth) +
+                                        clearListMenu.PlayTimeHoursPosition.x,
+                                    clearListMenu.PlayTimeHoursPosition.y};
+    PlayHours->SetText(stream, playHoursPos, clearListMenu.FontSize,
+                       RendererOutlineMode::None,
+                       clearListMenu.ClearListColorIndex);
   } else {
     PlayHours->Tint.a = 0.0f;
     HoursText->Tint.a = 0.0f;
@@ -462,30 +505,35 @@ void ClearListMenu::UpdatePlayTime() {
 void ClearListMenu::InitEndingListPage() {
   EndingListPage = new Group(this);
   EndingListPage->FocusLock = false;
-  EndingNames = new Widget*[EndingCount * 2];
+  const auto& clearListMenu = Profile::MO6TW::ClearListMenu::Get();
+  EndingNames = new Widget*[clearListMenu.EndingCount * 2];
 
-  EndingListPage->Add(new Label(EndingListLabel, LabelPosition));
-  EndingListPage->Add(new Label(WindowSprite, WindowPosition));
+  EndingListPage->Add(
+      new Label(clearListMenu.EndingListLabel, clearListMenu.LabelPosition));
+  EndingListPage->Add(
+      new Label(clearListMenu.WindowSprite, clearListMenu.WindowPosition));
 
-  auto numberLabelPos = EndingsListNumberInitialPosition;
-  auto textLabelPos = EndingsListTextInitialPosition;
+  auto numberLabelPos = clearListMenu.EndingsListNumberInitialPosition;
+  auto textLabelPos = clearListMenu.EndingsListTextInitialPosition;
   int idx = 0;
   auto lockedText = Vm::ScriptGetTextTableStrAddress(
-      EndingsListTextLockedTable, EndingsListTextLockedEntry);
-  for (int i = 0; i < EndingCount; i++) {
-    auto numberLabel = new Label(
-        fmt::format("{:2d}", i + 1), numberLabelPos, EndingsListTextFontSize,
-        RendererOutlineMode::None, EndingsListTextColorIndex);
-    numberLabelPos += EndingsListTextMargin;
+      clearListMenu.EndingsListTextLockedTable,
+      clearListMenu.EndingsListTextLockedEntry);
+  for (int i = 0; i < clearListMenu.EndingCount; i++) {
+    auto numberLabel = new Label(fmt::format("{:2d}", i + 1), numberLabelPos,
+                                 clearListMenu.EndingsListTextFontSize,
+                                 RendererOutlineMode::None,
+                                 clearListMenu.EndingsListTextColorIndex);
+    numberLabelPos += clearListMenu.EndingsListTextMargin;
 
-    auto lockedLabel =
-        new Label(lockedText, textLabelPos, EndingsListTextFontSize,
-                  RendererOutlineMode::None, EndingsListTextColorIndex);
-    auto unlockedLabel =
-        new Label(Vm::ScriptGetTextTableStrAddress(EndingsListTextTable, i),
-                  textLabelPos, EndingsListTextFontSize,
-                  RendererOutlineMode::None, EndingsListTextColorIndex);
-    textLabelPos += EndingsListTextMargin;
+    auto lockedLabel = new Label(
+        lockedText, textLabelPos, clearListMenu.EndingsListTextFontSize,
+        RendererOutlineMode::None, clearListMenu.EndingsListTextColorIndex);
+    auto unlockedLabel = new Label(
+        Vm::ScriptGetTextTableStrAddress(clearListMenu.EndingsListTextTable, i),
+        textLabelPos, clearListMenu.EndingsListTextFontSize,
+        RendererOutlineMode::None, clearListMenu.EndingsListTextColorIndex);
+    textLabelPos += clearListMenu.EndingsListTextMargin;
 
     EndingNames[idx] = unlockedLabel;
     idx += 1;
@@ -502,7 +550,8 @@ void ClearListMenu::InitEndingListPage() {
 
 void ClearListMenu::UpdateEndingList() {
   int idx = 0;
-  for (int i = 0; i < EndingCount * 2; i += 2) {
+  for (int i = 0; i < Profile::MO6TW::ClearListMenu::Get().EndingCount * 2;
+       i += 2) {
     if (GetFlag(SF_CLR_END1 + idx)) {
       EndingNames[i]->Tint.a = 1.0f;
       EndingNames[i + 1]->Tint.a = 0.0f;
@@ -517,35 +566,41 @@ void ClearListMenu::UpdateEndingList() {
 void ClearListMenu::InitSceneTitlePage() {
   SceneTitlePage = new Group(this);
   SceneTitlePage->FocusLock = false;
-  SceneNames = new Widget*[SceneCount * 2];
+  const auto& clearListMenu = Profile::MO6TW::ClearListMenu::Get();
+  SceneNames = new Widget*[clearListMenu.SceneCount * 2];
 
-  SceneTitlePage->Add(new Label(SceneTitleLabel, LabelPosition));
-  SceneTitlePage->Add(new Label(WindowSpritePartLeft, WindowPosition));
+  SceneTitlePage->Add(
+      new Label(clearListMenu.SceneTitleLabel, clearListMenu.LabelPosition));
+  SceneTitlePage->Add(new Label(clearListMenu.WindowSpritePartLeft,
+                                clearListMenu.WindowPosition));
   SceneTitlePage->Add(new Label(
-      WindowSpritePartRight,
-      WindowPosition + glm::vec2(WindowSpritePartLeft.ScaledWidth(), 0.0f)));
+      clearListMenu.WindowSpritePartRight,
+      clearListMenu.WindowPosition +
+          glm::vec2(clearListMenu.WindowSpritePartLeft.ScaledWidth(), 0.0f)));
 
   SceneTitleItems = new Group(this);
   SceneTitleItems->FocusLock = false;
 
-  auto numberLabelPos = SceneListNumberInitialPosition;
-  auto textLabelPos = SceneListTextInitialPosition;
+  auto numberLabelPos = clearListMenu.SceneListNumberInitialPosition;
+  auto textLabelPos = clearListMenu.SceneListTextInitialPosition;
 
-  auto lockedText = Vm::ScriptGetTextTableStrAddress(SceneTitleLockedTable,
-                                                     SceneTitleLockedEntry);
-  for (int i = 0; i < SceneCount; i++) {
-    auto numberLabel = new Label(fmt::format("{:2d}", i + 1), numberLabelPos,
-                                 SceneListFontSize, RendererOutlineMode::None,
-                                 SceneListColorIndex);
-    numberLabelPos += SceneListTextMargin;
+  auto lockedText = Vm::ScriptGetTextTableStrAddress(
+      clearListMenu.SceneTitleLockedTable, clearListMenu.SceneTitleLockedEntry);
+  for (int i = 0; i < clearListMenu.SceneCount; i++) {
+    auto numberLabel =
+        new Label(fmt::format("{:2d}", i + 1), numberLabelPos,
+                  clearListMenu.SceneListFontSize, RendererOutlineMode::None,
+                  clearListMenu.SceneListColorIndex);
+    numberLabelPos += clearListMenu.SceneListTextMargin;
 
     auto lockedLabel =
-        new Label(lockedText, textLabelPos, SceneListFontSize,
-                  RendererOutlineMode::None, SceneListColorIndex);
+        new Label(lockedText, textLabelPos, clearListMenu.SceneListFontSize,
+                  RendererOutlineMode::None, clearListMenu.SceneListColorIndex);
     auto unlockedLabel = new Label(
-        Vm::ScriptGetTextTableStrAddress(SceneListTextTable, i), textLabelPos,
-        SceneListFontSize, RendererOutlineMode::None, SceneListColorIndex);
-    textLabelPos += SceneListTextMargin;
+        Vm::ScriptGetTextTableStrAddress(clearListMenu.SceneListTextTable, i),
+        textLabelPos, clearListMenu.SceneListFontSize,
+        RendererOutlineMode::None, clearListMenu.SceneListColorIndex);
+    textLabelPos += clearListMenu.SceneListTextMargin;
     SceneTitleItems->Add(new Widgets::MO6TW::SceneListEntry(
                              i, numberLabel, lockedLabel, unlockedLabel,
                              Profile::BacklogMenu::Get().EntryHighlight, true),
@@ -553,20 +608,25 @@ void ClearListMenu::InitSceneTitlePage() {
   }
 
   float totalHeight =
-      (SceneListFontSize * SceneCount) +
-      ((SceneListTextMargin.y - SceneListFontSize) * (SceneCount - 2));
-  SceneTitleItems->RenderingBounds = SceneTitleItemsRenderingBounds;
-  SceneTitleItems->HoverBounds = SceneTitleItemsRenderingBounds;
+      (clearListMenu.SceneListFontSize * clearListMenu.SceneCount) +
+      ((clearListMenu.SceneListTextMargin.y - clearListMenu.SceneListFontSize) *
+       (clearListMenu.SceneCount - 2));
+  SceneTitleItems->RenderingBounds =
+      clearListMenu.SceneTitleItemsRenderingBounds;
+  SceneTitleItems->HoverBounds = clearListMenu.SceneTitleItemsRenderingBounds;
   SceneTitleItems->Bounds =
-      RectF(SceneListNumberInitialPosition.x, SceneListNumberInitialPosition.y,
-            SceneTitleItemsWidth, totalHeight);
+      RectF(clearListMenu.SceneListNumberInitialPosition.x,
+            clearListMenu.SceneListNumberInitialPosition.y,
+            clearListMenu.SceneTitleItemsWidth, totalHeight);
   SceneTitlePage->Add(SceneTitleItems);
 
-  SceneListY = ScrollbarStart;
+  SceneListY = clearListMenu.ScrollbarStart;
   auto scrollbar = new Scrollbar(
-      0, ScrollbarPosition, ScrollbarStart,
-      ScrollbarStart - totalHeight + ScrollAreaHeight, &SceneListY,
-      SBDIR_VERTICAL, ScrollbarTrack, ScrollbarThumb);
+      0, clearListMenu.ScrollbarPosition, clearListMenu.ScrollbarStart,
+      clearListMenu.ScrollbarStart - totalHeight +
+          clearListMenu.ScrollAreaHeight,
+      &SceneListY, SBDIR_VERTICAL, clearListMenu.ScrollbarTrack,
+      clearListMenu.ScrollbarThumb);
   scrollbar->SetScrollAreaBounds(SceneTitleItems->HoverBounds);
   SceneTitlePage->Add(scrollbar);
 
@@ -574,7 +634,7 @@ void ClearListMenu::InitSceneTitlePage() {
 }
 
 void ClearListMenu::UpdateSceneList() {
-  for (int i = 0; i < SceneCount; i++) {
+  for (int i = 0; i < Profile::MO6TW::ClearListMenu::Get().SceneCount; i++) {
     auto entry = static_cast<Widgets::MO6TW::SceneListEntry*>(
         SceneTitleItems->Children.at(i));
     entry->IsLocked = !GetFlag(SF_SCN_CLR1 + i);
