@@ -146,7 +146,45 @@ jobs:
     - name: Install Dependencies Linux
       run: |
         sudo apt-get update
-        sudo apt-get install nasm libx11-dev libxft-dev libxext-dev libwayland-dev libxkbcommon-dev libegl1-mesa-dev libibus-1.0-dev libxrandr-dev libltdl-dev mono-complete autoconf autoconf-archive automake libtool libdrm-dev libasound2-dev libpulse-dev libaudio-dev libfribidi-dev libjack-dev libsndio-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libdrm-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev libegl1-mesa-dev libdbus-1-dev libibus-1.0-dev libudev-dev libthai-dev libusb-1.0-0-dev libpipewire-0.3-dev libdecor-0-dev liburing-dev
+        sudo apt-get install \
+          autoconf \
+          autoconf-archive \
+          automake \
+          libasound2-dev \
+          libaudio-dev \
+          libdbus-1-dev \
+          libdecor-0-dev \
+          libdrm-dev \
+          libegl1-mesa-dev \
+          libfribidi-dev \
+          libgbm-dev \
+          libgl1-mesa-dev \
+          libgles2-mesa-dev \
+          libibus-1.0-dev \
+          libjack-dev \
+          libltdl-dev \
+          libpipewire-0.3-dev \
+          libpulse-dev \
+          libsndio-dev \
+          libthai-dev \
+          libtool \
+          libudev-dev \
+          liburing-dev \
+          libusb-1.0-0-dev \
+          libva-dev \
+          libwayland-dev \
+          libx11-dev \
+          libxcursor-dev \
+          libxext-dev \
+          libxfixes-dev \
+          libxft-dev \
+          libxi-dev \
+          libxkbcommon-dev \
+          libxrandr-dev \
+          libxss-dev \
+          libxtst-dev \
+          mono-complete \
+          nasm
       if: matrix.os_name == 'linux' || matrix.os_name == 'android'
     - name: Install Dependencies Mac
       run: brew install nasm mono
