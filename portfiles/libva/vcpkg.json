@@ -1,0 +1,6 @@
+{
+  "name": "libva",
+  "version": "0.0.0",
+  "description": "Empty overlay port to use the system libva library.",
+  "supports": "linux"
+}
